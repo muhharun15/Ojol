@@ -1,0 +1,26 @@
+{
+  "name": "Ojol Rush 3D",
+  "short_name": "Ojol Rush",
+  "description": "Manual-driving ojol game: steer, brake & boost through traffic, deliver orders, earn dollars, climb the ranks.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#072e20",
+  "theme_color": "#072e20",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
