@@ -518,9 +518,35 @@
         color: var(--ink); display: none; pointer-events: none;
         animation: hintIn .22s ease;
       }
+      /* Stage 1A Living-Curb Dialogue Subtitle Plate (inside #hud/#gameRoot, 0 backdrop-filter, 0 overlap) */
+      #curbSub {
+        position: absolute; bottom: 16px; left: 94px; right: 262px;
+        margin: 0 auto; max-width: 372px; width: fit-content;
+        padding: 7px 13px; border-radius: var(--r-md);
+        background: rgba(8, 17, 12, .94);
+        border: 1.5px solid rgba(31, 209, 100, .62);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .48);
+        display: none; align-items: baseline; gap: 8px;
+        pointer-events: none; z-index: 6;
+        opacity: 0; transform: translateY(4px);
+        transition: opacity .16s ease, transform .16s ease;
+      }
+      #curbSub.show { display: inline-flex; opacity: 1; transform: translateY(0); }
+      #curbSub.who-cust { border-color: rgba(255, 181, 38, .72); }
+      #curbSub .cs-who {
+        flex: 0 0 auto; font-size: 10.5px; font-weight: 900; letter-spacing: .04em;
+        text-transform: uppercase; color: var(--ojol-hi);
+        padding: 1px 6px; border-radius: var(--r-pill);
+        background: rgba(31, 209, 100, .16); white-space: nowrap;
+      }
+      #curbSub.who-cust .cs-who { color: var(--amber-hi); background: rgba(255, 181, 38, .18); }
+      #curbSub .cs-line {
+        font-size: 12.5px; font-weight: 700; line-height: 1.3; color: #f3faf5;
+        text-align: left;
+      }
       #hint b { color: var(--amber-hi); font-weight: 800; }
       @keyframes hintIn { from { opacity: 0; transform: translateY(6px); } }
-      body.choices-open #hint { display: none !important; }
+      body.choices-open #hint, body.choices-open #curbSub { display: none !important; }
 
       /* ---------- MANUAL DRIVING CONTROLS (#driveUI) ---------- */
       #driveUI { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: none; }
@@ -1290,6 +1316,11 @@
           left: 8px; right: 8px; bottom: calc(146px + env(safe-area-inset-bottom));
           max-width: 360px; text-align: center;
         }
+        body:not(.fake-landscape) #curbSub {
+          left: 10px; right: 10px; bottom: calc(136px + env(safe-area-inset-bottom));
+          max-width: 344px; padding: 6px 11px;
+        }
+        body:not(.fake-landscape) #curbSub .cs-line { font-size: 12px; }
         body:not(.fake-landscape) #orderChoices {
           left: 8px; right: 8px; bottom: calc(146px + env(safe-area-inset-bottom));
           max-width: 400px;
@@ -1327,6 +1358,8 @@
         .pedal.boost { width: 60px; height: 60px; }
         .pedal.horn { width: 48px; height: 48px; }
         #hint { bottom: 10px; left: 90px; right: 254px; max-width: 370px; }
+        #curbSub { bottom: 12px; left: 90px; right: 254px; max-width: 356px; padding: 6px 11px; }
+        #curbSub .cs-line { font-size: 12px; }
         #orderChoices { left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-bottom)); }
         .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
         /* Compact landscape title/pause cards so no awkward scroll on 360-430px height */
@@ -1347,7 +1380,7 @@
         #topBtns { gap: 4px; }
         .iconBtn { width: 42px; height: 42px; }
         .sideBtn { min-width: 52px; padding: 3px 5px; font-size: 9.5px; }
-        #hint, #orderChoices { left: 86px; right: 248px; }
+        #hint, #orderChoices, #curbSub { left: 86px; right: 248px; }
       }
 
       /* ---------- FAKE LANDSCAPE (90 deg CW rotated #gameRoot) ----------
@@ -1381,6 +1414,11 @@
       body.fake-landscape .pedal.boost { width: 60px; height: 60px; }
       body.fake-landscape .pedal.horn { width: 48px; height: 48px; }
       body.fake-landscape #hint { bottom: 10px; left: 90px; right: 254px; max-width: 370px; }
+      body.fake-landscape #curbSub {
+        bottom: calc(12px + env(safe-area-inset-left)); left: 90px; right: 254px;
+        max-width: 356px; padding: 6px 11px;
+      }
+      body.fake-landscape #curbSub .cs-line { font-size: 12px; }
       body.fake-landscape #orderChoices {
         left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-left));
       }
@@ -1488,6 +1526,7 @@
       </div>
 
       <div id="hint" class="hud-plate" aria-live="polite"></div>
+      <div id="curbSub" role="status" aria-live="polite"><span class="cs-who" id="curbSubWho"></span><span class="cs-line" id="curbSubLine"></span></div>
       <div id="overChip" class="hud-plate"></div>
       <div id="speedo" class="hud-plate"><div class="v" id="speedVal">0</div><div class="u" data-i18n="hud.kmh">km/h</div><div id="boostIco"><svg class="ico" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></div></div>
     </div>
@@ -1603,6 +1642,7 @@
           <div class="pause-sec-lbl" data-i18n="pause.secRide">Ride &amp; Assists</div>
           <div class="btn-row">
             <button class="ghostBtn" id="btnCam2">Camera: High</button>
+            <button class="ghostBtn" id="btnCurbMode">Curb: Full</button>
             <button class="ghostBtn" id="btnFeesToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
             <!-- TEMPORARY test reset button (Hazen testing) — relabelled existing btnRestart; revert/remove after testing -->
@@ -2035,7 +2075,33 @@
         'gar.pinUnlockedToast': 'Gate unlocked: {name} ({prog})',
         'gar.gateBlockedToast': 'Complete requirement first: {prog}',
         'harbour.title': 'KILAT HARBOUR',
-        'harbour.sub': 'SEA LICENSE — COMING SOON'
+        'harbour.sub': 'SEA LICENSE — COMING SOON',
+        /* v103 Stage 1A Living-Curb: pacing setting + respectful passenger dialogue */
+        'curb.mode.full': 'Curb: Full',
+        'curb.mode.fast': 'Curb: Fast',
+        'curb.mode.compact': 'Curb: Compact',
+        'curb.who.cust': 'Passenger',
+        'curb.who.driver': 'You',
+        'curb.p0a': 'Right at the pickup pin, right?',
+        'curb.p0b': 'Ready! Here\'s your spare helmet.',
+        'curb.p1a': 'Kilat Express ride, right?',
+        'curb.p1b': 'Yes! Pop the helmet on first.',
+        'curb.p2a': 'Glad you made it here quick!',
+        'curb.p2b': 'Hop on — helmet first, hold steady!',
+        'curb.p3a': 'Straight to the pin on the app.',
+        'curb.p3b': 'On it — spare helmet for you.',
+        'curb.h0a': 'Hey driver, free for a quick ride?',
+        'curb.h0b': 'Sure thing! Here\'s a helmet.',
+        'curb.h1a': 'Perfect timing, thanks for stopping!',
+        'curb.h1b': 'Hop on — helmet first!',
+        'curb.d0a': 'We\'re here — watch your step!',
+        'curb.d0b': 'Thanks a lot, driver! Ride safe!',
+        'curb.d1a': 'All set! I\'ll take the helmet.',
+        'curb.d1b': 'Thank you — five stars for sure!',
+        'curb.d2a': 'Right at your drop-off spot.',
+        'curb.d2b': 'Spot on! Thanks so much!',
+        'curb.d3a': 'Arrived — check your belongings!',
+        'curb.d3b': 'Got everything. Hope orders stay busy!'
       },
       id: {
         'boot.loading': 'Sedang memuat…', 'boot.text': 'Menyiapkan kota, jalan & motor. Di koneksi lambat ini bisa butuh beberapa detik — jangan ditutup dulu ya.',
@@ -2319,7 +2385,33 @@
         'gar.pinUnlockedToast': 'Syarat terbuka: {name} ({prog})',
         'gar.gateBlockedToast': 'Selesaikan syarat dulu: {prog}',
         'harbour.title': 'PELABUHAN KILAT',
-        'harbour.sub': 'SIM LAUT — SEGERA'
+        'harbour.sub': 'SIM LAUT — SEGERA',
+        /* v103 Stage 1A Living-Curb: pengaturan interaksi + dialog penumpang */
+        'curb.mode.full': 'Interaksi: Penuh',
+        'curb.mode.fast': 'Interaksi: Cepat',
+        'curb.mode.compact': 'Interaksi: Ringkas',
+        'curb.who.cust': 'Penumpang',
+        'curb.who.driver': 'Kamu',
+        'curb.p0a': 'Sesuai titik ya, Bang?',
+        'curb.p0b': 'Siap, helmnya dipakai ya, Kak.',
+        'curb.p1a': 'Orderan Kilat ya, Bang?',
+        'curb.p1b': 'Betul, Kak. Helmnya dipasang dulu ya.',
+        'curb.p2a': 'Untung cepat sampai, Bang!',
+        'curb.p2b': 'Yuk naik, Kak — helmnya dipakai dulu.',
+        'curb.p3a': 'Ke titik antar sesuai aplikasi ya, Bang.',
+        'curb.p3b': 'Siap meluncur, ini helmnya ya, Kak.',
+        'curb.h0a': 'Bang, bisa antar sebentar?',
+        'curb.h0b': 'Bisa, Kak! Helmnya dipakai ya.',
+        'curb.h1a': 'Pas banget lewat, Bang!',
+        'curb.h1b': 'Siap, Kak — naik aja, helmnya ya.',
+        'curb.d0a': 'Sudah sampai titik, Kak. Hati-hati turun.',
+        'curb.d0b': 'Makasih banyak, Bang! Hati-hati di jalan.',
+        'curb.d1a': 'Sampai ya, Kak. Helmnya saya ambil.',
+        'curb.d1b': 'Makasih ya, Bang — bintang lima nih!',
+        'curb.d2a': 'Titik pas di sini ya, Kak.',
+        'curb.d2b': 'Pas banget, Bang. Makasih banyak!',
+        'curb.d3a': 'Sudah tiba, Kak — cek barangnya ya.',
+        'curb.d3b': 'Aman semua, Bang. Lancar terus orderannya!'
       }
     };
     /* Consistent inline SVG icon helper (24x24 geometric stroke/fill set, zero OEM emoji drift) */
@@ -2381,11 +2473,52 @@
        cap 8 jam, minimum pergi 5 menit.
        ================================================================ */
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
-    const save = { settings: { lang: null } };
+    const VALID_CURB_MODES = { full: true, fast: true, compact: true };
+    const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const save = { settings: { lang: null, curbMode: null } };
+    /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
+    const CURB_CFG = {
+      full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2 },
+      fast:    { pickupDur: 0.90, pickupCommit: 0.70, dropDur: 0.80, dropCommit: 0.38, lines: 1 },
+      compact: { pickupDur: 0.45, pickupCommit: 0.35, dropDur: 0.45, dropCommit: 0.22, lines: 0 }
+    };
+    const CURB = {
+      active: false, kind: null, phase: 'idle',
+      t: 0, dur: 0, commitAt: 0, committed: false, hurried: false,
+      mode: 'full', side: 1, spot: null, orderRef: null, mouthStart: false, arrivedOnTime: false,
+      startX: 0, startZ: 0, startYaw: 0,
+      sideX: 0, sideZ: 0, awayX: 0, awayZ: 0,
+      bikeX: 0, bikeZ: 0, bikeYaw: 0,
+      pairIdx: 0, lineStage: 0,
+      dlgVisible: false, dlgWho: 'cust', dlgKey: '',
+      poseWeight: 0, handBlend: 0, camBlend: 0, camFocusX: 0, camFocusZ: 0,
+      commitCount: 0, cancelCount: 0, lastEvent: 'init',
+      _bagP: [], _bagD: [], _bagH: [], _lastP: -1, _lastD: -1, _lastH: -1
+    };
+    let _curbG = null;
+    let curbCust = null, curbHelmet = null;
+    let _curbSubEl = null, _curbSubWhoEl = null, _curbSubLineEl = null;
+    let _curbSubShown = false, _curbSubKey = '', _curbSubWho = '', _curbSubLang = '';
+    let _curbPickupZoneTrimmed = false;
+    function _getCurbSubEl() {
+      if (!_curbSubEl) {
+        _curbSubEl = document.getElementById('curbSub');
+        _curbSubWhoEl = document.getElementById('curbSubWho');
+        _curbSubLineEl = document.getElementById('curbSubLine');
+      }
+      return _curbSubEl;
+    }
     let loadedGame = null, loadedLastSeen = 0, hadSave = false;
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) { const p = JSON.parse(raw); if (p && p.settings && STRINGS[p.settings.lang]) save.settings.lang = p.settings.lang; if (p && p.game && typeof p.game === 'object') { loadedGame = p.game; loadedLastSeen = +p.game.lastSeen || 0; hadSave = true; } }
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && p.settings) {
+          if (STRINGS[p.settings.lang]) save.settings.lang = p.settings.lang;
+          if (VALID_CURB_MODES[p.settings.curbMode]) save.settings.curbMode = p.settings.curbMode;
+        }
+        if (p && p.game && typeof p.game === 'object') { loadedGame = p.game; loadedLastSeen = +p.game.lastSeen || 0; hadSave = true; }
+      }
     } catch (e) { /* abaikan */ }
     let lastSaveAt = 0, progressWiped = false;
     function saveGame() { saveProgress(true); } // ganti bahasa ikut menyimpan snapshot game utuh — menimpa dengan settings saja akan menghapus progres
@@ -2758,6 +2891,8 @@
       syncLandscapeBtns(); // label toggle Landscape/Fullscreen ikut bahasa aktif
       syncSoundBtn();
       syncTimeModeBtn();
+      if (typeof syncCurbModeBtn === 'function') syncCurbModeBtn();
+      if (typeof refreshCurbSubtitle === 'function') refreshCurbSubtitle(true);
       syncWeatherUI();
       if (G.streetHail && G.streetHail.active) refreshHailLabel();
       if (G.safeCheck && G.safeCheck.active) {
@@ -2824,7 +2959,10 @@
       safeCheck: () => { beep(659, 0, 0.08, 'triangle', 0.08); beep(880, 0.08, 0.09, 'triangle', 0.08); beep(1319, 0.16, 0.15, 'sine', 0.09); },
       camFlash: () => { beep(1480, 0, 0.045, 'square', 0.045); beep(980, 0.055, 0.06, 'triangle', 0.045); },
       coffee: () => { beep(440, 0, 0.08, 'sine', 0.075); beep(554, 0.08, 0.09, 'sine', 0.075); beep(659, 0.16, 0.14, 'triangle', 0.085); },
-      pbRecord: () => { beep(784, 0, 0.07, 'triangle', 0.08); beep(1046, 0.07, 0.08, 'triangle', 0.08); beep(1319, 0.14, 0.09, 'triangle', 0.08); beep(1568, 0.22, 0.20, 'sine', 0.095); }
+      pbRecord: () => { beep(784, 0, 0.07, 'triangle', 0.08); beep(1046, 0.07, 0.08, 'triangle', 0.08); beep(1319, 0.14, 0.09, 'triangle', 0.08); beep(1568, 0.22, 0.20, 'sine', 0.095); },
+      curbGreet: () => { beep(540, 0, 0.055, 'sine', 0.045); beep(680, 0.05, 0.065, 'sine', 0.045); },
+      curbHelmet: () => { beep(420, 0, 0.045, 'triangle', 0.04); beep(620, 0.045, 0.055, 'sine', 0.04); },
+      curbThank: () => { beep(660, 0, 0.055, 'sine', 0.045); beep(880, 0.055, 0.08, 'sine', 0.05); }
     };
     let rainAudio = null, _lastRainWant = -1;
     function updateRainAudio(intensity) {
@@ -2881,6 +3019,7 @@
       daily: { day: '', orders: 0, nearMiss: 0, clean: 0, claimed: { d_orders: false, d_nearmiss: false, d_clean: false } },
       streak: { count: 0, lastDay: '' },
       feesOn: true, assistOn: true,     // Settings: biaya kecelakaan + assist rem pemula
+      curbMode: save.settings.curbMode || (PREFERS_REDUCED_MOTION_INIT ? 'fast' : 'full'), // Stage 1A: 'full' | 'fast' | 'compact' (persisted in save.settings)
       timeMode: 'auto',                 // Lighting override: 'auto' (local clock) | 'day' | 'night'
       weatherMode: 'auto',              // Weather override: 'auto' | 'clear' | 'rain'
       weather: { active: false, intensity: 0, t: 88, dur: 0 },
@@ -2913,6 +3052,7 @@
       bengkelRoute: { active: false, spotId: '', wait: 0 },
       photoMode: false, riderPose: 'ride'
     };
+    _curbG = G;
     const loc = (obj, field) => (lang === 'id' && obj[field + 'Id']) ? obj[field + 'Id'] : obj[field];
     const driverSlots = () => G.modules.parkir ? 5 : 2;
     /* MVP §4: +1 topSpeed & diskon 20% dari modul Bengkel HILANG
@@ -10885,18 +11025,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (G.order) {
         if (sh.active) clearStreetHail();
       } else if (sh.active) {
-        sh.dur -= dt;
-        if (!REDUCED_MOTION) {
-          hailGroup.userData.body.position.y = Math.abs(Math.sin(G.elapsed * 6.5)) * 0.14;
-          hailGroup.userData.body.rotation.y = Math.atan2(player.x - sh.x, player.z - sh.z);
-          hailGroup.userData.ring.scale.setScalar(1 + Math.sin(G.elapsed * 5.2) * 0.07);
+        const hailBoarding = CURB.active && CURB.kind === 'hail';
+        if (!hailBoarding) {
+          sh.dur -= dt;
+          if (!REDUCED_MOTION) {
+            hailGroup.userData.body.position.y = Math.abs(Math.sin(G.elapsed * 6.5)) * 0.14;
+            hailGroup.userData.body.rotation.y = Math.atan2(player.x - sh.x, player.z - sh.z);
+            hailGroup.userData.ring.scale.setScalar(1 + Math.sin(G.elapsed * 5.2) * 0.07);
+          }
+          const hd = dist2(player.x, player.z, sh.x, sh.z);
+          if (hd < 4.8 && Math.abs(player.speed) < 1.8 && sepClear(player, PROX_HARD_M)) {
+            sh.wait += dt;
+            if (sh.wait >= 0.25) {
+              sh.wait = 0;
+              startCurbAnim('hail', null, PICKUPS[sh.spotIdx] || PICKUPS[1], false);
+            }
+          } else sh.wait = 0;
+          if (sh.active && sh.dur <= 0) { clearStreetHail(); sh.t = 28 + Math.random() * 20; }
         }
-        const hd = dist2(player.x, player.z, sh.x, sh.z);
-        if (hd < 4.8 && Math.abs(player.speed) < 1.8) {
-          sh.wait += dt;
-          if (sh.wait >= 0.35) acceptStreetHail();
-        } else sh.wait = 0;
-        if (sh.active && sh.dur <= 0) { clearStreetHail(); sh.t = 28 + Math.random() * 20; }
       } else if (G.roam && G.deliveries >= 1) {
         sh.t -= dt;
         if (sh.t <= 0) { spawnStreetHail(); }
@@ -11397,6 +11543,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       disc.rotation.x = -Math.PI / 2; disc.position.y = 0.05; g.add(disc);
       const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), toonMat({ color: color, emissive: color, emissiveIntensity: 0.65 }));
       beacon.scale.set(0.76, 1.35, 0.76); beacon.position.y = 4.0; g.add(beacon);
+      g.userData.beam = beam;
       g.userData.beacon = beacon;
       scene.add(g); return g;
     }
@@ -12575,17 +12722,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const shoeC = shDef ? shDef.color : 0x17181a;
       const skin = 0xf2c79b, pants = 0x2b3440;
 
-      // --- bodi motor + rider (satu mesh merge per kelompok → 12 mesh tetap, 0 draw-call extra) ---
+      // --- bodi motor + rider (v103 Stage 1A: player blocky splits riderRoot (+1 DC) so future dismount is clean; NPC/ambient stays merged +0 DC) ---
       const parts = buildBikeChassisParts(model, col, livery, lightStyle, bikeAcc, opts.hasBox);
 
       // --- Rider (blocky expressive Roblox-style proportions for player) ---
+      let riderRoot = null;
       if (opts.blocky) {
-        parts.push(...buildRiderJacketParts(jacketStyle, jacket, jacketTrim));
-        parts.push(...buildRiderBackParts(backStyle));
-        parts.push([PB(0.34, 0.32, 0.34), skin, 0, 1.70, 0.03]);
-        parts.push([PB(0.16, 0.12, 0.16), skin, 0, 1.56, 0.02]);
-        parts.push(...buildRiderHelmetParts(helmetStyle, helmetC, helmetStripe));
-        parts.push(...buildRiderFaceParts(faceStyle));
+        riderRoot = new THREE.Group();
+        leanG.add(riderRoot);
+        const riderParts = [];
+        riderParts.push(...buildRiderJacketParts(jacketStyle, jacket, jacketTrim));
+        riderParts.push(...buildRiderBackParts(backStyle));
+        riderParts.push([PB(0.34, 0.32, 0.34), skin, 0, 1.70, 0.03]);
+        riderParts.push([PB(0.16, 0.12, 0.16), skin, 0, 1.56, 0.02]);
+        riderParts.push(...buildRiderHelmetParts(helmetStyle, helmetC, helmetStripe));
+        riderParts.push(...buildRiderFaceParts(faceStyle));
+        riderRoot.add(mergeParts(riderParts));
       } else {
         parts.push([PB(0.44, 0.60, 0.28), jacket, 0, 1.32, -0.08, 0.30]);
         parts.push([PB(0.40, 0.44, 0.12), opts.hasBox === false ? 0x26323d : 0x14532d, 0, 1.38, -0.31, 0.30]);
@@ -12597,12 +12749,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const limbs = { armL: null, armR: null, legL: null, legR: null };
       [-1, 1].forEach(s => {
         if (opts.blocky) {
-          const armG = new THREE.Group(); armG.position.set(s * 0.30, 1.58, -0.02); leanG.add(armG);
+          const armG = new THREE.Group(); armG.position.set(s * 0.30, 1.58, -0.02); riderRoot.add(armG);
           armG.add(mergeParts([
             [PB(0.12, 0.46, 0.12), sleeveC, 0, -0.22, 0.14, -0.85, 0, s * -0.18],
             [PB(0.135, 0.13, 0.135), gloveC, s * -0.03, -0.40, 0.34, -0.85, 0, s * -0.18]
           ]));
-          const legG = new THREE.Group(); legG.position.set(s * 0.19, 1.08, 0.02); leanG.add(legG);
+          const legG = new THREE.Group(); legG.position.set(s * 0.19, 1.08, 0.02); riderRoot.add(legG);
           const legParts = [
             [PB(0.14, 0.50, 0.14), pants, 0, -0.22, 0.14, -1.05],
             [PB(0.13, 0.46, 0.13), shoeStyle === 'touring_boot' ? 0x1c1e22 : pants, 0, -0.58, 0.36, 0.20],
@@ -12668,7 +12820,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         leanG.add(passenger);
       }
       scene.add(root);
-      return { root, leanG, wheelF, wheelR, steerG, stackG, passenger, lamp, brakeLamp, armL: limbs.armL, armR: limbs.armR, legL: limbs.legL, legR: limbs.legR, blob: opts.ambientBatched ? null : makeBlob(0.76, 1.42) };
+      return { root, leanG, riderRoot, wheelF, wheelR, steerG, stackG, passenger, lamp, brakeLamp, armL: limbs.armL, armR: limbs.armR, legL: limbs.legL, legR: limbs.legR, blob: opts.ambientBatched ? null : makeBlob(0.76, 1.42) };
     }
 
     /* ============================================================
@@ -13044,6 +13196,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       if (player.cargo > 0) setCargoStack(player.bike, Math.min(player.cargo, 3));
       if (player.bike.passenger) player.bike.passenger.visible = hadPass;
+      if (typeof syncCurbAfterBikeRebuild === 'function') syncCurbAfterBikeRebuild();
     }
     function setCargoStack(bike, n) {
       while (bike.stackG.children.length) {
@@ -13140,6 +13293,685 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       playerUnderGlow.visible = false; playerUnderGlow.renderOrder = 1;
       player.bike.root.add(playerUnderGlow);
       syncHeadlightGear();
+    }
+
+    /* ============================================================
+       v103 STAGE 1A — LIVING-CURB PASSENGER INTERACTION
+       Pooled articulated customer (3 DCs: torsoHead + armR + legs) +
+       spare helmet (1 DC), hidden (0 DCs) when inactive.
+       Draw-call accounting vs v102 (<= +4 paired budget in ALL states):
+         - Idle / roam / food / paket / >46m: riderRoot (+1) = +1 DC
+         - Waiting customer (<46m approach): riderRoot (+1) + curbCust (+3)
+           - pickupZone beam/beacon (-2) = +2 DCs (ring+disc+label remain visible)
+         - Pickup boarding: riderRoot (+1) + curbCust (+3) + curbHelmet (+1)
+           - pickupZone (-5) = +0 DCs
+         - Hail boarding: riderRoot (+1) + curbCust (+3) + curbHelmet (+1)
+           - hailGroup (-3) = +2 DCs
+         - Drop dismount/handover: riderRoot (+1) + curbCust (+3) + curbHelmet (+1)
+           - dropZone (-5) - passenger (-1) = -1 DC
+         - Drop walk_away (post-commit): riderRoot (+1) + curbCust (+3) = +4 DCs
+       Zero per-frame allocations, zero bike snapping, commit-once guard,
+       GAS-safe pre/post commit, TDZ-free early-boot declarations.
+       ============================================================ */
+    function getCurbMode() {
+      const m = _curbG ? _curbG.curbMode : save.settings.curbMode;
+      if (VALID_CURB_MODES[m]) return m;
+      return PREFERS_REDUCED_MOTION_INIT ? 'fast' : 'full';
+    }
+    curbCust = (() => {
+      const root = new THREE.Group();
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+      const shirt = 0xef8354, trim = 0xf6c499, skin = 0xf2c79b, hair = 0x202630, pants = 0x3a4654, shoe = 0x1c1e22;
+      // 1 DC: torso + collar + neck + head + hair + glasses + resting left arm
+      const torsoHead = mergeParts([
+        [PB(0.42, 0.56, 0.25), shirt, 0, 1.00, 0],
+        [PB(0.44, 0.06, 0.27), trim, 0, 1.24, 0],
+        [PB(0.14, 0.08, 0.14), skin, 0, 1.32, 0],
+        [PB(0.32, 0.32, 0.32), skin, 0, 1.50, 0],
+        [PB(0.34, 0.11, 0.34), hair, 0, 1.66, -0.01],
+        [PB(0.24, 0.06, 0.04), 0x1b2a33, 0, 1.52, 0.16],
+        [PB(0.12, 0.44, 0.12), shirt, -0.28, 1.00, 0.02, 0.08, 0, 0.08],
+        [PB(0.11, 0.10, 0.11), skin, -0.29, 0.76, 0.04]
+      ]);
+      bodyPivot.add(torsoHead);
+      // 1 DC: articulated right arm (waves, reaches for spare helmet, puts helmet on)
+      const armR = new THREE.Group(); armR.position.set(0.28, 1.22, 0);
+      armR.add(mergeParts([
+        [PB(0.12, 0.42, 0.12), shirt, 0, -0.19, 0],
+        [PB(0.11, 0.10, 0.11), skin, 0, -0.42, 0]
+      ]));
+      bodyPivot.add(armR);
+      // 1 DC: merged hip-pivoted legs + shoes pair (walk swing + mount/dismount lift)
+      const legs = new THREE.Group(); legs.position.set(0, 0.72, 0);
+      legs.add(mergeParts([
+        [PB(0.15, 0.62, 0.16), pants, -0.11, -0.31, 0],
+        [PB(0.16, 0.10, 0.24), shoe, -0.11, -0.66, 0.04],
+        [PB(0.15, 0.62, 0.16), pants, 0.11, -0.31, 0],
+        [PB(0.16, 0.10, 0.24), shoe, 0.11, -0.66, 0.04]
+      ]));
+      bodyPivot.add(legs);
+      root.userData = { bodyPivot, armR, legs };
+      root.visible = false;
+      scene.add(root);
+      return root;
+    })();
+    curbHelmet = (() => {
+      // 1 DC: spare passenger helmet matching seated passenger amber helmet (0xffb020)
+      const m = mergeParts([
+        [PS(0.21, 12, 9), 0xffb020, 0, 0.04, 0],
+        [PB(0.38, 0.08, 0.38), 0xffb020, 0, -0.04, 0],
+        [PB(0.28, 0.09, 0.06), 0x1b2a33, 0, 0.02, 0.20],
+        [PB(0.06, 0.10, 0.36), 0x1f7a43, 0, 0.21, 0]
+      ]);
+      m.visible = false;
+      scene.add(m);
+      return m;
+    })();
+    const _curbWait = { x: 0, z: 0, ry: 0 };
+    const _curbV1 = new THREE.Vector3();
+    const _curbV2 = new THREE.Vector3();
+    const _curbV3 = new THREE.Vector3();
+    function setPickupZoneCurbTrim(trim) {
+      const want = !!trim;
+      if (want === _curbPickupZoneTrimmed) return;
+      _curbPickupZoneTrimmed = want;
+      if (pickupZone && pickupZone.userData) {
+        if (pickupZone.userData.beam) pickupZone.userData.beam.visible = !want;
+        if (pickupZone.userData.beacon) pickupZone.userData.beacon.visible = !want;
+      }
+    }
+
+    function curbLerpAngle(a, b, k) {
+      let d = b - a;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      return a + d * k;
+    }
+    function curbBikeToWorld(lx, ly, lz, bx, bz, byaw, out) {
+      const c = Math.cos(byaw), s = Math.sin(byaw);
+      out.set(bx + lx * c + lz * s, ly, bz - lx * s + lz * c);
+      return out;
+    }
+    function curbWaitPos(spot, out) {
+      if (!spot) { out.x = player.x; out.z = player.z; out.ry = 0; return out; }
+      if (spot.axis === 'v') {
+        let nearR = ROAD_AT[0], bestD = Math.abs(spot.x - ROAD_AT[0]);
+        for (let i = 1; i < ROAD_AT.length; i++) {
+          const d = Math.abs(spot.x - ROAD_AT[i]);
+          if (d < bestD) { bestD = d; nearR = ROAD_AT[i]; }
+        }
+        const sideDir = spot.x >= nearR ? 1 : -1;
+        out.x = spot.x + sideDir * 2.45;
+        out.z = spot.z;
+        out.ry = sideDir > 0 ? -Math.PI / 2 : Math.PI / 2;
+      } else {
+        let nearR = ROAD_AT[0], bestD = Math.abs(spot.z - ROAD_AT[0]);
+        for (let i = 1; i < ROAD_AT.length; i++) {
+          const d = Math.abs(spot.z - ROAD_AT[i]);
+          if (d < bestD) { bestD = d; nearR = ROAD_AT[i]; }
+        }
+        const sideDir = spot.z >= nearR ? 1 : -1;
+        out.x = spot.x;
+        out.z = spot.z + sideDir * 2.45;
+        out.ry = sideDir > 0 ? Math.PI : 0;
+      }
+      return out;
+    }
+    function curbPickPair(kind) {
+      const n = kind === 'hail' ? 2 : 4;
+      const bagKey = kind === 'hail' ? '_bagH' : (kind === 'drop' ? '_bagD' : '_bagP');
+      const lastKey = kind === 'hail' ? '_lastH' : (kind === 'drop' ? '_lastD' : '_lastP');
+      let bag = CURB[bagKey];
+      if (!bag.length) {
+        for (let i = 0; i < n; i++) bag.push(i);
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+        }
+        if (bag.length > 1 && bag[bag.length - 1] === CURB[lastKey]) {
+          const tmp = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = tmp;
+        }
+      }
+      const chosen = bag.pop();
+      CURB[lastKey] = chosen;
+      return chosen;
+    }
+    function refreshCurbSubtitle(force) {
+      const el = _getCurbSubEl();
+      if (!el) return;
+      const g = _curbG;
+      const blocked = !g || !g.started || g.paused || g.sheetOpen || g.photoMode || receiptOpen || g.portraitBlock;
+      const wantShow = !blocked && CURB.dlgVisible && !!CURB.dlgKey;
+      if (!force && wantShow === _curbSubShown && (!wantShow || (_curbSubKey === CURB.dlgKey && _curbSubWho === CURB.dlgWho && _curbSubLang === lang))) return;
+      _curbSubShown = wantShow;
+      if (!wantShow) {
+        el.classList.remove('show');
+        return;
+      }
+      _curbSubKey = CURB.dlgKey;
+      _curbSubWho = CURB.dlgWho;
+      _curbSubLang = lang;
+      el.classList.toggle('who-cust', CURB.dlgWho === 'cust');
+      if (_curbSubWhoEl) _curbSubWhoEl.textContent = t(CURB.dlgWho === 'cust' ? 'curb.who.cust' : 'curb.who.driver');
+      if (_curbSubLineEl) _curbSubLineEl.textContent = t(CURB.dlgKey);
+      el.classList.add('show');
+    }
+    function showCurbDialogue(who, key, chirpFn) {
+      CURB.dlgWho = who;
+      CURB.dlgKey = key;
+      CURB.dlgVisible = true;
+      refreshCurbSubtitle(false);
+      if (chirpFn) chirpFn();
+    }
+    function hideCurbDialogue() {
+      CURB.dlgVisible = false;
+      CURB.dlgKey = '';
+      refreshCurbSubtitle(false);
+    }
+    function resetCurbCustPose() {
+      if (!curbCust) return;
+      const ud = curbCust.userData;
+      ud.bodyPivot.position.set(0, 0, 0);
+      ud.bodyPivot.rotation.set(0, 0, 0);
+      ud.armR.rotation.set(0, 0, 0);
+      ud.legs.rotation.set(0, 0, 0);
+      curbCust.scale.setScalar(1);
+    }
+    function syncCurbAfterBikeRebuild() {
+      if (!player || !player.bike || !player.bike.passenger) return;
+      if (CURB.active) {
+        if (CURB.kind === 'drop') player.bike.passenger.visible = false;
+        else player.bike.passenger.visible = !!CURB.committed;
+      }
+    }
+    function cancelCurbAnim(reason) {
+      setPickupZoneCurbTrim(false);
+      if (!CURB.active) {
+        if (reason === 'crash' || reason === 'new_order') {
+          if (curbCust) curbCust.visible = false;
+          if (curbHelmet) curbHelmet.visible = false;
+          if (CURB.phase === 'waiting') CURB.phase = 'idle';
+        }
+        hideCurbDialogue();
+        return;
+      }
+      const wasCommitted = CURB.committed;
+      const prevKind = CURB.kind;
+      CURB.active = false;
+      CURB.phase = 'idle';
+      CURB.kind = null;
+      CURB.handBlend = 0;
+      CURB.orderRef = null;
+      CURB.lastEvent = reason || 'cancel';
+      if (!wasCommitted) {
+        CURB.cancelCount++;
+        if (prevKind === 'pickup') {
+          if (G.order && G.order.phase === 'pickup' && G.order.type === 'penumpang') pickupZone.visible = true;
+          if (player.bike && player.bike.passenger) player.bike.passenger.visible = false;
+        } else if (prevKind === 'drop') {
+          if (G.order && G.order.phase === 'drop' && G.order.type === 'penumpang') {
+            dropZone.visible = true;
+            if (player.bike && player.bike.passenger) player.bike.passenger.visible = true;
+          }
+        } else if (prevKind === 'hail') {
+          if (G.streetHail && G.streetHail.active && !G.order) {
+            hailGroup.visible = true;
+            G.streetHail.wait = 0;
+          }
+        }
+      }
+      if (curbHelmet) curbHelmet.visible = false;
+      if (curbCust) curbCust.visible = false;
+      resetCurbCustPose();
+      hideCurbDialogue();
+    }
+    function startCurbAnim(kind, orderObj, spot, mouthStart) {
+      if (CURB.active) return false;
+      setPickupZoneCurbTrim(false);
+      const mode = getCurbMode();
+      const cfg = CURB_CFG[mode] || CURB_CFG.full;
+      const isPickup = (kind === 'pickup' || kind === 'hail');
+      CURB.active = true;
+      CURB.kind = kind;
+      CURB.mode = mode;
+      CURB.phase = isPickup ? 'approach' : 'dismount';
+      CURB.t = 0;
+      CURB.dur = isPickup ? cfg.pickupDur : cfg.dropDur;
+      CURB.commitAt = isPickup ? cfg.pickupCommit : cfg.dropCommit;
+      CURB.committed = false;
+      CURB.hurried = false;
+      CURB.spot = spot;
+      CURB.orderRef = orderObj || null;
+      CURB.mouthStart = !!mouthStart;
+      CURB.arrivedOnTime = !!(orderObj && orderObj.left > 0);
+      CURB.bikeX = player.x;
+      CURB.bikeZ = player.z;
+      CURB.bikeYaw = player.heading;
+      CURB.pairIdx = curbPickPair(kind);
+      CURB.lineStage = 0;
+      CURB.lastEvent = 'start:' + kind + ':' + mode;
+
+      // Determine curb waiting point and choose customer side without EVER moving/rotating the bike
+      curbWaitPos(spot, _curbWait);
+      const refX = (kind === 'hail' && G.streetHail) ? G.streetHail.x : _curbWait.x;
+      const refZ = (kind === 'hail' && G.streetHail) ? G.streetHail.z : _curbWait.z;
+      const dx = refX - player.x, dz = refZ - player.z;
+      // Local +X (rider's LEFT in Indonesia left-traffic) maps to world (cos h, -sin h)
+      const dotLeft = dx * Math.cos(player.heading) - dz * Math.sin(player.heading);
+      CURB.side = Math.abs(dotLeft) > 0.25 ? (dotLeft >= 0 ? 1 : -1) : 1;
+
+      // Beside-bike standing spot (rear-side next to pillion seat, clear of bike chassis)
+      curbBikeToWorld(CURB.side * 0.94, 0, -0.42, player.x, player.z, player.heading, _curbV1);
+      CURB.sideX = _curbV1.x;
+      CURB.sideZ = _curbV1.z;
+
+      if (isPickup) {
+        // Clamp start distance <= 3.8m so customer always reaches bike cleanly within approach phase
+        const startDist = Math.hypot(refX - CURB.sideX, refZ - CURB.sideZ);
+        if (startDist > 3.8) {
+          const sc = 3.8 / startDist;
+          CURB.startX = CURB.sideX + (refX - CURB.sideX) * sc;
+          CURB.startZ = CURB.sideZ + (refZ - CURB.sideZ) * sc;
+        } else if (startDist < 0.65) {
+          curbBikeToWorld(CURB.side * 2.15, 0, -0.35, player.x, player.z, player.heading, _curbV2);
+          CURB.startX = _curbV2.x;
+          CURB.startZ = _curbV2.z;
+        } else {
+          CURB.startX = refX;
+          CURB.startZ = refZ;
+        }
+        CURB.startYaw = Math.atan2(CURB.sideX - CURB.startX, CURB.sideZ - CURB.startZ);
+        curbCust.position.set(CURB.startX, 0, CURB.startZ);
+        curbCust.rotation.y = CURB.startYaw;
+        resetCurbCustPose();
+        curbCust.visible = true;
+        curbHelmet.visible = false;
+        if (player.bike && player.bike.passenger) player.bike.passenger.visible = false;
+        if (kind === 'pickup') pickupZone.visible = false;
+        else if (kind === 'hail') hailGroup.visible = false;
+      } else {
+        // Drop: start on pillion seat, step down to sideX/sideZ, then walk to curb awayX/awayZ
+        CURB.awayX = _curbWait.x;
+        CURB.awayZ = _curbWait.z;
+        if (Math.hypot(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ) < 1.4) {
+          curbBikeToWorld(CURB.side * 2.6, 0, -0.35, player.x, player.z, player.heading, _curbV2);
+          CURB.awayX = _curbV2.x;
+          CURB.awayZ = _curbV2.z;
+        }
+        curbBikeToWorld(0, 0.24, -0.58, player.x, player.z, player.heading, _curbV1);
+        curbCust.position.copy(_curbV1);
+        curbCust.rotation.y = player.heading;
+        resetCurbCustPose();
+        curbCust.visible = true;
+        curbHelmet.visible = true;
+        if (player.bike && player.bike.passenger) player.bike.passenger.visible = false;
+        dropZone.visible = false;
+      }
+      CURB.camFocusX = player.x * 0.6 + curbCust.position.x * 0.4;
+      CURB.camFocusZ = player.z * 0.6 + curbCust.position.z * 0.4;
+      return true;
+    }
+    function updateCurbWaitingCustomer(dt) {
+      if (CURB.active) return;
+      const o = G.order;
+      if (o && o.type === 'penumpang' && !o.isDouble && o.phase === 'pickup' && o.from) {
+        const d = dist2(player.x, player.z, o.from.x, o.from.z);
+        if (d < 46) {
+          curbWaitPos(o.from, _curbWait);
+          curbCust.position.set(_curbWait.x, 0, _curbWait.z);
+          curbCust.scale.setScalar(1);
+          const wantYaw = d < 26 ? Math.atan2(player.x - _curbWait.x, player.z - _curbWait.z) : _curbWait.ry;
+          if (!curbCust.visible) {
+            resetCurbCustPose();
+            curbCust.rotation.y = wantYaw;
+          } else {
+            curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, wantYaw, 1 - Math.exp(-6 * dt));
+          }
+          const ud = curbCust.userData;
+          if (!REDUCED_MOTION && d < 20) {
+            ud.armR.rotation.x = damp(ud.armR.rotation.x, -2.55, 8, dt);
+            ud.armR.rotation.z = Math.sin(G.elapsed * 6.5) * 0.28 - 0.22;
+          } else {
+            ud.armR.rotation.x = damp(ud.armR.rotation.x, 0, 8, dt);
+            ud.armR.rotation.z = damp(ud.armR.rotation.z, 0, 8, dt);
+          }
+          ud.legs.rotation.set(0, 0, 0);
+          ud.bodyPivot.position.y = 0;
+          ud.bodyPivot.rotation.z = 0;
+          curbCust.visible = true;
+          curbHelmet.visible = false;
+          setPickupZoneCurbTrim(true);
+          CURB.phase = 'waiting';
+          return;
+        }
+      }
+      setPickupZoneCurbTrim(false);
+      if (curbCust.visible) curbCust.visible = false;
+      if (curbHelmet.visible) curbHelmet.visible = false;
+      if (CURB.phase === 'waiting') CURB.phase = 'idle';
+    }
+    function updateCurbOrderZone(dt, o, zt, zd) {
+      if (CURB.active) return;
+      if (zd < 3.4 && Math.abs(player.speed) < 1.1 && sepClear(player, PROX_HARD_M)) {
+        player.zoneWait += dt;
+        if (player.zoneWait >= 0.08) {
+          player.zoneWait = 0;
+          startCurbAnim(o.phase, o, zt, false);
+        }
+      } else if (zd < 7.0 && Math.abs(player.speed) < 0.5 && sepClear(player, PROX_HARD_M)) {
+        player.zoneWait += dt * 0.35;
+        if (player.zoneWait >= 0.24) {
+          player.zoneWait = 0;
+          startCurbAnim(o.phase, o, zt, true);
+        }
+      } else {
+        player.zoneWait = 0;
+      }
+    }
+    function stepCurbAnim(dt) {
+      if (!CURB.active) {
+        CURB.poseWeight = damp(CURB.poseWeight, 0, 10, dt);
+        if (CURB.poseWeight < 0.002) CURB.poseWeight = 0;
+        CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
+        if (CURB.handBlend < 0.002) CURB.handBlend = 0;
+        updateCurbWaitingCustomer(dt);
+        refreshCurbSubtitle(false);
+        return;
+      }
+      // Validate pre-commit invariants & GAS-away cancel
+      if (!CURB.committed) {
+        if (CURB.kind === 'hail') {
+          if (!G.streetHail || !G.streetHail.active || G.order) { cancelCurbAnim('hail_gone'); return; }
+        } else if (G.order !== CURB.orderRef || !G.order) {
+          cancelCurbAnim('order_gone'); return;
+        }
+        const cancelDist = CURB.mouthStart ? 8.2 : 5.2;
+        const zdNow = CURB.spot ? dist2(player.x, player.z, CURB.spot.x, CURB.spot.z) : 0;
+        const gasPullAway = (IN.gas || IN.rev) && Math.abs(player.speed) > 1.35;
+        if (gasPullAway || zdNow > cancelDist) {
+          cancelCurbAnim(gasPullAway ? 'gas_cancel' : 'left_zone');
+          return;
+        }
+        // Keep sideX/sideZ subtly tracking bike if bike rolled slightly (<1.35 m/s) while braking to 0
+        curbBikeToWorld(CURB.side * 0.94, 0, -0.42, player.x, player.z, player.heading, _curbV1);
+        CURB.sideX = _curbV1.x; CURB.sideZ = _curbV1.z;
+      }
+
+      // Post-commit GAS hurries remaining anim 1.5x (zero lock, immediate departure)
+      let dtCurb = dt;
+      if (CURB.committed && (IN.gas || Math.abs(player.speed) > 0.8)) {
+        CURB.hurried = true;
+        dtCurb = dt * 1.5;
+      }
+      CURB.t += dtCurb;
+      const u = clamp(CURB.t / Math.max(0.01, CURB.dur), 0, 1);
+      const cfg = CURB_CFG[CURB.mode] || CURB_CFG.full;
+      const ud = curbCust.userData;
+      const isPickup = (CURB.kind === 'pickup' || CURB.kind === 'hail');
+
+      CURB.poseWeight = damp(CURB.poseWeight, CURB.committed ? 0 : 1, 10, dt);
+
+      if (isPickup) {
+        const pfx = CURB.kind === 'hail' ? 'curb.h' : 'curb.p';
+        // Dialogue triggers (Full: 2 lines, Fast: 1 line, Compact: 0 lines)
+        if (cfg.lines >= 1 && CURB.lineStage === 0 && u >= 0.02) {
+          CURB.lineStage = 1;
+          showCurbDialogue('cust', pfx + CURB.pairIdx + 'a', sfx.curbGreet);
+        }
+        if (cfg.lines >= 2 && CURB.lineStage === 1 && u >= 0.38) {
+          CURB.lineStage = 2;
+          showCurbDialogue('driver', pfx + CURB.pairIdx + 'b', sfx.curbHelmet);
+        }
+
+        if (u < 0.36) {
+          // Phase 1: Customer walks from curb to bike side
+          CURB.phase = 'approach';
+          CURB.handBlend = damp(CURB.handBlend, 0, 10, dt);
+          const k = u / 0.36;
+          const ek = k * k * (3 - 2 * k);
+          const cx = CURB.startX + (CURB.sideX - CURB.startX) * ek;
+          const cz = CURB.startZ + (CURB.sideZ - CURB.startZ) * ek;
+          curbCust.position.set(cx, 0, cz);
+          const walkYaw = Math.atan2(CURB.sideX - CURB.startX, CURB.sideZ - CURB.startZ);
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, walkYaw, 1 - Math.exp(-12 * dt));
+          const stride = REDUCED_MOTION ? 0 : Math.sin(k * Math.PI * 3.0);
+          ud.legs.rotation.x = stride * 0.18;
+          ud.armR.rotation.x = -stride * 0.42;
+          ud.armR.rotation.z = 0;
+          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
+          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
+          curbHelmet.visible = false;
+        } else if (u < 0.64) {
+          // Phase 2: Rider hands spare helmet -> customer puts helmet onto head
+          CURB.phase = 'handover';
+          const k = (u - 0.36) / 0.28;
+          curbCust.position.set(CURB.sideX, 0, CURB.sideZ);
+          const faceRiderYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, faceRiderYaw, 1 - Math.exp(-14 * dt));
+          ud.legs.rotation.x = damp(ud.legs.rotation.x, 0, 12, dt);
+          ud.bodyPivot.position.y = 0;
+          ud.bodyPivot.rotation.z = damp(ud.bodyPivot.rotation.z, 0, 12, dt);
+
+          // Rider handover point & customer hand/head positions in world space
+          curbBikeToWorld(CURB.side * 0.56, 1.32, 0.08, player.x, player.z, player.heading, _curbV1);
+          curbBikeToWorld(CURB.side * 0.86, 1.24, -0.34, player.x, player.z, player.heading, _curbV2);
+          _curbV3.set(CURB.sideX, 1.58, CURB.sideZ);
+          curbHelmet.visible = true;
+          if (k < 0.55) {
+            // Rider passes helmet to customer's reaching hand
+            const hk = k / 0.55;
+            CURB.handBlend = damp(CURB.handBlend, 1, 14, dt);
+            curbHelmet.position.lerpVectors(_curbV1, _curbV2, hk);
+            curbHelmet.position.y += Math.sin(hk * Math.PI) * 0.16;
+            curbHelmet.rotation.y = faceRiderYaw;
+            ud.armR.rotation.x = damp(ud.armR.rotation.x, -1.25, 14, dt);
+            ud.armR.rotation.z = damp(ud.armR.rotation.z, -0.18, 14, dt);
+          } else {
+            // Customer lifts helmet onto head!
+            const dk = (k - 0.55) / 0.45;
+            CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
+            curbHelmet.position.lerpVectors(_curbV2, _curbV3, dk);
+            curbHelmet.position.y += Math.sin(dk * Math.PI) * 0.22;
+            curbHelmet.rotation.y = curbCust.rotation.y;
+            ud.armR.rotation.x = damp(ud.armR.rotation.x, -2.35, 14, dt);
+            ud.armR.rotation.z = damp(ud.armR.rotation.z, 0.25, 14, dt);
+          }
+        } else if (!CURB.committed) {
+          // Phase 3: Visible mount onto rear pillion seat (wearing helmet)
+          CURB.phase = 'mount';
+          CURB.handBlend = damp(CURB.handBlend, 0, 14, dt);
+          const mk = clamp((u - 0.64) / Math.max(0.05, (CURB.commitAt / CURB.dur) - 0.64), 0, 1);
+          const em = mk * mk * (3 - 2 * mk);
+          curbBikeToWorld(0, 0.22, -0.58, player.x, player.z, player.heading, _curbV1);
+          curbCust.position.set(
+            CURB.sideX + (_curbV1.x - CURB.sideX) * em,
+            Math.sin(mk * Math.PI) * 0.34 + _curbV1.y * em,
+            CURB.sideZ + (_curbV1.z - CURB.sideZ) * em
+          );
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, player.heading, 1 - Math.exp(-14 * dt));
+          ud.legs.rotation.x = -0.85 * em - Math.sin(mk * Math.PI) * 0.45;
+          ud.bodyPivot.rotation.z = 0;
+          ud.armR.rotation.x = damp(ud.armR.rotation.x, -0.55, 14, dt);
+          ud.armR.rotation.z = damp(ud.armR.rotation.z, 0, 14, dt);
+          curbHelmet.visible = true;
+          curbHelmet.position.set(curbCust.position.x, curbCust.position.y + 1.56, curbCust.position.z);
+          curbHelmet.rotation.y = curbCust.rotation.y;
+
+          // COMMIT EXACTLY ONCE at mount completion
+          if (CURB.t >= CURB.commitAt) {
+            CURB.committed = true;
+            CURB.commitCount++;
+            CURB.phase = 'settle';
+            CURB.lastEvent = 'commit:' + CURB.kind;
+            curbCust.visible = false;
+            curbHelmet.visible = false;
+            if (CURB.kind === 'hail') acceptStreetHail();
+            else completePickup();
+          }
+        } else {
+          // Phase 4: Settle on bike (passenger already seated, player free to hit GAS!)
+          CURB.phase = 'settle';
+          CURB.handBlend = 0;
+          curbCust.visible = false;
+          curbHelmet.visible = false;
+        }
+      } else {
+        // DROP sequence: dismount -> helmet return -> commit -> walk away & fade
+        if (cfg.lines >= 1 && CURB.lineStage === 0 && u >= 0.04) {
+          CURB.lineStage = 1;
+          showCurbDialogue('driver', 'curb.d' + CURB.pairIdx + 'a', sfx.curbGreet);
+        }
+        if (cfg.lines >= 2 && CURB.lineStage === 1 && u >= 0.34) {
+          CURB.lineStage = 2;
+          showCurbDialogue('cust', 'curb.d' + CURB.pairIdx + 'b', sfx.curbThank);
+        }
+
+        if (u < 0.24) {
+          // Phase 1: Visible dismount from rear seat down to standing beside bike
+          CURB.phase = 'dismount';
+          CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
+          const dk = u / 0.24;
+          const ed = dk * dk * (3 - 2 * dk);
+          curbBikeToWorld(0, 0.22, -0.58, player.x, player.z, player.heading, _curbV1);
+          curbCust.position.set(
+            _curbV1.x + (CURB.sideX - _curbV1.x) * ed,
+            _curbV1.y * (1 - ed) + Math.sin(dk * Math.PI) * 0.26,
+            _curbV1.z + (CURB.sideZ - _curbV1.z) * ed
+          );
+          const faceRiderYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
+          curbCust.rotation.y = curbLerpAngle(player.heading, faceRiderYaw, ed);
+          ud.legs.rotation.x = -0.75 * (1 - ed) - Math.sin(dk * Math.PI) * 0.38;
+          ud.bodyPivot.rotation.z = 0;
+          ud.armR.rotation.x = -0.45 * (1 - ed);
+          curbHelmet.visible = true;
+          curbHelmet.position.set(curbCust.position.x, curbCust.position.y + 1.56, curbCust.position.z);
+          curbHelmet.rotation.y = curbCust.rotation.y;
+        } else if (!CURB.committed) {
+          // Phase 2: Customer removes spare helmet and hands it back to rider
+          CURB.phase = 'handover';
+          const hk = clamp((u - 0.24) / Math.max(0.05, (CURB.commitAt / CURB.dur) - 0.24), 0, 1);
+          curbCust.position.set(CURB.sideX, 0, CURB.sideZ);
+          const faceRiderYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, faceRiderYaw, 1 - Math.exp(-14 * dt));
+          ud.legs.rotation.x = 0;
+          ud.bodyPivot.rotation.z = 0;
+          CURB.handBlend = damp(CURB.handBlend, 1, 14, dt);
+          _curbV1.set(CURB.sideX, 1.56, CURB.sideZ);
+          curbBikeToWorld(CURB.side * 0.56, 1.32, 0.08, player.x, player.z, player.heading, _curbV2);
+          curbHelmet.visible = true;
+          curbHelmet.position.lerpVectors(_curbV1, _curbV2, hk);
+          curbHelmet.position.y += Math.sin(hk * Math.PI) * 0.18;
+          curbHelmet.rotation.y = faceRiderYaw;
+          ud.armR.rotation.x = hk < 0.45 ? -2.2 : -1.25;
+          ud.armR.rotation.z = hk < 0.45 ? 0.22 : -0.15;
+
+          // COMMIT EXACTLY ONCE when helmet is returned
+          if (CURB.t >= CURB.commitAt) {
+            CURB.committed = true;
+            CURB.commitCount++;
+            CURB.phase = 'walk_away';
+            CURB.lastEvent = 'commit:drop';
+            curbHelmet.visible = false;
+            CURB.handBlend = 0;
+            completeDrop();
+          }
+        } else {
+          // Phase 3: Customer walks away to curb and smoothly shrinks/fades out
+          CURB.phase = 'walk_away';
+          CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
+          curbHelmet.visible = false;
+          const wk = clamp((CURB.t - CURB.commitAt) / Math.max(0.05, CURB.dur - CURB.commitAt), 0, 1);
+          const cx = CURB.sideX + (CURB.awayX - CURB.sideX) * wk;
+          const cz = CURB.sideZ + (CURB.awayZ - CURB.sideZ) * wk;
+          curbCust.position.set(cx, 0, cz);
+          const awayYaw = Math.atan2(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ);
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, awayYaw, 1 - Math.exp(-12 * dt));
+          const stride = REDUCED_MOTION ? 0 : Math.sin(wk * Math.PI * 3.5);
+          ud.legs.rotation.x = stride * 0.18;
+          ud.armR.rotation.x = -stride * 0.38;
+          ud.armR.rotation.z = 0;
+          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
+          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
+          if (wk > 0.78) {
+            const f = 1 - (wk - 0.78) / 0.22;
+            curbCust.scale.setScalar(Math.max(0.01, f));
+          } else {
+            curbCust.scale.setScalar(1);
+          }
+        }
+      }
+
+      CURB.camFocusX = damp(CURB.camFocusX, player.x * 0.6 + curbCust.position.x * 0.4, 8, dt);
+      CURB.camFocusZ = damp(CURB.camFocusZ, player.z * 0.6 + curbCust.position.z * 0.4, 8, dt);
+
+      if (CURB.t >= CURB.dur) {
+        CURB.active = false;
+        CURB.phase = 'idle';
+        CURB.kind = null;
+        CURB.handBlend = 0;
+        CURB.orderRef = null;
+        CURB.lastEvent = 'done';
+        setPickupZoneCurbTrim(false);
+        curbCust.visible = false;
+        curbHelmet.visible = false;
+        resetCurbCustPose();
+        hideCurbDialogue();
+      } else {
+        refreshCurbSubtitle(false);
+      }
+    }
+    function applyCurbRiderPose(b, dt) {
+      if (!b || !b.armL || !b.legL) return;
+      const pw = CURB.poseWeight;
+      if (pw <= 0.002) {
+        b.legL.rotation.z = 0;
+        b.legR.rotation.z = 0;
+        return;
+      }
+      // Foot-down seated pose: left foot (legR, local +X) plants outward to steady bike
+      b.legR.rotation.x = b.legR.rotation.x + (0.36 - b.legR.rotation.x) * pw;
+      b.legR.rotation.z = 0.28 * pw;
+      b.legL.rotation.z = 0;
+      b.leanG.rotation.z += -0.055 * pw;
+      // Subtle suspension settle bounce right after passenger mounts
+      if (CURB.active && CURB.phase === 'settle' && !REDUCED_MOTION) {
+        const sk = clamp((CURB.t - CURB.commitAt) / Math.max(0.05, CURB.dur - CURB.commitAt), 0, 1);
+        b.leanG.position.y -= Math.sin(sk * Math.PI) * 0.032;
+      }
+      // Spare helmet handover arm gesture on customer's side
+      const hb = CURB.handBlend * pw;
+      if (hb > 0.002) {
+        const hArm = CURB.side > 0 ? b.armR : b.armL;
+        hArm.rotation.x = hArm.rotation.x + (-0.48 - hArm.rotation.x) * hb;
+        hArm.rotation.z = CURB.side * 0.72 * hb;
+      }
+    }
+    function getCurbState() {
+      const subEl = _getCurbSubEl();
+      return {
+        active: CURB.active,
+        kind: CURB.kind,
+        phase: CURB.phase,
+        t: Math.round(CURB.t * 1000) / 1000,
+        dur: CURB.dur,
+        commitAt: CURB.commitAt,
+        committed: CURB.committed,
+        hurried: CURB.hurried,
+        mode: getCurbMode(),
+        savedMode: save.settings.curbMode,
+        side: CURB.side,
+        camBlend: Math.round(CURB.camBlend * 1000) / 1000,
+        commitCount: CURB.commitCount,
+        cancelCount: CURB.cancelCount,
+        lastEvent: CURB.lastEvent,
+        customerVisible: !!(curbCust && curbCust.visible),
+        helmetVisible: !!(curbHelmet && curbHelmet.visible),
+        pickupZoneTrimmed: _curbPickupZoneTrimmed,
+        subtitleVisible: !!(subEl && subEl.classList.contains('show')),
+        subtitleText: _curbSubLineEl ? _curbSubLineEl.textContent : '',
+        hasRiderRoot: !!(player && player.bike && player.bike.riderRoot)
+      };
     }
 
     /* garis kecepatan (speed lines) saat BOOST: 12 garis dalam SATU
@@ -13373,19 +14205,45 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const elev = clamp(baseElev + CAM_SWIPE.pitchCur, 0.11, 1.12);
       const horizR = Math.cos(elev) * Math.hypot(baseDist, baseHgt + spFrac * 0.7);
       const vertY = Math.max(1.15, Math.sin(elev) * Math.hypot(baseDist, baseHgt + spFrac * 0.7));
-      const desX = player.x - fx * horizR, desY = vertY, desZ = player.z - fz * horizR;
+      const desX0 = player.x - fx * horizR, desY0 = vertY, desZ0 = player.z - fz * horizR;
+      const orbitBlend = clamp(Math.abs(CAM_SWIPE.yawCur) / 0.4, 0, 1);
+      const lookAhead = (1 - orbitBlend) * (2 + spFrac * 3.5);
+      let desX = desX0, desY = desY0, desZ = desZ0;
+      let lookX = player.x + fx * lookAhead, lookY = 1.15, lookZ = player.z + fz * lookAhead;
+      let targetFov = baseFov + spFrac * 12;
+
+      // Stage 1A Living-Curb camera blend: smoothly frame bike + customer, portrait farther than landscape;
+      // never cuts, never fights CAM_SWIPE user orbit, never runs in showcase/photo mode.
+      const wantCurbCam = CURB.active && !CURB.committed && !CAM_SWIPE.active && !isCamOrbited();
+      CURB.camBlend = damp(CURB.camBlend, wantCurbCam ? 1 : 0, wantCurbCam ? 4.8 : 3.6, dt);
+      if (CURB.camBlend < 0.004) CURB.camBlend = 0;
+      if (CURB.camBlend > 0) {
+        const cb = CURB.camBlend;
+        const curbDist = (6.1 + pBoost * 2.5) * CAM_SWIPE.zoomCur; // ~6.1m landscape, ~7.4m portrait
+        const curbHgt = 2.65 + pBoost * 0.75;
+        const curbYaw = camYaw - CURB.side * 0.48;
+        const cDesX = CURB.camFocusX - Math.sin(curbYaw) * curbDist;
+        const cDesY = curbHgt;
+        const cDesZ = CURB.camFocusZ - Math.cos(curbYaw) * curbDist;
+        const cFov = 50 + pBoost * 16;
+        desX += (cDesX - desX) * cb;
+        desY += (cDesY - desY) * cb;
+        desZ += (cDesZ - desZ) * cb;
+        lookX += (CURB.camFocusX - lookX) * cb;
+        lookY += (1.08 - lookY) * cb;
+        lookZ += (CURB.camFocusZ - lookZ) * cb;
+        targetFov += (cFov - targetFov) * cb;
+      }
+
       const followK = CAM_SWIPE.active ? 16 : 6;
       camPos.x = damp(camPos.x, desX, followK, dt); camPos.y = damp(camPos.y, desY, followK, dt); camPos.z = damp(camPos.z, desZ, followK, dt);
       shake = Math.max(0, shake - dt * 2.2);
       camera.position.copy(camPos);
       if (shake > 0 && !REDUCED_MOTION) { camera.position.x += rand(-1, 1) * shake * 0.14; camera.position.y += rand(-1, 1) * shake * 0.1; }
-      const orbitBlend = clamp(Math.abs(CAM_SWIPE.yawCur) / 0.4, 0, 1);
-      const lookAhead = (1 - orbitBlend) * (2 + spFrac * 3.5);
-      const lookX = player.x + fx * lookAhead, lookZ = player.z + fz * lookAhead;
-      camLook.x = damp(camLook.x, lookX, 10, dt); camLook.y = damp(camLook.y, 1.15, 10, dt); camLook.z = damp(camLook.z, lookZ, 10, dt);
+      camLook.x = damp(camLook.x, lookX, 10, dt); camLook.y = damp(camLook.y, lookY, 10, dt); camLook.z = damp(camLook.z, lookZ, 10, dt);
       camera.lookAt(camLook);
       if (!REDUCED_MOTION) camera.rotateZ((player.steer || 0) * spFrac * 0.055 * (1 - orbitBlend)); // MVP §1: kamera miring mengikuti setir (hormati prefers-reduced-motion)
-      const nextFov = damp(camera.fov, baseFov + spFrac * 12, 3, dt);
+      const nextFov = damp(camera.fov, targetFov, 3, dt);
       if (Math.abs(nextFov - camera.fov) > 0.005) { camera.fov = nextFov; camera.updateProjectionMatrix(); }
     }
     /* kamera orbit pelan di layar mulai */
@@ -21202,6 +22060,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       hideOrderChoices();
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
+      cancelCurbAnim('new_order');
       pickupZone.position.set(p1.x, 0, p1.z); pickupZone.visible = true;
       pickupLabel = setZoneLabel(pickupZone, pickupLabel, '📦 1/2 ' + pname(p1), 'rgba(10, 74, 58, 0.92)');
       dropZone.visible = false;
@@ -21213,13 +22072,18 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function makeOrder(from, to, type, first, opts) {
       opts = opts || {};
       const fare = fareFor(from, to);
-      /* fix-MVP §5a: order pertama mendapat timer LONGGAR (×1,5) —
-         pemain baru belajar gas/rem, bukan balapan lawan jam. */
-      const total = (dist2(from.x, from.z, to.x, to.z) / 5.5 + 55) * (first ? 1.5 : 1);
       const tp = type || 'paket';
+      /* fix-MVP §5a: order pertama mendapat timer LONGGAR (×1,5) —
+         pemain baru belajar gas/rem, bukan balapan lawan jam.
+         v103 Stage 1A: +4 dtk allowance untuk penumpang (pickup ~1.9s + drop ~1.7s) agar tip/timer adil. */
+      const total = (dist2(from.x, from.z, to.x, to.z) / 5.5 + 55 + (tp === 'penumpang' ? 4 : 0)) * (first ? 1.5 : 1);
       const item = opts.item || pick(ORDER_ITEMS[tp] || ORDER_ITEMS.paket);
+      setPickupZoneCurbTrim(false);
+      if (!(opts.hail && CURB.active && CURB.kind === 'hail' && CURB.committed)) cancelCurbAnim('new_order');
       if (!opts.hail && G.streetHail && G.streetHail.active) clearStreetHail();
       if (G.bengkelRoute && G.bengkelRoute.active) cancelBengkelRoute(true); // accepting any order cancels optional Bengkel route
+      player.cargo = 0; setCargoStack(player.bike, 0);
+      if (player.bike.passenger) player.bike.passenger.visible = false;
       const rk = (opts.isOdd || opts.isMystery) ? null : routeKeyOf(from, to);
       const prevRec = (rk && G.routeRecords) ? G.routeRecords[rk] : null;
       G.order = {
@@ -21436,7 +22300,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
         const fare = fareFor(c.from, c.to);
         const dd = Math.round(dist2(c.from.x, c.from.z, c.to.x, c.to.z));
-        const est = Math.round(dd / 5.5 + 55);
+        const est = Math.round(dd / 5.5 + 55 + (c.type === 'penumpang' ? 4 : 0));
         const isHot = !!c.hot || (G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from);
         const clsExtra = c.isOdd ? ' is-odd' : c.isMystery ? ' is-odd' : c.vip ? ' is-vip' : (isHot ? ' is-hot' : '');
         b.className = 'ocard t-' + c.type + clsExtra;
@@ -21527,6 +22391,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          (Paket rapuh: kecelakaan memotong tarif lewat aturan §3). */
       if (o.type === 'penumpang') { player.cargo = 0; setCargoStack(player.bike, 0); if (player.bike.passenger) player.bike.passenger.visible = true; }
       else { player.cargo = G.boxLvl; setCargoStack(player.bike, Math.min(G.boxLvl, 3)); if (player.bike.passenger) player.bike.passenger.visible = false; }
+      setPickupZoneCurbTrim(false);
       pickupZone.visible = false;
       triggerPulse(o.from.x, o.from.z, (o.isOdd || o.isMystery) ? 0xc084fc : 0xffb020);
       dropZone.position.set(o.to.x, 0, o.to.z); dropZone.visible = true;
@@ -21758,6 +22623,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const o = G.order;
       if (!o) return;
       const keptLeg1 = !!(o.isDouble && o.legsDelivered > 0);
+      cancelCurbAnim('crash');
       G.order = null;
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
@@ -23878,6 +24744,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         b.armL.rotation.z = 0; b.armR.rotation.z = 0;
         const legPitch = brakeIn ? -0.16 : (gasIn ? 0.09 : 0);
         b.legL.rotation.x = legPitch; b.legR.rotation.x = legPitch;
+        applyCurbRiderPose(b, dt);
       }
       b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
       // garis kecepatan mengikuti motor selama boost (1 InstancedMesh)
@@ -23904,6 +24771,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (G.weather && G.weather.active && G.weather.intensity > 0.35) o.rained = true;
         if (o.isOdd && o.oddDef && o.oddDef.twist === 'smooth' && player.boostT > 0) o.twistBroken = true;
         o.left -= dt;
+        if (CURB.active && !CURB.committed && CURB.orderRef === o && CURB.arrivedOnTime && o.left < 0.1) o.left = 0.1;
         o.elapsed = (o.elapsed || 0) + dt;
         const zt = o.phase === 'pickup' ? o.from : o.to;
         const zone = o.phase === 'pickup' ? pickupZone : dropZone;
@@ -23918,8 +24786,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         /* v39 (4): penyelesaian zona pun dicek pemisahannya —
            kendaraan lain dalam PROX_HARD_M berarti tiba bersamaan
            dan tumpang-tindih; zoneWait tidak menumpuk sampai
-           terpisah, di kedua cabang (inti zona & mulut kantong). */
-        if (zd < 3.4 && Math.abs(player.speed) < 1.1 && sepClear(player, PROX_HARD_M)) {
+           terpisah, di kedua cabang (inti zona & mulut kantong).
+           v103 Stage 1A: penumpang memakai momen curb hidup; makanan/paket/ganda tetap 0,45 dtk persis. */
+        if (o.type === 'penumpang' && !o.isDouble) {
+          updateCurbOrderZone(dt, o, zt, zd);
+        } else if (zd < 3.4 && Math.abs(player.speed) < 1.1 && sepClear(player, PROX_HARD_M)) {
           player.zoneWait += dt;
           if (player.zoneWait > 0.45) { player.zoneWait = 0; if (o.phase === 'pickup') completePickup(); else completeDrop(); }
         } else if (zd < 7 && Math.abs(player.speed) < 0.5 && sepClear(player, PROX_HARD_M)) {
@@ -24440,6 +25311,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (p) clearTouchInput();
       else if (restartArmed) { clearTimeout(restartArmT); restartArmT = null; restartArmed = false; syncRestartBtn(); } // TASK3: disarm temporary test reset on pause close
       updateRainAudio(p ? 0 : (G.weather ? G.weather.intensity : 0));
+      refreshCurbSubtitle(false);
       checkOrientation(); // banner saran rotasi disembunyikan saat jeda, ditunda sampai resume
       if (!p && pendingOrderChoices && !G.order && !G.roam && !G.sheetOpen) showOrderChoices();
     }
@@ -24500,6 +25372,27 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       });
     }
     syncTimeModeBtn();
+    function syncCurbModeBtn() {
+      const b = document.getElementById('btnCurbMode'); if (!b) return;
+      const mode = getCurbMode();
+      b.innerHTML = ICO.passenger(15) + '<span>' + t('curb.mode.' + mode) + '</span>';
+      b.setAttribute('aria-pressed', mode !== 'full' ? 'true' : 'false');
+    }
+    function setCurbMode(mode) {
+      if (!VALID_CURB_MODES[mode]) mode = 'full';
+      G.curbMode = mode;
+      save.settings.curbMode = mode;
+      syncCurbModeBtn();
+      saveProgress(true);
+    }
+    if ($('btnCurbMode')) {
+      $('btnCurbMode').addEventListener('click', () => {
+        const cur = getCurbMode();
+        const next = cur === 'full' ? 'fast' : cur === 'fast' ? 'compact' : 'full';
+        setCurbMode(next); sfx.click();
+      });
+    }
+    syncCurbModeBtn();
     if ($('btnWeatherMode')) {
       $('btnWeatherMode').addEventListener('click', () => {
         const next = G.weatherMode === 'auto' ? 'rain' : G.weatherMode === 'rain' ? 'clear' : 'auto';
@@ -24860,6 +25753,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRush(dt);
       updateWeather(dt);
       updateStreetEvents(dt);
+      stepCurbAnim(dt);
       updateFloaters(dt);
       updateModuleAnims(dt);
       updatePedestrians(dt);
@@ -24884,6 +25778,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // lampu rem tidak membeku terang di belakang jeda/sheet:
       // redupkan pemain + AI ke nilai default sekali saat transisi ke tidak-running.
       if (!running) {
+        refreshCurbSubtitle(false);
         if (!_lampsDimmed) {
           _lampsDimmed = true;
           if (player.bike.brakeLamp) player.bike.brakeLamp.material.emissiveIntensity = 0.35;
@@ -25113,8 +26008,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       WORLD: WORLD, HALF_WORLD: HALF_WORLD, WORLD_CLAMP: WORLD_CLAMP, ROAD_AT: ROAD_AT,
       HARBOUR_GATE: HARBOUR_GATE, refreshHarbourSign: refreshHarbourSign, fareTier: fareTier,
       syncVisibilityForCamera: syncVisibilityForCamera,
+      // v103 Stage 1A Living-Curb read-only QC hooks (no gameplay cheats)
+      getCurbState: getCurbState, getCurbMode: getCurbMode, setCurbMode: setCurbMode,
+      CURB_CFG: CURB_CFG,
       scene: scene, camera: camera
     };
+    Object.defineProperty(window, '__curb', { get: getCurbState, configurable: true });
     if (G.weatherMode === 'rain') {
       G.weather.active = true; G.weather.intensity = 1;
       if (roadAsphaltMat) roadAsphaltMat.color.copy(DRY_ROAD_COL).lerp(WET_ROAD_COL, 0.48);
