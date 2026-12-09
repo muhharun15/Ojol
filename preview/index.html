@@ -974,6 +974,7 @@
         background: var(--bg-surface-elev); border: 1px solid var(--border-subtle);
       }
       .cat-card.equipped { border-color: var(--ojol); box-shadow: inset 0 0 0 1px rgba(31,209,100,.35); background: rgba(15, 42, 26, .68); }
+      .cat-card.pinned { border-color: var(--amber); box-shadow: inset 0 0 0 1px rgba(255,181,38,.45), 0 0 12px rgba(255,181,38,.16); background: linear-gradient(180deg, rgba(44, 34, 12, .56), rgba(15, 29, 21, .90)); }
       .cat-card.is-legend { border-color: rgba(255, 205, 64, .75); background: linear-gradient(180deg, rgba(46, 35, 11, .75), rgba(18, 30, 22, .88)); }
       .cat-legend {
         display: inline-flex; align-items: center; gap: 3px; flex: none;
@@ -981,25 +982,46 @@
         background: linear-gradient(90deg, #ffb526, #ffe27a); color: #241400; letter-spacing: .04em;
       }
       .cat-thumb {
-        width: 100%; height: 78px; border-radius: var(--r-sm); overflow: hidden;
+        position: relative; width: 100%; height: 78px; border-radius: var(--r-sm); overflow: hidden;
         background: #0d1c15; border: 1px solid rgba(232,248,238,.14);
         display: flex; align-items: center; justify-content: center;
+      }
+      .cat-pin {
+        position: absolute; top: 4px; right: 4px; z-index: 2;
+        display: inline-flex; align-items: center; gap: 3px;
+        min-height: 26px; padding: 3px 7px; border-radius: var(--r-pill);
+        border: 1px solid rgba(232,248,238,.25); background: rgba(8,16,12,.76);
+        color: var(--ink-dim); font-size: 10px; font-weight: 800; cursor: pointer;
+      }
+      .cat-pin.on {
+        background: var(--amber); color: #241400; border-color: #ffe27a;
+      }
+      .cat-req { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+      .cat-prog {
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        padding: 3px 7px; border-radius: var(--r-pill);
+        font-size: 10.5px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums;
+        background: rgba(255,181,38,.13); border: 1px solid rgba(255,181,38,.36); color: var(--amber-hi);
+      }
+      .cat-prog.met {
+        background: rgba(31,209,100,.14); border-color: rgba(31,209,100,.42); color: var(--ojol-hi);
       }
       .cat-thumb.night-bg { background: #071019; border-color: rgba(94,184,255,.24); }
       .cat-card.equipped .cat-thumb { border-color: rgba(31,209,100,.55); }
       .cat-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
       .cat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 5px; min-width: 0; }
       .cat-name { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.2; min-width: 0; }
-      .cat-cls { font-size: 10px; font-weight: 700; color: var(--amber-hi); text-transform: uppercase; letter-spacing: .04em; flex: none; }
+      .cat-cls { font-size: 9.5px; font-weight: 800; color: var(--amber-hi); text-transform: uppercase; letter-spacing: .03em; flex: none; text-align: right; max-width: 56%; line-height: 1.15; }
       .cat-desc { font-size: 11px; color: var(--ink-dim); line-height: 1.3; margin-top: 3px; }
       .cat-btn {
         width: 100%; min-height: 38px; border: 0; border-radius: var(--r-sm);
-        font-size: 12.5px; font-weight: 800; cursor: pointer; padding: 6px 8px;
+        font-size: 12px; font-weight: 800; line-height: 1.2; cursor: pointer; padding: 6px 7px;
         background: var(--ojol); color: var(--ojol-ink); font-variant-numeric: tabular-nums;
       }
       .cat-btn.equip { background: rgba(94,184,255,.18); color: #bfe4ff; border: 1px solid rgba(94,184,255,.45); }
       .cat-btn.on { background: rgba(31,209,100,.16); color: var(--ojol-hi); border: 1px solid rgba(31,209,100,.4); cursor: default; }
       .cat-btn:disabled:not(.on) { background: rgba(255,255,255,.08); color: var(--ink-muted); cursor: default; }
+      .cat-btn.locked:disabled { background: rgba(255,181,38,.09); color: #e8cfa0; border: 1px solid rgba(255,181,38,.26); font-size: 11px; }
       .profile-hero {
         padding: 12px; border-radius: var(--r-md); margin: 4px 2px 10px;
         background: linear-gradient(135deg, rgba(16, 52, 31, .92), rgba(14, 28, 21, .96));
@@ -1971,7 +1993,37 @@
         'gar.earnedOnly': 'Earned Trophy',
         'gar.unlockOdd1': 'Finish 1 Daily Odd Order',
         'gar.unlockGacor1': 'Find 1 Spot Gacor',
-        'gar.unlockLegend3': '3 Double Orders + 3 Stamps'
+        'gar.unlockLegend3': '3 Double Orders + 3 Stamps',
+        'gar.unlockClean10': '10 clean deliveries',
+        'gar.unlockNearmiss15': '15 near misses',
+        'gar.unlockCollector8': 'Collect 8 style items',
+        'gar.unlockLegendRank': 'Rank Raja Jalanan / 25 trips',
+        'gar.progDeliv': 'Deliveries {cur}/{req}',
+        'gar.progDelivOk': 'Deliveries {req}/{req} ✓',
+        'gar.progVip': 'VIP {cur}/{req}',
+        'gar.progVipOk': 'VIP {req}/{req} ✓',
+        'gar.progWeather': 'Rain {r}/{req} · Hail {h}/{req}',
+        'gar.progWeatherOk': 'Rain/Hail {req}/{req} ✓',
+        'gar.progNaked': 'Trips {d}/{reqD} · Clean {c}/{reqC}',
+        'gar.progNakedOk': '25 trips · 5 clean ✓',
+        'gar.progGaruda': 'Trips {d}/{reqD} · Bikes {b}/{reqB}',
+        'gar.progGarudaOk': '100 trips · 3 bikes ✓',
+        'gar.lockDeliv': '🔒 {req} trips · {price}',
+        'gar.lockVip': '🔒 {req} VIP · {price}',
+        'gar.lockWeather': '🔒 3 Rain or Hail · {price}',
+        'gar.lockNaked': '🔒 25 trips + 5 clean · {price}',
+        'gar.lockClean': '🔒 {req} clean · {price}',
+        'gar.lockGaruda': '🔒 100 trips + 3 bikes · {price}',
+        'gar.lockBikes': '🔒 Own {req} bikes · {price}',
+        'gar.needCash': '{price} · Need {short}',
+        'gar.pin': 'Pin',
+        'gar.pinned': 'Pinned',
+        'gar.pinSet': 'Pinned target: {name}',
+        'gar.pinCleared': 'Target unpinned',
+        'gar.pinProgToast': 'Target {name}: {prog}',
+        'gar.pinReadyToast': 'Target unlocked: {name}! Ready ({price})',
+        'gar.pinUnlockedToast': 'Gate unlocked: {name} ({prog})',
+        'gar.gateBlockedToast': 'Complete requirement first: {prog}'
       },
       id: {
         'boot.loading': 'Sedang memuat…', 'boot.text': 'Menyiapkan kota, jalan & motor. Di koneksi lambat ini bisa butuh beberapa detik — jangan ditutup dulu ya.',
@@ -2214,7 +2266,37 @@
         'gar.earnedOnly': 'Trofi Pencapaian',
         'gar.unlockOdd1': 'Selesaikan 1 Orderan Aneh',
         'gar.unlockGacor1': 'Temukan 1 Spot Gacor',
-        'gar.unlockLegend3': '3 Double Order + 3 Stempel'
+        'gar.unlockLegend3': '3 Double Order + 3 Stempel',
+        'gar.unlockClean10': '10 antar bersih',
+        'gar.unlockNearmiss15': '15 near-miss',
+        'gar.unlockCollector8': 'Koleksi 8 item gaya',
+        'gar.unlockLegendRank': 'Rank Raja Jalanan / 25 antar',
+        'gar.progDeliv': 'Antar {cur}/{req}',
+        'gar.progDelivOk': 'Antar {req}/{req} ✓',
+        'gar.progVip': 'VIP {cur}/{req}',
+        'gar.progVipOk': 'VIP {req}/{req} ✓',
+        'gar.progWeather': 'Hujan {r}/{req} · Jalanan {h}/{req}',
+        'gar.progWeatherOk': 'Hujan/Jalanan {req}/{req} ✓',
+        'gar.progNaked': 'Antar {d}/{reqD} · Bersih {c}/{reqC}',
+        'gar.progNakedOk': '25 antar · 5 bersih ✓',
+        'gar.progGaruda': 'Antar {d}/{reqD} · Motor {b}/{reqB}',
+        'gar.progGarudaOk': '100 antar · 3 motor ✓',
+        'gar.lockDeliv': '🔒 {req} antar · {price}',
+        'gar.lockVip': '🔒 {req} VIP · {price}',
+        'gar.lockWeather': '🔒 3 Hujan/Jalanan · {price}',
+        'gar.lockNaked': '🔒 25 antar + 5 bersih · {price}',
+        'gar.lockClean': '🔒 {req} bersih · {price}',
+        'gar.lockGaruda': '🔒 100 antar + 3 motor · {price}',
+        'gar.lockBikes': '🔒 Miliki {req} motor · {price}',
+        'gar.needCash': '{price} · Kurang {short}',
+        'gar.pin': 'Pin',
+        'gar.pinned': 'Target',
+        'gar.pinSet': 'Target dipin: {name}',
+        'gar.pinCleared': 'Pin target dilepas',
+        'gar.pinProgToast': 'Target {name}: {prog}',
+        'gar.pinReadyToast': 'Syarat terbuka: {name}! Siap dibeli ({price})',
+        'gar.pinUnlockedToast': 'Syarat terbuka: {name} ({prog})',
+        'gar.gateBlockedToast': 'Selesaikan syarat dulu: {prog}'
       }
     };
     /* Consistent inline SVG icon helper (24x24 geometric stroke/fill set, zero OEM emoji drift) */
@@ -2226,6 +2308,7 @@
     }
     const ICO = {
       fsOn: sz => svgIco('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sz || 18),
+      pin: sz => svgIco('<path d="M12 17v5M9 4h6l1 6 2 2H6l2-2 1-6Z"/>', sz || 12),
       fsOff: sz => svgIco('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', sz || 18),
       cam: sz => svgIco('<rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 10 5-3v10l-5-3Z"/>', sz || 17),
       soundOn: sz => svgIco('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', sz || 19),
@@ -2306,6 +2389,7 @@
           bikeGlow: G.garage.bikeGlow,
           riderHelmet: G.garage.riderHelmet, riderJacket: G.garage.riderJacket, riderFace: G.garage.riderFace, riderBack: G.garage.riderBack,
           riderGloves: G.garage.riderGloves, riderShoes: G.garage.riderShoes,
+          pinBike: G.garage.pinBike || '',
           owned: Object.assign({}, G.garage.owned)
         } : undefined,
         achievements: Object.assign({}, G.achievements),
@@ -2414,8 +2498,10 @@
         if (typeof gr.riderBack === 'string') G.garage.riderBack = gr.riderBack;
         if (typeof gr.riderGloves === 'string') G.garage.riderGloves = gr.riderGloves;
         if (typeof gr.riderShoes === 'string') G.garage.riderShoes = gr.riderShoes;
+        if (typeof gr.pinBike === 'string') G.garage.pinBike = gr.pinBike;
       } else if (typeof loadedGame.selectedBike === 'string') {
         G.garage.bike = loadedGame.selectedBike;
+        G.garage.owned['bike:' + loadedGame.selectedBike] = true;
       }
       if (loadedGame.achievements && typeof loadedGame.achievements === 'object') {
         for (const k in loadedGame.achievements) if (loadedGame.achievements[k]) G.achievements[k] = true;
@@ -2770,6 +2856,7 @@
         bike: 'bebek110', bikeBox: 'classic', bikeLivery: 'stock', bikeLight: 'halogen', bikeAcc: 'none', bikeGlow: 'none',
         riderHelmet: 'ojol_orange', riderJacket: 'ojol_orange', riderFace: 'visor', riderBack: 'pack_green',
         riderGloves: 'black', riderShoes: 'sneaker_dark',
+        pinBike: '',
         owned: {
           'bike:bebek110': true, 'bikeBox:classic': true, 'bikeLivery:stock': true, 'bikeLight:halogen': true, 'bikeAcc:none': true, 'bikeGlow:none': true,
           'riderHelmet:ojol_orange': true, 'riderJacket:ojol_orange': true, 'riderFace:visor': true, 'riderBack:pack_green': true,
@@ -9717,9 +9804,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       pedLegs.instanceColor.needsUpdate = true;
       scene.add(pedBodies); scene.add(pedHeads); scene.add(pedLegs);
     }
-    const _pedM = new THREE.Matrix4(), _pedQ = new THREE.Quaternion(), _pedE = new THREE.Euler(), _pedP = new THREE.Vector3(), _pedS = new THREE.Vector3(1, 1, 1);
     function updatePedestrians(dt) {
       if (!pedBodies) return;
+      const aL = pedLegs.instanceMatrix.array, aB = pedBodies.instanceMatrix.array, aH = pedHeads.instanceMatrix.array;
       for (let i = 0; i < pedList.length; i++) {
         const pd = pedList[i];
         pd.t += pd.dir * pd.spd * dt;
@@ -9729,11 +9816,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const bob = REDUCED_MOTION ? 0 : Math.abs(Math.sin(pd.phase)) * 0.06;
         const x = pd.axis === 'x' ? pd.fv : pd.t;
         const z = pd.axis === 'x' ? pd.t : pd.fv;
-        const ry = pd.axis === 'x' ? (pd.dir > 0 ? 0 : Math.PI) : (pd.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
-        _pedQ.setFromEuler(_pedE.set(0, ry, 0));
-        _pedP.set(x, 0.28 + bob * 0.3, z); _pedM.compose(_pedP, _pedQ, _pedS); pedLegs.setMatrixAt(i, _pedM);
-        _pedP.set(x, 0.85 + bob, z); _pedM.compose(_pedP, _pedQ, _pedS); pedBodies.setMatrixAt(i, _pedM);
-        _pedP.set(x, 1.32 + bob, z); _pedM.compose(_pedP, _pedQ, _pedS); pedHeads.setMatrixAt(i, _pedM);
+        // Cardinal Y-axis rotation: exact column-major Matrix4 without Euler/Quaternion compose overhead
+        const c = pd.axis === 'x' ? (pd.dir > 0 ? 1 : -1) : 0;
+        const s = pd.axis === 'x' ? 0 : (pd.dir > 0 ? 1 : -1);
+        const o = i * 16;
+        aL[o] = c; aL[o + 1] = 0; aL[o + 2] = -s; aL[o + 3] = 0;
+        aL[o + 4] = 0; aL[o + 5] = 1; aL[o + 6] = 0; aL[o + 7] = 0;
+        aL[o + 8] = s; aL[o + 9] = 0; aL[o + 10] = c; aL[o + 11] = 0;
+        aL[o + 12] = x; aL[o + 13] = 0.28 + bob * 0.3; aL[o + 14] = z; aL[o + 15] = 1;
+        aB[o] = c; aB[o + 1] = 0; aB[o + 2] = -s; aB[o + 3] = 0;
+        aB[o + 4] = 0; aB[o + 5] = 1; aB[o + 6] = 0; aB[o + 7] = 0;
+        aB[o + 8] = s; aB[o + 9] = 0; aB[o + 10] = c; aB[o + 11] = 0;
+        aB[o + 12] = x; aB[o + 13] = 0.85 + bob; aB[o + 14] = z; aB[o + 15] = 1;
+        aH[o] = c; aH[o + 1] = 0; aH[o + 2] = -s; aH[o + 3] = 0;
+        aH[o + 4] = 0; aH[o + 5] = 1; aH[o + 6] = 0; aH[o + 7] = 0;
+        aH[o + 8] = s; aH[o + 9] = 0; aH[o + 10] = c; aH[o + 11] = 0;
+        aH[o + 12] = x; aH[o + 13] = 1.32 + bob; aH[o + 14] = z; aH[o + 15] = 1;
       }
       pedLegs.instanceMatrix.needsUpdate = true;
       pedBodies.instanceMatrix.needsUpdate = true;
@@ -9806,7 +9904,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       rainMesh.visible = false;
       scene.add(rainMesh);
     }
-    const _rM = new THREE.Matrix4(), _rQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.08, 0, -0.09)), _rP = new THREE.Vector3(), _rS = new THREE.Vector3(1, 1, 1);
+    const _rM = new THREE.Matrix4().compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.08, 0, -0.09)), new THREE.Vector3(1, 1, 1));
+    // Pre-seed constant raindrop rotation/scale basis once into every instance slot
+    for (let i = 0; i < rainDrops.length; i++) rainMesh.setMatrixAt(i, _rM);
     const WET_ROAD_COL = new THREE.Color(0x6d7f90), DRY_ROAD_COL = new THREE.Color(0xffffff);
     const SKY_RAIN_TOP = new THREE.Color(0x4b6276), SKY_RAIN_HOR = new THREE.Color(0x889dac), SKY_RAIN_BG = new THREE.Color(0x687e91), CLOUD_RAIN = new THREE.Color(0x6a7a88);
     function syncWeatherUI() {
@@ -9826,6 +9926,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       rainMesh.visible = showRain;
       if (!showRain) return;
       rainMat.opacity = 0.48 * w.intensity;
+      const arr = rainMesh.instanceMatrix.array, px = player.x, pz = player.z;
       for (let i = 0; i < rainDrops.length; i++) {
         const d = rainDrops[i];
         if (dt > 0) {
@@ -9833,9 +9934,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           d.ox -= 2.0 * dt;
           if (d.y < 0.2) { d.y = 17 + (i % 5) * 0.6; d.ox = ((i * 7.3) % 34) - 17; }
         }
-        _rP.set(player.x + d.ox, d.y, player.z + d.oz);
-        _rM.compose(_rP, _rQ, _rS);
-        rainMesh.setMatrixAt(i, _rM);
+        const o = i * 16;
+        arr[o + 12] = px + d.ox;
+        arr[o + 13] = d.y;
+        arr[o + 14] = pz + d.oz;
       }
       rainMesh.instanceMatrix.needsUpdate = true;
     }
@@ -10874,45 +10976,53 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       return gpsPath;
     }
+    const _ribX = new Float32Array(ROUTE_MAXP), _ribZ = new Float32Array(ROUTE_MAXP);
+    let _ribLastSig = '';
     function updateRouteRibbon() {
       const act = activeGpsTarget();
-      if (!act) { routeMesh.visible = false; return; }
+      if (!act) { routeMesh.visible = false; _ribLastSig = ''; return; }
       const o = act.order;
       const path = ensureGpsPath(false);
       const pr = gpsLastProj;
-      if (!path || !path.pts || path.pts.length < 2 || !pr) { routeMesh.visible = false; return; }
+      if (!path || !path.pts || path.pts.length < 2 || !pr) { routeMesh.visible = false; _ribLastSig = ''; return; }
+      const rCol = act.kind === 'bengkel' ? 0xff9447
+        : (o && o.isOdd ? 0xc084fc
+          : (o && o.isDouble ? (o.phase === 'pickup' ? 0xffb020 : 0x34d399)
+            : (o && o.vip ? 0xffd24c : (act.kind === 'pickup' ? 0xffb020 : 0x2fbf5a))));
+      const ribSig = gpsKey + '|' + pr.seg + '|' + Math.round(pr.x * 4) + ',' + Math.round(pr.z * 4) + '|' + rCol;
+      if (routeMesh.visible && _ribLastSig === ribSig) return;
+      _ribLastSig = ribSig;
       const pts = path.pts;
-      // Collect clean deduplicated ribbon spine points starting from pr on the road
-      const spine = [[pr.x, pr.z]];
+      // Collect clean deduplicated ribbon spine points into pre-allocated typed arrays (zero per-tick allocations)
+      let spLen = 0;
+      _ribX[spLen] = pr.x; _ribZ[spLen] = pr.z; spLen++;
       for (let i = pr.seg + 1; i < pts.length; i++) {
-        const last = spine[spine.length - 1];
-        if (Math.hypot(pts[i][0] - last[0], pts[i][1] - last[1]) >= 0.25) spine.push(pts[i]);
-        if (spine.length >= ROUTE_MAXP) break;
+        const lx = _ribX[spLen - 1], lz = _ribZ[spLen - 1];
+        const px = pts[i][0], pz = pts[i][1];
+        const dx0 = px - lx, dz0 = pz - lz;
+        if (dx0 * dx0 + dz0 * dz0 >= 0.0625) { _ribX[spLen] = px; _ribZ[spLen] = pz; spLen++; }
+        if (spLen >= ROUTE_MAXP) break;
       }
-      if (spine.length < 2) { routeMesh.visible = false; return; }
+      if (spLen < 2) { routeMesh.visible = false; return; }
       let w = 0, wu = 0, distAcc = 0;
       const hw = 0.62;
-      for (let i = 0; i < spine.length; i++) {
-        const p = spine[i];
-        if (i > 0) distAcc += Math.hypot(p[0] - spine[i - 1][0], p[1] - spine[i - 1][1]);
-        const pv = i > 0 ? spine[i - 1] : p;
-        const q = i < spine.length - 1 ? spine[i + 1] : p;
-        let dx = q[0] - pv[0], dz = q[1] - pv[1];
+      for (let i = 0; i < spLen; i++) {
+        const px = _ribX[i], pz = _ribZ[i];
+        if (i > 0) distAcc += Math.hypot(px - _ribX[i - 1], pz - _ribZ[i - 1]);
+        const pvx = i > 0 ? _ribX[i - 1] : px, pvz = i > 0 ? _ribZ[i - 1] : pz;
+        const qx = i < spLen - 1 ? _ribX[i + 1] : px, qz = i < spLen - 1 ? _ribZ[i + 1] : pz;
+        let dx = qx - pvx, dz = qz - pvz;
         const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
         const ox = -dz * hw, oz = dx * hw;
-        routePos[w++] = p[0] + ox; routePos[w++] = 0.09; routePos[w++] = p[1] + oz;
-        routePos[w++] = p[0] - ox; routePos[w++] = 0.09; routePos[w++] = p[1] - oz;
+        routePos[w++] = px + ox; routePos[w++] = 0.09; routePos[w++] = pz + oz;
+        routePos[w++] = px - ox; routePos[w++] = 0.09; routePos[w++] = pz - oz;
         const vCoord = distAcc / 3.8;
         routeUv[wu++] = 0; routeUv[wu++] = vCoord;
         routeUv[wu++] = 1; routeUv[wu++] = vCoord;
       }
       routeGeo.attributes.position.needsUpdate = true;
       routeGeo.attributes.uv.needsUpdate = true;
-      routeGeo.setDrawRange(0, (spine.length - 1) * 6);
-      const rCol = act.kind === 'bengkel' ? 0xff9447
-        : (o && o.isOdd ? 0xc084fc
-          : (o && o.isDouble ? (o.phase === 'pickup' ? 0xffb020 : 0x34d399)
-            : (o && o.vip ? 0xffd24c : (act.kind === 'pickup' ? 0xffb020 : 0x2fbf5a))));
+      routeGeo.setDrawRange(0, (spLen - 1) * 6);
       routeMat.color.setHex(rCol);
       routeMesh.visible = true;
     }
@@ -11050,28 +11160,35 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        ============================================================ */
     const CATALOGUE = {
       bike: [
-        { id: 'bebek110', name: 'Bebek 110', nameId: 'Bebek 110', cls: 'Starter', clsId: 'Pemula', color: 0x27ae60, accent: 0xf7c948, price: 0,
+        { id: 'bebek110', name: 'Bebek 110', nameId: 'Bebek 110', cls: 'Starter Ride', clsId: 'Motor Perjuangan', color: 0x27ae60, accent: 0xf7c948, price: 0,
           desc: 'Classic Kilat Express underbone. Nimble, reliable, icon of the streets.', descId: 'Motor bebek klasik Kilat Express. Lincah, tangguh, ikon jalanan.' },
-        { id: 'matic150', name: 'Matic 150 Touring', nameId: 'Matic 150 Touring', cls: 'Maxi', clsId: 'Maxi', color: 0x168f78, accent: 0xf0b429, price: 60,
+        { id: 'matic150', name: 'Matic 150 Touring', nameId: 'Matic 150 Touring', cls: 'Daily Upgrade', clsId: 'Naik Kelas Harian', color: 0x168f78, accent: 0xf0b429, price: 90,
+          gate: { kind: 'deliveries', req: 8 },
           desc: 'Wide maxi-scooter fairing, tall touring screen & gold twin shocks.', descId: 'Bodi maxi-skuter lebar, windshield tinggi & sokbreker ganda emas.' },
-        { id: 'vespa_retro', name: 'Skuter Retro 125', nameId: 'Skuter Retro 125', cls: 'Retro', clsId: 'Retro', color: 0x67c7a5, accent: 0xf4ebd0, price: 110,
+        { id: 'vespa_retro', name: 'Skuter Retro 125', nameId: 'Skuter Retro 125', cls: 'Cafe Regular', clsId: 'Langganan Kafe', color: 0x67c7a5, accent: 0xf4ebd0, price: 160,
+          gate: { kind: 'vip', req: 3 },
           desc: 'Vintage curved cowls, cream trim, brown leather saddle & whitewall rims.', descId: 'Bodi klasik membulat, aksen krem, jok kulit cokelat & pelek retro.' },
-        { id: 'sport_naked', name: 'Street Naked 250', nameId: 'Street Naked 250', cls: 'Sport', clsId: 'Sport', color: 0xd63636, accent: 0x1e242b, price: 180,
-          desc: 'Sculpted fuel tank, gold USD forks, stepped sport seat & sharp tail.', descId: 'Tangki kekar, shock depan USD emas, jok bertingkat & buntut tajam.' },
-        { id: 'ev_kilat', name: 'Kilat EV Cyber', nameId: 'Kilat EV Cyber', cls: 'Electric', clsId: 'Listrik', color: 0xeaf2f8, accent: 0x18e0b8, price: 260,
-          desc: 'Zero-exhaust aero electric body, enclosed hub wheels & cyan power core.', descId: 'Motor listrik aero tanpa knalpot, pelek tertutup & inti baterai cyan.' },
-        { id: 'trail150', name: 'Trail Supermoto 150', nameId: 'Trail Supermoto 150', cls: 'Supermoto', clsId: 'Supermoto', color: 0x65d936, accent: 0x1a1e24, price: 145,
+        { id: 'trail150', name: 'Trail Supermoto 150', nameId: 'Trail Supermoto 150', cls: 'Rain & Street', clsId: 'Penakluk Hujan & Gang', color: 0x65d936, accent: 0x1a1e24, price: 200,
+          gate: { kind: 'rain_or_hail', req: 3 },
           desc: 'High beak fender, tall dual-sport stance & wide supermoto bars.', descId: 'Spakbor depan tinggi, bodi jangkung tangguh & setang lebar supermoto.' },
-        { id: 'cafe200', name: 'Klasik Cafe 200', nameId: 'Klasik Cafe 200', cls: 'Cafe', clsId: 'Cafe Racer', color: 0x223854, accent: 0xd99b26, price: 220,
+        { id: 'sport_naked', name: 'Street Naked 250', nameId: 'Street Naked 250', cls: 'Night Pro', clsId: 'Anak Malam Pro', color: 0xd63636, accent: 0x1e242b, price: 280,
+          gate: { kind: 'deliv_and_clean', reqD: 25, reqC: 5 },
+          desc: 'Sculpted fuel tank, gold USD forks, stepped sport seat & sharp tail.', descId: 'Tangki kekar, shock depan USD emas, jok bertingkat & buntut tajam.' },
+        { id: 'cafe200', name: 'Klasik Cafe 200', nameId: 'Klasik Cafe 200', cls: 'Workshop Project', clsId: 'Projek Bengkel', color: 0x223854, accent: 0xd99b26, price: 320,
+          gate: { kind: 'deliveries', req: 15 },
           desc: 'Teardrop tank, low clip-on vibe, brass accents & vintage tail cowl.', descId: 'Tangki klasik, aksen kuningan & jok buntut tawon retro.' },
-        { id: 'cyber_gt', name: 'Garuda GT 300', nameId: 'Garuda GT 300', cls: 'GT Legend', clsId: 'GT Legenda', color: 0xb81d24, accent: 0xf7c948, price: 360,
+        { id: 'ev_kilat', name: 'Kilat EV Cyber', nameId: 'Kilat EV Cyber', cls: 'Partner Program', clsId: 'Program Mitra', color: 0xeaf2f8, accent: 0x18e0b8, price: 380,
+          gate: { kind: 'deliveries', req: 15 },
+          desc: 'Zero-exhaust aero electric body, enclosed hub wheels & cyan power core.', descId: 'Motor listrik aero tanpa knalpot, pelek tertutup & inti baterai cyan.' },
+        { id: 'cyber_gt', name: 'Garuda GT 300', nameId: 'Garuda GT 300', cls: 'Asphalt Legend', clsId: 'Legenda Aspal', color: 0xb81d24, accent: 0xf7c948, price: 650,
+          gate: { kind: 'deliv_and_bikes', reqD: 100, reqB: 3 },
           desc: 'Flagship Nusantara sport-tourer with twin aero wings & gold rims.', descId: 'Sport-tourer Nusantara andalan dengan sayap aero & pelek emas.' }
       ],
       bikeBox: [
         { id: 'classic', name: 'Kilat Standard', nameId: 'Box Kilat Standar', color: 0x1d8a3e, price: 0, desc: 'Classic green Kilat Express box.', descId: 'Box hijau klasik Kilat Express.' },
         { id: 'thermal', name: 'Thermal Food Pro', nameId: 'Box Thermal Makanan', color: 0xe85d2a, price: 35, desc: 'Insulated hot-food bag with silver reflector trim.', descId: 'Tas thermal makanan dengan strip reflektor perak.' },
         { id: 'alloy', name: 'Touring Alloy Case', nameId: 'Box Touring Aluminium', color: 0xaeb8c2, price: 75, desc: 'Rugged silver aluminum top-box with corner armor.', descId: 'Box aluminium perak tangguh dengan pelindung sudut.' },
-        { id: 'gold_legend', name: 'Legenda Gold Box', nameId: 'Box Emas Legenda', color: 0xf2b824, price: 150, achId: 'clean_10', desc: 'VIP gold box. Buy or unlock free with 10 clean trips.', descId: 'Box emas VIP. Beli atau buka gratis lewat 10 antar bersih.' },
+        { id: 'gold_legend', name: 'Legenda Gold Box', nameId: 'Box Emas Legenda', color: 0xf2b824, price: 0, legendOnly: true, achId: 'clean_10', reqKey: 'gar.unlockClean10', desc: 'Earned VIP gold box: unlocked via 10 clean deliveries.', descId: 'Box emas VIP: dibuka lewat 10 antar bersih.' },
         { id: 'mystery_chest', name: 'Stampmaster Box', nameId: 'Box Legenda Misteri', color: 0x7e22ce, price: 0, legendOnly: true, achId: 'odd_1', reqKey: 'gar.unlockOdd1', desc: 'Earned cosmetic trophy: royal violet-gold mystery box with star crest.', descId: 'Trofi kosmetik: box misteri ungu-emas bertatahkan bintang.' }
       ],
       bikeLivery: [
@@ -11100,7 +11217,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         { id: 'none', name: 'No Underglow', nameId: 'Tanpa Lampu Kolong', color: 0x26323d, glowHex: 0x000000, price: 0, desc: 'Clean stock underside.', descId: 'Kolong motor standar rapi.' },
         { id: 'emerald', name: 'Kilat Green Glow', nameId: 'Kolong Hijau Kilat', color: 0x1fd164, glowHex: 0x24ff78, price: 35, desc: 'Signature Kilat Express emerald underglow.', descId: 'Cahaya kolong hijau zamrud khas Kilat Express.' },
         { id: 'cyan', name: 'Cyber Cyan Glow', nameId: 'Kolong Cyan Cyber', color: 0x22e5ff, glowHex: 0x22e5ff, price: 55, desc: 'Electric cyan street glow that shines at night.', descId: 'Cahaya kolong biru cyan terang di malam hari.' },
-        { id: 'amber', name: 'Golden Rush Glow', nameId: 'Kolong Emas Rush', color: 0xffb526, glowHex: 0xffc43d, price: 75, achId: 'collector_8', desc: 'VIP golden underglow. Buy or collect 8 style items.', descId: 'Cahaya kolong emas VIP. Beli atau koleksi 8 item gaya.' },
+        { id: 'amber', name: 'Golden Rush Glow', nameId: 'Kolong Emas Rush', color: 0xffb526, glowHex: 0xffc43d, price: 0, legendOnly: true, achId: 'collector_8', reqKey: 'gar.unlockCollector8', desc: 'Earned golden underglow: unlocked by collecting 8 bikes or style items.', descId: 'Cahaya kolong emas: dibuka dengan koleksi 8 motor atau item gaya.' },
         { id: 'sakura', name: 'Neon Magenta Glow', nameId: 'Kolong Neon Pink', color: 0xf472b6, glowHex: 0xff5eb8, price: 95, desc: 'Vibrant Tokyo-Jakarta night neon pink.', descId: 'Neon pink terang gaya malam ibu kota.' }
       ],
       riderHelmet: [
@@ -11108,7 +11225,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         { id: 'ojol_green', name: 'Kilat Pro Green', nameId: 'Hijau Pro Kilat', color: 0x1fd164, stripe: 0xf7c948, price: 20, desc: 'Signature bright green Kilat Express helmet.', descId: 'Helm hijau cerah khas Kilat Express.' },
         { id: 'fullface_black', name: 'Stealth Full-Face', nameId: 'Full-Face Stealth', color: 0x1f252c, stripe: 0x22e5ff, price: 50, desc: 'Matte obsidian full-face shell with rear aero spoiler.', descId: 'Helm full-face hitam doff dengan spoiler belakang.' },
         { id: 'retro_goggles', name: 'Classic + Goggles', nameId: 'Retro + Kacamata', color: 0xe8dcc4, stripe: 0x8a5a32, price: 65, desc: 'Vintage cream helmet with amber aviator goggles.', descId: 'Helm retro krem lengkap dengan kacamata penerbang.' },
-        { id: 'crown_gold', name: 'Golden Champion', nameId: 'Helm Juara Emas', color: 0xf7c948, stripe: 0xffffff, price: 160, achId: 'legend_rank', desc: 'Gold champion helmet. Buy or reach Rank 3 / 25 trips.', descId: 'Helm emas juara. Beli atau capai Rank 3 / 25 antar.' },
+        { id: 'crown_gold', name: 'Golden Champion', nameId: 'Helm Juara Emas', color: 0xf7c948, stripe: 0xffffff, price: 0, legendOnly: true, achId: 'legend_rank', reqKey: 'gar.unlockLegendRank', desc: 'Earned gold champion helmet: unlocked at Rank Raja Jalanan or 25 deliveries.', descId: 'Helm emas juara: dibuka di Rank Raja Jalanan atau 25 pengantaran.' },
         { id: 'legend_halo', name: 'Kilat Legend Crest', nameId: 'Helm Mahkota Kilat', color: 0x10b981, stripe: 0xfacc15, price: 0, legendOnly: true, achId: 'legend_triple', reqKey: 'gar.unlockLegend3', desc: 'Earned cosmetic trophy: emerald-gold winged crest helmet for master couriers.', descId: 'Trofi kosmetik: helm zamrud bersayap emas untuk kurir legendaris.' }
       ],
       riderJacket: [
@@ -11127,7 +11244,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       riderBack: [
         { id: 'pack_green', name: 'Standard Pack', nameId: 'Tas Standar', color: 0x14532d, price: 0, desc: 'Compact green ojol backpack.', descId: 'Tas punggung hijau praktis.' },
         { id: 'cape_kilat', name: 'Hero Scarf', nameId: 'Syal Pahlawan', color: 0xfacc15, price: 40, desc: 'Playful gold-and-red scarf trailing behind your shoulders.', descId: 'Syal emas-merah berkibar gaya di pundak.' },
-        { id: 'wings_pack', name: 'Cyber Wing Pack', nameId: 'Sayap Cyber', color: 0x22d3ee, price: 95, achId: 'nearmiss_15', desc: 'Blocky neon wing pack. Buy or score 15 near misses.', descId: 'Tas sayap cyber neon. Beli atau raih 15 near-miss.' }
+        { id: 'wings_pack', name: 'Cyber Wing Pack', nameId: 'Sayap Cyber', color: 0x22d3ee, price: 0, legendOnly: true, achId: 'nearmiss_15', reqKey: 'gar.unlockNearmiss15', desc: 'Earned neon wing pack: unlocked by scoring 15 near misses.', descId: 'Tas sayap cyber neon: dibuka dengan meraih 15 near-miss.' }
       ],
       riderGloves: [
         { id: 'black', name: 'Stock Riding Gloves', nameId: 'Sarung Tangan Hitam', color: 0x1c1e22, price: 0, desc: 'Classic matte black rider gloves.', descId: 'Sarung tangan motor hitam standar.' },
@@ -11142,21 +11259,23 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         { id: 'touring_boot', name: 'Pro Racing Boots', nameId: 'Sepatu Boot Balap', color: 0xd63636, price: 45, desc: 'Armored crimson & black touring boots.', descId: 'Sepatu boot touring merah-hitam pelindung penuh.' }
       ]
     };
+    function findCatExact(slot, id) {
+      const list = CATALOGUE[slot];
+      if (!list) return null;
+      return list.find(x => x.id === id) || null;
+    }
     function findCat(slot, id) {
       const list = CATALOGUE[slot] || [];
       return list.find(x => x.id === id) || list[0];
     }
     function isOwnedItem(slot, id) {
-      const it = findCat(slot, id);
+      const it = findCatExact(slot, id);
       if (!it) return false;
-      if (it.legendOnly) {
-        if (G.garage.owned[slot + ':' + id]) return true;
-        if (it.achId && G.achievements[it.achId]) return true;
-        return false;
-      }
-      if (it.price === 0) return true;
+      // Grandfather rule: explicitly owned items stay owned & equippable regardless of gates/earned-flex
       if (G.garage.owned[slot + ':' + id]) return true;
       if (it.achId && G.achievements[it.achId]) return true;
+      if (it.legendOnly) return false;
+      if (it.price === 0) return true;
       return false;
     }
     function ownedStyleCount() {
@@ -11164,10 +11283,120 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       for (const slot in CATALOGUE) for (const it of CATALOGUE[slot]) if ((it.price > 0 || it.legendOnly) && isOwnedItem(slot, it.id)) n++;
       return n;
     }
+    function ownedOtherPaidBikesCount() {
+      let n = 0;
+      for (const it of CATALOGUE.bike) {
+        if (it.id !== 'cyber_gt' && it.price > 0 && isOwnedItem('bike', it.id)) n++;
+      }
+      return n;
+    }
+    function bikeGateStatus(itOrId) {
+      const it = typeof itOrId === 'string' ? findCatExact('bike', itOrId) : itOrId;
+      if (!it || !it.gate) return { hasGate: false, met: true, progressText: '', lockLabel: '', progressKey: 'free' };
+      const g = it.gate, price = fmtMoney(it.price);
+      if (g.kind === 'deliveries') {
+        const cur = Math.min(G.deliveries || 0, g.req);
+        const met = (G.deliveries || 0) >= g.req;
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progDelivOk' : 'gar.progDeliv', { cur, req: g.req }),
+          lockLabel: t('gar.lockDeliv', { req: g.req, price }),
+          progressKey: 'd:' + cur
+        };
+      }
+      if (g.kind === 'vip') {
+        const cur = Math.min(G.vipDone || 0, g.req);
+        const met = (G.vipDone || 0) >= g.req;
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progVipOk' : 'gar.progVip', { cur, req: g.req }),
+          lockLabel: t('gar.lockVip', { req: g.req, price }),
+          progressKey: 'v:' + cur
+        };
+      }
+      if (g.kind === 'rain_or_hail') {
+        const r = Math.min(G.rainDone || 0, g.req), h = Math.min(G.hailDone || 0, g.req);
+        const met = (G.rainDone || 0) >= g.req || (G.hailDone || 0) >= g.req;
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progWeatherOk' : 'gar.progWeather', { r, h, req: g.req }),
+          lockLabel: t('gar.lockWeather', { req: g.req, price }),
+          progressKey: 'r:' + r + ',h:' + h
+        };
+      }
+      if (g.kind === 'deliv_and_clean') {
+        const d = Math.min(G.deliveries || 0, g.reqD), c = Math.min(G.cleanDeliveries || 0, g.reqC);
+        const dOk = (G.deliveries || 0) >= g.reqD, cOk = (G.cleanDeliveries || 0) >= g.reqC;
+        const met = dOk && cOk;
+        const lockLabel = (!dOk && !cOk) ? t('gar.lockNaked', { price })
+          : (!dOk ? t('gar.lockDeliv', { req: g.reqD, price }) : t('gar.lockClean', { req: g.reqC, price }));
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progNakedOk' : 'gar.progNaked', { d, reqD: g.reqD, c, reqC: g.reqC }),
+          lockLabel,
+          progressKey: 'd:' + d + ',c:' + c
+        };
+      }
+      if (g.kind === 'deliv_and_bikes') {
+        const d = Math.min(G.deliveries || 0, g.reqD), b = Math.min(ownedOtherPaidBikesCount(), g.reqB);
+        const dOk = (G.deliveries || 0) >= g.reqD, bOk = b >= g.reqB;
+        const met = dOk && bOk;
+        const lockLabel = (!dOk && !bOk) ? t('gar.lockGaruda', { price })
+          : (!dOk ? t('gar.lockDeliv', { req: g.reqD, price }) : t('gar.lockBikes', { req: g.reqB, price }));
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progGarudaOk' : 'gar.progGaruda', { d, reqD: g.reqD, b, reqB: g.reqB }),
+          lockLabel,
+          progressKey: 'd:' + d + ',b:' + b
+        };
+      }
+      return { hasGate: false, met: true, progressText: '', lockLabel: '', progressKey: 'free' };
+    }
+    function pinBikeSnapshot() {
+      const id = G.garage && G.garage.pinBike;
+      if (!id) return null;
+      const it = findCatExact('bike', id);
+      if (!it || isOwnedItem('bike', id)) return null;
+      const gs = bikeGateStatus(it);
+      return { id, bike: it, met: gs.met, progressKey: gs.progressKey, progressText: gs.progressText };
+    }
+    function notifyPinnedProgress(before) {
+      if (!before) return;
+      const after = pinBikeSnapshot();
+      if (!after || after.id !== before.id || after.progressKey === before.progressKey) return;
+      if (!before.met && after.met) {
+        if (G.cash >= after.bike.price) {
+          toastT('gar.pinReadyToast', { name: loc(after.bike, 'name'), price: fmtMoney(after.bike.price) }, 'money');
+        } else {
+          toastT('gar.pinUnlockedToast', { name: loc(after.bike, 'name'), prog: after.progressText }, 'money');
+        }
+      } else {
+        toastT('gar.pinProgToast', { name: loc(after.bike, 'name'), prog: after.progressText }, '');
+      }
+    }
+    function togglePinBike(id) {
+      const it = findCatExact('bike', id);
+      if (!it || isOwnedItem('bike', id)) return false;
+      if (G.garage.pinBike === id) {
+        G.garage.pinBike = '';
+        sfx.click();
+        toastT('gar.pinCleared', null, '');
+      } else {
+        G.garage.pinBike = id;
+        sfx.click();
+        toastT('gar.pinSet', { name: loc(it, 'name') }, '');
+      }
+      saveProgress(true);
+      if (G.sheetOpen) refreshSheet();
+      return true;
+    }
     function sanitizeGarage() {
       for (const slot in CATALOGUE) {
         const cur = G.garage[slot];
-        if (!CATALOGUE[slot].some(x => x.id === cur) || !isOwnedItem(slot, cur)) G.garage[slot] = CATALOGUE[slot][0].id;
+        if (!findCatExact(slot, cur) || !isOwnedItem(slot, cur)) G.garage[slot] = CATALOGUE[slot][0].id;
+      }
+      if (G.garage.pinBike && (!findCatExact('bike', G.garage.pinBike) || isOwnedItem('bike', G.garage.pinBike))) {
+        G.garage.pinBike = '';
       }
     }
     sanitizeGarage();
@@ -20031,7 +20260,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const wantOdd = G.deliveries >= 1 && G.tutStep >= 3 && (!G.dailyAnomaly || G.dailyAnomaly.lastDoneDay !== today);
       const doubleUnlocked = G.tutStep >= 3 && (G.boxLvl >= 2 || G.deliveries >= 2);
       const wantDouble = doubleUnlocked && (G.choiceGen % 3 === 2 || (G.doubleDone === 0 && G.deliveries >= 2 && G.choiceGen % 2 === 0));
-      const wantVip = !wantOdd && G.deliveries >= 1 && (G.choiceGen % 3 === 1);
+      const wantVip = G.deliveries >= 1 && (G.choiceGen % 3 === 1) && !(wantOdd && wantDouble);
       const wantMystery = !wantOdd && !wantVip && G.deliveries >= 2 && (G.choiceGen % 4 === 0);
       const hotSpot = (G.hotspot && G.hotspot.idx >= 0) ? PICKUPS[G.hotspot.idx] : null;
       if (wantOdd && oddToday) {
@@ -20055,7 +20284,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (dist2(from.x, from.z, to.x, to.z) < 45) to = DROPS[0];
         const key = from.name + '>' + to.name;
         if (used.has(key)) continue; used.add(key);
-        const isFirstRegular = !wantOdd && regularCount === 0;
+        const isFirstRegular = regularCount === 0;
         regularCount++;
         const makeMyst = wantMystery && isFirstRegular;
         const tp = makeMyst ? (Math.random() < 0.5 ? 'paket' : 'makanan') : pick(ORDER_TYPES);
@@ -20233,6 +20462,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const mul1 = o.left <= 0 ? 0.6 : (o.shaken ? 0.7 : 1);
         if (mul1 < 1) pay1 = Math.round(pay1 * mul1);
         else if (o.crashFree && o.left >= 0.2 * o.total) pay1 += 2;
+        const _pinBeforeLeg1 = pinBikeSnapshot();
         addCash(pay1); G.totalEarned += pay1; G.deliveries++;
         dailySync(); G.daily.orders++; streakOnDelivery();
         if (o.crashFree) { G.cleanDeliveries++; G.rankScore++; G.daily.clean++; }
@@ -20251,7 +20481,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         dropZone.position.set(o.to.x, 0, o.to.z); dropZone.visible = true;
         dropLabel = setZoneLabel(dropZone, dropLabel, '🏠 2/2 ' + pname(o.to), 'rgba(6, 72, 42, 0.92)');
         showCheckpointCallout(() => t('callout.dropLeg', { n: 1, fare: fmtMoney(pay1) }), () => t('callout.toPlace', { place: pname(o.to) }), '');
-        checkAchievements(); checkMissions(); saveProgress(true);
+        checkAchievements(); checkMissions(); notifyPinnedProgress(_pinBeforeLeg1); saveProgress(true);
         ensureGpsPath(true); updateRouteRibbon(); updateOrderCard(); updateHUD(true);
         return;
       }
@@ -20259,6 +20489,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          terguncang kecelakaan Sedang (×0,7) → ambil yang LEBIH BURUK
          saja. Tip +$2–$5 hanya bila tiba sebelum 80% waktu terpakai
          (sisa ≥ 20%) DAN order bersih dari kecelakaan. */
+      const _pinBeforeDrop = pinBikeSnapshot();
       const baseFare = (o.isDouble && o.stops && o.stops[3]) ? o.stops[3].fare : o.fare;
       if (o.isDouble && o.stops && o.stops[3]) { o.stops[3].done = true; o.stops[3].paid = true; }
       let pay = baseFare, noteKey = null, noteVars = null;
@@ -20382,7 +20613,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (G.hintStep === 2) { G.hintStep = 3; showHintT('hint.step3'); setTimeout(() => { if (G.hintStep === 3) hideHint(); }, 7000); }
       G.order = null; G.nmCashThisOrder = 0; // fix-MVP-4 §3: cap $5/order resets on completeDrop (mandated reset)
       document.getElementById('orderCard').style.display = 'none';
-      checkAchievements(); checkMissions(); saveProgress(true); updateHUD(true);
+      checkAchievements(); checkMissions(); notifyPinnedProgress(_pinBeforeDrop); saveProgress(true); updateHUD(true);
       if (oddReceiptMade) {
         setTimeout(() => {
           if (G.started && !G.order && !G.paused && !G.sheetOpen && !G.photoMode) openReceiptModal();
@@ -20528,7 +20759,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     /* Ukuran label harga di-CLAMP terhadap jarak: tinggi dunia diskalakan
        mengikuti jarak pemain (label jauh tetap terbaca, label dekat tidak
        membalon), dibatasi 0.85–1.5. Dipanggil berkala dari loop HUD. */
+    let _anyPadVisible = true;
     function updatePadLabels() {
+      if (!_anyPadVisible) return;
       let best = null, bestD = Infinity;
       for (let i = 0; i < pads.length; i++) {
         const p = pads[i];
@@ -20536,7 +20769,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const d = dist2(player.x, player.z, p.def.x, p.def.z);
         if (d < bestD) { bestD = d; best = p; }
       }
-      if (!best) return;
+      if (!best) { _anyPadVisible = false; return; }
       for (let i = 0; i < pads.length; i++) {
         const p = pads[i];
         const full = p === best;
@@ -20552,6 +20785,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       moduleMeshes[m.id].visible = true;
       if (MODULE_COLLIDERS[m.id]) colliders.push(MODULE_COLLIDERS[m.id]); // dinding solid hanya sesudah bangunannya terlihat
       moduleMeshes[m.id].scale.setScalar(0.01);
+      _anyModuleAnim = true;
       pads.forEach(p => { if (p.def.id === m.id) p.zone.visible = false; });
       sfx.buy(); toastT('toast.moduleBuilt', { icon: m.icon, name: t('mod.' + m.id + '.name') }, 'money');
       floatText(t('mod.' + m.id + '.name') + '!', BASE.x, 5, BASE.z, '#ffe9a8');
@@ -20569,7 +20803,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       { id: 'padang', name: 'Sederhana Padang Restaurant', nameId: 'Resto Padang Sederhana', x: 35, z: 80.5, r: 18 },
       { id: 'camat', name: 'District Office', nameId: 'Kantor Camat', x: 80.5, z: 35, r: 18 }
     ];
-    const discoveredCount = () => LANDMARKS.filter(l => !!G.discovered[l.id]).length;
+    const discoveredCount = () => {
+      let n = 0;
+      for (let i = 0; i < LANDMARKS.length; i++) if (G.discovered[LANDMARKS[i].id]) n++;
+      return n;
+    };
     let lmCheckT = 0;
     function checkLandmarks(dt) {
       lmCheckT -= dt;
@@ -20630,17 +20868,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     ];
     const achCount = () => ACHIEVEMENTS.filter(a => !!G.achievements[a.id]).length;
     function checkAchievements() {
-      let unlockedAny = false;
-      for (const a of ACHIEVEMENTS) {
-        if (G.achievements[a.id]) continue;
-        if (a.val() >= a.target) {
-          G.achievements[a.id] = true;
-          unlockedAny = true;
-          if (a.unlockSlot && a.unlockId) G.garage.owned[a.unlockSlot + ':' + a.unlockId] = true;
-          sfx.buy();
-          toastT('prof.achUnlocked', { name: loc(a, 'name') }, 'money');
+      let unlockedAny = false, passUnlocked = false, passes = 0;
+      do {
+        passUnlocked = false;
+        for (const a of ACHIEVEMENTS) {
+          if (G.achievements[a.id]) continue;
+          if (a.val() >= a.target) {
+            G.achievements[a.id] = true;
+            unlockedAny = true;
+            passUnlocked = true;
+            if (a.unlockSlot && a.unlockId) G.garage.owned[a.unlockSlot + ':' + a.unlockId] = true;
+            sfx.buy();
+            toastT('prof.achUnlocked', { name: loc(a, 'name') }, 'money');
+          }
         }
-      }
+      } while (passUnlocked && ++passes < 3);
       if (unlockedAny) saveProgress(true);
     }
 
@@ -20829,23 +21071,38 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       lastHint = { key: key, vars: vars, ms: autoMs };
       showHint(t(key, vars), autoMs);
     }
+    const _hudEl = {
+      cashPanel: $('cashPanel'), cashSub: $('cashSub'), condChip: $('condChip'),
+      garageBadge: $('garageBadge'), btnGarage: $('btnGarage'),
+      coffeeChip: $('coffeeChip'), coffeeChipTxt: $('coffeeChipTxt'),
+      gacorChip: $('gacorChip'), gacorChipTxt: $('gacorChipTxt'),
+      bengkelCta: $('bengkelCta'), bengkelCtaTxt: $('bengkelCtaTxt'), bengkelCtaFee: $('bengkelCtaFee'),
+      dispatchHud: $('dispatchHud'), orderCard: $('orderCard'), orderRoute: $('orderRoute'),
+      orderFare: $('orderFare'), orderPhaseBadge: $('orderPhaseBadge'),
+      orderTimer: $('orderTimer'), orderTLabel: $('orderTLabel'), orderPbSplit: $('orderPbSplit'),
+      rushChip: $('rushChip'), rushChipCard: $('rushChipCard'),
+      roamLbl: $('roamLbl'), btnRoam: $('btnRoam'), roamIco: $('roamIco'),
+      speedVal: $('speedVal'), speedo: $('speedo'), boostIco: $('boostIco'), btnBoost: $('btnBoost'),
+      overChip: $('overChip')
+    };
+    function _setTxt(el, v) { if (el && el._tx !== v) { el._tx = v; el.textContent = v; } }
     function updateOrderCard() {
-      const o = G.order, card = $('orderCard'), dh = $('dispatchHud');
+      const o = G.order, card = _hudEl.orderCard, dh = _hudEl.dispatchHud;
       if (!o) {
-        card.style.display = 'none';
+        if (card.style.display !== 'none') card.style.display = 'none';
         if (dh) { dh.classList.add('no-order'); dh.classList.remove('phase-pickup', 'phase-drop', 'crit', 'late'); }
         return;
       }
-      card.style.display = 'block';
+      if (card.style.display !== 'block') card.style.display = 'block';
       if (dh) {
         dh.classList.remove('no-order');
         dh.classList.toggle('phase-pickup', o.phase === 'pickup');
         dh.classList.toggle('phase-drop', o.phase === 'drop');
       }
       const pk = o.type === 'penumpang' ? 'order.pickupPassenger' : o.type === 'makanan' ? 'order.pickupFood' : 'order.pickup';
-      $('orderRoute').textContent = o.phase === 'pickup' ? t(pk, { place: pname(o.from) }) : t('order.drop', { place: pname(o.to), from: pname(o.from) });
-      $('orderFare').textContent = fmtMoney(o.fare);
-      const pb = $('orderPhaseBadge');
+      _setTxt(_hudEl.orderRoute, o.phase === 'pickup' ? t(pk, { place: pname(o.from) }) : t('order.drop', { place: pname(o.to), from: pname(o.from) }));
+      _setTxt(_hudEl.orderFare, fmtMoney(o.fare));
+      const pb = _hudEl.orderPhaseBadge;
       if (pb) {
         const pbCls = 'disp-badge' + (o.isOdd || o.isMystery ? ' is-odd' : o.isDouble ? ' is-double' : o.vip ? ' is-vip' : o.hail ? ' is-hail' : o.hot ? ' is-hot' : '');
         const legNum = (o.isDouble && o.stops) ? ((o.stops[o.stopIdx] || o.stops[0] || {}).leg || 1) : 0;
@@ -20868,21 +21125,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     /* Chip Rush Hour menempel di panel koin + dispatch bar (bukan banner
        overlay) — satu-satunya penanda layar; sisanya meta (langit). */
+    let _rushUiOn = null;
     function syncRushUI() {
-      const on = G.rush.active;
-      $('rushChip').style.display = on ? 'inline-flex' : 'none';
-      $('rushChipCard').style.display = on ? 'inline-flex' : 'none';
-      $('cashPanel').classList.toggle('rush-on', on);
+      const on = !!G.rush.active;
+      if (_rushUiOn === on) return;
+      _rushUiOn = on;
+      _hudEl.rushChip.style.display = on ? 'inline-flex' : 'none';
+      _hudEl.rushChipCard.style.display = on ? 'inline-flex' : 'none';
+      _hudEl.cashPanel.classList.toggle('rush-on', on);
     }
-    let hudClock = 0, _hudCashKey = '', _hudSubKey = '', _hudSpdKey = -1;
+    let hudClock = 0, _hudCashKey = '', _hudSubKey = '', _hudSpdKey = -1, _hudTimerW = '', _hudTimerBg = '';
     function updateHUD(force) {
       const cashStr = fmtMoney(G.cash);
       if (_hudCashKey !== cashStr) { _hudCashKey = cashStr; cashEl.textContent = cashStr; }
       const subKey = G.deliveries + ':' + rankIdx() + ':' + lang;
-      if (_hudSubKey !== subKey) { _hudSubKey = subKey; $('cashSub').innerHTML = t('hud.stats', { d: G.deliveries, rank: t('rank.' + rankIdx()) }); }
-      const cc = $('condChip');
+      if (_hudSubKey !== subKey) { _hudSubKey = subKey; _hudEl.cashSub.innerHTML = t('hud.stats', { d: G.deliveries, rank: t('rank.' + rankIdx()) }); }
+      const cc = _hudEl.condChip;
       const damaged = !!G.bikeDamage.damaged;
-      $('cashPanel').classList.toggle('bike-bad', damaged);
+      _hudEl.cashPanel.classList.toggle('bike-bad', damaged);
       const ccKey = damaged ? ('bad:' + lang) : ('ok:' + G.bikeDamage.condition);
       if (cc._k !== ccKey) {
         cc._k = ccKey;
@@ -20896,37 +21156,38 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           cc.setAttribute('title', t('sheet.condLine', { pct: G.bikeDamage.condition }));
         }
       }
-      const gb = $('garageBadge');
-      if (gb) gb.style.display = damaged ? 'inline-flex' : 'none';
-      $('btnGarage').classList.toggle('alert-dmg', damaged);
-      const cfc = $('coffeeChip'), cfTxt = $('coffeeChipTxt');
+      const gb = _hudEl.garageBadge;
+      if (gb) { const d = damaged ? 'inline-flex' : 'none'; if (gb.style.display !== d) gb.style.display = d; }
+      _hudEl.btnGarage.classList.toggle('alert-dmg', damaged);
+      const cfc = _hudEl.coffeeChip, cfTxt = _hudEl.coffeeChipTxt;
       if (cfc) {
         const showCoffee = !!(G.coffeeNextBonus || (G.coffeeBuffT && G.coffeeBuffT > 0.5));
-        cfc.style.display = showCoffee ? 'inline-flex' : 'none';
+        const d = showCoffee ? 'inline-flex' : 'none';
+        if (cfc.style.display !== d) cfc.style.display = d;
         if (showCoffee && cfTxt) {
-          cfTxt.textContent = G.coffeeNextBonus ? t('coffee.chip') : t('coffee.chipTime', { s: Math.ceil(G.coffeeBuffT) });
+          _setTxt(cfTxt, G.coffeeNextBonus ? t('coffee.chip') : t('coffee.chipTime', { s: Math.ceil(G.coffeeBuffT) }));
         }
       }
-      const gcc = $('gacorChip'), gcTxt = $('gacorChipTxt');
+      const gcc = _hudEl.gacorChip, gcTxt = _hudEl.gacorChipTxt;
       if (gcc) {
         const showGacor = !!(G.gacor && G.gacor.auraT > 0.5);
-        gcc.style.display = showGacor ? 'inline-flex' : 'none';
-        if (showGacor && gcTxt) gcTxt.textContent = t('gacor.chipTime', { s: Math.ceil(G.gacor.auraT) });
+        const d = showGacor ? 'inline-flex' : 'none';
+        if (gcc.style.display !== d) gcc.style.display = d;
+        if (showGacor && gcTxt) _setTxt(gcTxt, t('gacor.chipTime', { s: Math.ceil(G.gacor.auraT) }));
       }
       // Optional non-blocking Bengkel CTA when damaged and no order is active (player chooses whether to route!)
-      const bCta = $('bengkelCta');
+      const bCta = _hudEl.bengkelCta;
       if (bCta) {
         const showB = !!(G.started && damaged && !G.order && !(G.bengkelRoute && G.bengkelRoute.active) && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen);
         bCta.classList.toggle('show', showB);
         if (showB) {
           const bkFee = bengkelRepairFee();
-          const bt = $('bengkelCtaTxt'), bf = $('bengkelCtaFee');
-          if (bt) bt.textContent = t('bengkel.cta');
-          if (bf) bf.textContent = bkFee > 0 ? t('bengkel.ctaOff', { fee: fmtMoney(bkFee) }) : t('bengkel.ctaFree');
+          _setTxt(_hudEl.bengkelCtaTxt, t('bengkel.cta'));
+          _setTxt(_hudEl.bengkelCtaFee, bkFee > 0 ? t('bengkel.ctaOff', { fee: fmtMoney(bkFee) }) : t('bengkel.ctaFree'));
         }
       }
 
-      const o = G.order, dh = $('dispatchHud');
+      const o = G.order, dh = _hudEl.dispatchHud, ordCard = _hudEl.orderCard, pbEl = _hudEl.orderPbSplit;
       const bkActive = !o && G.bengkelRoute && G.bengkelRoute.active && damaged ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null;
       if (o) {
         const tgt = o.phase === 'pickup' ? o.from : o.to;
@@ -20935,94 +21196,95 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           dh.classList.toggle('phase-pickup', o.phase === 'pickup');
           dh.classList.toggle('phase-drop', o.phase === 'drop');
         }
-        questText.textContent = pname(tgt);
-        questSub.textContent = t('type.' + o.type) + ' · ' + t('quest.fare', { fare: fmtMoney(o.fare) }) + (o.left <= 0 ? t('quest.late') : '');
-        $('orderFare').textContent = fmtMoney(o.fare);
+        _setTxt(questText, pname(tgt));
+        _setTxt(questSub, t('type.' + o.type) + ' · ' + t('quest.fare', { fare: fmtMoney(o.fare) }) + (o.left <= 0 ? t('quest.late') : ''));
+        _setTxt(_hudEl.orderFare, fmtMoney(o.fare));
         updateNavPill();
         const frac = clamp(o.left / o.total, 0, 1);
         const crit = o.left > 0 && o.left <= 10;
         const late = o.left <= 0;
-        $('orderCard').style.display = 'block';
-        $('orderCard').classList.toggle('crit', crit);
+        if (ordCard.style.display !== 'block') ordCard.style.display = 'block';
+        ordCard.classList.toggle('crit', crit);
         if (dh) { dh.classList.toggle('crit', crit); dh.classList.toggle('late', late); }
-        $('orderTimer').style.width = (frac * 100) + '%';
-        $('orderTimer').style.background = (late || crit) ? '#ff4d42' : frac < 0.3 ? '#ffb526' : '#1fd164';
-        $('orderTLabel').textContent = late ? t('order.lateShort') : t('order.timeShort', { t: Math.ceil(o.left) });
-        const pbEl = $('orderPbSplit');
+        const wStr = (Math.round(frac * 200) * 0.5) + '%';
+        if (_hudTimerW !== wStr) { _hudTimerW = wStr; _hudEl.orderTimer.style.width = wStr; }
+        const bgCol = (late || crit) ? '#ff4d42' : frac < 0.3 ? '#ffb526' : '#1fd164';
+        if (_hudTimerBg !== bgCol) { _hudTimerBg = bgCol; _hudEl.orderTimer.style.background = bgCol; }
+        _setTxt(_hudEl.orderTLabel, late ? t('order.lateShort') : t('order.timeShort', { t: Math.ceil(o.left) }));
         if (pbEl) {
           if (o.prevPb && o.crashFree && !o.hail && !o.isDouble && !o.isOdd) {
             const refT = (o.phase === 'pickup' && o.prevPickupPb) ? o.prevPickupPb : o.prevPb;
             const delta = (o.elapsed || 0) - refT;
-            pbEl.style.display = 'inline-flex';
+            if (pbEl.style.display !== 'inline-flex') pbEl.style.display = 'inline-flex';
             pbEl.classList.toggle('behind', delta > 0);
-            pbEl.textContent = t(delta <= 0 ? 'pb.splitAhead' : 'pb.splitBehind', { d: Math.abs(delta).toFixed(1) });
-          } else {
+            _setTxt(pbEl, t(delta <= 0 ? 'pb.splitAhead' : 'pb.splitBehind', { d: Math.abs(delta).toFixed(1) }));
+          } else if (pbEl.style.display !== 'none') {
             pbEl.style.display = 'none';
           }
         }
       } else if (bkActive) {
-        const pbElB = $('orderPbSplit'); if (pbElB) pbElB.style.display = 'none';
+        if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
         if (dh) { dh.classList.add('no-order', 'has-bengkel'); dh.classList.remove('has-hail', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
-        $('orderCard').style.display = 'none';
-        const pb = $('orderPhaseBadge');
+        if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
+        const pb = _hudEl.orderPhaseBadge;
         if (pb) {
           const bkK = 'bk:' + lang;
           if (pb._k !== bkK) { pb._k = bkK; pb.className = 'disp-badge is-bengkel'; pb.innerHTML = ICO.wrench(11) + '<span>' + t('bengkel.badge') + '</span>'; }
         }
-        questText.textContent = t('bengkel.hudTitle', { place: loc(bkActive, 'name') });
+        _setTxt(questText, t('bengkel.hudTitle', { place: loc(bkActive, 'name') }));
         const bkFee = bengkelRepairFee();
-        questSub.textContent = bkFee > 0 ? t('bengkel.stopHint', { fee: fmtMoney(bkFee) }) : t('bengkel.stopHintFree');
+        _setTxt(questSub, bkFee > 0 ? t('bengkel.stopHint', { fee: fmtMoney(bkFee) }) : t('bengkel.stopHintFree'));
         updateNavPill();
-        $('orderTLabel').textContent = bkFee > 0 ? fmtMoney(bkFee) : t('bengkel.ctaFree');
+        _setTxt(_hudEl.orderTLabel, bkFee > 0 ? fmtMoney(bkFee) : t('bengkel.ctaFree'));
       } else if (G.streetHail && G.streetHail.active) {
-        const pbElH = $('orderPbSplit'); if (pbElH) pbElH.style.display = 'none';
+        if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
         const sp = PICKUPS[G.streetHail.spotIdx] || PICKUPS[1];
         if (dh) { dh.classList.add('no-order', 'has-hail'); dh.classList.remove('has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
-        $('orderCard').style.display = 'none';
-        const pb = $('orderPhaseBadge');
+        if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
+        const pb = _hudEl.orderPhaseBadge;
         if (pb) {
           const hlK = 'hail:' + lang;
           if (pb._k !== hlK) { pb._k = hlK; pb.className = 'disp-badge is-hail'; pb.innerHTML = ICO.passenger(12) + '<span>' + t('hail.badge') + '</span>'; }
         }
-        questText.textContent = t('hail.hudTitle', { place: pname(sp) });
-        questSub.textContent = t('hail.stopHint');
+        _setTxt(questText, t('hail.hudTitle', { place: pname(sp) }));
+        _setTxt(questSub, t('hail.stopHint'));
         const hd = Math.round(dist2(player.x, player.z, G.streetHail.x, G.streetHail.z));
-        wpText.textContent = hd + ' m';
-        wpTurn.textContent = t('hail.stopHint');
-        $('orderTLabel').textContent = t('order.timeShort', { t: Math.max(0, Math.ceil(G.streetHail.dur)) });
+        _setTxt(wpText, hd + ' m');
+        _setTxt(wpTurn, t('hail.stopHint'));
+        _setTxt(_hudEl.orderTLabel, t('order.timeShort', { t: Math.max(0, Math.ceil(G.streetHail.dur)) }));
       } else if (G.roam) {
-        const pbElR = $('orderPbSplit'); if (pbElR) pbElR.style.display = 'none';
+        if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
         if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
-        $('orderCard').style.display = 'none';
-        questText.textContent = t('quest.roam');
-        questSub.textContent = t('quest.brand');
-        wpText.textContent = '—';
-        wpTurn.textContent = '';
+        if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
+        _setTxt(questText, t('quest.roam'));
+        _setTxt(questSub, t('quest.brand'));
+        _setTxt(wpText, '—');
+        _setTxt(wpTurn, '');
       } else {
-        const pbElN = $('orderPbSplit'); if (pbElN) pbElN.style.display = 'none';
+        if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
         if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
-        $('orderCard').style.display = 'none';
-        questText.textContent = t('quest.searching');
-        questSub.textContent = G.started ? t('quest.choose') : t('quest.brand');
-        wpText.textContent = '—';
-        wpTurn.textContent = '';
+        if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
+        _setTxt(questText, t('quest.searching'));
+        _setTxt(questSub, G.started ? t('quest.choose') : t('quest.brand'));
+        _setTxt(wpText, '—');
+        _setTxt(wpTurn, '');
       }
-      $('roamLbl').textContent = t(G.roam ? 'roam.find' : 'roam.cruise');
-      const roamBtn = $('btnRoam');
+      _setTxt(_hudEl.roamLbl, t(G.roam ? 'roam.find' : 'roam.cruise'));
+      const roamBtn = _hudEl.btnRoam;
       roamBtn.disabled = !!o;
       roamBtn.classList.toggle('active-roam', !o && !!G.roam);
       roamBtn.setAttribute('aria-pressed', (!o && !!G.roam) ? 'true' : 'false');
-      const rIco = $('roamIco');
+      const rIco = _hudEl.roamIco;
       const rKey = G.roam ? 'find' : 'roam';
       if (rIco && rIco._k !== rKey) { rIco._k = rKey; rIco.innerHTML = G.roam ? ICO.parcel(17) : ICO.roam(17); }
 
       const kmh = Math.round(Math.abs(player.speed) * 3.6);
-      if (_hudSpdKey !== kmh) { _hudSpdKey = kmh; $('speedVal').textContent = kmh; }
-      const spEl = $('speedo');
+      if (_hudSpdKey !== kmh) { _hudSpdKey = kmh; _hudEl.speedVal.textContent = kmh; }
+      const spEl = _hudEl.speedo;
       spEl.classList.toggle('boosting', player.boostT > 0);
       spEl.classList.toggle('reversing', player.speed < -0.1);
       // ikon boost di speedo + status visual pada tombol BOOST (cached key avoids innerHTML churn)
-      const bi = $('boostIco'), bBtn = $('btnBoost');
+      const bi = _hudEl.boostIco, bBtn = _hudEl.btnBoost;
       const boostLocked = simNow < (player.boostBanT || 0);
       if (player.boostT > 0) {
         if (bi._k !== 'on') { bi._k = 'on'; bi.className = 'on'; bi.innerHTML = ICO.bolt(12) + '<span>ON</span>'; }
@@ -21036,7 +21298,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (bi._k !== 'rdy') { bi._k = 'rdy'; bi.className = ''; bi.innerHTML = ICO.bolt(12); }
         if (bBtn) { bBtn.classList.remove('active', 'cooling'); }
       }
-      const oc = $('overChip');
+      const oc = _hudEl.overChip;
       const ocKey = player.overtaking ? 'hud.passing' : player.filtering ? 'hud.filtering' : (player.passT > 0.4 && player.leader) ? 'hud.heldUp' : player.holdNow ? 'hud.junctionWait' : null;
       if (ocKey) {
         const fullKey = ocKey + ':' + lang;
@@ -21045,8 +21307,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           const ocIco = ocKey === 'hud.passing' ? ICO.bolt(12) : ocKey === 'hud.filtering' ? ICO.bike(13) : ocKey === 'hud.junctionWait' ? ICO.traffic(12) : ICO.warn(12);
           oc.innerHTML = ocIco + ' <span>' + t(ocKey) + '</span>';
         }
-        oc.style.display = 'inline-flex'; oc.style.alignItems = 'center'; oc.style.gap = '5px';
-      } else { oc._k = ''; oc.style.display = 'none'; }
+        if (oc.style.display !== 'inline-flex') { oc.style.display = 'inline-flex'; oc.style.alignItems = 'center'; oc.style.gap = '5px'; }
+      } else if (oc._k !== '') { oc._k = ''; oc.style.display = 'none'; }
     }
     /* Titik di jalur aktif sejauh `ahead` meter di depan proyeksi pemain
        (atau ujung jalur bila lebih dekat). Panah menunjuk ke SINI — arah
@@ -21147,7 +21409,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         '|' + (G.coffeeStop && G.coffeeStop.active ? G.coffeeStop.spotIdx : -1) +
         '|' + (G.gacor && G.gacor.auraT > 0 ? 1 : 0) +
         '|' + (G.drivers.length) +
-        '|' + Object.keys(G.discovered).length;
+        '|' + discoveredCount();
       if (!force && sig === _mmLastSig) return;
       _mmLastSig = sig;
       /* HEADING-UP: peta berputar mengikuti arah motor — atas peta selalu
@@ -21680,7 +21942,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.riderPose = b.dataset.pose; updatePhotoCard(); sfx.click();
     });
     function buyOrEquipItem(slot, id) {
-      const it = findCat(slot, id); if (!it) return false;
+      const it = findCatExact(slot, id); if (!it) return false;
       const owned = isOwnedItem(slot, id);
       if (owned) {
         G.garage[slot] = id;
@@ -21689,10 +21951,19 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         toastT('gar.switched', { name: loc(it, 'name') }, '');
       } else {
         if (it.legendOnly) { sfx.fail(); return false; } // earned cosmetic trophy — never purchasable with cash
+        if (slot === 'bike') {
+          const gs = bikeGateStatus(it);
+          if (gs.hasGate && !gs.met) {
+            sfx.fail();
+            toastT('gar.gateBlockedToast', { prog: gs.progressText }, '');
+            return false;
+          }
+        }
         if (G.cash < it.price) { sfx.fail(); return false; }
         G.cash -= it.price;
         G.garage.owned[slot + ':' + id] = true;
         G.garage[slot] = id;
+        if (slot === 'bike' && G.garage.pinBike === id) G.garage.pinBike = '';
         rebuildPlayerBike();
         sfx.buy();
         toastT('gar.bought', { name: loc(it, 'name') }, 'money');
@@ -21719,26 +21990,46 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function catGridHTML(slot) {
       const list = CATALOGUE[slot] || [];
       const isNightThumb = (slot === 'bikeLight' || slot === 'bikeGlow');
+      const isBikeSlot = (slot === 'bike');
       let h = '<div class="cat-grid">';
       for (const it of list) {
         const owned = isOwnedItem(slot, it.id);
         const eq = G.garage[slot] === it.id;
+        const isPinned = isBikeSlot && !owned && G.garage.pinBike === it.id;
+        const gs = (isBikeSlot && !owned) ? bikeGateStatus(it) : null;
+        const gateLocked = !!(gs && gs.hasGate && !gs.met);
+        const cashShort = !owned && !it.legendOnly && !gateLocked && G.cash < it.price;
         const thumbUrl = ThumbStudio.getThumb(slot, it.id);
         const altTxt = loc(it, 'name').replace(/"/g, '&quot;');
         const clsTag = it.legendOnly
           ? '<span class="cat-legend">' + t('gar.legendTag') + '</span>'
           : (it.cls ? '<div class="cat-cls">' + loc(it, 'cls') + '</div>' : '');
-        const btnCls = eq ? 'cat-btn on' : (owned ? 'cat-btn equip' : 'cat-btn');
+        const pinBtnHtml = (isBikeSlot && !owned)
+          ? '<button type="button" class="cat-pin' + (isPinned ? ' on' : '') + '" data-pin-bike="' + it.id + '" aria-pressed="' + (isPinned ? 'true' : 'false') + '">' +
+              ICO.pin(11) + '<span>' + t(isPinned ? 'gar.pinned' : 'gar.pin') + '</span></button>'
+          : '';
+        const btnCls = eq ? 'cat-btn on'
+          : (owned ? 'cat-btn equip'
+            : (gateLocked ? 'cat-btn locked' : 'cat-btn'));
         const btnLbl = eq ? t('gar.equipped')
           : (owned ? t('gar.equip')
-            : (it.legendOnly ? t('gar.unlockBy', { req: t(it.reqKey || 'gar.earnedOnly') }) : fmtMoney(it.price)));
-        const dis = eq || (!owned && (it.legendOnly || G.cash < it.price));
-        h += '<div class="cat-card' + (eq ? ' equipped' : '') + (it.legendOnly ? ' is-legend' : '') + '">' +
+            : (it.legendOnly ? t('gar.unlockBy', { req: t(it.reqKey || 'gar.earnedOnly') })
+              : (gateLocked ? gs.lockLabel
+                : (cashShort && isBikeSlot ? t('gar.needCash', { price: fmtMoney(it.price), short: fmtMoney(Math.ceil(it.price - G.cash)) }) : fmtMoney(it.price)))));
+        const dis = eq || (!owned && (it.legendOnly || gateLocked || G.cash < it.price));
+        const progPillHtml = (isBikeSlot && !owned && gs && gs.hasGate)
+          ? '<div class="cat-prog' + (gs.met ? ' met' : '') + '">' + gs.progressText + '</div>'
+          : '';
+        const footHtml = progPillHtml
+          ? '<div class="cat-req">' + progPillHtml + '<button class="' + btnCls + '" ' + (dis ? 'disabled' : '') + ' data-slot="' + slot + '" data-item="' + it.id + '">' + btnLbl + '</button></div>'
+          : '<button class="' + btnCls + '" ' + (dis ? 'disabled' : '') + ' data-slot="' + slot + '" data-item="' + it.id + '">' + btnLbl + '</button>';
+        h += '<div class="cat-card' + (eq ? ' equipped' : '') + (isPinned ? ' pinned' : '') + (it.legendOnly ? ' is-legend' : '') + '">' +
           '<div><div class="cat-thumb' + (isNightThumb || (slot === 'bikeLivery' && it.id === 'neon') ? ' night-bg' : '') + '">' +
+          pinBtnHtml +
           (thumbUrl ? '<img src="' + thumbUrl + '" alt="' + altTxt + '" loading="eager" decoding="async" />' : '') + '</div>' +
           '<div class="cat-head"><div class="cat-name">' + loc(it, 'name') + '</div>' + clsTag + '</div>' +
           '<div class="cat-desc">' + loc(it, 'desc') + '</div></div>' +
-          '<button class="' + btnCls + '" ' + (dis ? 'disabled' : '') + ' data-slot="' + slot + '" data-item="' + it.id + '">' + btnLbl + '</button></div>';
+          footHtml + '</div>';
       }
       h += '</div>';
       return h;
@@ -21948,6 +22239,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       body.innerHTML = html;
       body.querySelectorAll('[data-sub]').forEach(b => b.addEventListener('click', () => { motorSubTab = b.dataset.sub; refreshSheet(); sfx.click(); }));
+      body.querySelectorAll('[data-pin-bike]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); togglePinBike(b.dataset.pinBike); }));
       body.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => buyOrEquipItem(b.dataset.slot, b.dataset.item)));
       body.querySelectorAll('[data-title]').forEach(b => b.addEventListener('click', () => { G.title = b.dataset.title; saveProgress(true); refreshSheet(); sfx.click(); }));
       const bp = $('btnOpenPhoto');
@@ -23354,11 +23646,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
 
     /* animasi pop modul saat dibangun */
+    let _anyModuleAnim = false;
     function updateModuleAnims(dt) {
+      if (!_anyModuleAnim) return;
+      let still = false;
       for (const id in moduleMeshes) {
         const g = moduleMeshes[id];
-        if (g.visible && g.scale.x < 1) g.scale.setScalar(Math.min(1, g.scale.x + dt * 2.2));
+        if (g.visible && g.scale.x < 1) { g.scale.setScalar(Math.min(1, g.scale.x + dt * 2.2)); if (g.scale.x < 1) still = true; }
       }
+      _anyModuleAnim = still;
     }
 
     /* ---------------- Loop utama ----------------
@@ -23584,6 +23880,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       getGpsPath: () => gpsPath, buildGpsRoute: buildGpsRoute, ensureGpsPath: ensureGpsPath, updateRouteRibbon: updateRouteRibbon,
       CAM_SWIPE: CAM_SWIPE, resetCamOrbit: resetCamOrbit,
       CATALOGUE: CATALOGUE, buyOrEquipItem: buyOrEquipItem, rebuildPlayerBike: rebuildPlayerBike,
+      isOwnedItem: isOwnedItem, sanitizeGarage: sanitizeGarage, bikeGateStatus: bikeGateStatus,
+      ownedOtherPaidBikesCount: ownedOtherPaidBikesCount, togglePinBike: togglePinBike,
+      pinBikeSnapshot: pinBikeSnapshot, notifyPinnedProgress: notifyPinnedProgress,
+      serializeGame: serializeGame, catGridHTML: catGridHTML, openSheet: openSheet, closeSheet: closeSheet, refreshSheet: refreshSheet,
+      completeDrop: completeDrop, completePickup: completePickup, orderCandidates: orderCandidates,
       enterPhotoMode: enterPhotoMode, exitPhotoMode: exitPhotoMode,
       LANDMARKS: LANDMARKS, ACHIEVEMENTS: ACHIEVEMENTS, checkAchievements: checkAchievements,
       setTimeMode: setTimeMode, getHeadlight: () => ({ pivot: playerHeadPoolPivot, pool: playerHeadPool, mat: playerHeadPoolMat }),
