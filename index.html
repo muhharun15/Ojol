@@ -2032,7 +2032,9 @@
         'gar.pinProgToast': 'Target {name}: {prog}',
         'gar.pinReadyToast': 'Target unlocked: {name}! Ready ({price})',
         'gar.pinUnlockedToast': 'Gate unlocked: {name} ({prog})',
-        'gar.gateBlockedToast': 'Complete requirement first: {prog}'
+        'gar.gateBlockedToast': 'Complete requirement first: {prog}',
+        'harbour.title': 'KILAT HARBOUR',
+        'harbour.sub': 'SEA LICENSE — COMING SOON'
       },
       id: {
         'boot.loading': 'Sedang memuat…', 'boot.text': 'Menyiapkan kota, jalan & motor. Di koneksi lambat ini bisa butuh beberapa detik — jangan ditutup dulu ya.',
@@ -2313,7 +2315,9 @@
         'gar.pinProgToast': 'Target {name}: {prog}',
         'gar.pinReadyToast': 'Syarat terbuka: {name}! Siap dibeli ({price})',
         'gar.pinUnlockedToast': 'Syarat terbuka: {name} ({prog})',
-        'gar.gateBlockedToast': 'Selesaikan syarat dulu: {prog}'
+        'gar.gateBlockedToast': 'Selesaikan syarat dulu: {prog}',
+        'harbour.title': 'PELABUHAN KILAT',
+        'harbour.sub': 'SIM LAUT — SEGERA'
       }
     };
     /* Consistent inline SVG icon helper (24x24 geometric stroke/fill set, zero OEM emoji drift) */
@@ -2537,7 +2541,7 @@
         const rr = {};
         let rCnt = 0;
         for (const rk in loadedGame.routeRecords) {
-          if (rCnt >= 80) break;
+          if (rCnt >= 200) break;
           const rec = loadedGame.routeRecords[rk];
           if (rec && typeof rec.bestSec === 'number' && isFinite(rec.bestSec) && rec.bestSec >= 1 && rec.bestSec < 3600) {
             rr[rk] = {
@@ -2751,6 +2755,7 @@
       }
       if (G.coffeeStop && G.coffeeStop.active) refreshCoffeeLabel();
       if (typeof refreshPlaceSignAtlas === 'function') refreshPlaceSignAtlas();
+      if (typeof refreshHarbourSign === 'function') refreshHarbourSign();
       if (G.photoMode) updatePhotoCard();
       if ($('orderChoices').classList.contains('show') && currentOrderChoices) renderOrderChoices();
       if (welcomeOpen) renderWelcome();
@@ -2987,16 +2992,34 @@
          jemput, searah heading spawn (barat), supaya order pertama
          tutorial bisa selesai dalam 60 dtk. Geometri kantongnya sama
          seperti titik lain (±10,5 dari sumbu avenue). */
-      { name: 'Avenue Snack Stall', nameId: 'Warung Avenue', x: -10.5, z: 44, axis: 'v' },
-      { name: "Mrs. Tini's Warung", nameId: 'Warung Bu Tini', x: -80.5, z: -35, axis: 'v' }, { name: 'Berkah Shop', nameId: 'Toko Berkah', x: 80.5, z: -35, axis: 'v' },
-      { name: 'Senja Coffee Shop', nameId: 'Kedai Kopi Senja', x: -80.5, z: 35, axis: 'v' }, { name: 'Morning Market', nameId: 'Pasar Pagi', x: -35, z: -80.5, axis: 'h' },
-      { name: 'Sederhana Padang Restaurant', nameId: 'Resto Padang Sederhana', x: 35, z: 80.5, axis: 'h' }, { name: 'Sehat Pharmacy', nameId: 'Apotek Sehat', x: 35, z: -80.5, axis: 'h' }
+      { name: 'Avenue Snack Stall', nameId: 'Warung Avenue', x: -10.5, z: 44, axis: 'v', arch: 'warung_tenda' },
+      { name: "Mrs. Tini's Warung", nameId: 'Warung Bu Tini', x: -80.5, z: -35, axis: 'v', arch: 'warteg' },
+      { name: 'Berkah Shop', nameId: 'Toko Berkah', x: 80.5, z: -35, axis: 'v', arch: 'minimarket' },
+      { name: 'Senja Coffee Shop', nameId: 'Kedai Kopi Senja', x: -80.5, z: 35, axis: 'v', arch: 'coffee_shop' },
+      { name: 'Morning Market', nameId: 'Pasar Pagi', x: -35, z: -80.5, axis: 'h', arch: 'market_hall' },
+      { name: 'Sederhana Padang Restaurant', nameId: 'Resto Padang Sederhana', x: 35, z: 80.5, axis: 'h', arch: 'padang_resto' },
+      { name: 'Sehat Pharmacy', nameId: 'Apotek Sehat', x: 35, z: -80.5, axis: 'h', arch: 'pharmacy' },
+      // v101 First-Island 440m outer-ring pickups (Harbour, Old Town, Campus, North Avenue, West Pier)
+      { name: 'Harbour Fish Market', nameId: 'Pasar Ikan Pelabuhan', x: -35, z: 150.5, axis: 'h', arch: 'fish_market' },
+      { name: 'Old Town Night Bakery', nameId: 'Toko Roti Kota Tua', x: 150.5, z: -105, axis: 'v', arch: 'oldtown_bakery' },
+      { name: 'Campus Canteen', nameId: 'Kantin Kampus', x: -150.5, z: -35, axis: 'v', arch: 'campus_canteen' },
+      { name: 'North Kopi Terrace', nameId: 'Teras Kopi Utara', x: -10.5, z: -175, axis: 'v', arch: 'north_kopi' },
+      { name: 'West Pier Martabak', nameId: 'Martabak Dermaga Barat', x: -150.5, z: 105, axis: 'v', arch: 'west_martabak' }
     ];
     const DROPS = [
-      { name: 'District Office', nameId: 'Kantor Camat', x: 80.5, z: 35, axis: 'v' }, { name: "Nadia's House", nameId: 'Rumah Nadia', x: -80.5, z: -105, axis: 'v' },
-      { name: 'Melati Boarding House', nameId: 'Kos Melati', x: -35, z: 80.5, axis: 'h' }, { name: 'Cendekia School', nameId: 'Sekolah Cendekia', x: 105, z: -80.5, axis: 'h' },
-      { name: 'Pratama Clinic', nameId: 'Klinik Pratama', x: -80.5, z: 105, axis: 'v' }, { name: 'Cempaka Apartments', nameId: 'Apartemen Cempaka', x: -105, z: -80.5, axis: 'h' },
-      { name: "Pak RT's House", nameId: 'Rumah Pak RT', x: 105, z: 80.5, axis: 'h' }
+      { name: 'District Office', nameId: 'Kantor Camat', x: 80.5, z: 35, axis: 'v', arch: 'district_office' },
+      { name: "Nadia's House", nameId: 'Rumah Nadia', x: -80.5, z: -105, axis: 'v', arch: 'house_nadia' },
+      { name: 'Melati Boarding House', nameId: 'Kos Melati', x: -35, z: 80.5, axis: 'h', arch: 'boarding_house' },
+      { name: 'Cendekia School', nameId: 'Sekolah Cendekia', x: 105, z: -80.5, axis: 'h', arch: 'school' },
+      { name: 'Pratama Clinic', nameId: 'Klinik Pratama', x: -80.5, z: 105, axis: 'v', arch: 'clinic' },
+      { name: 'Cempaka Apartments', nameId: 'Apartemen Cempaka', x: -105, z: -80.5, axis: 'h', arch: 'apartments' },
+      { name: "Pak RT's House", nameId: 'Rumah Pak RT', x: 105, z: 80.5, axis: 'h', arch: 'house_pakrt' },
+      // v101 First-Island 440m outer-ring drops (spread toward ±185m across Harbour, Campus, Old Town, East Hill, Lighthouse)
+      { name: 'Kilat Harbour Pier', nameId: 'Dermaga Pelabuhan Kilat', x: 105, z: 150.5, axis: 'h', arch: 'harbour_pier' },
+      { name: 'Nusantara Campus Hall', nameId: 'Gedung Kampus Nusantara', x: -129.5, z: -175, axis: 'v', arch: 'campus_hall' },
+      { name: 'Heritage Clock Plaza', nameId: 'Alun-Alun Jam Kota Tua', x: 129.5, z: -175, axis: 'v', arch: 'clock_plaza' },
+      { name: 'East Hill Residences', nameId: 'Perumahan Bukit Timur', x: 150.5, z: 35, axis: 'v', arch: 'east_hill' },
+      { name: 'Lighthouse Point', nameId: 'Tanjung Mercusuar', x: -10.5, z: 185, axis: 'v', arch: 'lighthouse_point' }
     ];
     const STOP_SPOTS = PICKUPS.concat(DROPS);
     /* Nama tempat untuk DITAMPILKAN: hybrid Inggris, atau nama
@@ -3065,8 +3088,8 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9fd3e8);
-    scene.fog = new THREE.Fog(0xd8eef7, 120, 300);
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 600);
+    scene.fog = new THREE.Fog(0xd8eef7, 125, 325);
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 820);
     const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     /* ============================================================
@@ -3110,7 +3133,7 @@
       uMoonDir: { value: new THREE.Vector3(-55, 72, -40).normalize() }
     };
     {
-      const skyGeo = new THREE.SphereGeometry(480, 24, 14);
+      const skyGeo = new THREE.SphereGeometry(680, 24, 14);
       const skyMat = new THREE.ShaderMaterial({
         uniforms: skyUni, side: THREE.BackSide, depthWrite: false, fog: false,
         vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -3277,8 +3300,8 @@
       return sp;
     }
 
-    /* ---------------- Dunia: tanah, jalan, gedung ---------------- */
-    const WORLD = 300, ROAD_AT = [-70, 0, 70], ROAD_W = 15;
+    /* ---------------- Dunia: tanah, jalan, gedung (v101: Pulau Pertama 440×440m) ---------------- */
+    const WORLD = 440, HALF_WORLD = WORLD / 2, WORLD_CLAMP = HALF_WORLD - 2, ROAD_AT = [-140, -70, 0, 70, 140], ROAD_W = 15;
 
     /* ============================================================
        P0-1 — SKALA & TUNING NAVIGASI (ditetapkan SEKALI di sini)
@@ -8440,24 +8463,87 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return tx;
     })();
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 2.2, WORLD * 2.2), mat(0x74a355));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), mat(0x74a355));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
 
-    /* Warna dasar per blok distrik: 16 petak digabung menjadi SATU mesh
-       mergeParts (-15 draw call) sambil mempertahankan tepat 16 panggilan
-       rand() yang sama di urutan identik demi kestabilan yieldRng. */
+    // v101 First-Island Coastline: surrounding turquoise ocean plane (Pulau Kota / Metro Isle)
+    {
+      const seaMat = toonMat({ color: 0x2b8db8 });
+      const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), seaMat);
+      seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.y = -0.35;
+      scene.add(seaMesh);
+    }
+
+    /* ============================================================
+       v101 Round 2 — Unified Block-Aligned 6x6 Static City Cells
+       Maps every TOON_VC static layer (grass blocks, roundabout,
+       plaza, seawalls/guardrails/harbour, 24 named places, 5 bengkels,
+       plinths/roofs/tanks/acs/ants, trees, lamp poles, park, market,
+       flags) into exact ROAD_AT-aligned 6x6 block cells (r~35-62m)
+       with 100%-occluded hidden faces stripped & fog-far (325m) cull.
+       Tiny-triangle instanced layers (buildingBodies, lampHeads,
+       lampPools) stay 1 compact InstancedMesh each (-10 to -15 DC).
+       Zero visual downgrade: identical pixels, DPR, AA, fog, content.
+       ============================================================ */
+    const CITY_CELL_N = WORLD > 360 ? 6 : 2;
+    const CITY_CELL_SIZE = WORLD / CITY_CELL_N;
+    const CITY_CELL_COUNT = CITY_CELL_N * CITY_CELL_N;
+    const CITY_BIN_EDGES = CITY_CELL_N === 6 ? [-HALF_WORLD - 2, -140, -70, 0, 70, 140, HALF_WORLD + 2] : [-HALF_WORLD - 2, 0, HALF_WORLD + 2];
+    function cityAxisBin(v) {
+      for (let i = 1; i < CITY_BIN_EDGES.length - 1; i++) {
+        if (v < CITY_BIN_EDGES[i]) return i - 1;
+      }
+      return CITY_CELL_N - 1;
+    }
+    function cityCellIndex(x, z) {
+      return cityAxisBin(x) * CITY_CELL_N + cityAxisBin(z);
+    }
+    const _cityToonBuckets = Array.from({ length: CITY_CELL_COUNT }, () => []);
+    const _cityTempGeos = new Set();
+    const _cityOwnGeos = [];
+    const _cityChunkStats = { gridN: CITY_CELL_N, cellSize: +CITY_CELL_SIZE.toFixed(1), layers: {} };
+    const _fogCullMeshes = [];
+    const _ctM = new THREE.Matrix4(), _ctQ = new THREE.Quaternion(), _ctE = new THREE.Euler(), _ctP = new THREE.Vector3(), _ctS = new THREE.Vector3(1, 1, 1), _ctC = new THREE.Color();
+    const _ctIdEl = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    function stripBoxFaces(boxGeo, dropTop, dropBot) {
+      const src = boxGeo.index.array;
+      const keep = [];
+      for (let f = 0; f < 6; f++) {
+        if (dropTop && f === 2) continue; // +Y
+        if (dropBot && f === 3) continue; // -Y
+        for (let k = 0; k < 6; k++) keep.push(src[f * 6 + k]);
+      }
+      boxGeo.setIndex(keep);
+      return boxGeo;
+    }
+    function pushCityToonPart(ci, srcGeo, mat4, colorObj) {
+      _cityTempGeos.add(srcGeo);
+      _cityToonBuckets[ci].push({ geo: srcGeo, el: mat4.elements.slice(), r: colorObj.r, g: colorObj.g, b: colorObj.b });
+    }
+    function pushCityToonStatic(ci, geo, colHex, px, py, pz, rx, ry, rz) {
+      _cityOwnGeos.push(geo);
+      _ctQ.setFromEuler(_ctE.set(rx || 0, ry || 0, rz || 0));
+      _ctM.compose(_ctP.set(px || 0, py || 0, pz || 0), _ctQ, _ctS);
+      _ctC.setHex(colHex);
+      _cityToonBuckets[ci].push({ geo, el: _ctM.elements.slice(), r: _ctC.r, g: _ctC.g, b: _ctC.b, own: true });
+    }
+    function pushCityToonBaked(ci, geo, colHex) {
+      _cityOwnGeos.push(geo);
+      _ctC.setHex(colHex);
+      _cityToonBuckets[ci].push({ geo, el: _ctIdEl, r: _ctC.r, g: _ctC.g, b: _ctC.b, own: true });
+    }
+
+    /* Warna dasar per blok distrik: tiap petak masuk ke sel spasial bloknya (0 DC tambahan). */
     {
       const segs = [];
-      { let cur = -150; ROAD_AT.forEach(p => { if (p - 11 > cur) segs.push([cur, p - 11]); cur = Math.max(cur, p + 11); }); if (cur < 150) segs.push([cur, 150]); }
-      const tints = [0x87ad60, 0x96aa5c, 0x7cab5e, 0x6f9e63]; // Kampung, Pasar, Perumahan, Kota
-      const grassParts = [];
+      { let cur = -HALF_WORLD; ROAD_AT.forEach(p => { if (p - 11 > cur) segs.push([cur, p - 11]); cur = Math.max(cur, p + 11); }); if (cur < HALF_WORLD) segs.push([cur, HALF_WORLD]); }
+      const tints = [0x87ad60, 0x96aa5c, 0x7cab5e, 0x6f9e63, 0x7a9d86, 0x76a868, 0x9ca660, 0x7da36b]; // Kampung, Pasar, Perumahan, Kota, Pelabuhan, Kampus, Kota Tua, Bukit
       segs.forEach(([sx0, sx1]) => segs.forEach(([sz0, sz1]) => {
         const cx = (sx0 + sx1) / 2, cz = (sz0 + sz1) / 2;
-        const dq = (cx < 0 ? 0 : 1) + (cz > 0 ? 2 : 0);
+        const dq = (cz > 110) ? 4 : ((cx < -110 || (cx <= 0 && cz < -110)) ? 5 : ((cx > 110 && cz < 0) || (cx > 0 && cz < -110) ? 6 : (cx > 110 ? 7 : ((cx < 0 ? 0 : 1) + (cz > 0 ? 2 : 0)))));
         const c = new THREE.Color(tints[dq]); c.offsetHSL(0, 0, rand(-0.012, 0.012));
-        grassParts.push([new THREE.PlaneGeometry(sx1 - sx0, sz1 - sz0), c.getHex(), cx, -0.02, cz, -Math.PI / 2, 0, 0]);
+        pushCityToonStatic(cityCellIndex(cx, cz), new THREE.PlaneGeometry(sx1 - sx0, sz1 - sz0), c.getHex(), cx, -0.02, cz, -Math.PI / 2, 0, 0);
       }));
-      scene.add(mergeParts(grassParts));
     }
 
     // jalan bertekstur aspal + marka garis putus-putus tengah lajur + trotoar paving
@@ -8468,7 +8554,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       roadGeos.push([scalePlaneUV(new THREE.PlaneGeometry(ROAD_W, WORLD), ROAD_W, WORLD, 8), p, 0.0, 0, -Math.PI / 2, 0, 0]);
       roadGeos.push([scalePlaneUV(new THREE.PlaneGeometry(WORLD, ROAD_W), WORLD, ROAD_W, 8), 0, 0.0, p, -Math.PI / 2, 0, 0]);
       // marka garis putus-putus tengah jalan (PM 34/2014): hanya di ruas lurus di luar simpang, bundaran & mulut driveway
-      for (let t = -142; t <= 142; t += 7.5) {
+      for (let t = -(HALF_WORLD - 8); t <= HALF_WORLD - 8; t += 7.5) {
         const nearJ = ROAD_AT.some(c => Math.abs(t - c) < 12.6);
         const inRb = p === 0 && Math.abs(t) < RB_DISC_R + 2.2;
         if (!nearJ && !inRb) {
@@ -8579,7 +8665,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     { // badan jalan bundaran: cakram aspal yang menyatukan keempat lengan jalan
       islandParts.push([new THREE.CircleGeometry(RB_DISC_R, 44), 0x3a3f47, 0, 0.014, 0, -Math.PI / 2, 0, 0]);
-      scene.add(mergeParts(islandParts));
+      const rbCi = cityCellIndex(0, 0);
+      for (const p of islandParts) pushCityToonStatic(rbCi, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
       const toothGeos = [];
       const toothMat = new THREE.MeshBasicMaterial({ color: 0xf5f2ea });
       [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([adx, adz]) => {
@@ -8595,16 +8682,18 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     { // alun-alun: empat sudut perkerasan batu mengelilingi bundaran
       const plazaGeos = [];
-      const plazaParts = [];
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => {
         const px = sx * 19.5, pz = sz * 19.5;
+        const pCi = cityCellIndex(px, pz);
         plazaGeos.push([scalePlaneUV(new THREE.PlaneGeometry(15, 15), 15, 15, 3), px, 0.008, pz, -Math.PI / 2, 0, 0]);
         // bangku menghadap bundaran + pot tanaman + lampu taman per sudut
-        plazaParts.push([new THREE.BoxGeometry(2.4, 0.14, 0.6), 0x8a6b45, px - sx * 4.5, 0.5, pz]); plazaParts.push([new THREE.BoxGeometry(2.4, 0.55, 0.12), 0x8a6b45, px - sx * 4.82, 0.78, pz]);
-        plazaParts.push([new THREE.BoxGeometry(0.18, 0.5, 0.55), 0x6e5433, px - sx * 4.5 - 0.9, 0.25, pz]); plazaParts.push([new THREE.BoxGeometry(0.18, 0.5, 0.55), 0x6e5433, px - sx * 4.5 + 0.9, 0.25, pz]);
-        plazaParts.push([new THREE.CylinderGeometry(0.09, 0.12, 3.4, 6), 0x3a4148, px + sx * 4.2, 1.7, pz + sz * 4.2]);
-        plazaParts.push([new THREE.CylinderGeometry(0.45, 0.36, 0.55, 8), 0xa85f38, px + sx * 4.2, 0.28, pz + sz * 1.2]);
-        plazaParts.push([new THREE.SphereGeometry(0.55, 7, 5), 0x3e7d3a, px + sx * 4.2, 0.78, pz + sz * 1.2]);
+        pushCityToonStatic(pCi, new THREE.BoxGeometry(2.4, 0.14, 0.6), 0x8a6b45, px - sx * 4.5, 0.5, pz);
+        pushCityToonStatic(pCi, new THREE.BoxGeometry(2.4, 0.55, 0.12), 0x8a6b45, px - sx * 4.82, 0.78, pz);
+        pushCityToonStatic(pCi, new THREE.BoxGeometry(0.18, 0.5, 0.55), 0x6e5433, px - sx * 4.5 - 0.9, 0.25, pz);
+        pushCityToonStatic(pCi, new THREE.BoxGeometry(0.18, 0.5, 0.55), 0x6e5433, px - sx * 4.5 + 0.9, 0.25, pz);
+        pushCityToonStatic(pCi, new THREE.CylinderGeometry(0.09, 0.12, 3.4, 6, 1, true), 0x3a4148, px + sx * 4.2, 1.7, pz + sz * 4.2);
+        pushCityToonStatic(pCi, new THREE.CylinderGeometry(0.45, 0.36, 0.55, 8), 0xa85f38, px + sx * 4.2, 0.28, pz + sz * 1.2);
+        pushCityToonStatic(pCi, new THREE.SphereGeometry(0.55, 7, 5), 0x3e7d3a, px + sx * 4.2, 0.78, pz + sz * 1.2);
         plazaLampGeos.push([new THREE.SphereGeometry(0.34, 8, 6), px + sx * 4.2, 3.55, pz + sz * 4.2]);
         lampPoolPts.push([px + sx * 4.2, pz + sz * 4.2]);
       });
@@ -8612,7 +8701,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       LAMP_MATS.push(plazaLampMat);
       scene.add(new THREE.Mesh(mergeFlatGeos(plazaLampGeos), plazaLampMat));
       scene.add(new THREE.Mesh(mergeFlatGeos(plazaGeos), toonMat({ map: plazaTex })));
-      scene.add(mergeParts(plazaParts));
     }
     { // driveway pangkalan timur (x 61 -> 70) + jalur keluar barat pangkalan ke avenue (x 7.5 -> 15.5, z=44)
       roadGeos.push([scalePlaneUV(new THREE.PlaneGeometry(11, 9), 11, 9, 8), 66, 0.015, BASE.z, -Math.PI / 2, 0, 0]);
@@ -8621,6 +8709,181 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     roadAsphaltMat = toonMat({ map: asphaltTex });
     scene.add(new THREE.Mesh(mergeFlatGeos(roadGeos), roadAsphaltMat));
 
+    /* ============================================================
+       v101 FIRST-ISLAND HARBOUR TEASER & COASTAL HORIZON (+3 DC total)
+       Static visual promise only (no playable sea/sky, no second currency):
+       - Island stone seawall perimeter + coastal road-end guardrails
+       - Grand Kilat Harbour Gate at south end of Central Avenue (z=213)
+         with bilingual EN/ID signboard ("Sea License — Coming Soon" / "SIM Laut — Segera")
+       - 3 wooden piers, moored Indonesian perahu boats, shipping containers,
+         harbour crane & breakwater beacon along south waterfront (z=221..264)
+       - 3 cheap merged distant archipelago island silhouettes (+1 high cloud-island hint)
+       ============================================================ */
+    const HARBOUR_GATE = { x: 0, z: 213 };
+    const harbourSignCanvas = document.createElement('canvas');
+    harbourSignCanvas.width = 1024; harbourSignCanvas.height = 256;
+    const harbourSignTex = new THREE.CanvasTexture(harbourSignCanvas);
+    harbourSignTex.anisotropy = 4;
+    function refreshHarbourSign() {
+      const cx = harbourSignCanvas.getContext('2d');
+      cx.fillStyle = '#0b2540'; cx.fillRect(0, 0, 1024, 256);
+      cx.strokeStyle = '#38bdf8'; cx.lineWidth = 10; cx.strokeRect(10, 10, 1004, 236);
+      cx.fillStyle = '#0284c7'; cx.fillRect(16, 16, 992, 26);
+      cx.fillStyle = '#fbbf24'; cx.fillRect(16, 214, 992, 26);
+      // Anchor emblem left & right
+      [88, 936].forEach(ax => {
+        cx.save(); cx.translate(ax, 128);
+        cx.strokeStyle = '#fbbf24'; cx.lineWidth = 8;
+        cx.beginPath(); cx.arc(0, -34, 14, 0, Math.PI * 2); cx.stroke();
+        cx.beginPath(); cx.moveTo(0, -20); cx.lineTo(0, 38); cx.moveTo(-24, -4); cx.lineTo(24, -4); cx.stroke();
+        cx.beginPath(); cx.arc(0, 14, 30, 0.25, Math.PI - 0.25); cx.stroke();
+        cx.restore();
+      });
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillStyle = '#ffffff'; cx.font = '900 62px "Segoe UI", system-ui, sans-serif';
+      cx.fillText(t('harbour.title'), 512, 98, 760);
+      cx.fillStyle = '#fde047'; cx.font = '800 36px "Segoe UI", system-ui, sans-serif';
+      cx.fillText(t('harbour.sub'), 512, 168, 780);
+      harbourSignTex.needsUpdate = true;
+    }
+    {
+      const E = HALF_WORLD; // 220
+      const addCoast = (geo, col, x, y, z, rx, ry, rz) => pushCityToonStatic(cityCellIndex(x, z), geo, col, x, y, z, rx, ry, rz);
+      // Stone seawall perimeter & south waterfront promenade subdivided strictly along block bins (zero sphere overhang!)
+      for (let bi = 0; bi < CITY_CELL_N; bi++) {
+        const a = CITY_BIN_EDGES[bi], b = CITY_BIN_EDGES[bi + 1], len = b - a, mid = (a + b) * 0.5;
+        addCoast(new THREE.BoxGeometry(len, 0.9, 3.2), 0x8d959b, mid, 0.10, E + 1.4);     // South Harbour seawall
+        addCoast(new THREE.BoxGeometry(len, 0.8, 2.4), 0x7f888e, mid, 0.05, -E - 1.1);    // North seawall
+        addCoast(new THREE.BoxGeometry(2.4, 0.8, len), 0x7f888e, E + 1.1, 0.05, mid);     // East seawall
+        addCoast(new THREE.BoxGeometry(2.4, 0.8, len), 0x7f888e, -E - 1.1, 0.05, mid);    // West seawall
+        const pa = Math.max(-E, a), pb = Math.min(E, b);
+        if (pb > pa) addCoast(new THREE.BoxGeometry(pb - pa, 0.14, 6.0), 0xc5b89a, (pa + pb) * 0.5, 0.08, E + 1.8); // South promenade apron
+      }
+      // Coastal road-end guardrails on all 19 outer stubs (leaving Central Ave South open to Harbour Gate promenade!)
+      ROAD_AT.forEach(p => {
+        // North stubs (z = -219)
+        addCoast(new THREE.BoxGeometry(ROAD_W + 1, 0.36, 0.32), 0xf7c948, p, 0.92, -E + 1.0);
+        addCoast(new THREE.BoxGeometry(ROAD_W + 1, 0.18, 0.36), 0x1e293b, p, 0.56, -E + 1.0);
+        [-6.5, 0, 6.5].forEach(ox => addCoast(new THREE.BoxGeometry(0.32, 1.1, 0.32), 0x475569, p + ox, 0.55, -E + 1.0));
+        // East & West stubs (x = +-219)
+        [-1, 1].forEach(sd => {
+          addCoast(new THREE.BoxGeometry(0.32, 0.36, ROAD_W + 1), 0xf7c948, sd * (E - 1.0), 0.92, p);
+          addCoast(new THREE.BoxGeometry(0.36, 0.18, ROAD_W + 1), 0x1e293b, sd * (E - 1.0), 0.56, p);
+          [-6.5, 0, 6.5].forEach(oz => addCoast(new THREE.BoxGeometry(0.32, 1.1, 0.32), 0x475569, sd * (E - 1.0), 0.55, p + oz));
+        });
+        // South stubs (z = +219): yellow-white harbour bollards
+        if (p !== 0) {
+          addCoast(new THREE.BoxGeometry(ROAD_W + 1, 0.36, 0.32), 0x38bdf8, p, 0.92, E - 1.0);
+          [-6.5, 0, 6.5].forEach(ox => addCoast(new THREE.CylinderGeometry(0.24, 0.28, 1.05, 8), 0x1e3a5f, p + ox, 0.52, E - 1.0));
+        } else {
+          // Central Avenue Harbour promenade bollards (cleanly stopping road edge at z = 219.2)
+          for (let bx = -7.5; bx <= 7.5; bx += 3.0) {
+            addCoast(new THREE.CylinderGeometry(0.22, 0.26, 0.95, 8), 0xf59e0b, bx, 0.48, E - 0.8);
+            addCoast(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 8), 0x1e3a5f, bx, 0.88, E - 0.8);
+          }
+        }
+      });
+      // Grand Kilat Harbour Gate Arch at Central Avenue South (pillars at x = +-12.2, outside ROAD_CLEAR = 11!)
+      [-12.2, 12.2].forEach(gx => {
+        addCoast(new THREE.BoxGeometry(2.2, 0.9, 2.6), 0x475569, gx, 0.45, HARBOUR_GATE.z);
+        addCoast(new THREE.BoxGeometry(1.5, 6.2, 1.5), 0x1e3a5f, gx, 3.55, HARBOUR_GATE.z);
+        addCoast(new THREE.BoxGeometry(1.75, 0.45, 1.75), 0x38bdf8, gx, 5.2, HARBOUR_GATE.z);
+        addCoast(new THREE.ConeGeometry(1.3, 1.4, 4), 0x0284c7, gx, 7.35, HARBOUR_GATE.z, 0, Math.PI / 4, 0);
+      });
+      addCoast(new THREE.BoxGeometry(26.4, 1.35, 1.4), 0x0b2540, 0, 6.35, HARBOUR_GATE.z);
+      addCoast(new THREE.BoxGeometry(27.0, 0.35, 1.8), 0xfbbf24, 0, 7.18, HARBOUR_GATE.z);
+      // 3 Wooden Harbour Piers jutting south into the ocean (x = -70, 0, +70)
+      [-70, 0, 70].forEach((px, pi) => {
+        const pLen = pi === 1 ? 34 : 26;
+        const pW = pi === 1 ? 10 : 7;
+        const pz = E + 2.5 + pLen / 2;
+        addCoast(new THREE.BoxGeometry(pW, 0.34, pLen), 0x8a5a32, px, 0.45, pz);
+        for (let iz = E + 5; iz <= E + pLen; iz += 6.5) {
+          addCoast(new THREE.CylinderGeometry(0.24, 0.28, 1.4, 6), 0x5c3a1e, px - pW / 2 + 0.5, -0.1, iz);
+          addCoast(new THREE.CylinderGeometry(0.24, 0.28, 1.4, 6), 0x5c3a1e, px + pW / 2 - 0.5, -0.1, iz);
+        }
+        // Mooring bollards along pier edges
+        addCoast(new THREE.CylinderGeometry(0.22, 0.24, 0.65, 6), 0x334155, px - pW / 2 + 0.7, 0.9, E + pLen - 1.5);
+        addCoast(new THREE.CylinderGeometry(0.22, 0.24, 0.65, 6), 0x334155, px + pW / 2 - 0.7, 0.9, E + pLen - 1.5);
+      });
+      // Moored Indonesian Perahu & Coastal Ferry Boat Silhouettes
+      const boatSpecs = [
+        { x: -16, z: 244, ry: 0.12, hull: 0x1d4ed8, trim: 0xf8fafc, cabin: 0xf59e0b, sc: 1.25 },
+        { x: 18,  z: 248, ry: -0.18, hull: 0xdc2626, trim: 0xfef3c7, cabin: 0xf8fafc, sc: 1.45 },
+        { x: -56, z: 238, ry: 0.25, hull: 0x0f766e, trim: 0xfbbf24, cabin: 0xf8fafc, sc: 1.0 },
+        { x: 58,  z: 242, ry: -0.22, hull: 0x0284c7, trim: 0xf8fafc, cabin: 0xea580c, sc: 1.15 },
+        { x: -92, z: 245, ry: 0.42, hull: 0xb45309, trim: 0xfde047, cabin: 0xf8fafc, sc: 0.95 },
+        { x: 96,  z: 256, ry: -0.35, hull: 0x1e3a5f, trim: 0x38bdf8, cabin: 0xf8fafc, sc: 1.55 }
+      ];
+      const _hM = new THREE.Matrix4(), _hQ = new THREE.Quaternion(), _hE = new THREE.Euler(), _hP = new THREE.Vector3(), _hS = new THREE.Vector3();
+      const addBoatPart = (geo, col, bx, by, bz, ry, sc) => {
+        _hQ.setFromEuler(_hE.set(0, ry, 0));
+        _hS.set(sc, sc, sc);
+        _hM.compose(_hP.set(bx, by, bz), _hQ, _hS);
+        geo.applyMatrix4(_hM);
+        pushCityToonBaked(cityCellIndex(bx, bz), geo, col);
+      };
+      for (const bt of boatSpecs) {
+        const hullG = new THREE.BoxGeometry(2.6, 1.0, 6.8);
+        const bowG = new THREE.ConeGeometry(1.5, 2.6, 4); bowG.rotateX(Math.PI / 2); bowG.translate(0, 0.05, 4.6);
+        const deckG = new THREE.BoxGeometry(2.3, 0.22, 6.2); deckG.translate(0, 0.56, 0);
+        const cabG = new THREE.BoxGeometry(1.9, 1.35, 2.6); cabG.translate(0, 1.30, -0.5);
+        const mastG = new THREE.CylinderGeometry(0.06, 0.08, 3.6, 5); mastG.translate(0, 2.7, 1.1);
+        addBoatPart(hullG, bt.hull, bt.x, 0.15, bt.z, bt.ry, bt.sc);
+        addBoatPart(bowG, bt.trim, bt.x, 0.15, bt.z, bt.ry, bt.sc);
+        addBoatPart(deckG, bt.trim, bt.x, 0.15, bt.z, bt.ry, bt.sc);
+        addBoatPart(cabG, bt.cabin, bt.x, 0.15, bt.z, bt.ry, bt.sc);
+        addBoatPart(mastG, 0x78350f, bt.x, 0.15, bt.z, bt.ry, bt.sc);
+      }
+      // SE Harbour Cargo Quay: stacked shipping containers & gantry crane silhouette
+      const contCols = [0xdc2626, 0x2563eb, 0xf59e0b, 0x059669, 0xea580c, 0x0284c7];
+      [[128, 224.5, 0], [137, 224.5, 1], [146, 224.5, 2], [132.5, 224.5, 3], [164, 225, 4], [173, 225, 5]].forEach(([cx, cz, ci], i) => {
+        const cy = i === 3 ? 3.8 : 1.4;
+        addCoast(new THREE.BoxGeometry(7.2, 2.5, 3.0), contCols[ci], cx, cy, cz);
+      });
+      // Tall yellow/red harbour gantry crane on SE quay
+      addCoast(new THREE.BoxGeometry(0.85, 15.5, 0.85), 0xeab308, 155, 7.75, 224);
+      addCoast(new THREE.BoxGeometry(0.85, 15.5, 0.85), 0xeab308, 161, 7.75, 224);
+      addCoast(new THREE.BoxGeometry(7.2, 1.0, 1.1), 0xdc2626, 158, 14.8, 224);
+      addCoast(new THREE.BoxGeometry(1.1, 0.9, 18.0), 0xeab308, 158, 15.6, 231); // cantilevered sea boom
+      addCoast(new THREE.BoxGeometry(1.8, 1.4, 2.2), 0x1e293b, 158, 13.8, 224);   // crane cab
+      // SW coastal breakwater & lighthouse silhouette
+      addCoast(new THREE.BoxGeometry(16, 1.1, 10), 0x7f888e, -162, 0.25, 227);
+      addCoast(new THREE.CylinderGeometry(1.1, 1.8, 8.5, 10), 0xf8fafc, -162, 4.9, 227);
+      addCoast(new THREE.CylinderGeometry(1.35, 1.55, 2.4, 10), 0xdc2626, -162, 4.5, 227);
+      addCoast(new THREE.ConeGeometry(1.5, 2.0, 10), 0xdc2626, -162, 10.2, 227);
+
+      // Bilingual Harbour Gate Signboard (faces North toward players approaching on Central Ave South!)
+      refreshHarbourSign();
+      const hSignMat = toonMat({ map: harbourSignTex, emissive: 0xffffff, emissiveMap: harbourSignTex, emissiveIntensity: 0.34 });
+      NIGHT_MATS.push({ mat: hSignMat, day: 0.34, night: 1.25 });
+      const hSignGeo = new THREE.PlaneGeometry(15.2, 3.6);
+      hSignGeo.rotateY(Math.PI); // face -Z (North, toward Central Avenue)
+      const hSignMesh = new THREE.Mesh(hSignGeo, hSignMat);
+      hSignMesh.position.set(0, 6.25, HARBOUR_GATE.z - 0.78);
+      scene.add(hSignMesh);
+
+      // Cheap merged Distant Archipelago Island Silhouettes across southern horizon (+1 DC, fog-far culled)
+      const islParts = [];
+      // Island 1 (SW volcanic island)
+      islParts.push([new THREE.ConeGeometry(44, 22, 7), 0x3b6e68, -195, 9, 325]);
+      islParts.push([new THREE.ConeGeometry(30, 14, 7), 0x4b8075, -162, 5, 318]);
+      // Island 2 (Central Nusantara island + distant lighthouse speck)
+      islParts.push([new THREE.ConeGeometry(52, 26, 8), 0x366664, 24, 11, 348]);
+      islParts.push([new THREE.ConeGeometry(34, 15, 7), 0x4a7d74, -14, 6, 336]);
+      islParts.push([new THREE.CylinderGeometry(0.9, 1.2, 6, 6), 0xf8fafc, -14, 15.5, 336]);
+      // Island 3 (SE twin peaks island)
+      islParts.push([new THREE.ConeGeometry(46, 24, 7), 0x3a6c67, 205, 10, 322]);
+      islParts.push([new THREE.ConeGeometry(28, 16, 7), 0x4e8278, 172, 6, 314]);
+      // Subtle high-altitude distant cloud-island silhouette (north-star horizon teaser)
+      islParts.push([new THREE.ConeGeometry(16, 9, 6), 0xdbeafe, 65, 62, 372, Math.PI, 0, 0]);
+      islParts.push([new THREE.CylinderGeometry(18, 15, 3.2, 7), 0x93c5fd, 65, 67.5, 372]);
+      const islMesh = mergeParts(islParts);
+      islMesh.geometry.computeBoundingSphere();
+      scene.add(islMesh);
+      _fogCullMeshes.push(islMesh);
+    }
+
     // kantong berhenti (stop pocket) di tiap pin + bangunan 3D & papan nama autentik per tempat (merged, +4 draw call total; collider badan bangunan inset di-push setelah generik kota agar RNG boot tidak bergeser)
     const padGeos = [];
     const PLACE_LOTS = [];
@@ -8628,25 +8891,39 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const BENGKEL_SPOTS = [
       { id: 'bengkel_base', name: 'Pangkalan Bengkel Motor', nameId: 'Bengkel Motor Pangkalan', x: 51, z: 43.5, axis: 'h', access: [70, BASE.z], via: [61, BASE.z], bldg: { x0: 47.5, x1: 54.5, z0: 48.0, z1: 53.0 }, anchorX: 51, anchorZ: 47.0, ry: Math.PI, hasPad: false },
       { id: 'bengkel_nw', name: 'West Bengkel Motor', nameId: 'Bengkel Motor Barat', x: -59.5, z: -35, axis: 'v', access: [-70, -35], bldg: { x0: -55.0, x1: -49.6, z0: -39.0, z1: -31.0 }, anchorX: -55.9, anchorZ: -35, ry: -Math.PI / 2, hasPad: true },
-      { id: 'bengkel_sw', name: 'South Bengkel Motor', nameId: 'Bengkel Motor Selatan', x: -59.5, z: 105, axis: 'v', access: [-70, 105], bldg: { x0: -55.0, x1: -49.6, z0: 101.0, z1: 109.0 }, anchorX: -55.9, anchorZ: 105, ry: -Math.PI / 2, hasPad: true }
+      { id: 'bengkel_sw', name: 'South Bengkel Motor', nameId: 'Bengkel Motor Selatan', x: -59.5, z: 105, axis: 'v', access: [-70, 105], bldg: { x0: -55.0, x1: -49.6, z0: 101.0, z1: 109.0 }, anchorX: -55.9, anchorZ: 105, ry: -Math.PI / 2, hasPad: true },
+      // v101 outer-ring Bengkel bays (Old Town East & Harbour South)
+      { id: 'bengkel_ne', name: 'Old Town Bengkel Motor', nameId: 'Bengkel Motor Kota Tua', x: 129.5, z: -35, axis: 'v', access: [140, -35], bldg: { x0: 119.6, x1: 125.0, z0: -39.0, z1: -31.0 }, anchorX: 125.9, anchorZ: -35, ry: Math.PI / 2, hasPad: true },
+      { id: 'bengkel_harbour', name: 'Harbour Bengkel Motor', nameId: 'Bengkel Motor Pelabuhan', x: -105, z: 150.5, axis: 'h', access: [-105, 140], bldg: { x0: -109.0, x1: -101.0, z0: 155.0, z1: 160.4 }, anchorX: -105, anchorZ: 154.1, ry: Math.PI, hasPad: true }
     ];
-    // Inset local building-body AABBs per named order place (leaves stop pockets & small props non-solid; Pasar Pagi keeps Gapura open + existing lapak strip + rear hall)
-    const PLACE_BODY_BOXES = [
-      [[-4.2, 4.2, -6.4, -1.6]],                                 // 0 Avenue Snack Stall (tent interior, tables & gerobak; pocket clear)
-      [[-4.9, 4.9, -8.9, -2.2]],                                 // 1 Mrs. Tini's Warung (body + etalase)
-      [[-5.4, 5.4, -9.1, -2.4]],                                 // 2 Berkah Shop
-      [[-5.1, 5.1, -9.1, -2.8]],                                 // 3 Senja Coffee Shop
-      [[-15.0, 15.0, -11.6, -8.0]],                              // 4 Morning Market (rear hall; gapura stays open + existing lapak collider)
-      [[-5.8, 5.8, -9.6, -2.7]],                                 // 5 Sederhana Padang Restaurant
-      [[-5.4, 5.4, -9.0, -2.5]],                                 // 6 Sehat Pharmacy
-      [[-6.6, 6.6, -10.0, -3.1]],                                // 7 District Office
-      [[-5.2, 3.2, -9.1, -3.2]],                                 // 8 Nadia's House (carport & yard open)
-      [[-5.8, 5.8, -9.3, -3.0]],                                 // 9 Melati Boarding House
-      [[-7.8, 7.8, -10.3, -4.8]],                                // 10 Cendekia School (courtyard open)
-      [[-5.9, 5.9, -9.5, -3.2]],                                 // 11 Pratama Clinic
-      [[-6.3, 6.3, -10.5, -3.0]],                                // 12 Cempaka Apartments
-      [[-6.0, 2.4, -9.1, -3.2], [2.7, 5.5, -3.9, -1.3]]          // 13 Pak RT's House + Pos Ronda
-    ];
+    // Inset local building-body AABBs keyed by arch (leaves stop pockets & small props non-solid)
+    const PLACE_BODY_BOXES = {
+      warung_tenda:     [[-4.2, 4.2, -6.4, -1.6]],
+      warteg:           [[-4.9, 4.9, -8.9, -2.2]],
+      minimarket:       [[-5.4, 5.4, -9.1, -2.4]],
+      coffee_shop:      [[-5.1, 5.1, -9.1, -2.8]],
+      market_hall:      [[-15.0, 15.0, -11.6, -8.0]],
+      padang_resto:     [[-5.8, 5.8, -9.6, -2.7]],
+      pharmacy:         [[-5.4, 5.4, -9.0, -2.5]],
+      district_office:  [[-6.6, 6.6, -10.0, -3.1]],
+      house_nadia:      [[-5.2, 3.2, -9.1, -3.2]],
+      boarding_house:   [[-5.8, 5.8, -9.3, -3.0]],
+      school:           [[-7.8, 7.8, -10.3, -4.8]],
+      clinic:           [[-5.9, 5.9, -9.5, -3.2]],
+      apartments:       [[-6.3, 6.3, -10.5, -3.0]],
+      house_pakrt:      [[-6.0, 2.4, -9.1, -3.2], [2.7, 5.5, -3.9, -1.3]],
+      // 10 new outer-ring 440m landmarks (all inset behind stop pads, lz1 <= -2.2)
+      fish_market:      [[-6.6, 6.6, -9.4, -2.5]],
+      oldtown_bakery:   [[-5.6, 5.6, -9.2, -2.6]],
+      campus_canteen:   [[-6.4, 6.4, -9.2, -2.6]],
+      north_kopi:       [[-5.4, 5.4, -9.0, -2.4]],
+      west_martabak:    [[-5.2, 5.2, -8.4, -2.4]],
+      harbour_pier:     [[-6.8, 6.8, -9.6, -2.6]],
+      campus_hall:      [[-7.6, 7.6, -10.4, -3.2]],
+      clock_plaza:      [[-6.2, 6.2, -9.8, -3.0]],
+      east_hill:        [[-6.0, 6.0, -9.6, -3.0]],
+      lighthouse_point: [[-4.8, 4.8, -9.6, -2.6]]
+    };
     function lotLocalBoxToWorld(s, ax, az, sideDir, lx0, lx1, lz0, lz1) {
       if (s.axis === 'v') {
         const wxA = ax - sideDir * lz0, wxB = ax - sideDir * lz1;
@@ -8657,49 +8934,72 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const wzA = az - sideDir * lz0, wzB = az - sideDir * lz1;
       return { x0: Math.min(wxA, wxB), x1: Math.max(wxA, wxB), z0: Math.min(wzA, wzB), z1: Math.max(wzA, wzB) };
     }
-    const PLACE_SIGN_SPECS = [
-      { bg: '#9a3412', border: '#fbbf24', fg: '#fffbeb', sub: 'SNACK & BAKSO', badge: 'warung' },     // 0 Avenue Snack Stall
-      { bg: '#166534', border: '#facc15', fg: '#fefce8', sub: 'WARTEG & KOPI', badge: 'warung' },     // 1 Mrs. Tini's Warung
-      { bg: '#b91c1c', border: '#38bdf8', fg: '#ffffff', sub: 'MINIMARKET 24J', badge: 'shop' },      // 2 Berkah Shop
-      { bg: '#2c1810', border: '#f59e0b', fg: '#fef3c7', sub: 'ESPRESSO · KOPI', badge: 'coffee' },   // 3 Senja Coffee Shop
-      { bg: '#991b1b', border: '#fbbf24', fg: '#fef9c3', sub: 'PASAR TRADISIONAL', badge: 'market' }, // 4 Morning Market
-      { bg: '#7f1d1d', border: '#f59e0b', fg: '#fef3c7', sub: 'MASAKAN PADANG', badge: 'padang' },    // 5 Sederhana Padang Restaurant
-      { bg: '#065f46', border: '#34d399', fg: '#ecfdf5', sub: 'APOTEK · OBAT', badge: 'pharmacy' },   // 6 Sehat Pharmacy
-      { bg: '#1e3a5f', border: '#f59e0b', fg: '#f8fafc', sub: 'KECAMATAN', badge: 'office' },         // 7 District Office
-      { bg: '#7c2d12', border: '#fdba74', fg: '#fff7ed', sub: 'NO. 14 · BLOK A', badge: 'house' },    // 8 Nadia's House
-      { bg: '#0f766e', border: '#99f6e4', fg: '#f0fdfa', sub: 'TERIMA KOS', badge: 'kos' },           // 9 Melati Boarding House
-      { bg: '#1d4ed8', border: '#fde047', fg: '#ffffff', sub: 'SD · SMP · SMA', badge: 'school' },    // 10 Cendekia School
-      { bg: '#1e40af', border: '#f87171', fg: '#ffffff', sub: 'UGD 24 JAM', badge: 'clinic' },        // 11 Pratama Clinic
-      { bg: '#1e293b', border: '#fbbf24', fg: '#fef9c3', sub: 'TOWER RESIDENCE', badge: 'apt' },      // 12 Cempaka Apartments
-      { bg: '#14532d', border: '#86efac', fg: '#f0fdf4', sub: 'RT 03 / RW 05', badge: 'rt' }          // 13 Pak RT's House
-    ];
-    const PLACE_ARCH_META = [
-      { kind: 'warung_tenda', hw: 5.2, depth: 7.4, desc: 'Roadside striped tent warung, gerobak cart, tables & stools, glowing sign' },
-      { kind: 'warteg', hw: 6.4, depth: 9.8, desc: 'Ochre warteg house, terracotta gable roof, striped awning, glowing etalase & bench' },
-      { kind: 'minimarket', hw: 6.8, depth: 9.6, desc: '2-story Indo minimarket ruko, tri-color fascia, glass storefront, shelves & cooler' },
-      { kind: 'coffee_shop', hw: 6.6, depth: 9.8, desc: 'Modern espresso-wood cafe, mono-pitch pergola roof, deck tables, giant 3D coffee cup' },
-      { kind: 'market_hall', hw: 17.5, depth: 12.6, desc: 'Pasar Pagi Gapura entrance arch, 6 tarp stalls, produce crates, night bulbs & hall roof' },
-      { kind: 'padang_resto', hw: 8.2, depth: 10.4, desc: 'Minangkabau Rumah Gadang twin gonjong spiked roof, maroon-gold facade, tiered food window' },
-      { kind: 'pharmacy', hw: 6.8, depth: 9.4, desc: 'White-emerald clinical apotek, glowing 3D green pharmacy cross, lit medicine storefront' },
-      { kind: 'district_office', hw: 8.6, depth: 10.8, desc: 'Stately civic hall, tiered Joglo terracotta roof, 4-column portico & Merah Putih flagpole' },
-      { kind: 'house_nadia', hw: 6.6, depth: 10.0, desc: 'Warm pastel family house, gable tile roof, front porch, carport, gate & bougainvillea' },
-      { kind: 'boarding_house', hw: 7.4, depth: 10.2, desc: '2-story Kos Melati, upper balcony walkway with 4 room doors, side stairs & bike carport' },
-      { kind: 'school', hw: 9.2, depth: 11.2, desc: '2-story white-blue school wing, corridor pillars, courtyard, Merah Putih flagpole & hoop' },
-      { kind: 'clinic', hw: 7.4, depth: 10.2, desc: '2-story white-blue health clinic, drop-off canopy, glowing 3D red cross & reception glass' },
-      { kind: 'apartments', hw: 8.4, depth: 11.2, desc: '5-story apartment tower (~17m), protruding balconies, lit windows & porte-cochere lobby' },
-      { kind: 'house_pakrt', hw: 7.4, depth: 10.0, desc: 'Traditional Joglo house + timber Pos Ronda guardhouse, noticeboard & Merah Putih pole' }
-    ];
+    const PLACE_SIGN_SPECS = {
+      warung_tenda:     { bg: '#9a3412', border: '#fbbf24', fg: '#fffbeb', sub: 'SNACK & BAKSO', badge: 'warung' },
+      warteg:           { bg: '#166534', border: '#facc15', fg: '#fefce8', sub: 'WARTEG & KOPI', badge: 'warung' },
+      minimarket:       { bg: '#b91c1c', border: '#38bdf8', fg: '#ffffff', sub: 'MINIMARKET 24J', badge: 'shop' },
+      coffee_shop:      { bg: '#2c1810', border: '#f59e0b', fg: '#fef3c7', sub: 'ESPRESSO · KOPI', badge: 'coffee' },
+      market_hall:      { bg: '#991b1b', border: '#fbbf24', fg: '#fef9c3', sub: 'PASAR TRADISIONAL', badge: 'market' },
+      padang_resto:     { bg: '#7f1d1d', border: '#f59e0b', fg: '#fef3c7', sub: 'MASAKAN PADANG', badge: 'padang' },
+      pharmacy:         { bg: '#065f46', border: '#34d399', fg: '#ecfdf5', sub: 'APOTEK · OBAT', badge: 'pharmacy' },
+      district_office:  { bg: '#1e3a5f', border: '#f59e0b', fg: '#f8fafc', sub: 'KECAMATAN', badge: 'office' },
+      house_nadia:      { bg: '#7c2d12', border: '#fdba74', fg: '#fff7ed', sub: 'NO. 14 · BLOK A', badge: 'house' },
+      boarding_house:   { bg: '#0f766e', border: '#99f6e4', fg: '#f0fdfa', sub: 'TERIMA KOS', badge: 'kos' },
+      school:           { bg: '#1d4ed8', border: '#fde047', fg: '#ffffff', sub: 'SD · SMP · SMA', badge: 'school' },
+      clinic:           { bg: '#1e40af', border: '#f87171', fg: '#ffffff', sub: 'UGD 24 JAM', badge: 'clinic' },
+      apartments:       { bg: '#1e293b', border: '#fbbf24', fg: '#fef9c3', sub: 'TOWER RESIDENCE', badge: 'apt' },
+      house_pakrt:      { bg: '#14532d', border: '#86efac', fg: '#f0fdf4', sub: 'RT 03 / RW 05', badge: 'rt' },
+      // 10 new outer-ring sign specs
+      fish_market:      { bg: '#0c4a6e', border: '#38bdf8', fg: '#f0f9ff', sub: 'IKAN SEGAR · HARBOUR', badge: 'harbour' },
+      oldtown_bakery:   { bg: '#7c2d12', border: '#fcd34d', fg: '#fffbeb', sub: 'ROTI BAKAR · KOTA TUA', badge: 'coffee' },
+      campus_canteen:   { bg: '#0f766e', border: '#fde047', fg: '#f0fdfa', sub: 'FOOD COURT · KAMPUS', badge: 'school' },
+      north_kopi:       { bg: '#3f2305', border: '#fbbf24', fg: '#fef3c7', sub: 'ROASTERY · TERRACE', badge: 'coffee' },
+      west_martabak:    { bg: '#991b1b', border: '#facc15', fg: '#fefce8', sub: 'MARTABAK · TERANG BULAN', badge: 'warung' },
+      harbour_pier:     { bg: '#0b2540', border: '#38bdf8', fg: '#e0f2fe', sub: 'DERMAGA · PORT TERMINAL', badge: 'harbour' },
+      campus_hall:      { bg: '#1e3a8a', border: '#f59e0b', fg: '#eff6ff', sub: 'UNIVERSITAS NUSANTARA', badge: 'school' },
+      clock_plaza:      { bg: '#78350f', border: '#fde68a', fg: '#fffbeb', sub: 'HERITAGE · KOTA TUA', badge: 'clock' },
+      east_hill:        { bg: '#166534', border: '#86efac', fg: '#f0fdf4', sub: 'CLUSTER BUKIT TIMUR', badge: 'house' },
+      lighthouse_point: { bg: '#991b1b', border: '#f8fafc', fg: '#ffffff', sub: 'MERCUSUAR · COASTAL', badge: 'harbour' }
+    };
+    const PLACE_ARCH_META = {
+      warung_tenda:     { kind: 'warung_tenda', hw: 5.2, depth: 7.4, desc: 'Roadside striped tent warung, gerobak cart, tables & stools, glowing sign' },
+      warteg:           { kind: 'warteg', hw: 6.4, depth: 9.8, desc: 'Ochre warteg house, terracotta gable roof, striped awning, glowing etalase & bench' },
+      minimarket:       { kind: 'minimarket', hw: 6.8, depth: 9.6, desc: '2-story Indo minimarket ruko, tri-color fascia, glass storefront, shelves & cooler' },
+      coffee_shop:      { kind: 'coffee_shop', hw: 6.6, depth: 9.8, desc: 'Modern espresso-wood cafe, mono-pitch pergola roof, deck tables, giant 3D coffee cup' },
+      market_hall:      { kind: 'market_hall', hw: 17.5, depth: 12.6, desc: 'Pasar Pagi Gapura entrance arch, 6 tarp stalls, produce crates, night bulbs & hall roof' },
+      padang_resto:     { kind: 'padang_resto', hw: 8.2, depth: 10.4, desc: 'Minangkabau Rumah Gadang twin gonjong spiked roof, maroon-gold facade, tiered food window' },
+      pharmacy:         { kind: 'pharmacy', hw: 6.8, depth: 9.4, desc: 'White-emerald clinical apotek, glowing 3D green pharmacy cross, lit medicine storefront' },
+      district_office:  { kind: 'district_office', hw: 8.6, depth: 10.8, desc: 'Stately civic hall, tiered Joglo terracotta roof, 4-column portico & Merah Putih flagpole' },
+      house_nadia:      { kind: 'house_nadia', hw: 6.6, depth: 10.0, desc: 'Warm pastel family house, gable tile roof, front porch, carport, gate & bougainvillea' },
+      boarding_house:   { kind: 'boarding_house', hw: 7.4, depth: 10.2, desc: '2-story Kos Melati, upper balcony walkway with 4 room doors, side stairs & bike carport' },
+      school:           { kind: 'school', hw: 9.2, depth: 11.2, desc: '2-story white-blue school wing, corridor pillars, courtyard, Merah Putih flagpole & hoop' },
+      clinic:           { kind: 'clinic', hw: 7.4, depth: 10.2, desc: '2-story white-blue health clinic, drop-off canopy, glowing 3D red cross & reception glass' },
+      apartments:       { kind: 'apartments', hw: 8.4, depth: 11.2, desc: '5-story apartment tower (~17m), protruding balconies, lit windows & porte-cochere lobby' },
+      house_pakrt:      { kind: 'house_pakrt', hw: 7.4, depth: 10.0, desc: 'Traditional Joglo house + timber Pos Ronda guardhouse, noticeboard & Merah Putih pole' },
+      fish_market:      { kind: 'fish_market', hw: 7.8, depth: 10.4, desc: 'Coastal blue-white fish market hall, corrugated roof, striped tarps & ice crates' },
+      oldtown_bakery:   { kind: 'oldtown_bakery', hw: 6.8, depth: 10.0, desc: 'Colonial heritage bakery, cream-ochre arches, terracotta roof, warm pastry display' },
+      campus_canteen:   { kind: 'campus_canteen', hw: 7.6, depth: 10.2, desc: 'Modern brick-teal student canteen, pergola sunshade, deck benches & lit menu board' },
+      north_kopi:       { kind: 'north_kopi', hw: 6.6, depth: 10.0, desc: 'Open-air tropical timber roastery terrace with string lights & coffee kettle emblem' },
+      west_martabak:    { kind: 'west_martabak', hw: 6.4, depth: 9.4, desc: 'Vibrant red-gold Martabak night stall pavilion with glowing griddle cart & marquee' },
+      harbour_pier:     { kind: 'harbour_pier', hw: 8.0, depth: 10.6, desc: 'Maritime blue-white harbour passenger terminal with wave canopy & nautical accents' },
+      campus_hall:      { kind: 'campus_hall', hw: 8.8, depth: 11.4, desc: '3-story Nusantara University auditorium, stepped portico, blue glass & flagpole' },
+      clock_plaza:      { kind: 'clock_plaza', hw: 7.4, depth: 10.8, desc: '13m colonial heritage clock tower with golden clock faces & arched plaza arcade' },
+      east_hill:        { kind: 'east_hill', hw: 7.2, depth: 10.4, desc: 'Tropical split-level cluster villa, teak pergola, terracotta gable & garden gate' },
+      lighthouse_point: { kind: 'lighthouse_point', hw: 6.4, depth: 10.4, desc: '15m red-white striped coastal lighthouse with glowing golden beacon & lookout deck' }
+    };
+    // Upgraded 4x6 atlas (2048x1024, 24 tiles of 512x170) — sharp text for all 24 named places
+    const PLACE_SIGN_COLS = 4, PLACE_SIGN_ROWS = 6;
     const placeSignCanvas = document.createElement('canvas');
-    placeSignCanvas.width = 1024; placeSignCanvas.height = 1024;
+    placeSignCanvas.width = 2048; placeSignCanvas.height = 1024;
     const placeSignTex = new THREE.CanvasTexture(placeSignCanvas);
     placeSignTex.anisotropy = 4;
     function refreshPlaceSignAtlas() {
       const cx = placeSignCanvas.getContext('2d');
-      cx.fillStyle = '#0c1610'; cx.fillRect(0, 0, 1024, 1024);
-      const tileW = 512, tileH = 146;
+      cx.fillStyle = '#0c1610'; cx.fillRect(0, 0, 2048, 1024);
+      const tileW = 512, tileH = 170;
       STOP_SPOTS.forEach((s, idx) => {
-        const sp = PLACE_SIGN_SPECS[idx] || PLACE_SIGN_SPECS[0];
-        const col = idx % 2, row = Math.floor(idx / 2);
+        const sp = PLACE_SIGN_SPECS[s.arch] || PLACE_SIGN_SPECS.warung_tenda;
+        const col = idx % PLACE_SIGN_COLS, row = Math.floor(idx / PLACE_SIGN_COLS);
         const ox = col * tileW, oy = row * tileH;
         // Board background + clean frame
         cx.fillStyle = sp.bg;
@@ -8738,6 +9038,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           cx.fillStyle = '#fbbf24'; cx.fillRect(-14, -20, 28, 38);
           cx.fillStyle = '#1e293b';
           for (let ry2 = -15; ry2 <= 9; ry2 += 10) { cx.fillRect(-9, ry2, 6, 6); cx.fillRect(3, ry2, 6, 6); }
+        } else if (sp.badge === 'harbour') {
+          cx.strokeStyle = '#38bdf8'; cx.lineWidth = 4;
+          cx.beginPath(); cx.arc(0, -14, 6, 0, Math.PI * 2); cx.stroke();
+          cx.beginPath(); cx.moveTo(0, -8); cx.lineTo(0, 18); cx.moveTo(-12, -1); cx.lineTo(12, -1); cx.stroke();
+          cx.beginPath(); cx.arc(0, 6, 15, 0.25, Math.PI - 0.25); cx.stroke();
+        } else if (sp.badge === 'clock') {
+          cx.fillStyle = '#fef3c7'; cx.beginPath(); cx.arc(0, 0, 19, 0, Math.PI * 2); cx.fill();
+          cx.strokeStyle = '#78350f'; cx.lineWidth = 3.5;
+          cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -12); cx.moveTo(0, 0); cx.lineTo(9, 4); cx.stroke();
         } else if (sp.badge === 'shop' || sp.badge === 'market') {
           cx.fillStyle = '#fbbf24'; cx.fillRect(-20, -14, 40, 10);
           cx.fillStyle = '#ffffff'; cx.fillRect(-16, -2, 32, 18);
@@ -8760,13 +9069,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           cx.font = '900 ' + fs + 'px "Segoe UI", system-ui, sans-serif';
         }
         cx.fillStyle = 'rgba(0,0,0,0.45)';
-        cx.fillText(labelTxt, txCenter + 2, oy + 58 + 2, tileW - 128);
+        cx.fillText(labelTxt, txCenter + 2, oy + 66 + 2, tileW - 128);
         cx.fillStyle = sp.fg;
-        cx.fillText(labelTxt, txCenter, oy + 58, tileW - 128);
+        cx.fillText(labelTxt, txCenter, oy + 66, tileW - 128);
         // Subtitle strip
         cx.font = '800 18px "Segoe UI", system-ui, sans-serif';
         cx.fillStyle = sp.border;
-        cx.fillText(sp.sub, txCenter, oy + 108, tileW - 134);
+        cx.fillText(sp.sub, txCenter, oy + 122, tileW - 134);
       });
       placeSignTex.needsUpdate = true;
     }
@@ -8832,7 +9141,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           ax = s.x; az = s.z + sideDir * 3.6;
           ry = sideDir > 0 ? Math.PI : 0;
         }
-        const meta = PLACE_ARCH_META[idx] || { kind: 'shop', hw: 6.5, depth: 9.5, desc: 'Named building' };
+        const meta = PLACE_ARCH_META[s.arch] || { kind: 'shop', hw: 6.5, depth: 9.5, desc: 'Named building' };
         // Compute world AABB behind stop pad for clearing generic background buildings/trees (zero road/pocket colliders!)
         const lotBox = s.axis === 'v'
           ? {
@@ -8845,8 +9154,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             z0: sideDir > 0 ? az - 0.5 : az - meta.depth - 0.8,
             z1: sideDir > 0 ? az + meta.depth + 0.8 : az + 0.5
           };
-        PLACE_LOTS.push(Object.assign({ idx, name: s.name, nameId: s.nameId, isPickup: idx < PICKUPS.length, kind: meta.kind, desc: meta.desc, anchorX: ax, anchorZ: az, ry }, lotBox));
-        const bodyBoxes = PLACE_BODY_BOXES[idx] || [];
+        PLACE_LOTS.push(Object.assign({ idx, arch: s.arch, name: s.name, nameId: s.nameId, isPickup: idx < PICKUPS.length, kind: meta.kind, desc: meta.desc, anchorX: ax, anchorZ: az, ry }, lotBox));
+        const bodyBoxes = PLACE_BODY_BOXES[s.arch] || [];
         for (const [lx0, lx1, lz0, lz1] of bodyBoxes) {
           const wb = lotLocalBoxToWorld(s, ax, az, sideDir, lx0, lx1, lz0, lz1);
           PLACE_COLLIDER_SPECS.push({ x0: wb.x0, x1: wb.x1, z0: wb.z0, z1: wb.z1, placeIdx: idx, placeName: s.name });
@@ -8857,12 +9166,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)),
           new THREE.Vector3(1, 1, 1)
         );
+        const placeCi = cityCellIndex((lotBox.x0 + lotBox.x1) * 0.5, (lotBox.z0 + lotBox.z1) * 0.5);
         const addP = (arr, geo, col, lx, ly, lz, rx, lry, rz) => {
           _pQ.setFromEuler(_pE.set(rx || 0, lry || 0, rz || 0));
           _pM.compose(_pP.set(lx || 0, ly || 0, lz || 0), _pQ, _pS);
           geo.applyMatrix4(_pM);
           geo.applyMatrix4(lotM);
-          arr.push([geo, col, 0, 0, 0]);
+          if (arr === placeSolidParts) pushCityToonBaked(placeCi, geo, col);
+          else arr.push([geo, col, 0, 0, 0]);
         };
         const B = (w, h, d, col, lx, ly, lz, rx, lry, rz) => addP(placeSolidParts, new THREE.BoxGeometry(w, h, d), col, lx, ly, lz, rx, lry, rz);
         const C = (rt, rb, h, seg, col, lx, ly, lz, rx, lry, rz) => addP(placeSolidParts, new THREE.CylinderGeometry(rt, rb, h, seg || 7), col, lx, ly, lz, rx, lry, rz);
@@ -8875,9 +9186,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           // Backing board + framed illuminated 3D fascia sign facing road (+Z local)
           B(w + 0.24, h + 0.22, 0.22, frameCol || 0x1e293b, lx, ly, lz - 0.13);
           const g = new THREE.PlaneGeometry(w, h);
-          const colI = idx % 2, rowI = Math.floor(idx / 2);
-          const u0 = colI * 0.5 + 0.004, u1 = (colI + 1) * 0.5 - 0.004;
-          const vTop = 1 - (rowI * 146 + 2) / 1024, vBot = 1 - ((rowI + 1) * 146 - 2) / 1024;
+          const colI = idx % PLACE_SIGN_COLS, rowI = Math.floor(idx / PLACE_SIGN_COLS);
+          const u0 = colI / PLACE_SIGN_COLS + 0.002, u1 = (colI + 1) / PLACE_SIGN_COLS - 0.002;
+          const vTop = 1 - (rowI * 170 + 2) / 1024, vBot = 1 - ((rowI + 1) * 170 - 2) / 1024;
           const uv = g.getAttribute('uv');
           for (let k = 0; k < uv.count; k++) {
             uv.setXY(k, u0 + uv.getX(k) * (u1 - u0), vBot + uv.getY(k) * (vTop - vBot));
@@ -8897,7 +9208,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           S(0.46, bushCol || 0x3b7a38, lx, 0.66, lz);
         };
 
-        if (idx === 0) {
+        const arch = s.arch;
+        if (arch === 'warung_tenda') {
           // 0: Avenue Snack Stall / Warung Avenue — iconic roadside warung tenda + gerobak bakso + stools
           B(9.2, 0.14, 6.6, 0x9ca3af, 0, 0.07, -3.5); // tiled terrace pad
           // 4 steel tent poles + pitched orange-blue striped tarpaulin canopy
@@ -8926,7 +9238,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           [-2.8, 0, 2.8].forEach(bx => W(0.24, 0.24, 0.24, 0xffe484, bx, 2.86, -1.6));
           addPlanter(-4.4, -0.4); addPlanter(4.4, -0.4);
           addSign(5.6, 1.35, 0, 3.85, -0.35, 0x7c2d12);
-        } else if (idx === 1) {
+        } else if (arch === 'warteg') {
           // 1: Mrs. Tini's Warung / Warung Bu Tini — authentic ochre warteg + tiled gable roof + etalase + bench
           B(11.6, 0.18, 8.8, 0xb8b2a6, 0, 0.09, -4.6); // front concrete apron
           B(9.8, 3.6, 6.2, 0xf2d399, 0, 1.85, -5.8); // warm ochre-cream warteg body
@@ -8948,7 +9260,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           C(0.24, 0.24, 0.56, 8, 0x38bdf8, 0.65, 0.92, -2.35); // blue Aqua gallon on counter
           addPlanter(-5.2, -0.6, 0x2f7d32); addPlanter(5.2, -0.6, 0x2f7d32);
           addSign(6.4, 1.45, 0, 4.05, -0.72, 0x14532d);
-        } else if (idx === 2) {
+        } else if (arch === 'minimarket') {
           // 2: Berkah Shop / Toko Berkah — vibrant 2-story Indo minimarket ruko with tri-color stripes & cooler
           B(12.2, 0.16, 8.8, 0xcbd5e1, 0, 0.08, -4.6); // clean tiled forecourt
           B(10.8, 6.8, 6.6, 0xf8fafc, 0, 3.45, -5.8); // crisp white 2-story ruko
@@ -8970,7 +9282,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           B(0.55, 0.72, 0.55, 0xfacc15, 4.3, 0.40, -1.75); // yellow shop bin
           addPlanter(-5.5, -0.7); addPlanter(5.5, -0.7);
           addSign(6.8, 1.50, 0, 4.15, -2.28, 0x991b1b);
-        } else if (idx === 3) {
+        } else if (arch === 'coffee_shop') {
           // 3: Senja Coffee Shop / Kedai Kopi Senja — modern wood-brick cafe + pergola + giant 3D coffee cup
           B(12.0, 0.18, 9.0, 0x9c6644, 0, 0.09, -4.7); // warm timber patio deck
           B(10.2, 4.6, 6.2, 0x452417, 0, 2.35, -6.0); // espresso dark-wood main body
@@ -8999,7 +9311,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           C(0.74, 0.72, 0.22, 12, 0x291811, -3.7, 6.60, -3.5); // dark espresso lid
           addPlanter(-5.2, -0.6); addPlanter(5.2, -0.6);
           addSign(6.5, 1.45, 0, 4.15, -2.72, 0x291811);
-        } else if (idx === 4) {
+        } else if (arch === 'market_hall') {
           // 4: Morning Market / Pasar Pagi — grand Gapura market entrance arch + produce crates + rear market hall roof
           // (Preserves all 6 existing colorful stalls at z=-89.5, night bulbs, umbul-umbul & existing collider!)
           // Grand Indonesian Gapura entrance columns flanking the walkway (local lz = -1.2..-0.4, well in front of stalls at lz = -5.4)
@@ -9021,7 +9333,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           G(makeGableRoof(31.6, 2.8, 5.2), 0xb45309, 0, 4.2, -9.8);
           [-10, -5, 0, 5, 10].forEach(wx => W(2.4, 1.3, 0.16, 0xffe49e, wx, 2.4, -7.98));
           addSign(7.8, 1.65, 0, 4.55, -0.18, 0x7f1d1d);
-        } else if (idx === 5) {
+        } else if (arch === 'padang_resto') {
           // 5: Sederhana Padang Restaurant / Resto Padang Sederhana — unmistakable Minangkabau Rumah Gadang Gonjong roof!
           B(13.6, 0.20, 9.6, 0xd6cfc2, 0, 0.10, -5.0);
           B(11.6, 5.0, 6.8, 0xfbf3e4, 0, 2.55, -6.2); // warm cream restaurant hall
@@ -9043,7 +9355,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           B(1.9, 2.45, 0.22, 0x451a03, 0, 1.30, -2.76); // grand double entrance doors
           addPlanter(-5.4, -0.9, 0x2f7d32); addPlanter(5.4, -0.9, 0x2f7d32);
           addSign(7.2, 1.50, 0, 4.35, -1.22, 0x450a0a);
-        } else if (idx === 6) {
+        } else if (arch === 'pharmacy') {
           // 6: Sehat Pharmacy / Apotek Sehat — clinical white & emerald + huge glowing 3D green pharmacy cross!
           B(12.2, 0.16, 8.8, 0xd1fae5, 0, 0.08, -4.6);
           B(10.8, 5.2, 6.4, 0xf8fafc, 0, 2.65, -5.8); // bright clinical white building
@@ -9062,7 +9374,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           A(0.56, 1.85, 0.42, 0x1fd164, 0, 6.45, -2.72);
           addPlanter(-4.8, -0.7, 0x15803d); addPlanter(4.8, -0.7, 0x15803d);
           addSign(6.4, 1.45, 0, 3.95, -0.52, 0x064e3b);
-        } else if (idx === 7) {
+        } else if (arch === 'district_office') {
           // 7: District Office / Kantor Camat — formal Indonesian civic hall, tiered Joglo roof, 4 columns & Merah Putih flagpole
           B(15.6, 0.22, 10.0, 0xcbd5e1, 0, 0.11, -5.2); // formal stone courtyard
           B(13.2, 4.6, 6.8, 0xf5f0e1, 0, 2.45, -6.6); // stately cream civic building
@@ -9082,7 +9394,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           B(1.1, 0.45, 1.1, 0x94a3b8, 5.6, 0.25, -1.2); // flagpole stone pedestal
           addPlanter(-5.8, -1.1); addPlanter(-3.6, -0.8);
           addSign(7.0, 1.50, 0, 4.65, -0.95, 0x0f172a);
-        } else if (idx === 8) {
+        } else if (arch === 'house_nadia') {
           // 8: Nadia's House / Rumah Nadia — cozy Indonesian family home with carport, front yard fence & flowers
           B(11.8, 0.14, 9.0, 0xb7c4a8, 0, 0.07, -4.7); // yard lawn + stone base
           B(4.4, 0.16, 4.2, 0x9ca3af, 3.2, 0.09, -2.6); // tiled carport driveway
@@ -9107,7 +9419,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           S(0.65, 0xdb2777, -4.4, 1.35, -1.25); // bougainvillea bush
           S(0.55, 0x3b7a38, -3.7, 1.15, -1.35);
           addSign(5.2, 1.25, -0.8, 3.45, -1.45, 0x7c2d12);
-        } else if (idx === 9) {
+        } else if (arch === 'boarding_house') {
           // 9: Melati Boarding House / Kos Melati — iconic 2-story Rumah Kost with upper balcony corridor & 4 room doors!
           B(13.2, 0.16, 9.2, 0x94a3b8, 0, 0.08, -4.8);
           B(11.6, 6.4, 6.2, 0xdcfce7, 0, 3.25, -6.2); // sage-cream 2-story boarding house
@@ -9129,7 +9441,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           addPlanter(-5.8, -0.7, 0x16a34a); S(0.24, 0xf8fafc, -5.8, 0.95, -0.6);
           addPlanter(5.8, -0.7, 0x16a34a); S(0.24, 0xf8fafc, 5.8, 0.95, -0.6);
           addSign(6.6, 1.40, 0, 4.10, -1.48, 0x115e59);
-        } else if (idx === 10) {
+        } else if (arch === 'school') {
           // 10: Cendekia School / Sekolah Cendekia — 2-story white-blue classroom wing + courtyard + Merah Putih flagpole + basketball hoop
           B(17.2, 0.16, 10.2, 0xcbd5e1, 0, 0.08, -5.3); // paved schoolyard lapangan upacara
           B(15.6, 6.2, 5.4, 0xf8fafc, 0, 3.15, -7.6); // wide 2-story classroom wing
@@ -9155,7 +9467,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           });
           B(8.4, 0.35, 0.55, 0x1d4ed8, 0, 4.30, -0.75);
           addSign(7.0, 1.48, 0, 4.55, -0.40, 0x1e3a8a);
-        } else if (idx === 11) {
+        } else if (arch === 'clinic') {
           // 11: Pratama Clinic / Klinik Pratama — crisp white-blue 2-story health clinic + ambulance canopy + glowing 3D RED CROSS!
           B(13.6, 0.18, 9.6, 0xe2e8f0, 0, 0.09, -5.0);
           B(11.8, 6.2, 6.2, 0xf8fafc, 0, 3.15, -6.4); // clean clinical white 2-story wing
@@ -9180,7 +9492,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           B(2.2, 0.48, 0.55, 0x2563eb, -4.4, 0.28, -1.6);
           addPlanter(4.6, -1.2, 0x15803d);
           addSign(6.4, 1.45, 0, 4.05, -0.68, 0x1e3a8a);
-        } else if (idx === 12) {
+        } else if (arch === 'apartments') {
           // 12: Cempaka Apartments / Apartemen Cempaka — tall 5-story residential tower (~17m) with 3D balconies & porte-cochere lobby!
           B(15.2, 0.20, 10.4, 0x94a3b8, 0, 0.10, -5.4);
           B(12.6, 16.5, 7.4, 0xe7dfd1, 0, 8.30, -6.8); // tall 5-story sand-cream tower!
@@ -9204,8 +9516,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           [-3.7, 3.7].forEach(px => B(0.34, 3.55, 0.34, 0x334155, px, 1.80, -0.70));
           addPlanter(-5.4, -0.9, 0x15803d); addPlanter(5.4, -0.9, 0x15803d);
           addSign(7.4, 1.52, 0, 4.55, -0.38, 0x0f172a);
-        } else {
-          // 13: Pak RT's House / Rumah Pak RT — traditional Joglo house + iconic timber Pos Ronda guardhouse + noticeboard + Merah Putih pole
+        } else if (arch === 'house_pakrt') {
           B(13.4, 0.16, 9.4, 0xb8c0a8, 0, 0.08, -4.9);
           B(8.4, 3.7, 5.8, 0xf3e8d2, -1.8, 1.90, -6.2); // warm beige traditional house
           // Tiered Javanese Joglo house roof (lower gable skirt + pyramidal upper crown)
@@ -9230,6 +9541,174 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           C(0.06, 0.06, 1.4, 6, 0x475569, 1.85, 0.70, -1.35);
           addFlagPole(-5.4, -1.2, 6.2);
           addSign(5.8, 1.32, -1.6, 3.45, -1.35, 0x14532d);
+        } else if (arch === 'fish_market') {
+          // Harbour Fish Market / Pasar Ikan Pelabuhan — coastal blue-white warehouse hall, corrugated roof, striped tarps & fish/ice crates
+          B(14.2, 0.16, 9.8, 0x94a3b8, 0, 0.08, -5.0);
+          B(12.6, 4.0, 6.6, 0xe0f2fe, 0, 2.08, -6.0);
+          B(13.0, 0.55, 6.9, 0x0284c7, 0, 3.88, -6.0);
+          G(makeGableRoof(13.6, 2.2, 7.6), 0x0c4a6e, 0, 4.15, -6.0);
+          // Front blue-white striped market canopy + ice/fish crates
+          [-4.2, 0, 4.2].forEach((tx, ti) => {
+            B(3.6, 0.16, 2.6, ti % 2 ? 0xf8fafc : 0x0284c7, tx, 3.05, -1.8, 0.16);
+            B(1.5, 0.85, 1.0, 0x38bdf8, tx - 0.6, 0.50, -1.8);
+            B(1.2, 0.65, 0.9, 0xe2e8f0, tx + 0.9, 0.40, -1.9);
+          });
+          [-5.8, -2.0, 2.0, 5.8].forEach(px => C(0.09, 0.10, 2.9, 6, 0x334155, px, 1.50, -0.7));
+          W(3.6, 1.6, 0.18, 0xfff3c4, -3.4, 2.1, -2.65);
+          W(3.6, 1.6, 0.18, 0xfff3c4, 3.4, 2.1, -2.65);
+          B(2.2, 2.4, 0.18, 0x0c4a6e, 0, 1.28, -2.65);
+          A(0.45, 0.45, 0.45, 0x38bdf8, 0, 6.55, -2.5);
+          addSign(6.8, 1.42, 0, 4.45, -1.4, 0x0c4a6e);
+        } else if (arch === 'oldtown_bakery') {
+          // Old Town Night Bakery / Toko Roti Kota Tua — colonial cream-ochre heritage facade, mansard terracotta roof, warm pastry display
+          B(12.2, 0.16, 9.2, 0xb8a890, 0, 0.08, -4.8);
+          B(10.8, 5.6, 6.4, 0xf5ebd6, 0, 2.88, -6.0);
+          B(11.2, 0.35, 6.7, 0xb45309, 0, 3.15, -6.0);
+          G(makeGableRoof(11.6, 2.4, 7.2), 0x9a3412, 0, 5.68, -6.0);
+          // Heritage arched pilaster columns & burgundy-cream striped awning
+          [-4.8, -1.6, 1.6, 4.8].forEach(px => B(0.48, 5.5, 0.48, 0xe2d4b7, px, 2.8, -2.75));
+          B(9.8, 0.18, 2.1, 0x991b1b, 0, 3.0, -1.85, 0.20);
+          [-3.2, 0, 3.2].forEach(sx => B(1.2, 0.20, 2.14, 0xfef3c7, sx, 3.02, -1.85, 0.20));
+          // Glowing warm pastry display storefront + upper shuttered heritage windows
+          W(3.0, 1.8, 0.20, 0xffe49e, -3.2, 1.45, -2.78);
+          W(3.0, 1.8, 0.20, 0xffe49e, 3.2, 1.45, -2.78);
+          B(1.8, 2.35, 0.20, 0x5c2e0e, 0, 1.25, -2.78);
+          [-3.2, 0, 3.2].forEach(wx => W(1.6, 1.4, 0.18, 0xffd98a, wx, 4.45, -2.78));
+          addPlanter(-5.2, -1.1, 0x15803d); addPlanter(5.2, -1.1, 0x15803d);
+          addSign(6.4, 1.38, 0, 4.95, -1.75, 0x7c2d12);
+        } else if (arch === 'campus_canteen') {
+          // Campus Canteen / Kantin Kampus — modern brick & teal student food court, pergola sunshade & outdoor tables
+          B(13.6, 0.16, 9.6, 0x9ca3af, 0, 0.08, -4.9);
+          B(12.2, 4.4, 6.4, 0xf3f4f6, 0, 2.28, -6.0);
+          B(12.4, 0.65, 6.6, 0x0f766e, 0, 4.35, -6.0); // teal fascia band
+          B(12.8, 0.26, 7.0, 0x1e293b, 0, 4.78, -6.0); // flat modern overhang
+          // Brick accent columns + timber pergola deck
+          [-5.6, -1.8, 1.8, 5.6].forEach(px => B(0.45, 4.3, 0.45, 0xb45309, px, 2.2, -2.75));
+          B(11.6, 0.18, 2.4, 0x0d9488, 0, 3.25, -1.65, 0.08);
+          [-4.2, -1.4, 1.4, 4.2].forEach(bx => B(0.24, 0.20, 2.5, 0x78350f, bx, 3.20, -1.65));
+          W(9.6, 1.9, 0.18, 0xfff0b8, 0, 1.75, -2.78);
+          // Outdoor student tables
+          [-3.4, 3.4].forEach(tx => {
+            B(2.2, 0.12, 1.0, 0xd97706, tx, 0.78, -1.35);
+            B(2.2, 0.10, 0.36, 0x0f766e, tx, 0.44, -0.62);
+          });
+          addSign(6.4, 1.38, 0, 4.55, -1.35, 0x0f766e);
+        } else if (arch === 'north_kopi') {
+          // North Kopi Terrace / Teras Kopi Utara — tropical timber roastery pavilion + roof deck + giant coffee kettle
+          B(11.8, 0.16, 9.2, 0xb59c78, 0, 0.08, -4.8);
+          B(10.2, 3.9, 6.2, 0x4a2e1b, 0, 2.02, -6.0);
+          B(10.6, 0.28, 6.8, 0x92400e, 0, 4.05, -6.0); // rooftop terrace deck
+          B(10.4, 0.85, 0.16, 0xd97706, 0, 4.60, -2.7); // terrace glass/timber railing
+          // Open pergola frame on roof + glowing warm string lights
+          [[-4.6, -2.9], [4.6, -2.9], [-4.6, -8.8], [4.6, -8.8]].forEach(([px, pz]) => C(0.11, 0.12, 2.6, 6, 0x78350f, px, 5.4, pz));
+          B(10.0, 0.16, 6.2, 0x78350f, 0, 6.72, -5.8);
+          [-3.2, -1.1, 1.1, 3.2].forEach(lx => A(0.22, 0.22, 0.22, 0xffdf7a, lx, 6.42, -2.9));
+          // Giant golden espresso pot icon on rooftop!
+          C(0.72, 0.96, 1.6, 8, 0xf59e0b, 3.2, 5.0, -5.5);
+          C(0.55, 0.72, 0.9, 8, 0xfef3c7, 3.2, 6.1, -5.5);
+          W(7.8, 2.3, 0.20, 0xffe49e, 0, 1.65, -2.85);
+          addPlanter(-4.8, -1.2, 0x15803d); addPlanter(4.8, -1.2, 0x15803d);
+          addSign(6.2, 1.35, 0, 4.25, -2.1, 0x3f2305);
+        } else if (arch === 'west_martabak') {
+          // West Pier Martabak / Martabak Dermaga Barat — bright red-gold street-food pavilion + glowing griddle stall
+          B(11.4, 0.16, 8.6, 0x94a3b8, 0, 0.08, -4.5);
+          B(9.8, 3.8, 5.6, 0xfef3c7, 0, 1.98, -5.8);
+          B(10.4, 0.65, 6.0, 0xb91c1c, 0, 3.95, -5.8);
+          G(makeGableRoof(10.8, 1.9, 6.6), 0x991b1b, 0, 4.25, -5.8);
+          // Bright red-yellow striped awning & neon-lit martabak griddle counter
+          B(9.6, 0.18, 2.4, 0xdc2626, 0, 3.15, -1.8, 0.16);
+          [-3.0, 0, 3.0].forEach(sx => B(1.2, 0.20, 2.44, 0xfacc15, sx, 3.17, -1.8, 0.16));
+          B(4.6, 1.05, 1.15, 0xb91c1c, 0, 0.62, -2.1);
+          W(4.2, 0.82, 0.95, 0xffe896, 0, 1.52, -2.1);
+          A(8.8, 0.22, 0.22, 0xfacc15, 0, 3.65, -2.6);
+          addSign(6.4, 1.38, 0, 4.75, -1.85, 0x7f1d1d);
+        } else if (arch === 'harbour_pier') {
+          // Kilat Harbour Pier / Dermaga Pelabuhan Kilat — maritime blue-white passenger terminal with wave canopy
+          B(14.6, 0.18, 10.0, 0x94a3b8, 0, 0.09, -5.2);
+          B(13.0, 5.0, 6.6, 0xf0f9ff, 0, 2.60, -6.2);
+          B(13.6, 0.72, 7.0, 0x0b2540, 0, 5.10, -6.2);
+          B(14.0, 0.26, 7.4, 0x38bdf8, 0, 5.55, -6.2);
+          // Swept nautical roof fins + glazed ticket lobby
+          [-4.2, 0, 4.2].forEach(rx => B(2.6, 0.36, 8.2, 0x0284c7, rx, 5.95, -5.6, 0.08));
+          W(9.8, 2.6, 0.20, 0xbae6fd, 0, 1.85, -2.85);
+          B(10.6, 0.26, 2.8, 0x0b2540, 0, 3.45, -1.75);
+          [-4.6, 4.6].forEach(px => C(0.18, 0.20, 3.3, 8, 0xf8fafc, px, 1.72, -0.65));
+          // Red-white lifebuoy accents + anchor beacon
+          [-5.6, 5.6].forEach(lx => A(0.55, 0.55, 0.18, 0xef4444, lx, 2.6, -2.8));
+          addFlagPole(-6.4, -1.0, 6.8);
+          addSign(7.2, 1.48, 0, 4.55, -0.5, 0x0b2540);
+        } else if (arch === 'campus_hall') {
+          // Nusantara Campus Hall / Gedung Kampus Nusantara — stately 3-story university auditorium with stepped portico
+          B(16.0, 0.18, 10.8, 0xb8c0c8, 0, 0.09, -5.5);
+          B(14.6, 8.4, 6.8, 0xf8fafc, 0, 4.30, -6.8);
+          B(15.2, 0.65, 7.2, 0x1e3a8a, 0, 8.55, -6.8);
+          G(makeGableRoof(15.4, 2.6, 7.6), 0x1e40af, 0, 8.85, -6.8);
+          // 4 stately white campus portico columns + grand pediment
+          [-4.8, -1.6, 1.6, 4.8].forEach(px => C(0.32, 0.36, 5.8, 8, 0xe2e8f0, px, 3.0, -2.6));
+          B(11.6, 0.72, 2.2, 0x1e3a8a, 0, 6.15, -2.9);
+          B(12.0, 0.22, 2.4, 0xf59e0b, 0, 6.60, -2.9);
+          // 3 floors of wide academic windows
+          [2.0, 4.6, 7.0].forEach(fy => {
+            [-4.6, 0, 4.6].forEach(wx => W(3.0, 1.5, 0.18, fy > 5 ? 0xbae6fd : 0xffe49e, wx, fy, -3.35));
+          });
+          addFlagPole(6.6, -1.1, 7.6);
+          addPlanter(-6.4, -1.1, 0x15803d);
+          addSign(7.4, 1.50, 0, 6.15, -1.65, 0x1e3a8a);
+        } else if (arch === 'clock_plaza') {
+          // Heritage Clock Plaza / Alun-Alun Jam Kota Tua — iconic 13m colonial clock tower + arched heritage arcade
+          B(13.6, 0.18, 10.0, 0xd4c7ab, 0, 0.09, -5.2);
+          // Wide heritage arcade base
+          B(11.8, 4.6, 6.4, 0xf5ebd6, 0, 2.40, -6.4);
+          B(12.2, 0.45, 6.8, 0x92400e, 0, 4.80, -6.4);
+          // Tall central heritage clock tower rising to ~13.5m!
+          B(4.6, 10.8, 4.6, 0xfaf3e3, 0, 5.50, -6.0);
+          B(5.0, 0.45, 5.0, 0x92400e, 0, 8.20, -6.0);
+          B(5.2, 0.50, 5.2, 0x78350f, 0, 11.05, -6.0);
+          K(3.6, 3.0, 4, 0x9a3412, 0, 12.80, -6.0, 0, Math.PI / 4, 0);
+          A(0.45, 0.45, 0.45, 0xfde047, 0, 14.4, -6.0);
+          // Glowing golden clock faces on front & sides
+          A(2.4, 2.4, 0.22, 0xfef3c7, 0, 9.65, -3.65);
+          B(0.18, 0.95, 0.28, 0x1e293b, 0, 10.0, -3.58);
+          B(0.75, 0.16, 0.28, 0x1e293b, 0.35, 9.65, -3.58);
+          A(0.22, 2.2, 2.2, 0xfef3c7, -2.35, 9.65, -6.0);
+          A(0.22, 2.2, 2.2, 0xfef3c7, 2.35, 9.65, -6.0);
+          [-3.8, 3.8].forEach(wx => W(2.4, 2.2, 0.18, 0xffe49e, wx, 2.1, -3.15));
+          W(2.2, 2.6, 0.18, 0xfff0b8, 0, 1.8, -3.15);
+          addSign(6.8, 1.44, 0, 5.15, -2.95, 0x78350f);
+        } else if (arch === 'east_hill') {
+          // East Hill Residences / Perumahan Bukit Timur — modern tropical cluster villa + teak pergola + stone gate
+          B(13.0, 0.16, 9.8, 0xc4ccb8, 0, 0.08, -5.0);
+          B(11.2, 6.2, 6.2, 0xf7f2e7, 0, 3.18, -6.3);
+          B(5.4, 6.6, 6.6, 0x334155, -2.9, 3.38, -6.2); // modern dark slate wing accent
+          G(makeGableRoof(7.0, 2.1, 7.0), 0x9a3412, 2.4, 6.28, -6.3);
+          B(5.8, 0.32, 7.0, 0x1e293b, -2.9, 6.78, -6.2);
+          // Teak entry canopy + warm villa windows + stone entrance gate pillars
+          B(5.2, 0.20, 2.4, 0x92400e, 0.4, 3.10, -2.2);
+          W(3.4, 2.0, 0.18, 0xffe49e, 2.6, 1.85, -3.15);
+          W(3.4, 1.6, 0.18, 0xffe49e, 2.6, 4.70, -3.15);
+          W(3.2, 2.0, 0.18, 0xbae6fd, -2.9, 4.70, -2.85);
+          [-5.2, 5.2].forEach(gx => B(0.95, 2.2, 0.95, 0x64748b, gx, 1.15, -1.2));
+          addPlanter(-4.2, -1.2, 0xec4899); addPlanter(4.2, -1.2, 0x16a34a);
+          addSign(6.4, 1.38, 0, 4.05, -2.2, 0x166534);
+        } else {
+          // Lighthouse Point / Tanjung Mercusuar — iconic 15m red-white striped coastal lighthouse + glowing golden beacon + keeper's cottage
+          B(11.8, 0.18, 9.8, 0x94a3b8, 0, 0.09, -5.0);
+          // Keeper's coastal cottage on left
+          B(5.2, 3.4, 5.4, 0xf8fafc, -2.4, 1.78, -6.2);
+          G(makeGableRoof(5.8, 1.6, 6.0), 0xb91c1c, -2.4, 3.48, -6.2);
+          W(2.4, 1.4, 0.18, 0xffe49e, -2.4, 1.85, -3.45);
+          // Towering 15m Red & White Striped Lighthouse Cylinder on right!
+          C(1.95, 2.55, 3.2, 12, 0xf8fafc, 2.2, 1.68, -6.0);
+          C(1.65, 1.95, 3.0, 12, 0xdc2626, 2.2, 4.78, -6.0);
+          C(1.38, 1.65, 3.0, 12, 0xf8fafc, 2.2, 7.78, -6.0);
+          C(1.15, 1.38, 2.8, 12, 0xdc2626, 2.2, 10.68, -6.0);
+          // Gallery balcony + glowing golden lantern room + pointed dome
+          C(1.85, 1.65, 0.35, 12, 0x1e293b, 2.2, 12.20, -6.0);
+          A(1.65, 1.85, 1.65, 0xffe478, 2.2, 13.25, -6.0);
+          K(1.55, 1.95, 12, 0xb91c1c, 2.2, 15.10, -6.0);
+          // Coastal lookout rail & sign
+          B(9.8, 0.72, 0.16, 0x1e3a5f, 0, 0.55, -1.6);
+          addSign(6.4, 1.38, -0.4, 3.95, -2.5, 0x991b1b);
         }
       });
       refreshPlaceSignAtlas();
@@ -9256,11 +9735,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             new THREE.Quaternion().setFromEuler(new THREE.Euler(0, bk.ry, 0)),
             new THREE.Vector3(1, 1, 1)
           );
+          const bkCi = cityCellIndex(bk.bldg ? (bk.bldg.x0 + bk.bldg.x1) * 0.5 : bk.anchorX, bk.bldg ? (bk.bldg.z0 + bk.bldg.z1) * 0.5 : bk.anchorZ);
           const addBP = (geo, col, lx, ly, lz, rx, lry, rz) => {
             _bQ.setFromEuler(_bE.set(rx || 0, lry || 0, rz || 0));
             _bM.compose(_bP.set(lx || 0, ly || 0, lz || 0), _bQ, _bS);
             geo.applyMatrix4(_bM); geo.applyMatrix4(bm);
-            bParts.push([geo, col, 0, 0, 0]);
+            pushCityToonBaked(bkCi, geo, col);
           };
           const bw = bk.id === 'bengkel_base' ? 6.8 : 7.6;
           addBP(new THREE.BoxGeometry(bw + 1.2, 0.14, 6.2), 0x64748b, 0, 0.07, -3.5); // concrete apron
@@ -9280,13 +9760,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           sg.applyMatrix4(bm);
           bSignGeos.push([sg, 0, 0, 0, 0, 0, 0]);
         }
-        scene.add(mergeParts(bParts));
         const bSignMat = toonMat({ map: bSignTex, emissive: 0xffffff, emissiveMap: bSignTex, emissiveIntensity: 0.30 });
         NIGHT_MATS.push({ mat: bSignMat, day: 0.30, night: 1.15 });
         scene.add(new THREE.Mesh(mergeFlatGeos(bSignGeos), bSignMat));
       }
       scene.add(new THREE.Mesh(mergeFlatGeos(padGeos), toonMat({ map: padTex })));
-      scene.add(mergeParts(placeSolidParts));
       const placeWinMat = toonMat({ vertexColors: true, emissive: 0xffd27a, emissiveIntensity: 0.14 });
       NIGHT_MATS.push({ mat: placeWinMat, day: 0.14, night: 0.96 });
       const placeWinMesh = mergeParts(placeWinParts);
@@ -9399,14 +9877,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return { facadeTex: tex, facadeEmissiveTex: emTex };
     })();
 
-    // gedung per blok distrik (instanced) + collider
+    // gedung per blok distrik (instanced, 4 distrik inti + 4 distrik luar 440m) + collider
     const districtPalettes = [
-      { body: [0xd9b48f, 0xc9a06b, 0xe3cfa8, 0xbf9264], roof: [0x9c4a2f, 0x7d3b2a, 0xa85f38] },   // Kampung (hangat)
-      { body: [0xf2d06b, 0xef8354, 0x7fc8a9, 0xe26d5a], roof: [0xc75146, 0x3f7cac, 0x588157] },   // Pasar (warna-warni)
-      { body: [0xf6e8d8, 0xdfe9f5, 0xf9dcc4, 0xd8e2b6], roof: [0x8d99ae, 0xa26769, 0x6d8ea0] },   // Perumahan (pastel)
-      { body: [0xb8c4ce, 0x9fb3c8, 0xcfd8dc, 0x8fa6b8], roof: [0x546e7a, 0x455a64, 0x607d8b] }    // Kota (tinggi)
+      { body: [0xd9b48f, 0xc9a06b, 0xe3cfa8, 0xbf9264], roof: [0x9c4a2f, 0x7d3b2a, 0xa85f38] },   // 0 Kampung (hangat)
+      { body: [0xf2d06b, 0xef8354, 0x7fc8a9, 0xe26d5a], roof: [0xc75146, 0x3f7cac, 0x588157] },   // 1 Pasar (warna-warni)
+      { body: [0xf6e8d8, 0xdfe9f5, 0xf9dcc4, 0xd8e2b6], roof: [0x8d99ae, 0xa26769, 0x6d8ea0] },   // 2 Perumahan (pastel)
+      { body: [0xb8c4ce, 0x9fb3c8, 0xcfd8dc, 0x8fa6b8], roof: [0x546e7a, 0x455a64, 0x607d8b] },   // 3 Kota (tinggi)
+      { body: [0x94b8c8, 0xd9e4ea, 0xb8ccd6, 0x80a6b8], roof: [0x1e3a5f, 0x0c4a6e, 0x475569] },   // 4 Pelabuhan / Harbour (maritim)
+      { body: [0xf1efe7, 0xd8e8e4, 0xe8dfd0, 0xc8dce8], roof: [0x0f766e, 0x1e40af, 0x475569] },   // 5 Kampus / University (akademis)
+      { body: [0xf3e4c8, 0xe8c99b, 0xebd7b2, 0xdfb882], roof: [0x9a3412, 0x7c2d12, 0xb45309] },   // 6 Kota Tua / Old Town (kolonial)
+      { body: [0xe6edd8, 0xf2e4d4, 0xdbe6e8, 0xede2cb], roof: [0x3f6212, 0x9a3412, 0x334155] }    // 7 Bukit Timur / Outer Housing
     ];
-    function districtOf(x, z) { return (x < 0 ? 0 : 1) + (z > 0 ? 2 : 0) === 0 ? 0 : (x < 0 && z < 0 ? 0 : x >= 0 && z < 0 ? 1 : x < 0 && z >= 0 ? 2 : 3); }
+    function districtOf(x, z) {
+      if (z > 110) return 4;                                    // South Harbour Coast
+      if (x < -110 || (x <= 0 && z < -110)) return 5;           // NW Campus Quarter
+      if ((x > 110 && z < 0) || (x > 0 && z < -110)) return 6;  // NE Old Town Heritage
+      if (x > 110) return 7;                                    // East Hill Residences
+      return (x < 0 && z < 0) ? 0 : (x >= 0 && z < 0) ? 1 : (x < 0 && z >= 0) ? 2 : 3;
+    }
     const buildingData = [];
     /* PERBAIKAN BUG "nabrak gedung / motor tidak di jalan" (laporan
        Hazen 14:36): penempatan lama memakai offset blok bx+12+i*20
@@ -9422,15 +9910,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const ROAD_CLEAR = 11; // meter dari garis tengah jalan yang harus bebas gedung
     const interiors = [];
     {
-      // segmen interior = celah antar zona bersih jalan (ROAD_AT sudah terurut)
-      let cur = -150;
+      // segmen interior = celah antar zona bersih jalan (ROAD_AT sudah terurut), 8m setback dari tanggul pantai
+      let cur = -(HALF_WORLD - 8);
       ROAD_AT.forEach(p => { if (p - ROAD_CLEAR > cur) interiors.push([cur, p - ROAD_CLEAR]); cur = Math.max(cur, p + ROAD_CLEAR); });
-      if (cur < 150) interiors.push([cur, 150]);
+      if (cur < HALF_WORLD - 8) interiors.push([cur, HALF_WORLD - 8]);
     }
     const DRIVEWAY = { x0: 12, x1: 80, z0: 33, z1: 47 }; // koridor keluar pangkalan → jalan x=70
     interiors.forEach(([sx0, sx1]) => interiors.forEach(([sz0, sz1]) => {
       for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
-        if (Math.random() < 0.18) continue;
+        if (Math.random() < 0.20) continue;
         const w = rand(10, 15), dep = rand(10, 15);
         // posisi kandidat merata di dalam interior, lalu dijepit agar AABB utuh di dalam
         let x = sx0 + (i + 0.5) * (sx1 - sx0) / 3 + rand(-2.5, 2.5);
@@ -9440,61 +9928,53 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (dist2(x, z, BASE.x, BASE.z) < 30) continue;
         if (STOP_SPOTS.some(s => dist2(x, z, s.x, s.z) < 16)) continue; // kantong berhenti + strip aksesnya bebas gedung
         if (Math.abs(x) < 33 && Math.abs(z) < 33) continue; // zona alun-alun mengelilingi bundaran tetap terbuka (plaza, bukan gedung)
+        if (Math.abs(x) < 22 && z > 192) continue; // koridor vista Gerbang Pelabuhan Kilat terbuka
         if (x > -58 && x < -12 && z > 12 && z < 58) continue; // blok taman kota di Perumahan — diisi taman, bukan gedung
         if (x > -55 && x < -15 && z > -97 && z < -84) continue; // deretan lapak Pasar Pagi di belakang kantongnya
         const bx0 = x - w / 2, bx1 = x + w / 2, bz0 = z - dep / 2, bz1 = z + dep / 2;
         if (bx0 < DRIVEWAY.x1 && bx1 > DRIVEWAY.x0 && bz0 < DRIVEWAY.z1 && bz1 > DRIVEWAY.z0) continue; // driveway pangkalan
         const d = districtOf(x, z), pal = districtPalettes[d];
-        const hgt = d === 3 ? rand(14, 30) : d === 1 ? rand(7, 13) : rand(5, 10);
+        const hgt = d === 3 ? rand(14, 30) : d === 5 ? rand(9, 16) : d === 7 ? rand(9, 15) : d === 4 ? rand(6, 11) : d === 1 || d === 6 ? rand(7, 13) : rand(5, 10);
         /* Siluet per distrik (riset: bedakan distrik dari bentuk
-           atap + profil tinggi, bukan cuma warna): rumah Kampung &
-           Perumahan beratap pelana (prisma), ruko Pasar & menara
-           Kota beratap datar; menara Kota kadang membawa tangki air
-           atap sebagai penanda siluet. */
+           atap + profil tinggi, bukan cuma warna): Kampung, Perumahan,
+           Kota Tua & Bukit beratap pelana; Pasar, Kota, Pelabuhan & Kampus
+           beratap datar (menara Kota + gedung Kampus kadang bertangki atap). */
         const bItem = { x, z, w, d: dep, h: hgt, body: pick(pal.body), roof: pick(pal.roof),
-          rt: (d === 0 || d === 2) ? 'gable' : 'flat', rh: rand(1.8, 3.4), flip: Math.random() < 0.5,
-          tank: d === 3 && Math.random() < 0.45, tx: rand(-0.25, 0.25), tz: rand(-0.25, 0.25) };
-        if (overlapsPlaceLot(bx0, bx1, bz0, bz1, 1.0)) continue; // keep all 14 bespoke order-place lots clean without shifting boot RNG
+          rt: (d === 0 || d === 2 || d === 6 || (d === 7 && Math.random() < 0.6)) ? 'gable' : 'flat', rh: rand(1.8, 3.4), flip: Math.random() < 0.5,
+          tank: (d === 3 || d === 4) && Math.random() < 0.42, tx: rand(-0.25, 0.25), tz: rand(-0.25, 0.25) };
+        if (overlapsPlaceLot(bx0, bx1, bz0, bz1, 1.0)) continue; // keep all 24 bespoke order-place lots clean without shifting boot RNG
         buildingData.push(bItem);
         colliders.push({ x0: bx0 - 0.4, x1: bx1 + 0.4, z0: bz0 - 0.4, z1: bz1 + 0.4 });
       }
     }));
     /* ============================================================
-       PHASE 2 (v100) — Spatial Cell-Chunked Static City Architecture
-       Replaces 13 always-on frustumCulled=false city InstancedMeshes with:
-       - 2×2 (300m) / 3×3 (>360m) cell-chunked merged static toon meshes
-         (plinths, flatRoofs, gableRoofs, tanks, acs, ants, trunks, leaves,
-         cones, poles) with native tight boundingSpheres & frustumCulled=true.
-       - Cell-chunked InstancedMeshes for bodies (custom facade atlas +
-         aVar/aRep + NIGHT_MATS), lamp heads (LAMP_MATS), and night lamp pools
-         with explicit world-space geometry.boundingSphere (required by
-         Three.js 2022 Frustum.intersectsObject) & frustumCulled=true.
-       Preserves exact boot RNG draw order, instanceColor/emissive parity,
-       and identical rendered pixels.
+       v101 Round 2 — Spatial Cell-Chunked Static City Finalizers
+       - Unified 6×6 block-aligned staticToonMerged cells (all TOON_VC
+         static architecture, landmarks, coast, trees, poles, park, market,
+         flags) with native tight boundingSpheres, frustumCulled=true,
+         and fog-far (325m) distance culling.
+       - 1 compact InstancedMesh each for tiny-triangle layers
+         (buildingBodies ~1.0k tris, lampHeads ~2.2k tris, lampPools 450 tris)
+         with tight world-space geometry.boundingSphere (-10 to -15 DC).
        ============================================================ */
-    const CITY_CELL_N = WORLD > 360 ? 3 : 2;
-    const CITY_CELL_SIZE = WORLD / CITY_CELL_N;
-    const CITY_CELL_COUNT = CITY_CELL_N * CITY_CELL_N;
-    function cityCellIndex(x, z) {
-      const gx = clamp(Math.floor((x + WORLD * 0.5) / CITY_CELL_SIZE), 0, CITY_CELL_N - 1);
-      const gz = clamp(Math.floor((z + WORLD * 0.5) / CITY_CELL_SIZE), 0, CITY_CELL_N - 1);
-      return gx * CITY_CELL_N + gz;
-    }
-    const _cityToonBuckets = Array.from({ length: CITY_CELL_COUNT }, () => []);
-    const _cityTempGeos = new Set();
-    const _cityChunkStats = { gridN: CITY_CELL_N, cellSize: CITY_CELL_SIZE, layers: {} };
-    function pushCityToonPart(ci, srcGeo, mat4, colorObj) {
-      _cityTempGeos.add(srcGeo);
-      _cityToonBuckets[ci].push({ geo: srcGeo, el: mat4.elements.slice(), r: colorObj.r, g: colorObj.g, b: colorObj.b });
-    }
     function buildChunkedInstanced(baseGeo, material, items, opts) {
       opts = opts || {};
-      const buckets = Array.from({ length: CITY_CELL_COUNT }, () => []);
-      for (let i = 0; i < items.length; i++) buckets[cityCellIndex(items[i].x, items[i].z)].push(items[i]);
+      const gN = opts.gridN || 1;
+      const gCnt = gN * gN;
+      const cSz = WORLD / gN;
+      const buckets = Array.from({ length: gCnt }, () => []);
+      for (let i = 0; i < items.length; i++) {
+        if (gN === 1) buckets[0].push(items[i]);
+        else {
+          const gx = clamp(Math.floor((items[i].x + WORLD * 0.5) / cSz), 0, gN - 1);
+          const gz = clamp(Math.floor((items[i].z + WORLD * 0.5) / cSz), 0, gN - 1);
+          buckets[gx * gN + gz].push(items[i]);
+        }
+      }
       const group = new THREE.Group();
       const meshes = [];
       const M = new THREE.Matrix4(), C = new THREE.Color(), tmpMin = new THREE.Vector3(), tmpMax = new THREE.Vector3();
-      for (let ci = 0; ci < CITY_CELL_COUNT; ci++) {
+      for (let ci = 0; ci < gCnt; ci++) {
         const bkt = buckets[ci];
         if (!bkt.length) continue;
         const cGeo = baseGeo.clone();
@@ -9518,8 +9998,18 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           cellBox.expandByPoint(tmpMin.set(it.minX - 0.5, it.minY - 0.5, it.minZ - 0.5));
           cellBox.expandByPoint(tmpMax.set(it.maxX + 0.5, it.maxY + 0.5, it.maxZ + 0.5));
         }
-        cGeo.boundingSphere = new THREE.Sphere();
-        cellBox.getBoundingSphere(cGeo.boundingSphere);
+        // Tight sphere from actual instance corners instead of loose Box3 corner diagonal
+        const center = new THREE.Vector3();
+        cellBox.getCenter(center);
+        let maxR = 1;
+        for (let k = 0; k < bkt.length; k++) {
+          const it = bkt[k];
+          const hx = (it.maxX - it.minX) * 0.5 + 0.5, hy = (it.maxY - it.minY) * 0.5 + 0.5, hz = (it.maxZ - it.minZ) * 0.5 + 0.5;
+          const cx = (it.minX + it.maxX) * 0.5, cy = (it.minY + it.maxY) * 0.5, cz = (it.minZ + it.maxZ) * 0.5;
+          const d = Math.hypot(cx - center.x, cy - center.y, cz - center.z) + Math.hypot(hx, hy, hz);
+          if (d > maxR) maxR = d;
+        }
+        cGeo.boundingSphere = new THREE.Sphere(center, maxR);
         im.frustumCulled = true;
         im.instanceMatrix.needsUpdate = true;
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
@@ -9541,7 +10031,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const group = new THREE.Group();
       const meshes = [];
       const nonIdxCache = new Map();
-      const getBaseNonIdx = (src) => {
+      const getBaseNonIdx = (src, own) => {
+        if (own) return src.index ? src.toNonIndexed() : src;
         let g = nonIdxCache.get(src);
         if (!g) { g = src.index ? src.toNonIndexed() : src.clone(); nonIdxCache.set(src, g); }
         return g;
@@ -9551,27 +10042,38 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       for (let ci = 0; ci < CITY_CELL_COUNT; ci++) {
         const bkt = _cityToonBuckets[ci];
         if (!bkt.length) continue;
+        const resolved = new Array(bkt.length);
         let vCount = 0;
-        for (let i = 0; i < bkt.length; i++) vCount += getBaseNonIdx(bkt[i].geo).getAttribute('position').count;
+        for (let i = 0; i < bkt.length; i++) {
+          const src = getBaseNonIdx(bkt[i].geo, bkt[i].own);
+          resolved[i] = src;
+          vCount += src.getAttribute('position').count;
+        }
         const posA = new Float32Array(vCount * 3);
         const norA = new Float32Array(vCount * 3);
         const colA = new Float32Array(vCount * 3);
         let off = 0;
         for (let i = 0; i < bkt.length; i++) {
           const item = bkt[i];
-          const src = getBaseNonIdx(item.geo);
+          const src = resolved[i];
           const pa = src.getAttribute('position'), na = src.getAttribute('normal');
-          M.fromArray(item.el);
-          NM.getNormalMatrix(M);
+          const isId = item.el === _ctIdEl;
+          if (!isId) { M.fromArray(item.el); NM.getNormalMatrix(M); }
           const r = item.r, g = item.g, b = item.b;
           for (let j = 0; j < pa.count; j++) {
-            V.set(pa.getX(j), pa.getY(j), pa.getZ(j)).applyMatrix4(M);
-            N.set(na.getX(j), na.getY(j), na.getZ(j)).applyMatrix3(NM).normalize();
-            posA[off] = V.x; posA[off + 1] = V.y; posA[off + 2] = V.z;
-            norA[off] = N.x; norA[off + 1] = N.y; norA[off + 2] = N.z;
+            if (isId) {
+              posA[off] = pa.getX(j); posA[off + 1] = pa.getY(j); posA[off + 2] = pa.getZ(j);
+              norA[off] = na.getX(j); norA[off + 1] = na.getY(j); norA[off + 2] = na.getZ(j);
+            } else {
+              V.set(pa.getX(j), pa.getY(j), pa.getZ(j)).applyMatrix4(M);
+              N.set(na.getX(j), na.getY(j), na.getZ(j)).applyMatrix3(NM).normalize();
+              posA[off] = V.x; posA[off + 1] = V.y; posA[off + 2] = V.z;
+              norA[off] = N.x; norA[off + 1] = N.y; norA[off + 2] = N.z;
+            }
             colA[off] = r; colA[off + 1] = g; colA[off + 2] = b;
             off += 3;
           }
+          if (item.own && src !== item.geo) src.dispose();
         }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(posA, 3));
@@ -9582,12 +10084,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         mesh.frustumCulled = true;
         group.add(mesh);
         meshes.push(mesh);
+        _fogCullMeshes.push(mesh);
         totalTris += vCount / 3;
         totalParts += bkt.length;
+        bkt.length = 0;
       }
       nonIdxCache.forEach(g => g.dispose());
       _cityTempGeos.forEach(g => g.dispose());
       _cityTempGeos.clear();
+      for (let i = 0; i < _cityOwnGeos.length; i++) _cityOwnGeos[i].dispose();
+      _cityOwnGeos.length = 0;
       scene.add(group);
       _cityChunkStats.layers.staticToonMerged = {
         cells: meshes.length, instances: totalParts, totalTris: Math.round(totalTris),
@@ -9597,7 +10103,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return { group, meshes };
     }
     {
-      const bodyGeo = new THREE.BoxGeometry(1, 1, 1);
+      // Building bodies: top covered by wider flat/gable roof, bottom flush on ground -> drop hidden +-Y faces (8 tris/box, 100% identical pixels)
+      const bodyGeo = stripBoxFaces(new THREE.BoxGeometry(1, 1, 1), true, true);
+      // Static roof/plinth/tank/ac boxes: bottom flush on ground or wider roof -> drop hidden -Y face (10 tris/box)
+      const noBotBoxGeo = stripBoxFaces(new THREE.BoxGeometry(1, 1, 1), false, true);
       /* v37 + v100: aVar & aRep dibangkitkan dalam urutan srng() yang identik
          sebelum dikelompokkan per sel spasial, sehingga boot RNG & visual fasad
          tetap bit-for-bit identik dengan v99. */
@@ -9642,10 +10151,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         -0.5, 0, -0.5, -0.5, 0, 0.5, 0, 1, 0.5, -0.5, 0, -0.5, 0, 1, 0.5, 0, 1, -0.5,
         // sisi miring kanan: B E F / B F C
         0.5, 0, -0.5, 0, 1, -0.5, 0, 1, 0.5, 0.5, 0, -0.5, 0, 1, 0.5, 0.5, 0, 0.5,
-        // segitiga belakang (z −): A E B ; depan (z +): D C F
-        -0.5, 0, -0.5, 0, 1, -0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0, 1, 0.5,
-        // alas: A B C / A C D
-        -0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, 0.5
+        // segitiga belakang (z −): A E B ; depan (z +): D C F (alas duduk di atas bodi gedung, tak terlihat)
+        -0.5, 0, -0.5, 0, 1, -0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0, 1, 0.5
       ]);
       const prismGeo = new THREE.BufferGeometry();
       prismGeo.setAttribute('position', new THREE.BufferAttribute(prismPos, 3));
@@ -9655,7 +10162,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const tankList = buildingData.filter(b => b.tank);
       const acList = flatList.filter(() => srng() < 0.55);
       const antList = buildingData.filter(() => srng() < 0.30);
-      const antGeo = new THREE.CylinderGeometry(0.05, 0.08, 1, 5);
+      const antGeo = new THREE.CylinderGeometry(0.05, 0.08, 1, 5, 1, true);
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), C = new THREE.Color();
       const QE = new THREE.Euler();
       const bodyItems = [];
@@ -9672,12 +10179,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         // plinth: alas sedikit lebih lebar & lebih gelap — digabung ke sel toon statis
         P.set(b.x, 0.55, b.z); S.set(b.w + 0.7, 1.1, b.d + 0.7); M.compose(P, Q, S);
         C.setHex(b.body).multiplyScalar(0.68);
-        pushCityToonPart(ci, bodyGeo, M, C);
+        pushCityToonPart(ci, noBotBoxGeo, M, C);
       });
       flatList.forEach((b) => {
         P.set(b.x, b.h + 0.5, b.z); S.set(b.w + 1.2, 1, b.d + 1.2); M.compose(P, Q, S);
         C.setHex(b.roof);
-        pushCityToonPart(cityCellIndex(b.x, b.z), bodyGeo, M, C);
+        pushCityToonPart(cityCellIndex(b.x, b.z), noBotBoxGeo, M, C);
       });
       gableList.forEach((b) => {
         Q.setFromEuler(QE.set(0, b.flip ? Math.PI / 2 : 0, 0));
@@ -9691,12 +10198,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       C.setHex(0x8fa0a8);
       tankList.forEach((b) => {
         P.set(b.x + b.tx * b.w, b.h + 1.7, b.z + b.tz * b.d); S.set(1.9, 1.4, 1.9); M.compose(P, Q, S);
-        pushCityToonPart(cityCellIndex(b.x, b.z), bodyGeo, M, C);
+        pushCityToonPart(cityCellIndex(b.x, b.z), noBotBoxGeo, M, C);
       });
       C.setHex(0xb9c2c9);
       acList.forEach((b) => {
         P.set(b.x + b.tx * b.w, b.h + 1.28, b.z + b.tz * b.d); S.set(1.1, 0.55, 0.9); M.compose(P, Q, S);
-        pushCityToonPart(cityCellIndex(b.x, b.z), bodyGeo, M, C);
+        pushCityToonPart(cityCellIndex(b.x, b.z), noBotBoxGeo, M, C);
       });
       C.setHex(0x5a646c);
       antList.forEach((b) => {
@@ -9704,7 +10211,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         P.set(b.x + b.tx * b.w * 0.5, topY + 1.05, b.z + b.tz * b.d * 0.5); S.set(1, 2.1, 1); M.compose(P, Q, S);
         pushCityToonPart(cityCellIndex(b.x, b.z), antGeo, M, C);
       });
-      const bodyChunks = buildChunkedInstanced(bodyGeo, bodyMat, bodyItems, { hasFacadeAttrs: true, useColor: true, layerName: 'buildingBodies' });
+      const bodyChunks = buildChunkedInstanced(bodyGeo, bodyMat, bodyItems, { gridN: 1, hasFacadeAttrs: true, useColor: true, layerName: 'buildingBodies' });
+      bodyGeo.dispose();
       scene.add(bodyChunks.group);
     }
 
@@ -9728,7 +10236,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const offRoad = (x, z) => ROAD_AT.every(p => Math.abs(x - p) > TREE_CLEAR && Math.abs(z - p) > TREE_CLEAR);
       const spots = [];
       ROAD_AT.forEach(p => {
-        for (let t = -135; t <= 135; t += 18) {
+        for (let t = -(HALF_WORLD - 15); t <= HALF_WORLD - 15; t += 21) {
           const tv = t + rand(-3, 3), th = t + rand(-3, 3);
           if (offRoad(p + 13, tv)) spots.push([p + 13, tv]);
           if (offRoad(p - 13, tv)) spots.push([p - 13, tv]);
@@ -9736,12 +10244,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           if (offRoad(th, p - 13)) spots.push([th, p - 13]);
         }
       });
-      for (let i = 0; i < 26; i++) spots.push([rand(-135, 135), rand(-135, 135)]);
+      for (let i = 0; i < 36; i++) spots.push([rand(-(HALF_WORLD - 15), HALF_WORLD - 15), rand(-(HALF_WORLD - 15), HALF_WORLD - 15)]);
       // pohon taman kota: rumpun yang ditanam sengaja di blok taman
       // (mengelilingi kolam & gazebo, bukan di atasnya)
       [[-53, 18], [-17, 18], [-53, 54], [-17, 54], [-20, 30], [-52, 32], [-24, 50], [-56, 44]].forEach(p => spots.push(p));
-      const ok = spots.filter(([x, z]) => offRoad(x, z) && !colliders.some(c => x > c.x0 - 3 && x < c.x1 + 3 && z > c.z0 - 3 && z < c.z1 + 3) && dist2(x, z, BASE.x, BASE.z) > 24 && !(x > 7 && x < 16 && z > 38 && z < 50) && STOP_SPOTS.every(s => dist2(x, z, s.x, s.z) > 9) && !(x > -55 && x < -33 && z > 35 && z < 53) && !(x > -33 && x < -23 && z > 23 && z < 33) && !(x > -53 && x < -17 && z > -91.5 && z < -87.5));
-      const trunkGeo = new THREE.CylinderGeometry(0.22, 0.3, 2.2, 6);
+      const ok = spots.filter(([x, z]) => offRoad(x, z) && Math.abs(x) < HALF_WORLD - 8 && Math.abs(z) < HALF_WORLD - 8 && !(Math.abs(x) < 18 && z > 196) && !colliders.some(c => x > c.x0 - 3 && x < c.x1 + 3 && z > c.z0 - 3 && z < c.z1 + 3) && dist2(x, z, BASE.x, BASE.z) > 24 && !(x > 7 && x < 16 && z > 38 && z < 50) && STOP_SPOTS.every(s => dist2(x, z, s.x, s.z) > 9) && !(x > -55 && x < -33 && z > 35 && z < 53) && !(x > -33 && x < -23 && z > 23 && z < 33) && !(x > -53 && x < -17 && z > -91.5 && z < -87.5));
+      const trunkGeo = new THREE.CylinderGeometry(0.22, 0.3, 2.2, 6, 1, true); // openEnded: top inside canopy, bottom on ground (100% hidden caps)
       const roundIdx = [], coneIdx = [];
       ok.forEach((_, i) => (i % 3 === 2 ? coneIdx : roundIdx).push(i));
       // tajuk bertingkat/multi-lobus (digabung per spesies → +0 draw call)
@@ -9787,11 +10295,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     {
       const pts = [];
       ROAD_AT.forEach(p => {
-        for (let t = -138; t <= 138; t += 23) {
+        for (let t = -(HALF_WORLD - 12); t <= HALF_WORLD - 12; t += 26) {
           [-1, 1].forEach(s => {
             [[p + s * 9.7, t, s > 0 ? -Math.PI / 2 : Math.PI / 2, -s * 0.85, 0],
              [t, p + s * 9.7, s > 0 ? Math.PI : 0, 0, -s * 0.85]].forEach(([x, z, ry, hx, hz]) => {
-              if (Math.abs(x) > 146 || Math.abs(z) > 146) return;
+              if (Math.abs(x) > HALF_WORLD - 6 || Math.abs(z) > HALF_WORLD - 6) return;
+              if (Math.abs(x) < 16 && z > 204) return;
               if (ROAD_AT.some(jx => ROAD_AT.some(jz => Math.abs(x - jx) < 15 && Math.abs(z - jz) < 15))) return;
               if (Math.hypot(x, z) < 17) return;
               if (STOP_SPOTS.some(sp => dist2(x, z, sp.x, sp.z) < 8)) return;
@@ -9806,13 +10315,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       });
       const poleGeo = mergeFlatGeos([
-        [new THREE.CylinderGeometry(0.08, 0.13, 3.9, 6), 0, 1.95, 0],
+        [new THREE.CylinderGeometry(0.08, 0.13, 3.9, 6, 1, true), 0, 1.95, 0], // openEnded: top inside arm, bottom on sidewalk
         [new THREE.BoxGeometry(0.11, 0.11, 0.96), 0, 3.95, 0.44, -0.18, 0, 0],
         [new THREE.BoxGeometry(0.36, 0.10, 0.56), 0, 4.04, 0.84]
       ]);
       const headMat = toonMat({ color: 0xfff2c0, emissive: 0xffdf9e, emissiveIntensity: 0.9 });
       LAMP_MATS.push(headMat);
-      const headGeo = new THREE.BoxGeometry(0.28, 0.09, 0.42);
+      const headGeo = stripBoxFaces(new THREE.BoxGeometry(0.28, 0.09, 0.42), true, false); // top flush inside lamp housing
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3();
       const poleCol = new THREE.Color(0x3a4148);
       const headItems = [];
@@ -9827,14 +10336,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           maxX: hx + 0.3, maxY: 4.10, maxZ: hz + 0.3
         });
       });
-      const headChunks = buildChunkedInstanced(headGeo, headMat, headItems, { layerName: 'lampHeads' });
+      const headChunks = buildChunkedInstanced(headGeo, headMat, headItems, { gridN: 1, layerName: 'lampHeads' });
       headGeo.dispose();
       scene.add(headChunks.group);
 
-      // Finalize all 10 static plain-toon city layers (plinths, roofs, tanks, acs, ants, trees, lamp poles) into spatial cells
-      finalizeCityStaticToonCells();
-
-      // genangan cahaya lampu malam (chunked per sel dengan frustumCulled=true; hanya terlihat saat senja/malam)
+      // genangan cahaya lampu malam (1 InstancedMesh khusus malam; 450 tris total -> -5.4 DC malam)
       const poolGeo = new THREE.PlaneGeometry(7.6, 7.6);
       poolGeo.rotateX(-Math.PI / 2);
       lampPoolMat = new THREE.MeshBasicMaterial({ map: LAMP_POOL_TEX, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -9847,7 +10353,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           maxX: px + 3.8, maxY: 0.1, maxZ: pz + 3.8
         };
       });
-      const poolChunks = buildChunkedInstanced(poolGeo, lampPoolMat, poolItems, { renderOrder: 1, layerName: 'lampPools' });
+      const poolChunks = buildChunkedInstanced(poolGeo, lampPoolMat, poolItems, { gridN: 1, renderOrder: 1, layerName: 'lampPools' });
       poolGeo.dispose();
       lampPoolMesh = poolChunks.group;
       lampPoolMesh.visible = false;
@@ -9880,7 +10386,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         parkParts.push([new THREE.BoxGeometry(0.16, 0.48, 0.5), 0x6e5433, bx - 0.9 * c, 0.24, bz + 0.9 * sn, 0, ry, 0]);
         parkParts.push([new THREE.BoxGeometry(0.16, 0.48, 0.5), 0x6e5433, bx + 0.9 * c, 0.24, bz - 0.9 * sn, 0, ry, 0]);
       });
-      scene.add(mergeParts(parkParts));
+      const parkCi = cityCellIndex(-35, 35);
+      for (const p of parkParts) pushCityToonStatic(parkCi, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
     }
 
     /* Deretan lapak Pasar Pagi di belakang kantongnya (−35, −80,5):
@@ -9898,7 +10405,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         marketParts.push([new THREE.BoxGeometry(3.7, 0.16, 2.7), awn[i], x, 2.3, -89.2, -0.16]); // awning tilt was aw.rotation.x
         if (i % 2 === 0) marketParts.push([new THREE.BoxGeometry(0.95, 0.95, 0.95), 0xc9a06b, x + 2.1, 0.48, -87.9]); // peti di samping lapak
       }
-      scene.add(mergeParts(marketParts));
+      const mktCi = cityCellIndex(-35, -89);
+      for (const p of marketParts) pushCityToonStatic(mktCi, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
       colliders.push({ x0: -52.5, x1: -17.5, z0: -90.8, z1: -88.2 });
       // Pasar Malam festive warm string bulbs along Pasar Pagi awnings (+0 daytime, +1 night)
       const pmBulbGeos = [];
@@ -9923,19 +10431,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [24.5, -16.5, 0xef233c, 0xf8fafc]
       ];
       for (const [fx, fz, cTop, cBot] of flagSpecs) {
-        flagParts.push([new THREE.CylinderGeometry(0.045, 0.06, 4.4, 5), 0x8a6b45, fx, 2.2, fz]);
-        flagParts.push([new THREE.BoxGeometry(0.08, 1.35, 0.52), cTop, fx, 3.6, fz + 0.28]);
-        flagParts.push([new THREE.BoxGeometry(0.08, 1.35, 0.42), cBot, fx, 2.25, fz + 0.23]);
+        const fCi = cityCellIndex(fx, fz);
+        pushCityToonStatic(fCi, new THREE.CylinderGeometry(0.045, 0.06, 4.4, 5, 1, true), 0x8a6b45, fx, 2.2, fz);
+        pushCityToonStatic(fCi, new THREE.BoxGeometry(0.08, 1.35, 0.52), cTop, fx, 3.6, fz + 0.28);
+        pushCityToonStatic(fCi, new THREE.BoxGeometry(0.08, 1.35, 0.42), cBot, fx, 2.25, fz + 0.23);
       }
-      scene.add(mergeParts(flagParts));
+      // Finalize unified 6x6 block-aligned static TOON_VC city cells (after all boot RNG draws complete)
+      finalizeCityStaticToonCells();
     }
 
     // awan datar (ditint siang/rush/malam di updateRush)
     const cloudGeos = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 10; i++) {
       const n = 3 + Math.floor(Math.random() * 3);
       const rel = []; for (let j = 0; j < n; j++) rel.push([new THREE.BoxGeometry(rand(10, 22), 2.2, rand(7, 12)), j * 9 - n * 4, rand(-0.6, 0.6), rand(-3, 3), 0, 0, 0]);
-      const gx = rand(-260, 260), gy = rand(55, 80), gz = rand(-260, 260); for (const it of rel) cloudGeos.push([it[0], it[1] + gx, it[2] + gy, it[3] + gz, 0, 0, 0]);
+      const gx = rand(-340, 340), gy = rand(56, 82), gz = rand(-340, 340); for (const it of rel) cloudGeos.push([it[0], it[1] + gx, it[2] + gy, it[3] + gz, 0, 0, 0]);
     }
     cloudMat = toonMat({ color: 0xffffff });
     cloudMesh = new THREE.Mesh(mergeFlatGeos(cloudGeos), cloudMat);
@@ -9953,7 +10463,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         ['x', -8.6, -58, -20], ['x', -8.6, 86, 134], ['x', -8.6, -134, -86],
         ['z', 8.6, -58, -20], ['z', 8.6, 20, 58], ['z', -8.6, -58, -20], ['z', -8.6, 20, 58],
         ['z', 8.6, 86, 134], ['z', -8.6, -134, -86],
-        ['x', -70 + 8.6, -56, -16], ['z', -70 + 8.6, -56, -16], ['z', 70 - 8.6, -56, -16]
+        ['x', -70 + 8.6, -56, -16], ['z', -70 + 8.6, -56, -16], ['z', 70 - 8.6, -56, -16],
+        // v101 outer district sidewalks (Harbour, Campus, Old Town, East Hill)
+        ['z', 140 - 8.6, -55, -16], ['z', 140 - 8.6, 16, 55], ['z', 140 - 8.6, 86, 124],
+        ['z', -140 + 8.6, -55, -16], ['z', -140 + 8.6, 16, 55],
+        ['x', -140 + 8.6, 16, 55], ['x', 140 - 8.6, 16, 55], ['x', 8.6, 156, 200]
       ];
       const shirts = [0xef7d1a, 0x2ea8a0, 0xe26d5a, 0x3f7cac, 0xf2b234, 0x7fc8a9, 0xd85aa8, 0x27ae60];
       const skins = [0xf2c79b, 0xdca678, 0xe8b98a, 0xc99264];
@@ -9964,16 +10478,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       pedLegs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.36, 0.56, 0.22), toonMat({}), nP);
       const C = new THREE.Color();
       pedSegs.forEach(([axis, fv, t0, t1], i) => {
+        const sc = new THREE.Color(shirts[i % shirts.length]);
+        const sk = new THREE.Color(skins[i % skins.length]);
+        const pc = new THREE.Color(pants[i % pants.length]);
         pedList.push({
           axis, fv, t0, t1,
           t: t0 + artRng() * (t1 - t0),
           dir: artRng() < 0.5 ? 1 : -1,
           spd: 1.05 + artRng() * 0.45,
-          phase: artRng() * Math.PI * 2
+          phase: artRng() * Math.PI * 2,
+          shirtCol: sc, skinCol: sk, pantCol: pc,
+          x: 0, z: 0, bob: 0, c: 1, s: 0
         });
-        pedBodies.setColorAt(i, C.setHex(shirts[i % shirts.length]));
-        pedHeads.setColorAt(i, C.setHex(skins[i % skins.length]));
-        pedLegs.setColorAt(i, C.setHex(pants[i % pants.length]));
+        pedBodies.setColorAt(i, C.copy(sc));
+        pedHeads.setColorAt(i, C.copy(sk));
+        pedLegs.setColorAt(i, C.copy(pc));
       });
       pedBodies.frustumCulled = pedHeads.frustumCulled = pedLegs.frustumCulled = false;
       pedBodies.instanceColor.needsUpdate = true;
@@ -9985,38 +10504,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function updatePedestrians(dt) {
       if (!pedBodies) return;
       _pedAcc += dt;
-      if (_pedInit && _pedAcc < 0.032) return; // Phase 2: ~30 Hz GPU matrix upload throttle (4cm step, visually identical)
+      if (_pedInit && _pedAcc < 0.032) return; // Phase 2: ~30 Hz state update (GPU matrices frustum-compacted in syncVisibilityForCamera)
       const stepDt = _pedAcc; _pedAcc = 0; _pedInit = true;
-      const aL = pedLegs.instanceMatrix.array, aB = pedBodies.instanceMatrix.array, aH = pedHeads.instanceMatrix.array;
       for (let i = 0; i < pedList.length; i++) {
         const pd = pedList[i];
         pd.t += pd.dir * pd.spd * stepDt;
         if (pd.t > pd.t1) { pd.t = pd.t1; pd.dir = -1; }
         else if (pd.t < pd.t0) { pd.t = pd.t0; pd.dir = 1; }
         pd.phase += stepDt * pd.spd * 5.2;
-        const bob = REDUCED_MOTION ? 0 : Math.abs(Math.sin(pd.phase)) * 0.06;
-        const x = pd.axis === 'x' ? pd.fv : pd.t;
-        const z = pd.axis === 'x' ? pd.t : pd.fv;
-        // Cardinal Y-axis rotation: exact column-major Matrix4 without Euler/Quaternion compose overhead
-        const c = pd.axis === 'x' ? (pd.dir > 0 ? 1 : -1) : 0;
-        const s = pd.axis === 'x' ? 0 : (pd.dir > 0 ? 1 : -1);
-        const o = i * 16;
-        aL[o] = c; aL[o + 1] = 0; aL[o + 2] = -s; aL[o + 3] = 0;
-        aL[o + 4] = 0; aL[o + 5] = 1; aL[o + 6] = 0; aL[o + 7] = 0;
-        aL[o + 8] = s; aL[o + 9] = 0; aL[o + 10] = c; aL[o + 11] = 0;
-        aL[o + 12] = x; aL[o + 13] = 0.28 + bob * 0.3; aL[o + 14] = z; aL[o + 15] = 1;
-        aB[o] = c; aB[o + 1] = 0; aB[o + 2] = -s; aB[o + 3] = 0;
-        aB[o + 4] = 0; aB[o + 5] = 1; aB[o + 6] = 0; aB[o + 7] = 0;
-        aB[o + 8] = s; aB[o + 9] = 0; aB[o + 10] = c; aB[o + 11] = 0;
-        aB[o + 12] = x; aB[o + 13] = 0.85 + bob; aB[o + 14] = z; aB[o + 15] = 1;
-        aH[o] = c; aH[o + 1] = 0; aH[o + 2] = -s; aH[o + 3] = 0;
-        aH[o + 4] = 0; aH[o + 5] = 1; aH[o + 6] = 0; aH[o + 7] = 0;
-        aH[o + 8] = s; aH[o + 9] = 0; aH[o + 10] = c; aH[o + 11] = 0;
-        aH[o + 12] = x; aH[o + 13] = 1.32 + bob; aH[o + 14] = z; aH[o + 15] = 1;
+        pd.bob = REDUCED_MOTION ? 0 : Math.abs(Math.sin(pd.phase)) * 0.06;
+        pd.x = pd.axis === 'x' ? pd.fv : pd.t;
+        pd.z = pd.axis === 'x' ? pd.t : pd.fv;
+        pd.c = pd.axis === 'x' ? (pd.dir > 0 ? 1 : -1) : 0;
+        pd.s = pd.axis === 'x' ? 0 : (pd.dir > 0 ? 1 : -1);
       }
-      pedLegs.instanceMatrix.needsUpdate = true;
-      pedBodies.instanceMatrix.needsUpdate = true;
-      pedHeads.instanceMatrix.needsUpdate = true;
     }
     updatePedestrians(0.01);
 
@@ -10031,40 +10532,40 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [bWingR, 0.26, 0.05, 0, 0, 0, -0.26],
         [new THREE.BoxGeometry(0.14, 0.09, 0.36), 0, 0, 0]
       ]);
-      birdMesh = new THREE.InstancedMesh(birdGeo, toonMat({ color: 0xf4f8fa }), 10);
-      for (let i = 0; i < 10; i++) {
+      birdMesh = new THREE.InstancedMesh(birdGeo, toonMat({ color: 0xf4f8fa }), 14);
+      for (let i = 0; i < 14; i++) {
         birdList.push({
-          cx: i < 5 ? -35 : 0, cz: i < 5 ? 35 : 0,
+          cx: i < 5 ? -35 : (i < 10 ? 0 : (i < 12 ? -40 : 40)),
+          cz: i < 5 ? 35 : (i < 10 ? 0 : 210),
           r: 18 + artRng() * 24, y: 22 + artRng() * 11,
           ang: artRng() * Math.PI * 2, spd: 0.24 + artRng() * 0.16,
-          flap: artRng() * Math.PI * 2
+          flap: artRng() * Math.PI * 2,
+          wx: 0, wy: 24, wz: 0, mat: new THREE.Matrix4()
         });
       }
       birdMesh.frustumCulled = false;
       scene.add(birdMesh);
     }
-    const _bM = new THREE.Matrix4(), _bQ = new THREE.Quaternion(), _bE = new THREE.Euler(), _bP = new THREE.Vector3(), _bS = new THREE.Vector3();
+    const _bQ = new THREE.Quaternion(), _bE = new THREE.Euler(), _bP = new THREE.Vector3(), _bS = new THREE.Vector3();
     let _birdsFrozenDone = false, _birdAcc = 0, _birdInit = false;
     function updateBirds(dt) {
       if (!birdMesh) return;
       if (REDUCED_MOTION && _birdsFrozenDone) return;
       _birdAcc += dt;
-      if (_birdInit && _birdAcc < 0.048) return; // Phase 2: ~20 Hz throttle for high-altitude sky birds (y=22-33m)
+      if (_birdInit && _birdAcc < 0.048) return; // Phase 2: ~20 Hz update (GPU matrices frustum-compacted in syncVisibilityForCamera)
       const stepDt = _birdAcc; _birdAcc = 0; _birdInit = true;
       for (let i = 0; i < birdList.length; i++) {
         const bd = birdList[i];
         if (!REDUCED_MOTION) { bd.ang += bd.spd * stepDt; bd.flap += stepDt * 7.5; }
-        const x = bd.cx + Math.cos(bd.ang) * bd.r;
-        const z = bd.cz + Math.sin(bd.ang) * bd.r;
-        const y = bd.y + (REDUCED_MOTION ? 0 : Math.sin(bd.flap * 0.4) * 0.8);
+        bd.wx = bd.cx + Math.cos(bd.ang) * bd.r;
+        bd.wz = bd.cz + Math.sin(bd.ang) * bd.r;
+        bd.wy = bd.y + (REDUCED_MOTION ? 0 : Math.sin(bd.flap * 0.4) * 0.8);
         const ry = -bd.ang;
         _bQ.setFromEuler(_bE.set(0, ry, REDUCED_MOTION ? 0 : Math.sin(bd.flap) * 0.18));
-        _bP.set(x, y, z);
+        _bP.set(bd.wx, bd.wy, bd.wz);
         _bS.set(1, REDUCED_MOTION ? 1 : (0.75 + 0.45 * Math.abs(Math.sin(bd.flap))), 1);
-        _bM.compose(_bP, _bQ, _bS);
-        birdMesh.setMatrixAt(i, _bM);
+        bd.mat.compose(_bP, _bQ, _bS);
       }
-      birdMesh.instanceMatrix.needsUpdate = true;
       if (REDUCED_MOTION) _birdsFrozenDone = true;
     }
     updateBirds(0.01);
@@ -10265,7 +10766,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const sh = G.streetHail;
       if (!sh.active || G.order) return false;
       const from = PICKUPS[sh.spotIdx] || PICKUPS[1];
-      let to = pick(DROPS);
+      const hailStd = DROPS.filter(d => { const dd = dist2(from.x, from.z, d.x, d.z); return dd >= 80 && dd <= 215; });
+      const hailOk = hailStd.length ? hailStd : DROPS.filter(d => { const dd = dist2(from.x, from.z, d.x, d.z); return dd >= 45 && dd <= 260; });
+      let to = pick(hailOk.length ? hailOk : DROPS);
       if (dist2(from.x, from.z, to.x, to.z) < 45) {
         let best = DROPS[0], bestD = -1;
         for (const cand of DROPS) {
@@ -10353,7 +10856,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       { id: 'ave_n', name: 'North Avenue', nameId: 'Jl. Utama Utara', x: 0, z: -35, axis: 'v' },
       { id: 'ave_w', name: 'West Avenue', nameId: 'Jl. Utama Barat', x: -35, z: 0, axis: 'h' },
       { id: 'ave_e', name: 'East Avenue', nameId: 'Jl. Utama Timur', x: 35, z: 0, axis: 'h' },
-      { id: 'ave_s', name: 'South Avenue', nameId: 'Jl. Utama Selatan', x: 0, z: 105, axis: 'v' }
+      { id: 'ave_s', name: 'South Avenue', nameId: 'Jl. Utama Selatan', x: 0, z: 105, axis: 'v' },
+      { id: 'harbour_blvd', name: 'Harbour Boulevard', nameId: 'Jl. Pelabuhan', x: 35, z: 140, axis: 'h' },
+      { id: 'campus_ring', name: 'Campus Ring Road', nameId: 'Jl. Lingkar Kampus', x: -140, z: 35, axis: 'v' },
+      { id: 'oldtown_ring', name: 'Old Town Boulevard', nameId: 'Jl. Kota Tua', x: 35, z: -140, axis: 'h' }
     ];
     const safeCheckGroup = (() => {
       const g = new THREE.Group();
@@ -10403,8 +10909,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         for (let i = 0; i < SAFE_CHECK_SPOTS.length; i++) {
           const sp = SAFE_CHECK_SPOTS[i];
           const d = dist2(player.x, player.z, sp.x, sp.z);
-          if (d >= 30 && d <= 130) {
-            const sc = 130 - Math.abs(d - 68) + Math.random() * 18;
+          if (d >= 35 && d <= 175) {
+            const sc = 175 - Math.abs(d - 88) + Math.random() * 18;
             if (sc > bestScore) { bestScore = sc; best = i; }
           }
         }
@@ -10503,7 +11009,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
 
     /* ---------------- Warung Kopi Pit-Stop Micro-Event (+0 idle, +3 active, 0 colliders) ---------------- */
-    const COFFEE_SPOTS = [1, 3, 0]; // Mrs. Tini's Warung, Senja Coffee Shop, Avenue Snack Stall
+    const COFFEE_SPOTS = [1, 3, 0, 9, 10]; // Mrs. Tini's Warung, Senja Coffee Shop, Avenue Snack Stall, Campus Canteen, North Kopi Terrace
     const coffeeGroup = (() => {
       const g = new THREE.Group();
       // Cozy roadside coffee cup stand right at edge of warung pocket (zero colliders)
@@ -10626,22 +11132,32 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       { en: 'Secret Vinyl Record (?)', id: 'Piringan Hitam Langka (?)' },
       { en: 'Neon Helmet Sticker Pack (?)', id: 'Paket Stiker Helm Neon (?)' }
     ];
-    const GACOR_CLUES = [
-      { en: 'Striped roadside tent & bakso cart right by the central avenue.', id: 'Warung tenda garis & gerobak bakso tepat di tepi jalan utama.' },
-      { en: 'Ochre warteg with green-white awning on the west collector.', id: 'Warteg krem beratap genteng & kanopi hijau-putih di barat.' },
-      { en: 'Bright 2-story tri-color minimarket glowing on the east side.', id: 'Minimarket ruko 2 lantai tiga warna menyala di sisi timur.' },
-      { en: 'Follow the giant takeaway coffee cup perched on a western roof.', id: 'Ikuti patung cangkir kopi raksasa di atap sudut barat.' },
-      { en: 'Grand red-gold Gapura entrance & colorful market stalls up north.', id: 'Gapura pasar merah-emas & deretan lapak warna-warni di utara.' },
-      { en: 'Twin pointed Rumah Gadang gonjong horns down south.', id: 'Atap bagonjong runcing khas Minang di tepi selatan.' },
-      { en: 'Look for the glowing 3D green cross shining on the north road.', id: 'Cari palang hijau 3D menyala terang di jalan utara.' },
-      { en: 'Stately 4-column Joglo hall flying Merah Putih in the east.', id: 'Gedung Joglo 4 pilar berbendera Merah Putih di timur.' },
-      { en: 'Warm pastel family home with magenta bougainvillea far northwest.', id: 'Rumah pastel hangat berhias bougenville di pojok barat laut.' },
-      { en: '2-story sage boarding house with balcony doors on the south road.', id: 'Rumah kos 2 lantai berpintu balkon berjajar di selatan.' },
-      { en: 'White-blue classroom wing with courtyard hoop in the northeast.', id: 'Gedung kelas putih-biru dengan ring basket di timur laut.' },
-      { en: 'Bright 2-story clinic crowned with a glowing 3D red cross southwest.', id: 'Klinik 2 lantai bermahkota palang merah 3D di barat daya.' },
-      { en: 'Tall 5-story sand tower with stacked balconies far northwest.', id: 'Menara 5 lantai berbalkon menonjol di barat laut.' },
-      { en: 'Traditional Joglo house with timber Pos Ronda & kentongan southeast.', id: 'Rumah Joglo lengkap dengan Pos Ronda & kentongan di tenggara.' }
-    ];
+    const GACOR_CLUES = {
+      warung_tenda:     { en: 'Striped roadside tent & bakso cart right by the central avenue.', id: 'Warung tenda garis & gerobak bakso tepat di tepi jalan utama.' },
+      warteg:           { en: 'Ochre warteg with green-white awning on the west collector.', id: 'Warteg krem beratap genteng & kanopi hijau-putih di barat.' },
+      minimarket:       { en: 'Bright 2-story tri-color minimarket glowing on the east side.', id: 'Minimarket ruko 2 lantai tiga warna menyala di sisi timur.' },
+      coffee_shop:      { en: 'Follow the giant takeaway coffee cup perched on a western roof.', id: 'Ikuti patung cangkir kopi raksasa di atap sudut barat.' },
+      market_hall:      { en: 'Grand red-gold Gapura entrance & colorful market stalls up north.', id: 'Gapura pasar merah-emas & deretan lapak warna-warni di utara.' },
+      padang_resto:     { en: 'Twin pointed Rumah Gadang gonjong horns down south.', id: 'Atap bagonjong runcing khas Minang di tepi selatan.' },
+      pharmacy:         { en: 'Look for the glowing 3D green cross shining on the north road.', id: 'Cari palang hijau 3D menyala terang di jalan utara.' },
+      district_office:  { en: 'Stately 4-column Joglo hall flying Merah Putih in the east.', id: 'Gedung Joglo 4 pilar berbendera Merah Putih di timur.' },
+      house_nadia:      { en: 'Warm pastel family home with magenta bougainvillea far northwest.', id: 'Rumah pastel hangat berhias bougenville di pojok barat laut.' },
+      boarding_house:   { en: '2-story sage boarding house with balcony doors on the south road.', id: 'Rumah kos 2 lantai berpintu balkon berjajar di selatan.' },
+      school:           { en: 'White-blue classroom wing with courtyard hoop in the northeast.', id: 'Gedung kelas putih-biru dengan ring basket di timur laut.' },
+      clinic:           { en: 'Bright 2-story clinic crowned with a glowing 3D red cross southwest.', id: 'Klinik 2 lantai bermahkota palang merah 3D di barat daya.' },
+      apartments:       { en: 'Tall 5-story sand tower with stacked balconies far northwest.', id: 'Menara 5 lantai berbalkon menonjol di barat laut.' },
+      house_pakrt:      { en: 'Traditional Joglo house with timber Pos Ronda & kentongan southeast.', id: 'Rumah Joglo lengkap dengan Pos Ronda & kentongan di tenggara.' },
+      fish_market:      { en: 'Blue-white coastal fish hall with ice crates along Harbour Boulevard.', id: 'Pasar ikan biru-putih dengan peti es di tepi Jl. Pelabuhan.' },
+      oldtown_bakery:   { en: 'Colonial cream-ochre bakery with burgundy awning in Old Town.', id: 'Toko roti kolonial krem-okre berkanopi marun di Kota Tua.' },
+      campus_canteen:   { en: 'Teal-and-brick student food court with timber pergola in the west.', id: 'Kantin mahasiswa bata-toska beratap pergola di sisi barat.' },
+      north_kopi:       { en: 'Open timber coffee terrace topped with a giant golden pot up north.', id: 'Teras kopi kayu bertingkat dengan teko emas raksasa di utara.' },
+      west_martabak:    { en: 'Glowing red-gold martabak stall lighting up the southwest outer road.', id: 'Gerai martabak merah-emas menyala di jalan lingkar barat daya.' },
+      harbour_pier:     { en: 'Nautical blue-white port terminal facing the southeast harbour piers.', id: 'Terminal pelabuhan biru-putih menghadap dermaga tenggara.' },
+      campus_hall:      { en: 'Grand 3-story blue-roofed university auditorium in the far northwest.', id: 'Gedung auditorium kampus 3 lantai beratap biru di barat laut.' },
+      clock_plaza:      { en: 'Tall colonial heritage clock tower shining in the far northeast.', id: 'Menara jam kolonial tinggi bercahaya emas di ujung timur laut.' },
+      east_hill:        { en: 'Modern tropical cluster villa with stone pillars on the east outer ring.', id: 'Vila klaster tropis modern berpilar batu di ring timur.' },
+      lighthouse_point: { en: 'Tall red-white striped lighthouse standing right by the Harbour Gate.', id: 'Mercusuar garis merah-putih menjulang di samping Gerbang Pelabuhan.' }
+    };
     function dateHash(str) {
       let h = 2166136261 >>> 0;
       for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -10677,11 +11193,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const odd = getTodayAnomaly(dk);
       let idx = dateHash('gacor:' + dk) % STOP_SPOTS.length;
       if (STOP_SPOTS[idx] === odd.from) idx = (idx + 3) % STOP_SPOTS.length;
+      const spG = STOP_SPOTS[idx];
       const res = {
         day: dk,
         idx: idx,
-        spot: STOP_SPOTS[idx],
-        clue: GACOR_CLUES[idx] || GACOR_CLUES[0]
+        spot: spG,
+        clue: (spG && GACOR_CLUES[spG.arch]) || GACOR_CLUES.warung_tenda
       };
       _gacorCache[dk] = res;
       return res;
@@ -10889,11 +11406,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     let gpsPath = null, gpsKey = '', gpsBuiltAt = -99, gpsOffRoad = false, gpsLastProj = null;
     function gpsSnapRoad(px, pz) {
       let best = { x: 0, z: 0, axis: 'v', road: 0, d: Infinity };
+      const lim = HALF_WORLD - 8;
       for (const r of ROAD_AT) {
-        const cz = clamp(pz, -142, 142);
+        const cz = clamp(pz, -lim, lim);
         const dv = Math.hypot(px - r, pz - cz);
         if (dv < best.d) best = { x: r, z: cz, axis: 'v', road: r, d: dv };
-        const cx = clamp(px, -142, 142);
+        const cx = clamp(px, -lim, lim);
         const dh = Math.hypot(px - cx, pz - r);
         if (dh < best.d) best = { x: cx, z: r, axis: 'h', road: r, d: dh };
       }
@@ -12041,27 +12559,30 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       });
       leanG.add(mergeParts(parts));
-      // LAMPU SIANG (UU 22/2009 Pasal 107 ayat 2) — tinted by equipped headlight option
-      const lDef = opts.blocky ? findCat('bikeLight', lightStyle) : null;
-      const lampHex = lDef ? lDef.lampHex : 0xfff6c9;
-      const lampGeo = (model === 'matic150' || model === 'ev_kilat' || model === 'cyber_gt')
-        ? new THREE.BoxGeometry(model === 'ev_kilat' ? 0.38 : model === 'cyber_gt' ? 0.36 : 0.28, 0.09, 0.05)
-        : BIKE_ROUND_LAMP_GEO;
-      const lampMat = opts.blocky ? toonMat({ color: lampHex, emissive: lampHex, emissiveIntensity: 1.6 }) : NPC_HEAD_LAMP_MAT;
-      const lamp = new THREE.Mesh(lampGeo, lampMat);
-      if (model !== 'matic150' && model !== 'ev_kilat' && model !== 'cyber_gt') lamp.rotation.x = Math.PI / 2;
-      lamp.position.set(0, 1.03, 0.93); leanG.add(lamp);
-      // LAMPU REM
-      const brakeLamp = new THREE.Mesh(BIKE_BRAKE_LAMP_GEO,
-        toonMat({ color: 0xd23b2e, emissive: 0xff2a1a, emissiveIntensity: 0.35 }));
-      brakeLamp.position.set(0, 0.74, -1.04); leanG.add(brakeLamp);
-      // setang (grup putar)
+      let lamp = null, brakeLamp = null;
+      if (!opts.ambientBatched) {
+        // LAMPU SIANG (UU 22/2009 Pasal 107 ayat 2) — tinted by equipped headlight option
+        const lDef = opts.blocky ? findCat('bikeLight', lightStyle) : null;
+        const lampHex = lDef ? lDef.lampHex : 0xfff6c9;
+        const lampGeo = (model === 'matic150' || model === 'ev_kilat' || model === 'cyber_gt')
+          ? new THREE.BoxGeometry(model === 'ev_kilat' ? 0.38 : model === 'cyber_gt' ? 0.36 : 0.28, 0.09, 0.05)
+          : BIKE_ROUND_LAMP_GEO;
+        const lampMat = opts.blocky ? toonMat({ color: lampHex, emissive: lampHex, emissiveIntensity: 1.6 }) : NPC_HEAD_LAMP_MAT;
+        lamp = new THREE.Mesh(lampGeo, lampMat);
+        if (model !== 'matic150' && model !== 'ev_kilat' && model !== 'cyber_gt') lamp.rotation.x = Math.PI / 2;
+        lamp.position.set(0, 1.03, 0.93); leanG.add(lamp);
+        // LAMPU REM
+        brakeLamp = new THREE.Mesh(BIKE_BRAKE_LAMP_GEO,
+          toonMat({ color: 0xd23b2e, emissive: 0xff2a1a, emissiveIntensity: 0.35 }));
+        brakeLamp.position.set(0, 0.74, -1.04); leanG.add(brakeLamp);
+      }
+      // setang (grup putar; motor ambient pakai ambBikeSteerMesh frustum-compacted)
       const steerG = new THREE.Group(); steerG.position.set(0, 0.98, 0.82); leanG.add(steerG);
-      steerG.add(mergeParts(buildBikeSteerParts(model, col.dark, bikeAcc)));
-      // roda
+      if (!opts.ambientBatched) steerG.add(mergeParts(buildBikeSteerParts(model, col.dark, bikeAcc)));
+      // roda (motor ambient pakai ambBikeWheelMesh frustum-compacted)
       function wheel(z) {
         const g = new THREE.Group(); g.position.set(0, 0.34, z); leanG.add(g);
-        g.add(mergeParts(buildBikeWheelParts(model, col.rimC)));
+        if (!opts.ambientBatched) g.add(mergeParts(buildBikeWheelParts(model, col.rimC)));
         return g;
       }
       const wheelF = wheel(0.88), wheelR = wheel(-0.78);
@@ -12088,7 +12609,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         leanG.add(passenger);
       }
       scene.add(root);
-      return { root, leanG, wheelF, wheelR, steerG, stackG, passenger, lamp, brakeLamp, armL: limbs.armL, armR: limbs.armR, legL: limbs.legL, legR: limbs.legR, blob: makeBlob(0.76, 1.42) };
+      return { root, leanG, wheelF, wheelR, steerG, stackG, passenger, lamp, brakeLamp, armL: limbs.armL, armR: limbs.armR, legL: limbs.legL, legR: limbs.legR, blob: opts.ambientBatched ? null : makeBlob(0.76, 1.42) };
     }
 
     /* ============================================================
@@ -12606,7 +13127,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (rbD > 1e-4) { nx = (nx / rbD) * rbMin; nz = (nz / rbD) * rbMin; }
         else { nx = rbMin; nz = 0; }
       }
-      return [clamp(nx, -148, 148), clamp(nz, -148, 148)];
+      return [clamp(nx, -WORLD_CLAMP, WORLD_CLAMP), clamp(nz, -WORLD_CLAMP, WORLD_CLAMP)];
     }
 
     /* v54 (§6) — uji segmen vs AABB collider (metode slab,
@@ -12821,9 +13342,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const cars = [];
     const CAR_HEAD_MAT = toonMat({ color: 0xfff5cc, emissive: 0xffe49a, emissiveIntensity: 0.9 });
     LAMP_MATS.push(CAR_HEAD_MAT); // lampu depan mobil menyala terang di malam hari (+0 draw call)
-    function buildCar(color) {
+    function buildCar(color, opts) {
+      opts = opts || {};
       const g = new THREE.Group();
-      g.add(mergeParts([
+      const bodyParts = [
         [PB(1.8, 0.54, 3.6), color, 0, 0.56, 0],                              // bodi bawah
         [PB(1.86, 0.16, 0.18), 0x262b31, 0, 0.34, 1.78],                      // bumper depan
         [PB(1.86, 0.16, 0.18), 0x262b31, 0, 0.34, -1.78],                     // bumper belakang
@@ -12835,24 +13357,27 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [PB(1.62, 0.30, 1.56), 0x223340, 0, 1.04, -0.18],                     // kaca samping
         [PB(0.14, 0.10, 0.12), color, -0.95, 0.88, 0.44],                     // spion kiri
         [PB(0.14, 0.10, 0.12), color, 0.95, 0.88, 0.44]                       // spion kanan
-      ]));
-      const wheelParts = [];
+      ];
+      // Static car wheels merged into chassis TOON_VC mesh (updateCars never spins car wheels -> -1 DC/car, identical pixels)
       [[-0.85, 1.25], [0.85, 1.25], [-0.85, -1.25], [0.85, -1.25]].forEach(([wx, wz]) => {
-        wheelParts.push([PC(0.36, 0.36, 0.16, 12), 0x17181a, wx, 0.36, wz, 0, 0, Math.PI / 2]);
-        wheelParts.push([PC(0.20, 0.20, 0.175, 10), 0xc4cbd2, wx, 0.36, wz, 0, 0, Math.PI / 2]); // dop pelek perak
+        bodyParts.push([PC(0.36, 0.36, 0.16, 12), 0x17181a, wx, 0.36, wz, 0, 0, Math.PI / 2]);
+        bodyParts.push([PC(0.20, 0.20, 0.175, 10), 0xc4cbd2, wx, 0.36, wz, 0, 0, Math.PI / 2]); // dop pelek perak
       });
-      g.add(mergeParts(wheelParts));
-      g.add(new THREE.Mesh(mergeFlatGeos([[PB(0.32, 0.13, 0.06), -0.56, 0.62, 1.83], [PB(0.32, 0.13, 0.06), 0.56, 0.62, 1.83]]), CAR_HEAD_MAT));
-      /* SEIN KIRI (KLAKSON OJOL): dua lampu amber di sisi kiri mobil */
-      const signalMat = toonMat({ color: 0xffb020, emissive: 0xff9d00, emissiveIntensity: 0.12 });
-      const sigGeo = new THREE.BoxGeometry(0.07, 0.12, 0.3);
-      g.add(new THREE.Mesh(mergeFlatGeos([[sigGeo, 0.92, 0.62, 1.45], [sigGeo, 0.92, 0.62, -1.45]]), signalMat));
-      /* LAMPU REM MOBIL */
-      const brakeMat = toonMat({ color: 0xd23b2e, emissive: 0xff2a1a, emissiveIntensity: 0.35 });
-      const brakeGeo = new THREE.BoxGeometry(0.32, 0.13, 0.06);
-      g.add(new THREE.Mesh(mergeFlatGeos([[brakeGeo, -0.56, 0.62, -1.83], [brakeGeo, 0.56, 0.62, -1.83]]), brakeMat));
+      g.add(mergeParts(bodyParts));
+      let signalMat = null, brakeMat = null;
+      if (!opts.ambientBatched) {
+        g.add(new THREE.Mesh(mergeFlatGeos([[PB(0.32, 0.13, 0.06), -0.56, 0.62, 1.83], [PB(0.32, 0.13, 0.06), 0.56, 0.62, 1.83]]), CAR_HEAD_MAT));
+        /* SEIN KIRI (KLAKSON OJOL): dua lampu amber di sisi kiri mobil */
+        signalMat = toonMat({ color: 0xffb020, emissive: 0xff9d00, emissiveIntensity: 0.12 });
+        const sigGeo = new THREE.BoxGeometry(0.07, 0.12, 0.3);
+        g.add(new THREE.Mesh(mergeFlatGeos([[sigGeo, 0.92, 0.62, 1.45], [sigGeo, 0.92, 0.62, -1.45]]), signalMat));
+        /* LAMPU REM MOBIL */
+        brakeMat = toonMat({ color: 0xd23b2e, emissive: 0xff2a1a, emissiveIntensity: 0.35 });
+        const brakeGeo = new THREE.BoxGeometry(0.32, 0.13, 0.06);
+        g.add(new THREE.Mesh(mergeFlatGeos([[brakeGeo, -0.56, 0.62, -1.83], [brakeGeo, 0.56, 0.62, -1.83]]), brakeMat));
+      }
       scene.add(g);
-      return { root: g, signalMat, brakeMat, blob: makeBlob(1.22, 2.25) };
+      return { root: g, signalMat, brakeMat, blob: (opts.skipBlob || opts.ambientBatched) ? null : makeBlob(1.22, 2.25) };
     }
     /* ============================================================
        P0-2 — TRAFFIC AMBIENT: LOOP TERTUTUP PER DISTRIK (riset
@@ -12875,6 +13400,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       [[0, 0], [70, 0], [70, 70], [0, 70]]        // Kota (tenggara)
     ];
     const AVENUE_LOOP = [[-70, -70], [70, -70], [70, 70], [-70, 70]];
+    const OUTER_RING_LOOP = [[-140, -140], [140, -140], [140, 140], [-140, 140]];
+    const OUTER_NORTH_LOOP = [[-140, -140], [0, -140], [0, -70], [-140, -70]];
+    const OUTER_SOUTH_LOOP = [[0, 70], [140, 70], [140, 140], [0, 140]];
     function placeOnLoop(veh, frac) {
       veh._frac = frac;
       const path = veh.path, pts = path.pts;
@@ -12896,32 +13424,38 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       veh.x = pts[0][0]; veh.z = pts[0][1]; veh.pathIdx = 1 % pts.length;
     }
     const CAR_COLORS = [0xe26d5a, 0x3f7cac, 0xf2d06b, 0x9b5de5, 0xef8354, 0x7fc8a9];
-    DISTRICT_LOOPS.forEach((loop, li) => {
-      const c = buildCar(CAR_COLORS[li % CAR_COLORS.length]);
+    function spawnTrafficCar(loop, frac, ci) {
+      const c = buildCar(CAR_COLORS[ci % CAR_COLORS.length], { skipBlob: true, ambientBatched: true });
       c.cruise = rand(6.5, 9);
       c.path = buildLanePath(loop, { cyclic: true, cruise: c.cruise, extraLeft: 0 });
       c.steerVis = 0; c.blocked = false; c.speed = c.cruise * 0.6;
-      placeOnLoop(c, li * 0.27 + 0.08);
+      placeOnLoop(c, frac);
       c.root.position.set(c.x, 0, c.z); c.root.rotation.y = c.heading;
-      c.blob.position.set(c.x, 0.04, c.z); c.blob.rotation.y = c.heading;
       cars.push(c);
-    });
-    // motor traffic ambient (berhelm + lampu siang dari buildBike)
+      return c;
+    }
+    DISTRICT_LOOPS.forEach((loop, li) => spawnTrafficCar(loop, li * 0.27 + 0.08, li));
+    // v101 outer arterial ring: +2 cars (6 cars total, 1.5x cars; fixed loop, 0 spawn bubble)
+    spawnTrafficCar(OUTER_RING_LOOP, 0.12, 4);
+    spawnTrafficCar(OUTER_RING_LOOP, 0.62, 5);
+    // motor traffic ambient (berhelm + lampu siang dari buildBike; shadow/lamps di-batch InstancedMesh = 0 visual downgrade)
     const trafficBikes = [];
     const TB_COLORS = [0x3f7cac, 0xe26d5a, 0xf2d06b, 0x7fc8a9, 0xef8354, 0x9b5de5];
     function spawnTrafficBike(loop, frac, bi) {
-      const bike = buildBike(TB_COLORS[bi % TB_COLORS.length], { hasBox: false, jacket: pick([0x3f7cac, 0xe26d5a, 0x8a6b45, 0x546e7a]), helmet: TB_COLORS[(bi + 2) % TB_COLORS.length] });
-      const tb = { bike: bike, x: 0, z: 0, heading: 0, speed: 0, steerVis: 0, blocked: false, cruise: rand(8, 10.5), lean: 0, bob: rand(0, 6), pathIdx: 0 };
+      const bike = buildBike(TB_COLORS[bi % TB_COLORS.length], { hasBox: false, ambientBatched: true, jacket: pick([0x3f7cac, 0xe26d5a, 0x8a6b45, 0x546e7a]), helmet: TB_COLORS[(bi + 2) % TB_COLORS.length] });
+      const tb = { bike: bike, x: 0, z: 0, heading: 0, speed: 0, steerVis: 0, blocked: false, cruise: rand(8, 10.5), lean: 0, bob: rand(0, 6), pathIdx: 0, _prevBrk: false };
       tb.path = buildLanePath(loop, { cyclic: true, cruise: tb.cruise, extraLeft: NAV.BIKE_EXTRA_LEFT_M });
       tb.speed = tb.cruise * 0.6;
       placeOnLoop(tb, frac);
       bike.root.position.set(tb.x, 0, tb.z); bike.root.rotation.y = tb.heading;
-      bike.blob.position.set(tb.x, 0.04, tb.z); bike.blob.rotation.y = tb.heading;
       trafficBikes.push(tb);
       return tb;
     }
     DISTRICT_LOOPS.forEach((loop, li) => { spawnTrafficBike(loop, li * 0.31 + 0.45, li * 2); spawnTrafficBike(loop, li * 0.31 + 0.8, li * 2 + 1); });
-    for (let i = 0; i < 8; i++) spawnTrafficBike(AVENUE_LOOP, i * 0.125 + 0.06, 8 + i); // total ambient: 16 motor : 4 mobil = 4:1 persis
+    for (let i = 0; i < 6; i++) spawnTrafficBike(AVENUE_LOOP, i / 6 + 0.06, 8 + i);
+    for (let i = 0; i < 4; i++) spawnTrafficBike(OUTER_RING_LOOP, i * 0.25 + 0.04, 14 + i);
+    spawnTrafficBike(OUTER_NORTH_LOOP, 0.18, 18); spawnTrafficBike(OUTER_NORTH_LOOP, 0.68, 19);
+    spawnTrafficBike(OUTER_SOUTH_LOOP, 0.22, 20); spawnTrafficBike(OUTER_SOUTH_LOOP, 0.72, 21); // total ambient: 22 motor + 6 mobil = 28 (1.40x v100, ~3.7:1)
     // anti-tumpuk spawn: loop yang berbagi ruas tidak boleh menempatkan
     // dua kendaraan di titik yang sama — geser yang belakangan maju
     // di sepanjang loop-nya sampai berjarak ≥ 6 m dari semua kendaraan.
@@ -12933,23 +13467,206 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           if (dist2(amb[i].x, amb[i].z, amb[j].x, amb[j].z) < 6) {
             amb[j]._frac += 0.03; placeOnLoop(amb[j], amb[j]._frac);
             const rt = amb[j].root || amb[j].bike.root;
-            const bl = amb[j].blob || amb[j].bike.blob;
             rt.position.set(amb[j].x, 0, amb[j].z); rt.rotation.y = amb[j].heading;
-            if (bl) { bl.position.set(amb[j].x, 0.04, amb[j].z); bl.rotation.y = amb[j].heading; }
             moved = true;
           }
         }
         if (!moved) break;
       }
     }
+    /* v101 Round 2 Frustum-Compacted Ambient Vehicle & Life Batching (zero visual downgrade):
+       Only in-frustum & inside-fog-far (<=325m) ambient vehicles/peds/birds are uploaded into
+       compact InstancedMeshes with exact .count = nVisible (0 DC & 0 tris when off-screen!).
+       Exact same spinning wheels, steering handlebars, headlights, blinking car signals,
+       brake lamps, and contact shadows as individual meshes. */
+    const _ambBlobGeo = new THREE.PlaneGeometry(2, 2); _ambBlobGeo.rotateX(-Math.PI / 2);
+    const ambBlobMesh = new THREE.InstancedMesh(_ambBlobGeo, BLOB_MAT, cars.length + trafficBikes.length);
+    ambBlobMesh.frustumCulled = false;
+    scene.add(ambBlobMesh);
+    const _ambHeadGeo = BIKE_ROUND_LAMP_GEO.clone(); _ambHeadGeo.rotateX(Math.PI / 2);
+    const ambBikeHeadMesh = new THREE.InstancedMesh(_ambHeadGeo, NPC_HEAD_LAMP_MAT, trafficBikes.length);
+    ambBikeHeadMesh.frustumCulled = false;
+    scene.add(ambBikeHeadMesh);
+    const ambBikeBrakeMesh = new THREE.InstancedMesh(BIKE_BRAKE_LAMP_GEO, new THREE.MeshBasicMaterial({ color: 0xffffff }), trafficBikes.length);
+    ambBikeBrakeMesh.frustumCulled = false;
+    const _ambBrkOff = new THREE.Color(0x9a261e), _ambBrkOn = new THREE.Color(0xff4234);
+    for (let i = 0; i < trafficBikes.length; i++) ambBikeBrakeMesh.setColorAt(i, _ambBrkOff);
+    if (ambBikeBrakeMesh.instanceColor) ambBikeBrakeMesh.instanceColor.needsUpdate = true;
+    scene.add(ambBikeBrakeMesh);
+    const _ambBikeCols = bikeModelColors('bebek110', 0, false);
+    const _ambWheelMeshTmp = mergeParts(buildBikeWheelParts('bebek110', _ambBikeCols.rimC));
+    const ambBikeWheelMesh = new THREE.InstancedMesh(_ambWheelMeshTmp.geometry, TOON_VC, trafficBikes.length * 2);
+    ambBikeWheelMesh.frustumCulled = false;
+    scene.add(ambBikeWheelMesh);
+    const _ambSteerMeshTmp = mergeParts(buildBikeSteerParts('bebek110', _ambBikeCols.dark, 'none'));
+    const ambBikeSteerMesh = new THREE.InstancedMesh(_ambSteerMeshTmp.geometry, TOON_VC, trafficBikes.length);
+    ambBikeSteerMesh.frustumCulled = false;
+    scene.add(ambBikeSteerMesh);
+    const _ambCarHeadGeo = mergeFlatGeos([[PB(0.32, 0.13, 0.06), -0.56, 0.62, 1.83], [PB(0.32, 0.13, 0.06), 0.56, 0.62, 1.83]]);
+    const ambCarHeadMesh = new THREE.InstancedMesh(_ambCarHeadGeo, CAR_HEAD_MAT, cars.length);
+    ambCarHeadMesh.frustumCulled = false;
+    scene.add(ambCarHeadMesh);
+    const ambCarLampMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), cars.length * 4);
+    ambCarLampMesh.frustumCulled = false;
+    const _carSigOff = new THREE.Color(0xb87e16), _carSigOn = new THREE.Color(0xffd23f);
+    const _carBrkOff = new THREE.Color(0x9a261e), _carBrkOn = new THREE.Color(0xff4234);
+    for (let i = 0; i < cars.length * 4; i++) ambCarLampMesh.setColorAt(i, _carBrkOff);
+    if (ambCarLampMesh.instanceColor) ambCarLampMesh.instanceColor.needsUpdate = true;
+    scene.add(ambCarLampMesh);
+    const _carSigLocal = [
+      new THREE.Matrix4().compose(new THREE.Vector3(0.92, 0.62, 1.45), new THREE.Quaternion(), new THREE.Vector3(0.07, 0.12, 0.30)),
+      new THREE.Matrix4().compose(new THREE.Vector3(0.92, 0.62, -1.45), new THREE.Quaternion(), new THREE.Vector3(0.07, 0.12, 0.30))
+    ];
+    const _carBrkLocal = [
+      new THREE.Matrix4().compose(new THREE.Vector3(-0.56, 0.62, -1.83), new THREE.Quaternion(), new THREE.Vector3(0.32, 0.13, 0.06)),
+      new THREE.Matrix4().compose(new THREE.Vector3(0.56, 0.62, -1.83), new THREE.Quaternion(), new THREE.Vector3(0.32, 0.13, 0.06))
+    ];
+    const _bikeHeadLocal = new THREE.Matrix4().makeTranslation(0, 1.03, 0.93);
+    const _bikeBrkLocal = new THREE.Matrix4().makeTranslation(0, 0.74, -1.04);
+    const _ambM = new THREE.Matrix4(), _visFrustum = new THREE.Frustum(), _visProjM = new THREE.Matrix4(), _visSp = new THREE.Sphere();
+    function writeAmbBlob(slot, x, z, h, rx, rz) {
+      const a = ambBlobMesh.instanceMatrix.array, o = slot * 16;
+      const c = Math.cos(h), s = Math.sin(h);
+      a[o] = c * rx; a[o + 1] = 0; a[o + 2] = -s * rx; a[o + 3] = 0;
+      a[o + 4] = 0; a[o + 5] = 1; a[o + 6] = 0; a[o + 7] = 0;
+      a[o + 8] = s * rz; a[o + 9] = 0; a[o + 10] = c * rz; a[o + 11] = 0;
+      a[o + 12] = x; a[o + 13] = 0.04; a[o + 14] = z; a[o + 15] = 1;
+    }
+    function syncVisibilityForCamera(cam) {
+      cam.updateMatrixWorld();
+      _visProjM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+      _visFrustum.setFromProjectionMatrix(_visProjM);
+      const cp = cam.position;
+      const fogFar = (scene.fog && scene.fog.far) ? scene.fog.far : 325;
+      // 1. Fog-far culling for static city cells & distant archipelago (only culls when 100% beyond fog.far)
+      for (let i = 0; i < _fogCullMeshes.length; i++) {
+        const m = _fogCullMeshes[i];
+        const bs = m.geometry && m.geometry.boundingSphere;
+        if (!bs) continue;
+        const dx = cp.x - bs.center.x, dy = cp.y - bs.center.y, dz = cp.z - bs.center.z;
+        const maxD = fogFar + bs.radius;
+        m.visible = (dx * dx + dy * dy + dz * dz) <= maxD * maxD;
+      }
+      const dimLamps = G.started && (G.paused || G.sheetOpen || G.photoMode || receiptOpen || G.portraitBlock);
+      // 2. Frustum + fog-far compaction for ambient bikes & cars
+      let blobN = 0, bkN = 0, wN = 0, carN = 0, carLmpN = 0;
+      const sigBlink = Math.floor(G.elapsed * 2.6) % 2 === 0;
+      for (let i = 0; i < cars.length; i++) {
+        const c = cars[i];
+        _visSp.center.set(c.x, 0.85, c.z); _visSp.radius = 2.4;
+        const vis = _visFrustum.intersectsSphere(_visSp) && (cp.distanceTo(_visSp.center) - 2.4 <= fogFar);
+        c.root.visible = vis;
+        if (!vis) continue;
+        c.root.updateMatrixWorld(true);
+        writeAmbBlob(blobN++, c.x, c.z, c.heading, 1.22, 2.25);
+        ambCarHeadMesh.setMatrixAt(carN++, c.root.matrixWorld);
+        const sigCol = (!dimLamps && c.yielding && sigBlink) ? _carSigOn : _carSigOff;
+        const brkCol = (!dimLamps && c._braking) ? _carBrkOn : _carBrkOff;
+        for (let k = 0; k < 2; k++) {
+          _ambM.multiplyMatrices(c.root.matrixWorld, _carSigLocal[k]);
+          ambCarLampMesh.setMatrixAt(carLmpN, _ambM);
+          ambCarLampMesh.setColorAt(carLmpN++, sigCol);
+        }
+        for (let k = 0; k < 2; k++) {
+          _ambM.multiplyMatrices(c.root.matrixWorld, _carBrkLocal[k]);
+          ambCarLampMesh.setMatrixAt(carLmpN, _ambM);
+          ambCarLampMesh.setColorAt(carLmpN++, brkCol);
+        }
+      }
+      for (let i = 0; i < trafficBikes.length; i++) {
+        const tb = trafficBikes[i];
+        _visSp.center.set(tb.x, 1.0, tb.z); _visSp.radius = 1.8;
+        const vis = _visFrustum.intersectsSphere(_visSp) && (cp.distanceTo(_visSp.center) - 1.8 <= fogFar);
+        tb.bike.root.visible = vis;
+        if (!vis) continue;
+        tb.bike.root.updateMatrixWorld(true);
+        writeAmbBlob(blobN++, tb.x, tb.z, tb.heading, 0.76, 1.42);
+        ambBikeWheelMesh.setMatrixAt(wN++, tb.bike.wheelF.matrixWorld);
+        ambBikeWheelMesh.setMatrixAt(wN++, tb.bike.wheelR.matrixWorld);
+        ambBikeSteerMesh.setMatrixAt(bkN, tb.bike.steerG.matrixWorld);
+        _ambM.multiplyMatrices(tb.bike.leanG.matrixWorld, _bikeHeadLocal);
+        ambBikeHeadMesh.setMatrixAt(bkN, _ambM);
+        _ambM.multiplyMatrices(tb.bike.leanG.matrixWorld, _bikeBrkLocal);
+        ambBikeBrakeMesh.setMatrixAt(bkN, _ambM);
+        ambBikeBrakeMesh.setColorAt(bkN, (!dimLamps && tb._braking) ? _ambBrkOn : _ambBrkOff);
+        bkN++;
+      }
+      ambBlobMesh.count = blobN; ambBlobMesh.visible = blobN > 0;
+      if (blobN > 0) ambBlobMesh.instanceMatrix.needsUpdate = true;
+      ambBikeWheelMesh.count = wN; ambBikeWheelMesh.visible = wN > 0;
+      if (wN > 0) ambBikeWheelMesh.instanceMatrix.needsUpdate = true;
+      ambBikeSteerMesh.count = bkN; ambBikeSteerMesh.visible = bkN > 0;
+      if (bkN > 0) ambBikeSteerMesh.instanceMatrix.needsUpdate = true;
+      ambBikeHeadMesh.count = bkN; ambBikeHeadMesh.visible = bkN > 0;
+      if (bkN > 0) ambBikeHeadMesh.instanceMatrix.needsUpdate = true;
+      ambBikeBrakeMesh.count = bkN; ambBikeBrakeMesh.visible = bkN > 0;
+      if (bkN > 0) { ambBikeBrakeMesh.instanceMatrix.needsUpdate = true; if (ambBikeBrakeMesh.instanceColor) ambBikeBrakeMesh.instanceColor.needsUpdate = true; }
+      ambCarHeadMesh.count = carN; ambCarHeadMesh.visible = carN > 0;
+      if (carN > 0) ambCarHeadMesh.instanceMatrix.needsUpdate = true;
+      ambCarLampMesh.count = carLmpN; ambCarLampMesh.visible = carLmpN > 0;
+      if (carLmpN > 0) { ambCarLampMesh.instanceMatrix.needsUpdate = true; if (ambCarLampMesh.instanceColor) ambCarLampMesh.instanceColor.needsUpdate = true; }
+      // 3. Frustum + fog-far compaction for pedestrians & birds
+      if (pedBodies) {
+        let pedN = 0;
+        const aL = pedLegs.instanceMatrix.array, aB = pedBodies.instanceMatrix.array, aH = pedHeads.instanceMatrix.array;
+        for (let i = 0; i < pedList.length; i++) {
+          const pd = pedList[i];
+          _visSp.center.set(pd.x, 0.85, pd.z); _visSp.radius = 1.0;
+          if (!_visFrustum.intersectsSphere(_visSp) || cp.distanceTo(_visSp.center) - 1.0 > fogFar) continue;
+          const o = pedN * 16, c = pd.c, s = pd.s, x = pd.x, z = pd.z, bob = pd.bob;
+          aL[o] = c; aL[o + 1] = 0; aL[o + 2] = -s; aL[o + 3] = 0;
+          aL[o + 4] = 0; aL[o + 5] = 1; aL[o + 6] = 0; aL[o + 7] = 0;
+          aL[o + 8] = s; aL[o + 9] = 0; aL[o + 10] = c; aL[o + 11] = 0;
+          aL[o + 12] = x; aL[o + 13] = 0.28 + bob * 0.3; aL[o + 14] = z; aL[o + 15] = 1;
+          aB[o] = c; aB[o + 1] = 0; aB[o + 2] = -s; aB[o + 3] = 0;
+          aB[o + 4] = 0; aB[o + 5] = 1; aB[o + 6] = 0; aB[o + 7] = 0;
+          aB[o + 8] = s; aB[o + 9] = 0; aB[o + 10] = c; aB[o + 11] = 0;
+          aB[o + 12] = x; aB[o + 13] = 0.85 + bob; aB[o + 14] = z; aB[o + 15] = 1;
+          aH[o] = c; aH[o + 1] = 0; aH[o + 2] = -s; aH[o + 3] = 0;
+          aH[o + 4] = 0; aH[o + 5] = 1; aH[o + 6] = 0; aH[o + 7] = 0;
+          aH[o + 8] = s; aH[o + 9] = 0; aH[o + 10] = c; aH[o + 11] = 0;
+          aH[o + 12] = x; aH[o + 13] = 1.32 + bob; aH[o + 14] = z; aH[o + 15] = 1;
+          pedBodies.setColorAt(pedN, pd.shirtCol);
+          pedHeads.setColorAt(pedN, pd.skinCol);
+          pedLegs.setColorAt(pedN, pd.pantCol);
+          pedN++;
+        }
+        pedLegs.count = pedBodies.count = pedHeads.count = pedN;
+        pedLegs.visible = pedBodies.visible = pedHeads.visible = pedN > 0;
+        if (pedN > 0) {
+          pedLegs.instanceMatrix.needsUpdate = pedBodies.instanceMatrix.needsUpdate = pedHeads.instanceMatrix.needsUpdate = true;
+          if (pedLegs.instanceColor) pedLegs.instanceColor.needsUpdate = true;
+          if (pedBodies.instanceColor) pedBodies.instanceColor.needsUpdate = true;
+          if (pedHeads.instanceColor) pedHeads.instanceColor.needsUpdate = true;
+        }
+      }
+      if (birdMesh) {
+        let birdN = 0;
+        for (let i = 0; i < birdList.length; i++) {
+          const bd = birdList[i];
+          _visSp.center.set(bd.wx, bd.wy, bd.wz); _visSp.radius = 0.8;
+          if (!_visFrustum.intersectsSphere(_visSp) || cp.distanceTo(_visSp.center) - 0.8 > fogFar) continue;
+          birdMesh.setMatrixAt(birdN++, bd.mat);
+        }
+        birdMesh.count = birdN; birdMesh.visible = birdN > 0;
+        if (birdN > 0) birdMesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+    // Wrap renderer.render so BOTH animate() and external pose tests get automatic frustum compaction + fog-far culling (ThumbStudio tScene untouched)
+    const _rawRendererRender = renderer.render.bind(renderer);
+    renderer.render = function (sc, cam) {
+      if (sc === scene && cam) syncVisibilityForCamera(cam);
+      return _rawRendererRender(sc, cam);
+    };
     function updateTrafficBikes(dt) {
       const ppx = player.x, ppz = player.z;
-      for (const tb of trafficBikes) {
+      for (let ti = 0; ti < trafficBikes.length; ti++) {
+        const tb = trafficBikes[ti];
         followLanePath(tb, dt, { cruise: tb.cruise, maxYaw: 2.6, accel: 3.5, brake: 6 }); // accel 3,5 = a paket jarak motor (lepas dari diam 0→2 m/s ≤ 1,0 dtk)
         const b = tb.bike;
         const dxB = ppx - tb.x, dzB = ppz - tb.z;
         const ddB2 = dxB * dxB + dzB * dzB;
-        if (b.brakeLamp) b.brakeLamp.material.emissiveIntensity = tb._braking ? 3.4 : 0.35; // lampu rem AI dari flag pasif followLanePath (material per-motor dari buildBike)
+        tb._prevBrk = !!tb._braking;
         b.root.position.set(tb.x, 0, tb.z); b.root.rotation.y = tb.heading;
         const spFrac = clamp(Math.abs(tb.speed) / tb.cruise, 0, 1);
         tb.lean = damp(tb.lean || 0, -(tb.steerVis || 0) * spFrac * 0.36, 9, dt);
@@ -12961,7 +13678,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           const spin = tb.speed * dt / 0.34; b.wheelF.rotation.x += spin; b.wheelR.rotation.x += spin;
           b.steerG.rotation.y = (tb.steerVis || 0) * 0.5;
         }
-        b.blob.position.set(tb.x, 0.04, tb.z); b.blob.rotation.y = tb.heading;
         if (G.order && G.nearMissCd <= 0 && player.speed > (G.deliveries === 0 ? 5 : 10)) {
           if (ddB2 < 9.61 && ddB2 >= 5.29) {
             const passingThisBike = ((player.overtaking && player.overtakeTarget === tb) || (player.filtering && player.filterTarget === tb)) && Math.abs(player.latOff || 0) > 1.0;
@@ -12983,10 +13699,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     function updateCars(dt) {
-      for (const c of cars) {
+      for (let ci = 0; ci < cars.length; ci++) {
+        const c = cars[ci];
         followLanePath(c, dt, { cruise: c.cruise, maxYaw: 1.7, accel: 2.6, brake: 6 });
         c.root.position.set(c.x, 0, c.z); c.root.rotation.y = c.heading;
-        c.blob.position.set(c.x, 0.04, c.z); c.blob.rotation.y = c.heading;
         if (c.signalMat) c.signalMat.emissiveIntensity = c.yielding ? (Math.floor(G.elapsed * 2.6) % 2 === 0 ? 2.6 : 0.15) : 0.12;
         if (c.brakeMat) c.brakeMat.emissiveIntensity = c._braking ? 3.4 : 0.35;
         if (G.order && G.nearMissCd <= 0 && player.speed > (G.deliveries === 0 ? 5 : 10)) {
@@ -13065,6 +13781,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const addNode = (x, z) => { const k = rKey(x, z); if (!ROUTE_NODES[k]) { ROUTE_NODES[k] = { x: x, z: z }; ROUTE_ADJ[k] = []; } };
       ROAD_AT.forEach(x => ROAD_AT.forEach(z => addNode(x, z)));
       STOP_SPOTS.forEach(s => { const a = spotAccessPt(s); addNode(a[0], a[1]); });
+      BENGKEL_SPOTS.forEach(bk => { if (bk.hasPad) { const a = spotAccessPt(bk); addNode(a[0], a[1]); } });
       addNode(70, BASE.z); // titik akses driveway pangkalan
       const link = (ka, kb) => {
         const A = ROUTE_NODES[ka], B = ROUTE_NODES[kb];
@@ -13474,7 +14191,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     /* fix-MVP-2 §12: nearest road in ROAD_AT ([-70, 0, 70]) for a
        coordinate — the access-start snap that replaces the
        Math.sign * 70 far-road snap. */
-    function nearestRoad(v) { let best = ROAD_AT[0]; for (const r of ROAD_AT) if (Math.abs(v - r) < Math.abs(best - r)) best = r; return best; }
+    function nearestRoad(v) { let best = ROAD_AT[0]; for (const r of ROAD_AT) if (Math.abs(v - r) < Math.abs(v - best)) best = r; return best; }
     function accessStartFor(veh) {
       for (const s of STOP_SPOTS) {
         if (dist2(veh.x, veh.z, s.x, s.z) < 7) { // v50 (§8): diselaraskan dengan cabang penyelesaian mulut kantong zd < 7 (updatePlayer) — kendaraan yang selesai antar pada 4–7 m dikenali sebagai di kantong ini dan mendapat startNode aksesnya, menutup zona mati [4,7) yang di v49 hanya diklaim tertutup oleh invarian
@@ -20316,13 +21033,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       checkAchievements();
       return paid;
     }
-    /* Tarif dolar (re-tune ekonomi dolar 1 Des 2026 + kalibrasi v100
+    /* Tarif dolar (re-tune ekonomi dolar 1 Des 2026 + kalibrasi v101 440m
        untuk dispatch ter-anchor 30/50/20): tiga tingkat jarak $10/$12/$15
-       dipertahankan utuh (Short <140m → $10, Standard bawah 140–167m → $12,
-       Standard atas/Express ≥168m → $15), Rush Hour tepat ×2 ($20/$24/$30).
-       Menjaga median tarif tepat $15 (0% drift), rata-rata $13,20 (0% drift)
-       & EPM drift +3,3% (di dalam batas ≤±8%) saat leg jemput ter-anchor pemain. */
-    function fareTier(dd) { return dd < 140 ? 10 : dd < 168 ? 12 : 15; }
+       dipertahankan utuh (Short <140m → $10, Standard bawah 140–161m → $12,
+       Standard atas/Express ≥162m → $15), Rush Hour tepat ×2 ($20/$24/$30).
+       Menjaga median tarif tepat $15 (0% drift), rata-rata ~$13,31 (+0,5%
+       vs $13,24 v100) & EPM drift -3,7% (di dalam batas ≤±8%) pada N=5000. */
+    function fareTier(dd) { return dd < 140 ? 10 : dd < 162 ? 12 : 15; }
     function fareFor(from, to) {
       const dd = dist2(from.x, from.z, to.x, to.z);
       /* MVP §2/§4/§9: tarif = (tingkat jarak $10/$12/$15 + $1 per rank)
@@ -20368,15 +21085,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       [1, 4], // Mrs. Tini's Warung <-> Morning Market (64m, NW corner)
       [2, 6], // Berkah Shop <-> Sehat Pharmacy (64m, NE corner)
       [0, 5], // Avenue Snack Stall <-> Sederhana Padang (58m)
-      [0, 3]  // Avenue Snack Stall <-> Senja Coffee Shop (71m)
+      [0, 3], // Avenue Snack Stall <-> Senja Coffee Shop (71m)
+      [7, 11], // Harbour Fish Market <-> West Pier Martabak (outer SW/Harbour)
+      [8, 2],  // Old Town Night Bakery <-> Berkah Shop (outer NE)
+      [9, 1],  // Campus Canteen <-> Mrs. Tini's Warung (outer NW)
+      [10, 4]  // North Kopi Terrace <-> Morning Market (outer N)
     ];
     function pickDoubleSpec() {
       const pair = pick(DOUBLE_PICKUP_PAIRS);
       const flip = Math.random() < 0.5;
       const p1 = PICKUPS[flip ? pair[1] : pair[0]];
       const p2 = PICKUPS[flip ? pair[0] : pair[1]];
-      // Pick 2 distinct drops ordered to minimize backtracking from p2
-      const validDrops = DROPS.filter(d => dist2(p2.x, p2.z, d.x, d.z) >= 40);
+      // Pick 2 distinct drops bounded for tight, fun 5-min session pacing (avoid 400m corner-to-corner legs on 440m)
+      const bandDrops = DROPS.filter(d => { const dd = dist2(p2.x, p2.z, d.x, d.z); return dd >= 45 && dd <= 215; });
+      const validDrops = bandDrops.length ? bandDrops : DROPS.filter(d => dist2(p2.x, p2.z, d.x, d.z) >= 40);
       const dA = pick(validDrops.length ? validDrops : DROPS);
       const rest = DROPS.filter(d => d !== dA);
       // Prefer a second drop within ~125m of dA for tight, fun 5-min session pacing
@@ -20570,7 +21292,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function newOrder(first) {
       if (first) {
         const from = PICKUPS[0];
-        let to = pick(DROPS); if (dist2(from.x, from.z, to.x, to.z) < 45) to = DROPS[0];
+        // Keep tutorial Order #1 inside core district drops (~85-155m) for crisp 60s onboarding
+        const coreDrops = DROPS.slice(0, 7).filter(d => dist2(from.x, from.z, d.x, d.z) >= 45);
+        const to = pick(coreDrops.length ? coreDrops : DROPS);
         makeOrder(from, to, 'paket', true);
         return;
       }
@@ -21132,7 +21856,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       { id: 'tini', name: "Mrs. Tini's Warung", nameId: 'Warung Bu Tini', x: -80.5, z: -35, r: 18 },
       { id: 'senja', name: 'Senja Coffee Shop', nameId: 'Kedai Kopi Senja', x: -80.5, z: 35, r: 18 },
       { id: 'padang', name: 'Sederhana Padang Restaurant', nameId: 'Resto Padang Sederhana', x: 35, z: 80.5, r: 18 },
-      { id: 'camat', name: 'District Office', nameId: 'Kantor Camat', x: 80.5, z: 35, r: 18 }
+      { id: 'camat', name: 'District Office', nameId: 'Kantor Camat', x: 80.5, z: 35, r: 18 },
+      // v101 outer-ring 440m landmarks (preserves all 8 existing landmark IDs for save compatibility)
+      { id: 'harbour_gate', name: 'Kilat Harbour Gate', nameId: 'Gerbang Pelabuhan Kilat', x: 0, z: 204, r: 24 },
+      { id: 'lighthouse', name: 'Lighthouse Point', nameId: 'Tanjung Mercusuar', x: -10.5, z: 185, r: 19 },
+      { id: 'campus_hall', name: 'Nusantara Campus Hall', nameId: 'Gedung Kampus Nusantara', x: -129.5, z: -175, r: 20 },
+      { id: 'clock_plaza', name: 'Heritage Clock Plaza', nameId: 'Alun-Alun Jam Kota Tua', x: 129.5, z: -175, r: 20 }
     ];
     const discoveredCount = () => {
       let n = 0;
@@ -21745,23 +22474,30 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       _mmLastSig = sig;
       /* HEADING-UP: peta berputar mengikuti arah motor — atas peta selalu
          arah jalan pemain, pemain selalu di tengah, segitiga selalu
-         menunjuk atas. Pemain tidak perlu memutar peta di kepala (itu
-         separuh kebingungan "kompas panah" di video playtest).
-         Transformasi: geser ke tengah → putar (π + heading) memetakan
-         vektor maju dunia (sin h, cos h) tepat ke atas canvas (0,−1) →
-         gambar semua objek dalam koordinat dunia relatif ke pemain.
-         Penanda "U" di tepi menunjukkan arah utara dunia (−z). */
-      const S = 156, sc = S / 320, h = player.heading;
-      mm.fillStyle = '#132118'; mm.fillRect(0, 0, S, S);
+         menunjuk atas. Zoom ±150m (span 300m di pulau 440m) agar tepi luar
+         pulau & distrik baru tidak langsung terbongkar sejak detik pertama,
+         dengan panah tepi untuk target aktif di luar bingkai minimap. */
+      const S = 156, sc = S / 300, h = player.heading;
+      mm.fillStyle = '#0d2638'; mm.fillRect(0, 0, S, S); // laut sekeliling pulau
       mm.save();
       mm.translate(S / 2, S / 2);
       mm.beginPath(); mm.rect(-S / 2, -S / 2, S, S); mm.clip();
       mm.rotate(Math.PI + h);
       mm.translate(-player.x * sc, -player.z * sc);
-      mm.strokeStyle = '#36473e'; mm.lineWidth = 7.5;
+      // daratan pulau 440x440m + garis pantai + dermaga pelabuhan selatan
+      mm.fillStyle = '#132118';
+      mm.fillRect(-HALF_WORLD * sc, -HALF_WORLD * sc, WORLD * sc, WORLD * sc);
+      mm.strokeStyle = '#2d6e8c'; mm.lineWidth = 2.0;
+      mm.strokeRect(-HALF_WORLD * sc, -HALF_WORLD * sc, WORLD * sc, WORLD * sc);
+      mm.fillStyle = '#8a5a32';
+      [-70, 0, 70].forEach((px, pi) => {
+        const pw = (pi === 1 ? 10 : 7) * sc, pl = (pi === 1 ? 34 : 26) * sc;
+        mm.fillRect(px * sc - pw / 2, HALF_WORLD * sc, pw, pl);
+      });
+      mm.strokeStyle = '#36473e'; mm.lineWidth = 7.2;
       ROAD_AT.forEach(p => {
-        mm.beginPath(); mm.moveTo(p * sc, -250 * sc); mm.lineTo(p * sc, 250 * sc); mm.stroke();
-        mm.beginPath(); mm.moveTo(-250 * sc, p * sc); mm.lineTo(250 * sc, p * sc); mm.stroke();
+        mm.beginPath(); mm.moveTo(p * sc, -HALF_WORLD * sc); mm.lineTo(p * sc, HALF_WORLD * sc); mm.stroke();
+        mm.beginPath(); mm.moveTo(-HALF_WORLD * sc, p * sc); mm.lineTo(HALF_WORLD * sc, p * sc); mm.stroke();
       });
       // bundaran pusat (0,0) agar landmark terbaca di minimap
       mm.fillStyle = '#36473e'; mm.beginPath(); mm.arc(0, 0, RB_DISC_R * sc, 0, 7); mm.fill();
@@ -21835,6 +22571,36 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         mm.strokeStyle = '#ffffff'; mm.lineWidth = 1.6; mm.stroke();
       }
       mm.restore();
+      // panah tepi minimap untuk target aktif (order / bengkel / street hail) di luar rentang ±150m
+      {
+        let edgeTgt = null, edgeCol = '#ffb526';
+        if (mmAct && mmAct.tgt) {
+          edgeTgt = mmAct.tgt;
+          edgeCol = mmAct.kind === 'bengkel' ? '#ff9447'
+            : (G.order && G.order.isOdd ? '#c084fc'
+              : (mmAct.kind === 'pickup' ? '#ffb526' : '#1fd164'));
+        } else if (G.streetHail && G.streetHail.active) {
+          edgeTgt = G.streetHail; edgeCol = '#22e5ff';
+        }
+        if (edgeTgt) {
+          const rdx = (edgeTgt.x - player.x) * sc, rdz = (edgeTgt.z - player.z) * sc;
+          const ang = Math.PI + h;
+          const cs = Math.cos(ang), sn = Math.sin(ang);
+          const sx = rdx * cs - rdz * sn, sy = rdx * sn + rdz * cs;
+          const lim = S / 2 - 12;
+          if (Math.abs(sx) > lim || Math.abs(sy) > lim) {
+            const k = lim / Math.max(Math.abs(sx), Math.abs(sy));
+            const ex = S / 2 + sx * k, ey = S / 2 + sy * k;
+            const ea = Math.atan2(sy, sx);
+            mm.save();
+            mm.translate(ex, ey); mm.rotate(ea);
+            mm.fillStyle = edgeCol; mm.strokeStyle = '#09150e'; mm.lineWidth = 1.6;
+            mm.beginPath(); mm.moveTo(6.5, 0); mm.lineTo(-4.5, -5); mm.lineTo(-2, 0); mm.lineTo(-4.5, 5); mm.closePath();
+            mm.fill(); mm.stroke();
+            mm.restore();
+          }
+        }
+      }
       // pemain: selalu di tengah, selalu menunjuk atas
       mm.fillStyle = '#ffffff'; mm.strokeStyle = '#09150e'; mm.lineWidth = 1.5;
       mm.beginPath(); mm.moveTo(S / 2, S / 2 - 7); mm.lineTo(S / 2 + 5, S / 2 + 5); mm.lineTo(S / 2, S / 2 + 2.5); mm.lineTo(S / 2 - 5, S / 2 + 5); mm.closePath(); mm.fill(); mm.stroke();
@@ -22648,8 +23414,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         shadowT -= dt;
         if (shadowT <= 0 || !player.path) {
           shadowT = 2.5;
-          const ax = clamp(player.x + Math.sin(player.heading) * 55, -140, 140);
-          const az = clamp(player.z + Math.cos(player.heading) * 55, -140, 140);
+          const roamLim = HALF_WORLD - 10;
+          const ax = clamp(player.x + Math.sin(player.heading) * 55, -roamLim, roamLim);
+          const az = clamp(player.z + Math.cos(player.heading) * 55, -roamLim, roamLim);
           buildRouteFor(player, ax, az, topSpeed(), NAV.BIKE_EXTRA_LEFT_M);
           player.destKey = 'roam';
         }
@@ -24050,7 +24817,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!_lampsDimmed) {
           _lampsDimmed = true;
           if (player.bike.brakeLamp) player.bike.brakeLamp.material.emissiveIntensity = 0.35;
-          for (const tb of trafficBikes) if (tb.bike && tb.bike.brakeLamp) tb.bike.brakeLamp.material.emissiveIntensity = 0.35;
+          for (let ti = 0; ti < trafficBikes.length; ti++) {
+            const tb = trafficBikes[ti];
+            if (tb.bike && tb.bike.brakeLamp) tb.bike.brakeLamp.material.emissiveIntensity = 0.35;
+            tb._prevBrk = false;
+          }
           for (const c of cars) if (c.brakeMat) c.brakeMat.emissiveIntensity = 0.35;
           for (const d of G.drivers) if (d.bike && d.bike.brakeLamp) d.bike.brakeLamp.material.emissiveIntensity = 0.35;
         }
@@ -24267,7 +25038,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       wipeProgress: wipeProgress,
       setPaused: setPaused,
       syncRestartBtn: syncRestartBtn,
-      isRestartArmed: () => restartArmed
+      isRestartArmed: () => restartArmed,
+      // v101 First-Island 440m verification hooks
+      WORLD: WORLD, HALF_WORLD: HALF_WORLD, WORLD_CLAMP: WORLD_CLAMP, ROAD_AT: ROAD_AT,
+      HARBOUR_GATE: HARBOUR_GATE, refreshHarbourSign: refreshHarbourSign, fareTier: fareTier,
+      syncVisibilityForCamera: syncVisibilityForCamera,
+      scene: scene, camera: camera
     };
     if (G.weatherMode === 'rain') {
       G.weather.active = true; G.weather.intensity = 1;
