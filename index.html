@@ -1605,7 +1605,8 @@
             <button class="ghostBtn" id="btnCam2">Camera: High</button>
             <button class="ghostBtn" id="btnFeesToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
-            <button class="ghostBtn" id="btnRestart">Restart</button>
+            <!-- TEMPORARY test reset button (Hazen testing) — relabelled existing btnRestart; revert/remove after testing -->
+            <button class="ghostBtn" id="btnRestart">Reset Progress (Test)</button>
           </div>
         </div>
         <div class="pause-sec">
@@ -1835,7 +1836,7 @@
         'start.f5': '<b>Crashes cost money</b> — brake early, score near misses (+$) & use the horn',
         'start.note': 'First ride teaches gas → turn → brake in under a minute. Drag empty screen to look around.',
         'pause.title': 'Taking a Break', 'pause.tag': 'The city waits for you. Resume anytime.',
-        'pause.resume': 'Resume Deliveries', 'pause.restart': 'Restart',
+        'pause.resume': 'Resume Deliveries', 'pause.restart': 'Reset Progress (Test)', // TEMPORARY test reset label (Hazen testing)
         'pause.secRide': 'Ride & Assists', 'pause.secView': 'Display',
         'cam.btnHigh': 'Camera: High', 'cam.btnLow': 'Camera: Low',
         'rotate.text': '<b>Portrait is fully playable.</b> Rotate sideways anytime for a wider view.',
@@ -1872,7 +1873,7 @@
         'sheet.fleetOwned': 'Owned: {n} · Upgraded drivers: {u}',
         'sheet.districtName': 'New District', 'sheet.districtDesc': 'Expand Kilat Express into a new district: ALL fares (yours & drivers) +15% per district. First district $300.',
         'sheet.districtOwned': 'Districts opened: {lv} · Fare bonus: +{pct}%',
-        'pause.restartConfirm': 'Tap again to ERASE progress',
+        'pause.restartConfirm': 'Tap again to WIPE progress (Test)', // TEMPORARY test reset confirm label (Hazen testing)
         'tab.style': 'Style', 'tab.profile': 'Profile',
         'cam.reset': 'Camera reset to chase view',
         'time.auto': 'Time: Auto', 'time.day': 'Time: Day', 'time.sore': 'Time: Sunset', 'time.night': 'Time: Night',
@@ -1991,19 +1992,25 @@
         'bengkel.garageRoute': 'Route (−50%)',
         'gar.legendTag': '★ LEGEND',
         'gar.earnedOnly': 'Earned Trophy',
-        'gar.unlockOdd1': 'Finish 1 Daily Odd Order',
-        'gar.unlockGacor1': 'Find 1 Spot Gacor',
-        'gar.unlockLegend3': '3 Double Orders + 3 Stamps',
-        'gar.unlockClean10': '10 clean deliveries',
-        'gar.unlockNearmiss15': '15 near misses',
-        'gar.unlockCollector8': 'Collect 8 style items',
-        'gar.unlockLegendRank': 'Rank Raja Jalanan / 25 trips',
+        'gar.unlockOdd1': 'Finish 3 Daily Odd Orders',
+        'gar.unlockGacor1': 'Find 3 Spot Gacors',
+        'gar.unlockLegend3': '5 Double Orders + 3 Stamps',
+        'gar.unlockClean10': '15 clean deliveries',
+        'gar.unlockNearmiss15': '25 near misses',
+        'gar.unlockCollector8': 'Collect 10 style items',
+        'gar.unlockLegendRank': 'Rank Raja Jalanan / 35 trips',
         'gar.progDeliv': 'Deliveries {cur}/{req}',
         'gar.progDelivOk': 'Deliveries {req}/{req} ✓',
         'gar.progVip': 'VIP {cur}/{req}',
         'gar.progVipOk': 'VIP {req}/{req} ✓',
         'gar.progWeather': 'Rain {r}/{req} · Hail {h}/{req}',
         'gar.progWeatherOk': 'Rain/Hail {req}/{req} ✓',
+        'gar.progClean': 'Clean {cur}/{req}',
+        'gar.progCleanOk': 'Clean {req}/{req} ✓',
+        'gar.progNearmiss': 'Near-miss {cur}/{req}',
+        'gar.progNearmissOk': 'Near-miss {req}/{req} ✓',
+        'gar.progLandmarks': 'Landmarks {cur}/{req}',
+        'gar.progLandmarksOk': 'Landmarks {req}/{req} ✓',
         'gar.progNaked': 'Trips {d}/{reqD} · Clean {c}/{reqC}',
         'gar.progNakedOk': '25 trips · 5 clean ✓',
         'gar.progGaruda': 'Trips {d}/{reqD} · Bikes {b}/{reqB}',
@@ -2013,6 +2020,8 @@
         'gar.lockWeather': '🔒 3 Rain or Hail · {price}',
         'gar.lockNaked': '🔒 25 trips + 5 clean · {price}',
         'gar.lockClean': '🔒 {req} clean · {price}',
+        'gar.lockNearmiss': '🔒 {req} near-miss · {price}',
+        'gar.lockLandmarks': '🔒 {req} landmarks · {price}',
         'gar.lockGaruda': '🔒 100 trips + 3 bikes · {price}',
         'gar.lockBikes': '🔒 Own {req} bikes · {price}',
         'gar.needCash': '{price} · Need {short}',
@@ -2108,7 +2117,7 @@
         'start.f5': '<b>Kecelakaan kena biaya</b> — ngerem lebih awal, raih near-miss (+$) & pakai klakson',
         'start.note': 'Perjalanan pertama mengajarimu gas → belok → rem kurang dari semenit. Geser area kosong layar untuk lihat sekitar.',
         'pause.title': 'Istirahat Dulu', 'pause.tag': 'Kotanya menunggumu. Lanjut kapan saja.',
-        'pause.resume': 'Lanjut Antar', 'pause.restart': 'Ulang dari Awal',
+        'pause.resume': 'Lanjut Antar', 'pause.restart': 'Reset Progres (Tes)', // TEMPORARY test reset label (Hazen testing)
         'pause.secRide': 'Berkendara & Bantuan', 'pause.secView': 'Tampilan',
         'cam.btnHigh': 'Kamera: Tinggi', 'cam.btnLow': 'Kamera: Rendah',
         'rotate.text': '<b>Portrait tetap bisa dimainkan.</b> Putar HP menyamping kapan saja untuk pandangan lebih lega.',
@@ -2145,7 +2154,7 @@
         'sheet.fleetOwned': 'Dimiliki: {n} · Driver ter-upgrade: {u}',
         'sheet.districtName': 'Distrik Baru', 'sheet.districtDesc': 'Perluas Kilat Express ke distrik baru: SEMUA tarif (kamu & driver) +15% per distrik. Distrik pertama $300.',
         'sheet.districtOwned': 'Distrik terbuka: {lv} · Bonus tarif: +{pct}%',
-        'pause.restartConfirm': 'Ketuk lagi untuk HAPUS progres',
+        'pause.restartConfirm': 'Ketuk lagi: HAPUS progres (Tes)', // TEMPORARY test reset confirm label (Hazen testing)
         'tab.style': 'Gaya', 'tab.profile': 'Profil',
         'cam.reset': 'Kamera kembali ke belakang',
         'time.auto': 'Waktu: Otomatis', 'time.day': 'Waktu: Siang', 'time.sore': 'Waktu: Sore', 'time.night': 'Waktu: Malam',
@@ -2264,19 +2273,25 @@
         'bengkel.garageRoute': 'Rute (−50%)',
         'gar.legendTag': '★ LEGENDA',
         'gar.earnedOnly': 'Trofi Pencapaian',
-        'gar.unlockOdd1': 'Selesaikan 1 Orderan Aneh',
-        'gar.unlockGacor1': 'Temukan 1 Spot Gacor',
-        'gar.unlockLegend3': '3 Double Order + 3 Stempel',
-        'gar.unlockClean10': '10 antar bersih',
-        'gar.unlockNearmiss15': '15 near-miss',
-        'gar.unlockCollector8': 'Koleksi 8 item gaya',
-        'gar.unlockLegendRank': 'Rank Raja Jalanan / 25 antar',
+        'gar.unlockOdd1': 'Selesaikan 3 Orderan Aneh',
+        'gar.unlockGacor1': 'Temukan 3 Spot Gacor',
+        'gar.unlockLegend3': '5 Double Order + 3 Stempel',
+        'gar.unlockClean10': '15 antar bersih',
+        'gar.unlockNearmiss15': '25 near-miss',
+        'gar.unlockCollector8': 'Koleksi 10 item gaya',
+        'gar.unlockLegendRank': 'Rank Raja Jalanan / 35 antar',
         'gar.progDeliv': 'Antar {cur}/{req}',
         'gar.progDelivOk': 'Antar {req}/{req} ✓',
         'gar.progVip': 'VIP {cur}/{req}',
         'gar.progVipOk': 'VIP {req}/{req} ✓',
         'gar.progWeather': 'Hujan {r}/{req} · Jalanan {h}/{req}',
         'gar.progWeatherOk': 'Hujan/Jalanan {req}/{req} ✓',
+        'gar.progClean': 'Bersih {cur}/{req}',
+        'gar.progCleanOk': 'Bersih {req}/{req} ✓',
+        'gar.progNearmiss': 'Near-miss {cur}/{req}',
+        'gar.progNearmissOk': 'Near-miss {req}/{req} ✓',
+        'gar.progLandmarks': 'Landmark {cur}/{req}',
+        'gar.progLandmarksOk': 'Landmark {req}/{req} ✓',
         'gar.progNaked': 'Antar {d}/{reqD} · Bersih {c}/{reqC}',
         'gar.progNakedOk': '25 antar · 5 bersih ✓',
         'gar.progGaruda': 'Antar {d}/{reqD} · Motor {b}/{reqB}',
@@ -2286,6 +2301,8 @@
         'gar.lockWeather': '🔒 3 Hujan/Jalanan · {price}',
         'gar.lockNaked': '🔒 25 antar + 5 bersih · {price}',
         'gar.lockClean': '🔒 {req} bersih · {price}',
+        'gar.lockNearmiss': '🔒 {req} near-miss · {price}',
+        'gar.lockLandmarks': '🔒 {req} landmark · {price}',
         'gar.lockGaruda': '🔒 100 antar + 3 motor · {price}',
         'gar.lockBikes': '🔒 Miliki {req} motor · {price}',
         'gar.needCash': '{price} · Kurang {short}',
@@ -9442,22 +9459,153 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         colliders.push({ x0: bx0 - 0.4, x1: bx1 + 0.4, z0: bz0 - 0.4, z1: bz1 + 0.4 });
       }
     }));
+    /* ============================================================
+       PHASE 2 (v100) — Spatial Cell-Chunked Static City Architecture
+       Replaces 13 always-on frustumCulled=false city InstancedMeshes with:
+       - 2×2 (300m) / 3×3 (>360m) cell-chunked merged static toon meshes
+         (plinths, flatRoofs, gableRoofs, tanks, acs, ants, trunks, leaves,
+         cones, poles) with native tight boundingSpheres & frustumCulled=true.
+       - Cell-chunked InstancedMeshes for bodies (custom facade atlas +
+         aVar/aRep + NIGHT_MATS), lamp heads (LAMP_MATS), and night lamp pools
+         with explicit world-space geometry.boundingSphere (required by
+         Three.js 2022 Frustum.intersectsObject) & frustumCulled=true.
+       Preserves exact boot RNG draw order, instanceColor/emissive parity,
+       and identical rendered pixels.
+       ============================================================ */
+    const CITY_CELL_N = WORLD > 360 ? 3 : 2;
+    const CITY_CELL_SIZE = WORLD / CITY_CELL_N;
+    const CITY_CELL_COUNT = CITY_CELL_N * CITY_CELL_N;
+    function cityCellIndex(x, z) {
+      const gx = clamp(Math.floor((x + WORLD * 0.5) / CITY_CELL_SIZE), 0, CITY_CELL_N - 1);
+      const gz = clamp(Math.floor((z + WORLD * 0.5) / CITY_CELL_SIZE), 0, CITY_CELL_N - 1);
+      return gx * CITY_CELL_N + gz;
+    }
+    const _cityToonBuckets = Array.from({ length: CITY_CELL_COUNT }, () => []);
+    const _cityTempGeos = new Set();
+    const _cityChunkStats = { gridN: CITY_CELL_N, cellSize: CITY_CELL_SIZE, layers: {} };
+    function pushCityToonPart(ci, srcGeo, mat4, colorObj) {
+      _cityTempGeos.add(srcGeo);
+      _cityToonBuckets[ci].push({ geo: srcGeo, el: mat4.elements.slice(), r: colorObj.r, g: colorObj.g, b: colorObj.b });
+    }
+    function buildChunkedInstanced(baseGeo, material, items, opts) {
+      opts = opts || {};
+      const buckets = Array.from({ length: CITY_CELL_COUNT }, () => []);
+      for (let i = 0; i < items.length; i++) buckets[cityCellIndex(items[i].x, items[i].z)].push(items[i]);
+      const group = new THREE.Group();
+      const meshes = [];
+      const M = new THREE.Matrix4(), C = new THREE.Color(), tmpMin = new THREE.Vector3(), tmpMax = new THREE.Vector3();
+      for (let ci = 0; ci < CITY_CELL_COUNT; ci++) {
+        const bkt = buckets[ci];
+        if (!bkt.length) continue;
+        const cGeo = baseGeo.clone();
+        if (opts.hasFacadeAttrs) {
+          const aVar = new Float32Array(bkt.length), aRep = new Float32Array(bkt.length * 2);
+          for (let k = 0; k < bkt.length; k++) {
+            aVar[k] = bkt[k].aVar;
+            aRep[k * 2] = bkt[k].aRepX;
+            aRep[k * 2 + 1] = bkt[k].aRepY;
+          }
+          cGeo.setAttribute('aVar', new THREE.InstancedBufferAttribute(aVar, 1));
+          cGeo.setAttribute('aRep', new THREE.InstancedBufferAttribute(aRep, 2));
+        }
+        const cellBox = new THREE.Box3();
+        const im = new THREE.InstancedMesh(cGeo, material, bkt.length);
+        for (let k = 0; k < bkt.length; k++) {
+          const it = bkt[k];
+          M.fromArray(it.el);
+          im.setMatrixAt(k, M);
+          if (opts.useColor) { C.setRGB(it.r, it.g, it.b); im.setColorAt(k, C); }
+          cellBox.expandByPoint(tmpMin.set(it.minX - 0.5, it.minY - 0.5, it.minZ - 0.5));
+          cellBox.expandByPoint(tmpMax.set(it.maxX + 0.5, it.maxY + 0.5, it.maxZ + 0.5));
+        }
+        cGeo.boundingSphere = new THREE.Sphere();
+        cellBox.getBoundingSphere(cGeo.boundingSphere);
+        im.frustumCulled = true;
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        if (opts.renderOrder) im.renderOrder = opts.renderOrder;
+        group.add(im);
+        meshes.push(im);
+      }
+      if (opts.layerName) {
+        const triPer = baseGeo.index ? (baseGeo.index.count / 3) : (baseGeo.attributes.position.count / 3);
+        _cityChunkStats.layers[opts.layerName] = {
+          cells: meshes.length, instances: items.length, totalTris: Math.round(items.length * triPer),
+          frustumCulled: true,
+          spheres: meshes.map(m => ({ cx: +m.geometry.boundingSphere.center.x.toFixed(1), cy: +m.geometry.boundingSphere.center.y.toFixed(1), cz: +m.geometry.boundingSphere.center.z.toFixed(1), r: +m.geometry.boundingSphere.radius.toFixed(1), count: m.count }))
+        };
+      }
+      return { group, meshes };
+    }
+    function finalizeCityStaticToonCells() {
+      const group = new THREE.Group();
+      const meshes = [];
+      const nonIdxCache = new Map();
+      const getBaseNonIdx = (src) => {
+        let g = nonIdxCache.get(src);
+        if (!g) { g = src.index ? src.toNonIndexed() : src.clone(); nonIdxCache.set(src, g); }
+        return g;
+      };
+      const M = new THREE.Matrix4(), NM = new THREE.Matrix3(), V = new THREE.Vector3(), N = new THREE.Vector3();
+      let totalTris = 0, totalParts = 0;
+      for (let ci = 0; ci < CITY_CELL_COUNT; ci++) {
+        const bkt = _cityToonBuckets[ci];
+        if (!bkt.length) continue;
+        let vCount = 0;
+        for (let i = 0; i < bkt.length; i++) vCount += getBaseNonIdx(bkt[i].geo).getAttribute('position').count;
+        const posA = new Float32Array(vCount * 3);
+        const norA = new Float32Array(vCount * 3);
+        const colA = new Float32Array(vCount * 3);
+        let off = 0;
+        for (let i = 0; i < bkt.length; i++) {
+          const item = bkt[i];
+          const src = getBaseNonIdx(item.geo);
+          const pa = src.getAttribute('position'), na = src.getAttribute('normal');
+          M.fromArray(item.el);
+          NM.getNormalMatrix(M);
+          const r = item.r, g = item.g, b = item.b;
+          for (let j = 0; j < pa.count; j++) {
+            V.set(pa.getX(j), pa.getY(j), pa.getZ(j)).applyMatrix4(M);
+            N.set(na.getX(j), na.getY(j), na.getZ(j)).applyMatrix3(NM).normalize();
+            posA[off] = V.x; posA[off + 1] = V.y; posA[off + 2] = V.z;
+            norA[off] = N.x; norA[off + 1] = N.y; norA[off + 2] = N.z;
+            colA[off] = r; colA[off + 1] = g; colA[off + 2] = b;
+            off += 3;
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(posA, 3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(norA, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colA, 3));
+        geo.computeBoundingSphere();
+        const mesh = new THREE.Mesh(geo, TOON_VC);
+        mesh.frustumCulled = true;
+        group.add(mesh);
+        meshes.push(mesh);
+        totalTris += vCount / 3;
+        totalParts += bkt.length;
+      }
+      nonIdxCache.forEach(g => g.dispose());
+      _cityTempGeos.forEach(g => g.dispose());
+      _cityTempGeos.clear();
+      scene.add(group);
+      _cityChunkStats.layers.staticToonMerged = {
+        cells: meshes.length, instances: totalParts, totalTris: Math.round(totalTris),
+        frustumCulled: true,
+        spheres: meshes.map(m => ({ cx: +m.geometry.boundingSphere.center.x.toFixed(1), cy: +m.geometry.boundingSphere.center.y.toFixed(1), cz: +m.geometry.boundingSphere.center.z.toFixed(1), r: +m.geometry.boundingSphere.radius.toFixed(1), tris: Math.round(m.geometry.attributes.position.count / 3) }))
+      };
+      return { group, meshes };
+    }
     {
       const bodyGeo = new THREE.BoxGeometry(1, 1, 1);
-      /* v37: geometri badan diklon khusus — membawa atribut instanced
-         aVar (varian fasad 0–3) & aRep (pengulangan UV) yang TIDAK
-         boleh bocor ke plinth/atap/tangki (mereka berbagi bodyGeo). */
-      const bodyGeoB = bodyGeo.clone();
-      {
-        const aVar = new Float32Array(buildingData.length), aRep = new Float32Array(buildingData.length * 2);
-        buildingData.forEach((b, i) => {
-          aVar[i] = Math.floor(srng() * 4);
-          aRep[i * 2] = Math.max(1, Math.round(Math.max(b.w, b.d) / 5.5));
-          aRep[i * 2 + 1] = Math.max(1, Math.round(b.h / 6.5));
-        });
-        bodyGeoB.setAttribute('aVar', new THREE.InstancedBufferAttribute(aVar, 1));
-        bodyGeoB.setAttribute('aRep', new THREE.InstancedBufferAttribute(aRep, 2));
-      }
+      /* v37 + v100: aVar & aRep dibangkitkan dalam urutan srng() yang identik
+         sebelum dikelompokkan per sel spasial, sehingga boot RNG & visual fasad
+         tetap bit-for-bit identik dengan v99. */
+      const bodyVars = buildingData.map((b) => ({
+        aVar: Math.floor(srng() * 4),
+        aRepX: Math.max(1, Math.round(Math.max(b.w, b.d) / 5.5)),
+        aRepY: Math.max(1, Math.round(b.h / 6.5))
+      }));
       const bodyMat = toonMat({ map: facadeTex, emissive: 0xffffff, emissiveMap: facadeEmissiveTex, emissiveIntensity: 0.05 });
       NIGHT_MATS.push({ mat: bodyMat, day: 0.05, night: 1.35 });
       bodyMat.onBeforeCompile = (sh) => {
@@ -9486,8 +9634,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             '#endif'
           ].join('\n'));
       };
-      const bodies = new THREE.InstancedMesh(bodyGeoB, bodyMat, buildingData.length);
-      const plinths = new THREE.InstancedMesh(bodyGeo, toonMat({}), buildingData.length);
       /* geometri atap pelana: prisma segitiga satuan (lebar 1, tinggi 1,
          kedalaman 1, bubungan sejajar sumbu z) — dibangun non-indexed
          supaya tiap sisi dapat normal datarnya sendiri. */
@@ -9507,46 +9653,59 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const flatList = buildingData.filter(b => b.rt === 'flat');
       const gableList = buildingData.filter(b => b.rt === 'gable');
       const tankList = buildingData.filter(b => b.tank);
-      const flatRoofs = new THREE.InstancedMesh(bodyGeo, toonMat({}), Math.max(flatList.length, 1));
-      const gableRoofs = new THREE.InstancedMesh(prismGeo, toonMat({}), Math.max(gableList.length, 1));
-      const tanks = new THREE.InstancedMesh(bodyGeo, toonMat({}), Math.max(tankList.length, 1));
-      /* v37 P0-2: props atap — unit AC di atap datar & antena TV tipis
-         di sebagian gedung (seed tetap): siluet kota berhenti rata.
-         Dua InstancedMesh tambahan saja (+2 draw call). */
       const acList = flatList.filter(() => srng() < 0.55);
       const antList = buildingData.filter(() => srng() < 0.30);
-      const acs = new THREE.InstancedMesh(bodyGeo, toonMat({ color: 0xb9c2c9 }), Math.max(acList.length, 1));
-      const ants = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 1, 5), toonMat({ color: 0x5a646c }), Math.max(antList.length, 1));
+      const antGeo = new THREE.CylinderGeometry(0.05, 0.08, 1, 5);
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), C = new THREE.Color();
       const QE = new THREE.Euler();
+      const bodyItems = [];
       buildingData.forEach((b, i) => {
-        P.set(b.x, b.h / 2, b.z); S.set(b.w, b.h, b.d); M.compose(P, Q, S); bodies.setMatrixAt(i, M); bodies.setColorAt(i, C.setHex(b.body));
-        // plinth: alas sedikit lebih lebar & lebih gelap — gedung terasa menapak, bukan melayang di rumput
-        P.set(b.x, 0.55, b.z); S.set(b.w + 0.7, 1.1, b.d + 0.7); M.compose(P, Q, S); plinths.setMatrixAt(i, M);
-        plinths.setColorAt(i, C.setHex(b.body).multiplyScalar(0.68));
+        const ci = cityCellIndex(b.x, b.z);
+        P.set(b.x, b.h / 2, b.z); S.set(b.w, b.h, b.d); M.compose(P, Q, S);
+        C.setHex(b.body);
+        bodyItems.push({
+          x: b.x, z: b.z, el: M.elements.slice(), r: C.r, g: C.g, b: C.b,
+          aVar: bodyVars[i].aVar, aRepX: bodyVars[i].aRepX, aRepY: bodyVars[i].aRepY,
+          minX: b.x - b.w * 0.5, minY: 0, minZ: b.z - b.d * 0.5,
+          maxX: b.x + b.w * 0.5, maxY: b.h, maxZ: b.z + b.d * 0.5
+        });
+        // plinth: alas sedikit lebih lebar & lebih gelap — digabung ke sel toon statis
+        P.set(b.x, 0.55, b.z); S.set(b.w + 0.7, 1.1, b.d + 0.7); M.compose(P, Q, S);
+        C.setHex(b.body).multiplyScalar(0.68);
+        pushCityToonPart(ci, bodyGeo, M, C);
       });
-      flatList.forEach((b, i) => {
-        P.set(b.x, b.h + 0.5, b.z); S.set(b.w + 1.2, 1, b.d + 1.2); M.compose(P, Q, S); flatRoofs.setMatrixAt(i, M); flatRoofs.setColorAt(i, C.setHex(b.roof));
+      flatList.forEach((b) => {
+        P.set(b.x, b.h + 0.5, b.z); S.set(b.w + 1.2, 1, b.d + 1.2); M.compose(P, Q, S);
+        C.setHex(b.roof);
+        pushCityToonPart(cityCellIndex(b.x, b.z), bodyGeo, M, C);
       });
-      gableList.forEach((b, i) => {
-        // flip = bubungan memutar 90°; skala lokal ditukar supaya overhang tetap mengikuti denah gedung
+      gableList.forEach((b) => {
         Q.setFromEuler(QE.set(0, b.flip ? Math.PI / 2 : 0, 0));
         P.set(b.x, b.h, b.z);
         if (b.flip) S.set(b.d + 1.0, b.rh, b.w + 1.0); else S.set(b.w + 1.0, b.rh, b.d + 1.0);
-        M.compose(P, Q, S); gableRoofs.setMatrixAt(i, M); gableRoofs.setColorAt(i, C.setHex(b.roof));
+        M.compose(P, Q, S);
+        C.setHex(b.roof);
+        pushCityToonPart(cityCellIndex(b.x, b.z), prismGeo, M, C);
       });
       Q.identity();
-      tankList.forEach((b, i) => {
-        P.set(b.x + b.tx * b.w, b.h + 1.7, b.z + b.tz * b.d); S.set(1.9, 1.4, 1.9); M.compose(P, Q, S); tanks.setMatrixAt(i, M); tanks.setColorAt(i, C.setHex(0x8fa0a8));
+      C.setHex(0x8fa0a8);
+      tankList.forEach((b) => {
+        P.set(b.x + b.tx * b.w, b.h + 1.7, b.z + b.tz * b.d); S.set(1.9, 1.4, 1.9); M.compose(P, Q, S);
+        pushCityToonPart(cityCellIndex(b.x, b.z), bodyGeo, M, C);
       });
-      acList.forEach((b, i) => {
-        P.set(b.x + b.tx * b.w, b.h + 1.28, b.z + b.tz * b.d); S.set(1.1, 0.55, 0.9); M.compose(P, Q, S); acs.setMatrixAt(i, M);
+      C.setHex(0xb9c2c9);
+      acList.forEach((b) => {
+        P.set(b.x + b.tx * b.w, b.h + 1.28, b.z + b.tz * b.d); S.set(1.1, 0.55, 0.9); M.compose(P, Q, S);
+        pushCityToonPart(cityCellIndex(b.x, b.z), bodyGeo, M, C);
       });
-      antList.forEach((b, i) => {
+      C.setHex(0x5a646c);
+      antList.forEach((b) => {
         const topY = b.rt === 'gable' ? b.h + b.rh : b.h + 1.0;
-        P.set(b.x + b.tx * b.w * 0.5, topY + 1.05, b.z + b.tz * b.d * 0.5); S.set(1, 2.1, 1); M.compose(P, Q, S); ants.setMatrixAt(i, M);
+        P.set(b.x + b.tx * b.w * 0.5, topY + 1.05, b.z + b.tz * b.d * 0.5); S.set(1, 2.1, 1); M.compose(P, Q, S);
+        pushCityToonPart(cityCellIndex(b.x, b.z), antGeo, M, C);
       });
-      [bodies, plinths, flatRoofs, gableRoofs, tanks, acs, ants].forEach(m => { m.frustumCulled = false; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; scene.add(m); });
+      const bodyChunks = buildChunkedInstanced(bodyGeo, bodyMat, bodyItems, { hasFacadeAttrs: true, useColor: true, layerName: 'buildingBodies' });
+      scene.add(bodyChunks.group);
     }
 
     // pohon (instanced) di pinggir jalan & blok kosong
@@ -9582,11 +9741,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // (mengelilingi kolam & gazebo, bukan di atasnya)
       [[-53, 18], [-17, 18], [-53, 54], [-17, 54], [-20, 30], [-52, 32], [-24, 50], [-56, 44]].forEach(p => spots.push(p));
       const ok = spots.filter(([x, z]) => offRoad(x, z) && !colliders.some(c => x > c.x0 - 3 && x < c.x1 + 3 && z > c.z0 - 3 && z < c.z1 + 3) && dist2(x, z, BASE.x, BASE.z) > 24 && !(x > 7 && x < 16 && z > 38 && z < 50) && STOP_SPOTS.every(s => dist2(x, z, s.x, s.z) > 9) && !(x > -55 && x < -33 && z > 35 && z < 53) && !(x > -33 && x < -23 && z > 23 && z < 33) && !(x > -53 && x < -17 && z > -91.5 && z < -87.5));
-      const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 2.2, 6), mat(0x7a5230), ok.length);
-      /* dua spesies tajuk (riset: campur tipe pohon, jangan satu
-         bentuk diulang di seluruh kota): bulat icosahedron untuk
-         ±2/3 pohon, kerucut untuk sisanya — siluet jalan langsung
-         terasa bervariasi. */
+      const trunkGeo = new THREE.CylinderGeometry(0.22, 0.3, 2.2, 6);
       const roundIdx = [], coneIdx = [];
       ok.forEach((_, i) => (i % 3 === 2 ? coneIdx : roundIdx).push(i));
       // tajuk bertingkat/multi-lobus (digabung per spesies → +0 draw call)
@@ -9599,25 +9754,32 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [new THREE.ConeGeometry(1.75, 2.45, 7), 0, -0.58, 0],
         [new THREE.ConeGeometry(1.26, 2.30, 7), 0, 0.78, 0]
       ]);
-      const leaves = new THREE.InstancedMesh(roundCanopyGeo, mat(0x3e7d3a), Math.max(roundIdx.length, 1));
-      const cones = new THREE.InstancedMesh(coneCanopyGeo, mat(0x2f6b33), Math.max(coneIdx.length, 1));
-      const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3(), C = new THREE.Color();
+      const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3(), C = new THREE.Color(), Cmul = new THREE.Color();
+      const trunkCol = new THREE.Color(0x7a5230), leafBaseCol = new THREE.Color(0x3e7d3a), coneBaseCol = new THREE.Color(0x2f6b33);
       const scaleAt = ok.map(([tx, tz]) => { const r = rand(0.8, 1.35); return inPlaceLot(tx, tz, 2.0) ? 0 : r; });
       ok.forEach(([x, z], i) => {
         const s = scaleAt[i];
-        P.set(x, 1.1 * s, z); S.set(s, s, s); M.compose(P, Q, S); trunks.setMatrixAt(i, M);
+        if (s <= 0) return;
+        P.set(x, 1.1 * s, z); S.set(s, s, s); M.compose(P, Q, S);
+        pushCityToonPart(cityCellIndex(x, z), trunkGeo, M, trunkCol);
       });
-      roundIdx.forEach((oi, k) => {
+      roundIdx.forEach((oi) => {
         const [x, z] = ok[oi], s = scaleAt[oi];
-        P.set(x, (2.2 + 1.4) * s, z); S.set(s, s, s); M.compose(P, Q, S); leaves.setMatrixAt(k, M); leaves.setColorAt(k, C.setHSL(0.29 + rand(-0.04, 0.04), 0.5, rand(0.3, 0.42)));
+        // Consume exact rand() draws in identical order even when skipped (scale 0) to keep boot RNG bit-exact
+        C.setHSL(0.29 + rand(-0.04, 0.04), 0.5, rand(0.3, 0.42));
+        if (s <= 0) return;
+        Cmul.copy(leafBaseCol).multiply(C);
+        P.set(x, (2.2 + 1.4) * s, z); S.set(s, s, s); M.compose(P, Q, S);
+        pushCityToonPart(cityCellIndex(x, z), roundCanopyGeo, M, Cmul);
       });
-      coneIdx.forEach((oi, k) => {
+      coneIdx.forEach((oi) => {
         const [x, z] = ok[oi], s = scaleAt[oi];
-        P.set(x, (2.2 + 1.9) * s, z); S.set(s, s, s); M.compose(P, Q, S); cones.setMatrixAt(k, M); cones.setColorAt(k, C.setHSL(0.33 + rand(-0.03, 0.03), 0.48, rand(0.26, 0.36)));
+        C.setHSL(0.33 + rand(-0.03, 0.03), 0.48, rand(0.26, 0.36));
+        if (s <= 0) return;
+        Cmul.copy(coneBaseCol).multiply(C);
+        P.set(x, (2.2 + 1.9) * s, z); S.set(s, s, s); M.compose(P, Q, S);
+        pushCityToonPart(cityCellIndex(x, z), coneCanopyGeo, M, Cmul);
       });
-      trunks.frustumCulled = leaves.frustumCulled = cones.frustumCulled = false;
-      trunks.instanceMatrix.needsUpdate = true; leaves.instanceMatrix.needsUpdate = true; cones.instanceMatrix.needsUpdate = true;
-      scene.add(trunks); scene.add(leaves); scene.add(cones);
     }
 
     /* Lampu jalan berirama dengan lengan kantilever mengarah ke jalan +
@@ -9648,32 +9810,47 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [new THREE.BoxGeometry(0.11, 0.11, 0.96), 0, 3.95, 0.44, -0.18, 0, 0],
         [new THREE.BoxGeometry(0.36, 0.10, 0.56), 0, 4.04, 0.84]
       ]);
-      const poles = new THREE.InstancedMesh(poleGeo, mat(0x3a4148), Math.max(pts.length, 1));
       const headMat = toonMat({ color: 0xfff2c0, emissive: 0xffdf9e, emissiveIntensity: 0.9 });
       LAMP_MATS.push(headMat);
-      const heads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.09, 0.42), headMat, Math.max(pts.length, 1));
+      const headGeo = new THREE.BoxGeometry(0.28, 0.09, 0.42);
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3();
-      pts.forEach(([x, z, ry, hx, hz], i) => {
+      const poleCol = new THREE.Color(0x3a4148);
+      const headItems = [];
+      pts.forEach(([x, z, ry, hx, hz]) => {
         Q.setFromEuler(E.set(0, ry, 0));
-        P.set(x, 0, z); M.compose(P, Q, S); poles.setMatrixAt(i, M);
-        P.set(hx, 3.95, hz); M.compose(P, Q, S); heads.setMatrixAt(i, M);
+        P.set(x, 0, z); M.compose(P, Q, S);
+        pushCityToonPart(cityCellIndex(x, z), poleGeo, M, poleCol);
+        P.set(hx, 3.95, hz); M.compose(P, Q, S);
+        headItems.push({
+          x: hx, z: hz, el: M.elements.slice(),
+          minX: hx - 0.3, minY: 3.85, minZ: hz - 0.3,
+          maxX: hx + 0.3, maxY: 4.10, maxZ: hz + 0.3
+        });
       });
-      poles.frustumCulled = heads.frustumCulled = false;
-      poles.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
-      scene.add(poles); scene.add(heads);
+      const headChunks = buildChunkedInstanced(headGeo, headMat, headItems, { layerName: 'lampHeads' });
+      headGeo.dispose();
+      scene.add(headChunks.group);
 
-      // genangan cahaya lampu malam (hanya terlihat saat senja/malam → +0 draw call siang, +1 malam)
+      // Finalize all 10 static plain-toon city layers (plinths, roofs, tanks, acs, ants, trees, lamp poles) into spatial cells
+      finalizeCityStaticToonCells();
+
+      // genangan cahaya lampu malam (chunked per sel dengan frustumCulled=true; hanya terlihat saat senja/malam)
       const poolGeo = new THREE.PlaneGeometry(7.6, 7.6);
       poolGeo.rotateX(-Math.PI / 2);
       lampPoolMat = new THREE.MeshBasicMaterial({ map: LAMP_POOL_TEX, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-      lampPoolMesh = new THREE.InstancedMesh(poolGeo, lampPoolMat, Math.max(lampPoolPts.length, 1));
       Q.identity();
-      lampPoolPts.forEach(([px, pz], i) => {
-        P.set(px, 0.024, pz); M.compose(P, Q, S); lampPoolMesh.setMatrixAt(i, M);
+      const poolItems = lampPoolPts.map(([px, pz]) => {
+        P.set(px, 0.024, pz); M.compose(P, Q, S);
+        return {
+          x: px, z: pz, el: M.elements.slice(),
+          minX: px - 3.8, minY: 0, minZ: pz - 3.8,
+          maxX: px + 3.8, maxY: 0.1, maxZ: pz + 3.8
+        };
       });
-      lampPoolMesh.instanceMatrix.needsUpdate = true;
-      lampPoolMesh.frustumCulled = false;
-      lampPoolMesh.visible = false; lampPoolMesh.renderOrder = 1;
+      const poolChunks = buildChunkedInstanced(poolGeo, lampPoolMat, poolItems, { renderOrder: 1, layerName: 'lampPools' });
+      poolGeo.dispose();
+      lampPoolMesh = poolChunks.group;
+      lampPoolMesh.visible = false;
       scene.add(lampPoolMesh);
       // Push inset AABB colliders for all 14 named order buildings + 3 Bengkel workshops AFTER generic city & tree build (preserves boot RNG & validates 0 road overlap)
       for (const pc of PLACE_COLLIDER_SPECS) colliders.push(pc);
@@ -9804,15 +9981,19 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       pedLegs.instanceColor.needsUpdate = true;
       scene.add(pedBodies); scene.add(pedHeads); scene.add(pedLegs);
     }
+    let _pedAcc = 0, _pedInit = false;
     function updatePedestrians(dt) {
       if (!pedBodies) return;
+      _pedAcc += dt;
+      if (_pedInit && _pedAcc < 0.032) return; // Phase 2: ~30 Hz GPU matrix upload throttle (4cm step, visually identical)
+      const stepDt = _pedAcc; _pedAcc = 0; _pedInit = true;
       const aL = pedLegs.instanceMatrix.array, aB = pedBodies.instanceMatrix.array, aH = pedHeads.instanceMatrix.array;
       for (let i = 0; i < pedList.length; i++) {
         const pd = pedList[i];
-        pd.t += pd.dir * pd.spd * dt;
+        pd.t += pd.dir * pd.spd * stepDt;
         if (pd.t > pd.t1) { pd.t = pd.t1; pd.dir = -1; }
         else if (pd.t < pd.t0) { pd.t = pd.t0; pd.dir = 1; }
-        pd.phase += dt * pd.spd * 5.2;
+        pd.phase += stepDt * pd.spd * 5.2;
         const bob = REDUCED_MOTION ? 0 : Math.abs(Math.sin(pd.phase)) * 0.06;
         const x = pd.axis === 'x' ? pd.fv : pd.t;
         const z = pd.axis === 'x' ? pd.t : pd.fv;
@@ -9863,13 +10044,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       scene.add(birdMesh);
     }
     const _bM = new THREE.Matrix4(), _bQ = new THREE.Quaternion(), _bE = new THREE.Euler(), _bP = new THREE.Vector3(), _bS = new THREE.Vector3();
-    let _birdsFrozenDone = false;
+    let _birdsFrozenDone = false, _birdAcc = 0, _birdInit = false;
     function updateBirds(dt) {
       if (!birdMesh) return;
       if (REDUCED_MOTION && _birdsFrozenDone) return;
+      _birdAcc += dt;
+      if (_birdInit && _birdAcc < 0.048) return; // Phase 2: ~20 Hz throttle for high-altitude sky birds (y=22-33m)
+      const stepDt = _birdAcc; _birdAcc = 0; _birdInit = true;
       for (let i = 0; i < birdList.length; i++) {
         const bd = birdList[i];
-        if (!REDUCED_MOTION) { bd.ang += bd.spd * dt; bd.flap += dt * 7.5; }
+        if (!REDUCED_MOTION) { bd.ang += bd.spd * stepDt; bd.flap += stepDt * 7.5; }
         const x = bd.cx + Math.cos(bd.ang) * bd.r;
         const z = bd.cz + Math.sin(bd.ang) * bd.r;
         const y = bd.y + (REDUCED_MOTION ? 0 : Math.sin(bd.flap * 0.4) * 0.8);
@@ -11186,77 +11370,77 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       ],
       bikeBox: [
         { id: 'classic', name: 'Kilat Standard', nameId: 'Box Kilat Standar', color: 0x1d8a3e, price: 0, desc: 'Classic green Kilat Express box.', descId: 'Box hijau klasik Kilat Express.' },
-        { id: 'thermal', name: 'Thermal Food Pro', nameId: 'Box Thermal Makanan', color: 0xe85d2a, price: 35, desc: 'Insulated hot-food bag with silver reflector trim.', descId: 'Tas thermal makanan dengan strip reflektor perak.' },
-        { id: 'alloy', name: 'Touring Alloy Case', nameId: 'Box Touring Aluminium', color: 0xaeb8c2, price: 75, desc: 'Rugged silver aluminum top-box with corner armor.', descId: 'Box aluminium perak tangguh dengan pelindung sudut.' },
-        { id: 'gold_legend', name: 'Legenda Gold Box', nameId: 'Box Emas Legenda', color: 0xf2b824, price: 0, legendOnly: true, achId: 'clean_10', reqKey: 'gar.unlockClean10', desc: 'Earned VIP gold box: unlocked via 10 clean deliveries.', descId: 'Box emas VIP: dibuka lewat 10 antar bersih.' },
-        { id: 'mystery_chest', name: 'Stampmaster Box', nameId: 'Box Legenda Misteri', color: 0x7e22ce, price: 0, legendOnly: true, achId: 'odd_1', reqKey: 'gar.unlockOdd1', desc: 'Earned cosmetic trophy: royal violet-gold mystery box with star crest.', descId: 'Trofi kosmetik: box misteri ungu-emas bertatahkan bintang.' }
+        { id: 'thermal', name: 'Thermal Food Pro', nameId: 'Box Thermal Makanan', color: 0xe85d2a, price: 75, desc: 'Insulated hot-food bag with silver reflector trim.', descId: 'Tas thermal makanan dengan strip reflektor perak.' },
+        { id: 'alloy', name: 'Touring Alloy Case', nameId: 'Box Touring Aluminium', color: 0xaeb8c2, price: 130, gate: { kind: 'deliveries', req: 12 }, desc: 'Rugged silver aluminum top-box with corner armor.', descId: 'Box aluminium perak tangguh dengan pelindung sudut.' },
+        { id: 'gold_legend', name: 'Legenda Gold Box', nameId: 'Box Emas Legenda', color: 0xf2b824, price: 0, legendOnly: true, achId: 'clean_10', reqKey: 'gar.unlockClean10', desc: 'Earned VIP gold box: unlocked via 15 clean deliveries.', descId: 'Box emas VIP: dibuka lewat 15 antar bersih.' },
+        { id: 'mystery_chest', name: 'Stampmaster Box', nameId: 'Box Legenda Misteri', color: 0x7e22ce, price: 0, legendOnly: true, achId: 'odd_1', reqKey: 'gar.unlockOdd1', desc: 'Earned cosmetic trophy: unlocked by finishing 3 Daily Odd Orders.', descId: 'Trofi kosmetik: dibuka dengan menyelesaikan 3 Orderan Aneh.' }
       ],
       bikeLivery: [
         { id: 'stock', name: 'Factory Clean', nameId: 'Polos Pabrik', color: 0x27ae60, price: 0, desc: 'Clean factory paint.', descId: 'Cat standar rapi.' },
-        { id: 'racing', name: 'Kilat Racing Stripes', nameId: 'Strip Balap Kilat', color: 0xfacc15, price: 25, desc: 'Bold yellow-white stripes down fairing & fenders.', descId: 'Strip kuning-putih tegas di fairing & spakbor.' },
-        { id: 'batik', name: 'Nusantara Gold Trim', nameId: 'Aksen Emas Nusantara', color: 0xd99a26, price: 55, desc: 'Warm gold & amber side accents.', descId: 'Aksen samping emas & amber elegan.' },
-        { id: 'neon', name: 'Night Rider Neon', nameId: 'Neon Malam', color: 0x22e5ff, price: 90, desc: 'Cyber cyan trim strips that pop on night rides.', descId: 'List cyan terang yang keren di malam hari.' },
-        { id: 'garuda', name: 'Garuda Merah-Putih', nameId: 'Garuda Merah-Putih', color: 0xef233c, price: 70, desc: 'Bold red-and-white Indonesian street livery.', descId: 'Livery merah-putih tegas khas jalanan Indonesia.' },
-        { id: 'midnight', name: 'Stealth Carbon', nameId: 'Karbon Stealth', color: 0x181c22, price: 110, desc: 'Matte carbon armor trim with emerald edge lines.', descId: 'Aksen karbon hitam doff dengan garis zamrud tajam.' }
+        { id: 'racing', name: 'Kilat Racing Stripes', nameId: 'Strip Balap Kilat', color: 0xfacc15, price: 50, desc: 'Bold yellow-white stripes down fairing & fenders.', descId: 'Strip kuning-putih tegas di fairing & spakbor.' },
+        { id: 'batik', name: 'Nusantara Gold Trim', nameId: 'Aksen Emas Nusantara', color: 0xd99a26, price: 115, desc: 'Warm gold & amber side accents.', descId: 'Aksen samping emas & amber elegan.' },
+        { id: 'neon', name: 'Night Rider Neon', nameId: 'Neon Malam', color: 0x22e5ff, price: 185, desc: 'Cyber cyan trim strips that pop on night rides.', descId: 'List cyan terang yang keren di malam hari.' },
+        { id: 'garuda', name: 'Garuda Merah-Putih', nameId: 'Garuda Merah-Putih', color: 0xef233c, price: 135, gate: { kind: 'landmarks', req: 5 }, desc: 'Bold red-and-white Indonesian street livery.', descId: 'Livery merah-putih tegas khas jalanan Indonesia.' },
+        { id: 'midnight', name: 'Stealth Carbon', nameId: 'Karbon Stealth', color: 0x181c22, price: 240, desc: 'Matte carbon armor trim with emerald edge lines.', descId: 'Aksen karbon hitam doff dengan garis zamrud tajam.' }
       ],
       bikeLight: [
         { id: 'halogen', name: 'Warm Halogen', nameId: 'Halogen Hangat', color: 0xfff4d6, lampHex: 0xfff6c9, beamHex: 0xfff4d6, sx: 1.0, sz: 1.0, price: 0, desc: 'Balanced warm headlight & night road beam.', descId: 'Lampu hangat standar & sorot malam seimbang.' },
-        { id: 'led_ice', name: 'Ice LED Projector', nameId: 'Proyektor LED Putih', color: 0xd8f4ff, lampHex: 0xe6f8ff, beamHex: 0xdcf4ff, sx: 1.12, sz: 1.08, price: 40, desc: 'Crisp cool-white LED with wider, longer night throw.', descId: 'LED putih terang dengan sorot malam lebih lebar & jauh.' },
-        { id: 'rally_amber', name: 'Rally Twin Fog', nameId: 'Lampu Kabut Rally', color: 0xffc94d, lampHex: 0xffe49e, beamHex: 0xffd670, sx: 1.20, sz: 1.05, price: 70, desc: 'Adds twin fork-mounted amber fog lamps + wide golden beam.', descId: 'Tambah 2 lampu kabut amber di garpu + sorot emas lebar.' }
+        { id: 'led_ice', name: 'Ice LED Projector', nameId: 'Proyektor LED Putih', color: 0xd8f4ff, lampHex: 0xe6f8ff, beamHex: 0xdcf4ff, sx: 1.12, sz: 1.08, price: 85, desc: 'Crisp cool-white LED with wider, longer night throw.', descId: 'LED putih terang dengan sorot malam lebih lebar & jauh.' },
+        { id: 'rally_amber', name: 'Rally Twin Fog', nameId: 'Lampu Kabut Rally', color: 0xffc94d, lampHex: 0xffe49e, beamHex: 0xffd670, sx: 1.20, sz: 1.05, price: 145, desc: 'Adds twin fork-mounted amber fog lamps + wide golden beam.', descId: 'Tambah 2 lampu kabut amber di garpu + sorot emas lebar.' }
       ],
       bikeAcc: [
         { id: 'none', name: 'Stock Setup', nameId: 'Standar', color: 0x4b5563, price: 0, desc: 'Clean everyday ojol rig.', descId: 'Setelan harian standar.' },
-        { id: 'sport_pipe', name: 'Sport Pipe + GPS Rig', nameId: 'Knalpot Sport + HP GPS', color: 0x60a5fa, price: 30, desc: 'Titanium-tip sport exhaust & glowing handlebar GPS screen.', descId: 'Knalpot ujung titanium & layar GPS menyala di setang.' },
-        { id: 'flag_id', name: 'Merah Putih Flag', nameId: 'Bendera Merah Putih', color: 0xef4444, price: 25, achId: 'explorer_6', desc: 'Indonesian flag on rear rack. Buy or discover 6 landmarks.', descId: 'Bendera Merah Putih di rak belakang. Beli atau temukan 6 landmark.' },
-        { id: 'wind_guard', name: 'Rain Guard & Rack', nameId: 'Pelindung Hujan & Rak', color: 0x93c5fd, price: 65, desc: 'Handlebar hand-guards & chrome touring rear rails.', descId: 'Pelindung tangan di setang & rel rak belakang krom.' },
-        { id: 'ketupat', name: 'Ketupat Lucky Charm', nameId: 'Gantungan Ketupat', color: 0x84cc16, price: 35, achId: 'rain_3', desc: 'Festive Indonesian ketupat charm on mirror & rack. Buy or finish 3 rain trips.', descId: 'Gantungan ketupat hoki di spion & rak. Beli atau 3 antar hujan.' },
-        { id: 'exhaust_twin', name: 'Dual Racing Pipes', nameId: 'Knalpot Ganda Racing', color: 0xf59e0b, price: 85, desc: 'Twin chrome-gold exhaust pipes on both sides.', descId: 'Sepasang knalpot racing krom-emas di kiri dan kanan.' },
-        { id: 'gacor_charm', name: 'Gacor Gold Bell', nameId: 'Lonceng Emas Gacor', color: 0xfacc15, price: 0, legendOnly: true, achId: 'gacor_1', reqKey: 'gar.unlockGacor1', desc: 'Earned cosmetic trophy: lucky golden lantern charm hanging off your rear rack.', descId: 'Trofi kosmetik: lentera lonceng emas pembawa hoki di rak belakang.' }
+        { id: 'sport_pipe', name: 'Sport Pipe + GPS Rig', nameId: 'Knalpot Sport + HP GPS', color: 0x60a5fa, price: 55, desc: 'Titanium-tip sport exhaust & glowing handlebar GPS screen.', descId: 'Knalpot ujung titanium & layar GPS menyala di setang.' },
+        { id: 'flag_id', name: 'Merah Putih Flag', nameId: 'Bendera Merah Putih', color: 0xef4444, price: 95, achId: 'explorer_6', desc: 'Indonesian flag on rear rack. Buy or discover 6 landmarks.', descId: 'Bendera Merah Putih di rak belakang. Beli atau temukan 6 landmark.' },
+        { id: 'wind_guard', name: 'Rain Guard & Rack', nameId: 'Pelindung Hujan & Rak', color: 0x93c5fd, price: 130, desc: 'Handlebar hand-guards & chrome touring rear rails.', descId: 'Pelindung tangan di setang & rel rak belakang krom.' },
+        { id: 'ketupat', name: 'Ketupat Lucky Charm', nameId: 'Gantungan Ketupat', color: 0x84cc16, price: 110, achId: 'rain_3', desc: 'Festive Indonesian ketupat charm on mirror & rack. Buy or finish 3 rain trips.', descId: 'Gantungan ketupat hoki di spion & rak. Beli atau 3 antar hujan.' },
+        { id: 'exhaust_twin', name: 'Dual Racing Pipes', nameId: 'Knalpot Ganda Racing', color: 0xf59e0b, price: 160, gate: { kind: 'deliveries', req: 20 }, desc: 'Twin chrome-gold exhaust pipes on both sides.', descId: 'Sepasang knalpot racing krom-emas di kiri dan kanan.' },
+        { id: 'gacor_charm', name: 'Gacor Gold Bell', nameId: 'Lonceng Emas Gacor', color: 0xfacc15, price: 0, legendOnly: true, achId: 'gacor_1', reqKey: 'gar.unlockGacor1', desc: 'Earned cosmetic trophy: unlocked by finding 3 Spot Gacors.', descId: 'Trofi kosmetik: dibuka dengan menemukan 3 Spot Gacor.' }
       ],
       bikeGlow: [
         { id: 'none', name: 'No Underglow', nameId: 'Tanpa Lampu Kolong', color: 0x26323d, glowHex: 0x000000, price: 0, desc: 'Clean stock underside.', descId: 'Kolong motor standar rapi.' },
-        { id: 'emerald', name: 'Kilat Green Glow', nameId: 'Kolong Hijau Kilat', color: 0x1fd164, glowHex: 0x24ff78, price: 35, desc: 'Signature Kilat Express emerald underglow.', descId: 'Cahaya kolong hijau zamrud khas Kilat Express.' },
-        { id: 'cyan', name: 'Cyber Cyan Glow', nameId: 'Kolong Cyan Cyber', color: 0x22e5ff, glowHex: 0x22e5ff, price: 55, desc: 'Electric cyan street glow that shines at night.', descId: 'Cahaya kolong biru cyan terang di malam hari.' },
-        { id: 'amber', name: 'Golden Rush Glow', nameId: 'Kolong Emas Rush', color: 0xffb526, glowHex: 0xffc43d, price: 0, legendOnly: true, achId: 'collector_8', reqKey: 'gar.unlockCollector8', desc: 'Earned golden underglow: unlocked by collecting 8 bikes or style items.', descId: 'Cahaya kolong emas: dibuka dengan koleksi 8 motor atau item gaya.' },
-        { id: 'sakura', name: 'Neon Magenta Glow', nameId: 'Kolong Neon Pink', color: 0xf472b6, glowHex: 0xff5eb8, price: 95, desc: 'Vibrant Tokyo-Jakarta night neon pink.', descId: 'Neon pink terang gaya malam ibu kota.' }
+        { id: 'emerald', name: 'Kilat Green Glow', nameId: 'Kolong Hijau Kilat', color: 0x1fd164, glowHex: 0x24ff78, price: 75, desc: 'Signature Kilat Express emerald underglow.', descId: 'Cahaya kolong hijau zamrud khas Kilat Express.' },
+        { id: 'cyan', name: 'Cyber Cyan Glow', nameId: 'Kolong Cyan Cyber', color: 0x22e5ff, glowHex: 0x22e5ff, price: 120, desc: 'Electric cyan street glow that shines at night.', descId: 'Cahaya kolong biru cyan terang di malam hari.' },
+        { id: 'amber', name: 'Golden Rush Glow', nameId: 'Kolong Emas Rush', color: 0xffb526, glowHex: 0xffc43d, price: 0, legendOnly: true, achId: 'collector_8', reqKey: 'gar.unlockCollector8', desc: 'Earned golden underglow: unlocked by collecting 10 bikes or style items.', descId: 'Cahaya kolong emas: dibuka dengan koleksi 10 motor atau item gaya.' },
+        { id: 'sakura', name: 'Neon Magenta Glow', nameId: 'Kolong Neon Pink', color: 0xf472b6, glowHex: 0xff5eb8, price: 195, desc: 'Vibrant Tokyo-Jakarta night neon pink.', descId: 'Neon pink terang gaya malam ibu kota.' }
       ],
       riderHelmet: [
         { id: 'ojol_orange', name: 'Kilat Orange', nameId: 'Oranye Kilat', color: 0xef7d1a, stripe: 0xf7c948, price: 0, desc: 'Classic high-visibility orange ojol helmet.', descId: 'Helm ojol oranye klasik mencolok.' },
-        { id: 'ojol_green', name: 'Kilat Pro Green', nameId: 'Hijau Pro Kilat', color: 0x1fd164, stripe: 0xf7c948, price: 20, desc: 'Signature bright green Kilat Express helmet.', descId: 'Helm hijau cerah khas Kilat Express.' },
-        { id: 'fullface_black', name: 'Stealth Full-Face', nameId: 'Full-Face Stealth', color: 0x1f252c, stripe: 0x22e5ff, price: 50, desc: 'Matte obsidian full-face shell with rear aero spoiler.', descId: 'Helm full-face hitam doff dengan spoiler belakang.' },
-        { id: 'retro_goggles', name: 'Classic + Goggles', nameId: 'Retro + Kacamata', color: 0xe8dcc4, stripe: 0x8a5a32, price: 65, desc: 'Vintage cream helmet with amber aviator goggles.', descId: 'Helm retro krem lengkap dengan kacamata penerbang.' },
-        { id: 'crown_gold', name: 'Golden Champion', nameId: 'Helm Juara Emas', color: 0xf7c948, stripe: 0xffffff, price: 0, legendOnly: true, achId: 'legend_rank', reqKey: 'gar.unlockLegendRank', desc: 'Earned gold champion helmet: unlocked at Rank Raja Jalanan or 25 deliveries.', descId: 'Helm emas juara: dibuka di Rank Raja Jalanan atau 25 pengantaran.' },
-        { id: 'legend_halo', name: 'Kilat Legend Crest', nameId: 'Helm Mahkota Kilat', color: 0x10b981, stripe: 0xfacc15, price: 0, legendOnly: true, achId: 'legend_triple', reqKey: 'gar.unlockLegend3', desc: 'Earned cosmetic trophy: emerald-gold winged crest helmet for master couriers.', descId: 'Trofi kosmetik: helm zamrud bersayap emas untuk kurir legendaris.' }
+        { id: 'ojol_green', name: 'Kilat Pro Green', nameId: 'Hijau Pro Kilat', color: 0x1fd164, stripe: 0xf7c948, price: 40, desc: 'Signature bright green Kilat Express helmet.', descId: 'Helm hijau cerah khas Kilat Express.' },
+        { id: 'fullface_black', name: 'Stealth Full-Face', nameId: 'Full-Face Stealth', color: 0x1f252c, stripe: 0x22e5ff, price: 110, desc: 'Matte obsidian full-face shell with rear aero spoiler.', descId: 'Helm full-face hitam doff dengan spoiler belakang.' },
+        { id: 'retro_goggles', name: 'Classic + Goggles', nameId: 'Retro + Kacamata', color: 0xe8dcc4, stripe: 0x8a5a32, price: 135, desc: 'Vintage cream helmet with amber aviator goggles.', descId: 'Helm retro krem lengkap dengan kacamata penerbang.' },
+        { id: 'crown_gold', name: 'Golden Champion', nameId: 'Helm Juara Emas', color: 0xf7c948, stripe: 0xffffff, price: 0, legendOnly: true, achId: 'legend_rank', reqKey: 'gar.unlockLegendRank', desc: 'Earned gold champion helmet: unlocked at Rank Raja Jalanan or 35 deliveries.', descId: 'Helm emas juara: dibuka di Rank Raja Jalanan atau 35 pengantaran.' },
+        { id: 'legend_halo', name: 'Kilat Legend Crest', nameId: 'Helm Mahkota Kilat', color: 0x10b981, stripe: 0xfacc15, price: 0, legendOnly: true, achId: 'legend_triple', reqKey: 'gar.unlockLegend3', desc: 'Earned cosmetic trophy: unlocked via 5 Double Orders + 3 Odd stamps.', descId: 'Trofi kosmetik: dibuka lewat 5 Double Order + 3 stempel Orderan Aneh.' }
       ],
       riderJacket: [
         { id: 'ojol_orange', name: 'Kilat Orange Vest', nameId: 'Jaket Oranye Kilat', color: 0xef7d1a, trim: 0xe6f89c, sleeve: 0xef7d1a, price: 0, desc: 'Signature orange ojol jacket with hi-vis stripe.', descId: 'Jaket ojol oranye khas dengan strip reflektor.' },
-        { id: 'ojol_green', name: 'Classic Ojol Green', nameId: 'Jaket Ojol Hijau', color: 0x1c9b48, trim: 0xe6f89c, sleeve: 0x17241d, price: 20, desc: 'Iconic green-and-black Indonesian ojol jacket.', descId: 'Jaket ojol hijau-hitam ikonik jalanan Indonesia.' },
-        { id: 'bomber_denim', name: 'Street Bomber', nameId: 'Jaket Bomber', color: 0x2c5282, trim: 0xf4d58d, sleeve: 0xc49a6c, price: 45, desc: 'Casual navy bomber with tan sleeves.', descId: 'Jaket bomber biru dongker dengan lengan cokelat.' },
-        { id: 'racing_red', name: 'GP Racing Suit', nameId: 'Jaket Balap GP', color: 0xd63636, trim: 0xf5f5f5, sleeve: 0x1f252c, price: 80, desc: 'Bold crimson & white racing leathers with shoulder pads.', descId: 'Jaket balap merah-putih gagah dengan bantalan bahu.' },
-        { id: 'batik_vip', name: 'Batik Eksekutif', nameId: 'Batik Eksekutif', color: 0x3b2f63, trim: 0xf2b824, sleeve: 0x2a214a, price: 95, desc: 'Regal Nusantara indigo & gold festive rider jacket.', descId: 'Jaket Nusantara biru nila & aksen emas elegan.' }
+        { id: 'ojol_green', name: 'Classic Ojol Green', nameId: 'Jaket Ojol Hijau', color: 0x1c9b48, trim: 0xe6f89c, sleeve: 0x17241d, price: 40, desc: 'Iconic green-and-black Indonesian ojol jacket.', descId: 'Jaket ojol hijau-hitam ikonik jalanan Indonesia.' },
+        { id: 'bomber_denim', name: 'Street Bomber', nameId: 'Jaket Bomber', color: 0x2c5282, trim: 0xf4d58d, sleeve: 0xc49a6c, price: 95, desc: 'Casual navy bomber with tan sleeves.', descId: 'Jaket bomber biru dongker dengan lengan cokelat.' },
+        { id: 'racing_red', name: 'GP Racing Suit', nameId: 'Jaket Balap GP', color: 0xd63636, trim: 0xf5f5f5, sleeve: 0x1f252c, price: 150, gate: { kind: 'nearmiss', req: 10 }, desc: 'Bold crimson & white racing leathers with shoulder pads.', descId: 'Jaket balap merah-putih gagah dengan bantalan bahu.' },
+        { id: 'batik_vip', name: 'Batik Eksekutif', nameId: 'Batik Eksekutif', color: 0x3b2f63, trim: 0xf2b824, sleeve: 0x2a214a, price: 210, desc: 'Regal Nusantara indigo & gold festive rider jacket.', descId: 'Jaket Nusantara biru nila & aksen emas elegan.' }
       ],
       riderFace: [
         { id: 'visor', name: 'Standard Visor', nameId: 'Visor Standar', color: 0x1b2a33, price: 0, desc: 'Tinted helmet visor.', descId: 'Visor helm gelap standar.' },
-        { id: 'shades', name: 'Cool Shades', nameId: 'Kacamata Hitam', color: 0x111827, price: 20, desc: 'Blocky dark sunglasses.', descId: 'Kacamata hitam gaya.' },
-        { id: 'mask_rider', name: 'Rider Buff Mask', nameId: 'Masker Rider', color: 0x1e293b, price: 30, desc: 'Dust-proof dark rider face mask.', descId: 'Masker anti debu gaya anak motor.' },
-        { id: 'gold_shades', name: 'VIP Gold Shades', nameId: 'Kacamata Emas VIP', color: 0xf59e0b, price: 65, desc: 'Reflective golden shades.', descId: 'Kacamata pantul emas VIP.' }
+        { id: 'shades', name: 'Cool Shades', nameId: 'Kacamata Hitam', color: 0x111827, price: 40, desc: 'Blocky dark sunglasses.', descId: 'Kacamata hitam gaya.' },
+        { id: 'mask_rider', name: 'Rider Buff Mask', nameId: 'Masker Rider', color: 0x1e293b, price: 55, desc: 'Dust-proof dark rider face mask.', descId: 'Masker anti debu gaya anak motor.' },
+        { id: 'gold_shades', name: 'VIP Gold Shades', nameId: 'Kacamata Emas VIP', color: 0xf59e0b, price: 130, gate: { kind: 'vip', req: 3 }, desc: 'Reflective golden shades.', descId: 'Kacamata pantul emas VIP.' }
       ],
       riderBack: [
         { id: 'pack_green', name: 'Standard Pack', nameId: 'Tas Standar', color: 0x14532d, price: 0, desc: 'Compact green ojol backpack.', descId: 'Tas punggung hijau praktis.' },
-        { id: 'cape_kilat', name: 'Hero Scarf', nameId: 'Syal Pahlawan', color: 0xfacc15, price: 40, desc: 'Playful gold-and-red scarf trailing behind your shoulders.', descId: 'Syal emas-merah berkibar gaya di pundak.' },
-        { id: 'wings_pack', name: 'Cyber Wing Pack', nameId: 'Sayap Cyber', color: 0x22d3ee, price: 0, legendOnly: true, achId: 'nearmiss_15', reqKey: 'gar.unlockNearmiss15', desc: 'Earned neon wing pack: unlocked by scoring 15 near misses.', descId: 'Tas sayap cyber neon: dibuka dengan meraih 15 near-miss.' }
+        { id: 'cape_kilat', name: 'Hero Scarf', nameId: 'Syal Pahlawan', color: 0xfacc15, price: 90, desc: 'Playful gold-and-red scarf trailing behind your shoulders.', descId: 'Syal emas-merah berkibar gaya di pundak.' },
+        { id: 'wings_pack', name: 'Cyber Wing Pack', nameId: 'Sayap Cyber', color: 0x22d3ee, price: 0, legendOnly: true, achId: 'nearmiss_15', reqKey: 'gar.unlockNearmiss15', desc: 'Earned neon wing pack: unlocked by scoring 25 near misses.', descId: 'Tas sayap cyber neon: dibuka dengan meraih 25 near-miss.' }
       ],
       riderGloves: [
         { id: 'black', name: 'Stock Riding Gloves', nameId: 'Sarung Tangan Hitam', color: 0x1c1e22, price: 0, desc: 'Classic matte black rider gloves.', descId: 'Sarung tangan motor hitam standar.' },
-        { id: 'ojol_green', name: 'Kilat Pro Gloves', nameId: 'Sarung Tangan Kilat', color: 0x1fd164, price: 15, desc: 'High-visibility green grip gloves.', descId: 'Sarung tangan hijau cerah anti slip.' },
-        { id: 'racing_red', name: 'GP Red Gloves', nameId: 'Sarung Tangan Balap', color: 0xd63636, price: 30, desc: 'Crimson knuckle-guard sport gloves.', descId: 'Sarung tangan sport merah bergaya balap.' },
-        { id: 'gold_vip', name: 'Golden Grip Gloves', nameId: 'Sarung Tangan Emas', color: 0xf2b824, price: 55, desc: 'Champion gold touring gloves.', descId: 'Sarung tangan emas juara jalanan.' }
+        { id: 'ojol_green', name: 'Kilat Pro Gloves', nameId: 'Sarung Tangan Kilat', color: 0x1fd164, price: 30, desc: 'High-visibility green grip gloves.', descId: 'Sarung tangan hijau cerah anti slip.' },
+        { id: 'racing_red', name: 'GP Red Gloves', nameId: 'Sarung Tangan Balap', color: 0xd63636, price: 75, desc: 'Crimson knuckle-guard sport gloves.', descId: 'Sarung tangan sport merah bergaya balap.' },
+        { id: 'gold_vip', name: 'Golden Grip Gloves', nameId: 'Sarung Tangan Emas', color: 0xf2b824, price: 120, gate: { kind: 'clean', req: 8 }, desc: 'Champion gold touring gloves.', descId: 'Sarung tangan emas juara jalanan.' }
       ],
       riderShoes: [
         { id: 'sneaker_dark', name: 'Everyday Sneakers', nameId: 'Sneaker Harian', color: 0x17181a, price: 0, desc: 'Comfy dark street sneakers.', descId: 'Sepatu sneaker gelap nyaman.' },
-        { id: 'high_white', name: 'Street High-Tops', nameId: 'Sneaker Putih Tinggi', color: 0xf1f5f9, price: 20, desc: 'Crisp white street high-top kicks.', descId: 'Sepatu high-top putih bersih keren.' },
-        { id: 'sandal_santai', name: 'Sandal Jepit Santai', nameId: 'Sandal Jepit Santai', color: 0x2563eb, price: 15, desc: 'Legendary Indonesian blue flip-flops for relaxed cruising!', descId: 'Sandal jepit biru legendaris khas ojol santai!' },
-        { id: 'touring_boot', name: 'Pro Racing Boots', nameId: 'Sepatu Boot Balap', color: 0xd63636, price: 45, desc: 'Armored crimson & black touring boots.', descId: 'Sepatu boot touring merah-hitam pelindung penuh.' }
+        { id: 'high_white', name: 'Street High-Tops', nameId: 'Sneaker Putih Tinggi', color: 0xf1f5f9, price: 45, desc: 'Crisp white street high-top kicks.', descId: 'Sepatu high-top putih bersih keren.' },
+        { id: 'sandal_santai', name: 'Sandal Jepit Santai', nameId: 'Sandal Jepit Santai', color: 0x2563eb, price: 35, desc: 'Legendary Indonesian blue flip-flops for relaxed cruising!', descId: 'Sandal jepit biru legendaris khas ojol santai!' },
+        { id: 'touring_boot', name: 'Pro Racing Boots', nameId: 'Sepatu Boot Balap', color: 0xd63636, price: 105, desc: 'Armored crimson & black touring boots.', descId: 'Sepatu boot touring merah-hitam pelindung penuh.' }
       ]
     };
     function findCatExact(slot, id) {
@@ -11290,8 +11474,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       return n;
     }
-    function bikeGateStatus(itOrId) {
-      const it = typeof itOrId === 'string' ? findCatExact('bike', itOrId) : itOrId;
+    function itemGateStatus(slot, itOrId) {
+      const it = typeof itOrId === 'string' ? findCatExact(slot, itOrId) : itOrId;
       if (!it || !it.gate) return { hasGate: false, met: true, progressText: '', lockLabel: '', progressKey: 'free' };
       const g = it.gate, price = fmtMoney(it.price);
       if (g.kind === 'deliveries') {
@@ -11312,6 +11496,37 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           progressText: t(met ? 'gar.progVipOk' : 'gar.progVip', { cur, req: g.req }),
           lockLabel: t('gar.lockVip', { req: g.req, price }),
           progressKey: 'v:' + cur
+        };
+      }
+      if (g.kind === 'clean') {
+        const cur = Math.min(G.cleanDeliveries || 0, g.req);
+        const met = (G.cleanDeliveries || 0) >= g.req;
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progCleanOk' : 'gar.progClean', { cur, req: g.req }),
+          lockLabel: t('gar.lockClean', { req: g.req, price }),
+          progressKey: 'c:' + cur
+        };
+      }
+      if (g.kind === 'nearmiss') {
+        const cur = Math.min(G.nearMissTotal || 0, g.req);
+        const met = (G.nearMissTotal || 0) >= g.req;
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progNearmissOk' : 'gar.progNearmiss', { cur, req: g.req }),
+          lockLabel: t('gar.lockNearmiss', { req: g.req, price }),
+          progressKey: 'nm:' + cur
+        };
+      }
+      if (g.kind === 'landmarks') {
+        const raw = G.discovered ? Object.keys(G.discovered).reduce((n, k) => n + (G.discovered[k] ? 1 : 0), 0) : 0;
+        const cur = Math.min(raw, g.req);
+        const met = raw >= g.req;
+        return {
+          hasGate: true, met,
+          progressText: t(met ? 'gar.progLandmarksOk' : 'gar.progLandmarks', { cur, req: g.req }),
+          lockLabel: t('gar.lockLandmarks', { req: g.req, price }),
+          progressKey: 'lm:' + cur
         };
       }
       if (g.kind === 'rain_or_hail') {
@@ -11352,6 +11567,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       return { hasGate: false, met: true, progressText: '', lockLabel: '', progressKey: 'free' };
     }
+    function bikeGateStatus(itOrId) { return itemGateStatus('bike', itOrId); }
     function pinBikeSnapshot() {
       const id = G.garage && G.garage.pinBike;
       if (!id) return null;
@@ -12727,22 +12943,26 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     function updateTrafficBikes(dt) {
+      const ppx = player.x, ppz = player.z;
       for (const tb of trafficBikes) {
         followLanePath(tb, dt, { cruise: tb.cruise, maxYaw: 2.6, accel: 3.5, brake: 6 }); // accel 3,5 = a paket jarak motor (lepas dari diam 0→2 m/s ≤ 1,0 dtk)
         const b = tb.bike;
+        const dxB = ppx - tb.x, dzB = ppz - tb.z;
+        const ddB2 = dxB * dxB + dzB * dzB;
         if (b.brakeLamp) b.brakeLamp.material.emissiveIntensity = tb._braking ? 3.4 : 0.35; // lampu rem AI dari flag pasif followLanePath (material per-motor dari buildBike)
         b.root.position.set(tb.x, 0, tb.z); b.root.rotation.y = tb.heading;
         const spFrac = clamp(Math.abs(tb.speed) / tb.cruise, 0, 1);
         tb.lean = damp(tb.lean || 0, -(tb.steerVis || 0) * spFrac * 0.36, 9, dt);
-        tb.bob = (tb.bob || 0) + dt * (4 + Math.abs(tb.speed) * 1.6);
         b.leanG.rotation.z = tb.lean;
-        b.leanG.position.y = Math.abs(tb.speed) > 0.5 ? Math.sin(tb.bob) * 0.02 * spFrac : 0;
-        const spin = tb.speed * dt / 0.34; b.wheelF.rotation.x += spin; b.wheelR.rotation.x += spin;
-        b.steerG.rotation.y = (tb.steerVis || 0) * 0.5;
+        // Phase 2: skip sub-pixel wheel spin, 2cm vertical bob & handlebar micro-turn beyond 55m (physics & pose unchanged)
+        if (ddB2 <= 3025) {
+          tb.bob = (tb.bob || 0) + dt * (4 + Math.abs(tb.speed) * 1.6);
+          b.leanG.position.y = Math.abs(tb.speed) > 0.5 ? Math.sin(tb.bob) * 0.02 * spFrac : 0;
+          const spin = tb.speed * dt / 0.34; b.wheelF.rotation.x += spin; b.wheelR.rotation.x += spin;
+          b.steerG.rotation.y = (tb.steerVis || 0) * 0.5;
+        }
         b.blob.position.set(tb.x, 0.04, tb.z); b.blob.rotation.y = tb.heading;
         if (G.order && G.nearMissCd <= 0 && player.speed > (G.deliveries === 0 ? 5 : 10)) {
-          const dxB = player.x - tb.x, dzB = player.z - tb.z;
-          const ddB2 = dxB * dxB + dzB * dzB;
           if (ddB2 < 9.61 && ddB2 >= 5.29) {
             const passingThisBike = ((player.overtaking && player.overtakeTarget === tb) || (player.filtering && player.filterTarget === tb)) && Math.abs(player.latOff || 0) > 1.0;
             if (!passingThisBike) {
@@ -20096,11 +20316,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       checkAchievements();
       return paid;
     }
-    /* Tarif dolar (re-tune ekonomi dolar 1 Des 2026 — BUKAN rescale
-       kurs asli): tiga tingkat jarak $10/$12/$15, Rush Hour tepat ×2
-       ($20/$24/$30). Pengali box/pos tetap relatif seperti sebelumnya,
-       hasil akhir dibulatkan ke dolar utuh. */
-    function fareTier(dd) { return dd < 85 ? 10 : dd < 140 ? 12 : 15; }
+    /* Tarif dolar (re-tune ekonomi dolar 1 Des 2026 + kalibrasi v100
+       untuk dispatch ter-anchor 30/50/20): tiga tingkat jarak $10/$12/$15
+       dipertahankan utuh (Short <140m → $10, Standard bawah 140–167m → $12,
+       Standard atas/Express ≥168m → $15), Rush Hour tepat ×2 ($20/$24/$30).
+       Menjaga median tarif tepat $15 (0% drift), rata-rata $13,20 (0% drift)
+       & EPM drift +3,3% (di dalam batas ≤±8%) saat leg jemput ter-anchor pemain. */
+    function fareTier(dd) { return dd < 140 ? 10 : dd < 168 ? 12 : 15; }
     function fareFor(from, to) {
       const dd = dist2(from.x, from.z, to.x, to.z);
       /* MVP §2/§4/§9: tarif = (tingkat jarak $10/$12/$15 + $1 per rank)
@@ -20228,6 +20450,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         isMystery: !!opts.isMystery, revealed: !(opts.isOdd || opts.isMystery), twistBroken: false,
         rained: !!(G.weather && G.weather.active), shaken: false, crashFree: true, first: !!first
       };
+      if (from && to && !opts.isOdd && !opts.isMystery) {
+        G.lastRouteKey = routeKeyOf(from, to);
+        if (!G.recentPickups) G.recentPickups = [];
+        if (!G.recentDrops) G.recentDrops = [];
+        G.recentPickups.push(from.name); if (G.recentPickups.length > 2) G.recentPickups.shift();
+        G.recentDrops.push(to.name); if (G.recentDrops.length > 2) G.recentDrops.shift();
+      }
       G.nmCashThisOrder = 0; // fix-MVP-4 §3: cap $5/order starts empty on EVERY new order (choice cards + newOrder both land here; also covers the order after a crash-fail, which never passes through completeDrop)
       G.orderTimer = total;
       G.roam = false;
@@ -20242,15 +20471,117 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRouteRibbon();
       updateOrderCard(); updateHUD(true);
     }
-    function newOrder(first) {
-      const from = first ? PICKUPS[0] : pick(PICKUPS);
-      let to = pick(DROPS); if (dist2(from.x, from.z, to.x, to.z) < 45) to = DROPS[0];
-      makeOrder(from, to, first ? 'paket' : pick(ORDER_TYPES), first);
+    /* ============================================================
+       PHASE 1 (v100) — Player-Anchored Banded Dispatch
+       Anchors regular pickup selection to player (65–130m target band,
+       widening rings fallback) and samples delivery legs across 30% short
+       (100–145m) / 50% standard (145–215m) / 20% express (215–300m, cap 310)
+       with widening rings + nearest-to-band fallback so the same engine
+       works honestly on 300m (7P×7D, max ~219m Euclidean) and scales
+       directly to 440m. Avoids repeating lastRouteKey consecutively while
+       keeping all 14 places reachable over time.
+       ============================================================ */
+    const DISPATCH_CFG = {
+      pickupRings: [[65, 130], [45, 155], [25, 195], [0, 9999]],
+      deliveryBands: [
+        { id: 'short',    weight: 0.30, lo: 100, hi: 145, cap: 145 },
+        { id: 'standard', weight: 0.50, lo: 145, hi: 215, cap: 215 },
+        { id: 'express',  weight: 0.20, lo: 215, hi: 300, cap: 310 }
+      ],
+      widenStep: 30,
+      maxRings: 4,
+      minPairDist: 45
+    };
+    function pickDeliveryBand(rngFn) {
+      const r = rngFn ? rngFn() : Math.random();
+      const b = DISPATCH_CFG.deliveryBands;
+      return r < b[0].weight ? b[0] : (r < b[0].weight + b[1].weight ? b[1] : b[2]);
     }
-    /* PILIHAN ORDER (MVP §2 + v97): pemain memilih dari 3 kartu —
-       memasukkan Orderan Aneh Hari Ini (bila belum selesai hari ini),
+    function sampleAnchoredOrder(px, pz, opts) {
+      opts = opts || {};
+      const used = opts.used || null;
+      const forcedFrom = opts.forcedFrom || null;
+      const rngFn = opts.rng || Math.random;
+      const pickArr = arr => arr[Math.floor(rngFn() * arr.length)];
+      const lastRk = opts.lastRouteKey !== undefined ? opts.lastRouteKey : (G.lastRouteKey || '');
+      const recP = opts.recentPickups || G.recentPickups || [];
+      const recD = opts.recentDrops || G.recentDrops || [];
+      const band = opts.band || pickDeliveryBand(rngFn);
+
+      let from = forcedFrom;
+      let pickupFallback = false;
+      if (!from) {
+        let pool = [];
+        for (let ri = 0; ri < DISPATCH_CFG.pickupRings.length; ri++) {
+          const [lo, hi] = DISPATCH_CFG.pickupRings[ri];
+          pool = PICKUPS.filter(p => {
+            const d = dist2(px, pz, p.x, p.z);
+            return d >= lo && d <= hi;
+          });
+          if (pool.length > 0) { if (ri > 0) pickupFallback = true; break; }
+        }
+        if (!pool.length) { pool = PICKUPS.slice(); pickupFallback = true; }
+        // Exclude pickups that have zero unused drops >= minPairDist
+        if (used) {
+          const usableP = pool.filter(p => DROPS.some(d => dist2(p.x, p.z, d.x, d.z) >= DISPATCH_CFG.minPairDist && !used.has(p.name + '>' + d.name)));
+          if (usableP.length) pool = usableP;
+        }
+        const freshP = pool.filter(p => !recP.includes(p.name));
+        from = pickArr(freshP.length ? freshP : pool);
+      }
+
+      const validDrops = DROPS.filter(d => {
+        if (dist2(from.x, from.z, d.x, d.z) < DISPATCH_CFG.minPairDist) return false;
+        if (used && used.has(from.name + '>' + d.name)) return false;
+        return true;
+      });
+      const baseDrops = validDrops.length ? validDrops : DROPS.filter(d => dist2(from.x, from.z, d.x, d.z) >= DISPATCH_CFG.minPairDist);
+      const nonRepeat = lastRk ? baseDrops.filter(d => (from.name + '>' + d.name) !== lastRk) : baseDrops;
+      const candDrops = nonRepeat.length ? nonRepeat : baseDrops;
+
+      let to = null;
+      let delivFallback = false;
+      for (let ring = 0; ring <= DISPATCH_CFG.maxRings; ring++) {
+        const lo = Math.max(DISPATCH_CFG.minPairDist, band.lo - ring * DISPATCH_CFG.widenStep);
+        const hi = ring === 0 ? band.cap : band.hi + ring * DISPATCH_CFG.widenStep;
+        const hits = candDrops.filter(d => {
+          const dd = dist2(from.x, from.z, d.x, d.z);
+          return dd >= lo && dd <= hi;
+        });
+        if (hits.length) {
+          const freshD = hits.filter(d => !recD.includes(d.name));
+          to = pickArr(freshD.length ? freshD : hits);
+          if (ring > 0) delivFallback = true;
+          break;
+        }
+      }
+      if (!to) {
+        delivFallback = true;
+        const mid = (band.lo + band.hi) * 0.5;
+        let best = candDrops[0], bestErr = Infinity;
+        for (let i = 0; i < candDrops.length; i++) {
+          const err = Math.abs(dist2(from.x, from.z, candDrops[i].x, candDrops[i].z) - mid);
+          if (err < bestErr) { bestErr = err; best = candDrops[i]; }
+        }
+        to = best || DROPS[0];
+      }
+      return { from, to, band: band.id, pickupFallback, delivFallback };
+    }
+    function newOrder(first) {
+      if (first) {
+        const from = PICKUPS[0];
+        let to = pick(DROPS); if (dist2(from.x, from.z, to.x, to.z) < 45) to = DROPS[0];
+        makeOrder(from, to, 'paket', true);
+        return;
+      }
+      const smp = sampleAnchoredOrder(player.x, player.z);
+      makeOrder(smp.from, smp.to, pick(ORDER_TYPES), false);
+    }
+    /* PILIHAN ORDER (MVP §2 + v97 + v100 anchored banded dispatch): pemain memilih
+       dari 3 kartu — memasukkan Orderan Aneh Hari Ini (bila belum selesai hari ini),
        maks 1 Double Order 2P→2D (makanan/paket, unlock Box Lv2 atau ≥2 antar),
-       dan sesekali VIP / Mystery Parcel (?) / Hotspot tanpa clutter. */
+       dan sesekali VIP / Mystery Parcel (?) / Hotspot tanpa clutter. Kartu reguler
+       di-anchor ke posisi pemain dengan band jarak 30/50/20 + fallback mulus. */
     function orderCandidates() {
       const out = [], used = new Set();
       let guard = 0;
@@ -20279,9 +20610,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       let regularCount = 0;
       while (out.length < 3 && guard++ < 28) {
         const forceHot = !!hotSpot && !out.some(x => x.hot) && out.length === (out.length ? 1 : 0);
-        const from = forceHot ? hotSpot : pick(PICKUPS);
-        let to = pick(DROPS);
-        if (dist2(from.x, from.z, to.x, to.z) < 45) to = DROPS[0];
+        const smp = sampleAnchoredOrder(player.x, player.z, { used, forcedFrom: forceHot ? hotSpot : null });
+        const from = smp.from, to = smp.to;
         const key = from.name + '>' + to.name;
         if (used.has(key)) continue; used.add(key);
         const isFirstRegular = regularCount === 0;
@@ -20294,7 +20624,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           item: makeMyst ? pick(MYSTERY_SURPRISE_ITEMS) : pick(ORDER_ITEMS[tp]),
           vip: wantVip && isFirstRegular,
           isMystery: makeMyst,
-          hot: isHot
+          hot: isHot,
+          band: smp.band
         });
       }
       return out;
@@ -20849,22 +21180,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const ACHIEVEMENTS = [
       { id: 'first_trip', name: 'First Shift', nameId: 'Trip Pertama', desc: 'Complete 1 delivery.', descId: 'Selesaikan 1 pengantaran.', target: 1, val: () => G.deliveries },
       { id: 'clean_5', name: 'Smooth Operator', nameId: 'Anti Lecet', desc: 'Complete 5 clean deliveries.', descId: 'Selesaikan 5 antar bersih.', target: 5, val: () => G.cleanDeliveries },
-      { id: 'clean_10', name: 'Zero Scratch Pro', nameId: 'Mulus Abis', desc: 'Complete 10 clean deliveries. Unlocks Legenda Gold Box!', descId: '10 antar bersih. Buka Box Emas Legenda!', target: 10, val: () => G.cleanDeliveries, unlockSlot: 'bikeBox', unlockId: 'gold_legend' },
-      { id: 'nearmiss_15', name: 'Slipstream Ace', nameId: 'Jago Nyelip', desc: 'Score 15 near misses. Unlocks Cyber Wing Pack!', descId: 'Raih 15 near-miss. Buka Sayap Cyber!', target: 15, val: () => G.nearMissTotal, unlockSlot: 'riderBack', unlockId: 'wings_pack' },
+      { id: 'clean_10', name: 'Zero Scratch Pro', nameId: 'Mulus Abis', desc: 'Complete 15 clean deliveries. Unlocks Legenda Gold Box!', descId: '15 antar bersih. Buka Box Emas Legenda!', target: 15, val: () => G.cleanDeliveries, unlockSlot: 'bikeBox', unlockId: 'gold_legend' },
+      { id: 'nearmiss_15', name: 'Slipstream Ace', nameId: 'Jago Nyelip', desc: 'Score 25 near misses. Unlocks Cyber Wing Pack!', descId: 'Raih 25 near-miss. Buka Sayap Cyber!', target: 25, val: () => G.nearMissTotal, unlockSlot: 'riderBack', unlockId: 'wings_pack' },
       { id: 'explorer_6', name: 'City Explorer', nameId: 'Penjelajah Kota', desc: 'Discover 6 city landmarks. Unlocks Merah Putih Flag!', descId: 'Temukan 6 landmark kota. Buka Bendera Merah Putih!', target: 6, val: () => discoveredCount(), unlockSlot: 'bikeAcc', unlockId: 'flag_id' },
       { id: 'vip_3', name: 'VIP Express', nameId: 'Kurir VIP', desc: 'Complete 3 VIP Express orders.', descId: 'Selesaikan 3 order VIP Kilat.', target: 3, val: () => G.vipDone || 0 },
       { id: 'rain_3', name: 'Rain Rider', nameId: 'Pawang Hujan', desc: 'Complete 3 clean trips in tropical rain. Unlocks Ketupat Charm!', descId: '3 antar bersih saat hujan. Buka Gantungan Ketupat!', target: 3, val: () => G.rainDone || 0, unlockSlot: 'bikeAcc', unlockId: 'ketupat' },
       { id: 'hail_3', name: 'Street Hero', nameId: 'Gercep Jalanan', desc: 'Pick up & deliver 3 spontaneous street hails.', descId: 'Antar 3 penumpang lambaian jalanan.', target: 3, val: () => G.hailDone || 0 },
       { id: 'streak_5', name: 'Unstoppable Streak', nameId: 'Tanpa Lecet ×5', desc: 'Reach a 5 clean delivery streak in a row.', descId: 'Raih 5 antar bersih berturut-turut.', target: 5, val: () => G.bestCleanStreak || 0 },
       { id: 'collector_4', name: 'Style Icon', nameId: 'Ojol Ganteng', desc: 'Unlock 4 bikes or style accessories.', descId: 'Miliki 4 motor atau aksesori gaya.', target: 4, val: () => ownedStyleCount() },
-      { id: 'collector_8', name: 'Garage Sultan', nameId: 'Sultan Garasi', desc: 'Unlock 8 bikes or style items. Unlocks Golden Rush Underglow!', descId: 'Miliki 8 motor/aksesori gaya. Buka Kolong Emas!', target: 8, val: () => ownedStyleCount(), unlockSlot: 'bikeGlow', unlockId: 'amber' },
+      { id: 'collector_8', name: 'Garage Sultan', nameId: 'Sultan Garasi', desc: 'Unlock 10 bikes or style items. Unlocks Golden Rush Underglow!', descId: 'Miliki 10 motor/aksesori gaya. Buka Kolong Emas!', target: 10, val: () => ownedStyleCount(), unlockSlot: 'bikeGlow', unlockId: 'amber' },
       { id: 'safe_3', name: 'Safety Star', nameId: 'Rider Tertib', desc: 'Pass 3 Safety Checkpoints at safe city speed (≤42 km/h).', descId: 'Melintas tertib (≤42 km/jam) di 3 Pos Tertib.', target: 3, val: () => G.safeCheckDone || 0 },
       { id: 'coffee_3', name: 'Warung Regular', nameId: 'Anak Nongkrong', desc: 'Enjoy 3 Warung Kopi pit-stop breaks around Kilat City.', descId: 'Mampir 3 kali di Warung Kopi sekitar Kota Kilat.', target: 3, val: () => G.coffeeDone || 0 },
       { id: 'pb_3', name: 'Time Trial Ace', nameId: 'Pemecah Rekor', desc: 'Beat your own Personal Best route time 3 times cleanly.', descId: 'Pecahkan rekor waktu rute (PB) milikmu sendiri 3 kali.', target: 3, val: () => G.pbBroken || 0 },
-      { id: 'odd_1', name: 'Odd Order Pioneer', nameId: 'Perintis Orderan Aneh', desc: 'Finish 1 Daily Odd Order. Unlocks ★ LEGEND Stampmaster Box!', descId: 'Selesaikan 1 Orderan Aneh Hari Ini. Buka ★ LEGENDA Box Misteri!', target: 1, val: () => (G.dailyAnomaly && G.dailyAnomaly.totalDone) || 0, unlockSlot: 'bikeBox', unlockId: 'mystery_chest' },
-      { id: 'gacor_1', name: 'Spot Gacor Seeker', nameId: 'Pemburu Spot Gacor', desc: 'Find 1 daily Lucky Spot Forecast. Unlocks ★ LEGEND Gacor Gold Bell!', descId: 'Temukan 1 Ramalan Spot Gacor. Buka ★ LEGENDA Lonceng Emas!', target: 1, val: () => (G.gacor && G.gacor.totalFound) || 0, unlockSlot: 'bikeAcc', unlockId: 'gacor_charm' },
-      { id: 'legend_triple', name: 'Double & Mystery Master', nameId: 'Master Ganda & Misteri', desc: 'Complete 3 Double Orders and collect 3 Odd Order stamps. Unlocks ★ LEGEND Kilat Crest Helmet!', descId: 'Selesaikan 3 Double Order & kumpulkan 3 stempel. Buka ★ LEGENDA Helm Mahkota Kilat!', target: 6, val: () => Math.min(3, G.doubleDone || 0) + Math.min(3, stampCount()), unlockSlot: 'riderHelmet', unlockId: 'legend_halo' },
-      { id: 'legend_rank', name: 'Street Legend', nameId: 'Legenda Jalanan', desc: 'Reach Rank Raja Jalanan (or 25 trips). Unlocks Golden Helmet!', descId: 'Capai Rank Raja Jalanan (atau 25 antar). Buka Helm Emas!', target: 25, val: () => Math.max(G.deliveries, rankIdx() >= 3 ? 25 : 0), unlockSlot: 'riderHelmet', unlockId: 'crown_gold' }
+      { id: 'odd_1', name: 'Odd Order Pioneer', nameId: 'Perintis Orderan Aneh', desc: 'Finish 3 Daily Odd Orders. Unlocks ★ LEGEND Stampmaster Box!', descId: 'Selesaikan 3 Orderan Aneh. Buka ★ LEGENDA Box Misteri!', target: 3, val: () => (G.dailyAnomaly && G.dailyAnomaly.totalDone) || 0, unlockSlot: 'bikeBox', unlockId: 'mystery_chest' },
+      { id: 'gacor_1', name: 'Spot Gacor Seeker', nameId: 'Pemburu Spot Gacor', desc: 'Find 3 daily Lucky Spot Forecasts. Unlocks ★ LEGEND Gacor Gold Bell!', descId: 'Temukan 3 Ramalan Spot Gacor. Buka ★ LEGENDA Lonceng Emas!', target: 3, val: () => (G.gacor && G.gacor.totalFound) || 0, unlockSlot: 'bikeAcc', unlockId: 'gacor_charm' },
+      { id: 'legend_triple', name: 'Double & Mystery Master', nameId: 'Master Ganda & Misteri', desc: 'Complete 5 Double Orders and collect 3 Odd Order stamps. Unlocks ★ LEGEND Kilat Crest Helmet!', descId: 'Selesaikan 5 Double Order & kumpulkan 3 stempel. Buka ★ LEGENDA Helm Mahkota Kilat!', target: 8, val: () => Math.min(5, G.doubleDone || 0) + Math.min(3, stampCount()), unlockSlot: 'riderHelmet', unlockId: 'legend_halo' },
+      { id: 'legend_rank', name: 'Street Legend', nameId: 'Legenda Jalanan', desc: 'Reach Rank Raja Jalanan (or 35 trips). Unlocks Golden Helmet!', descId: 'Capai Rank Raja Jalanan (atau 35 antar). Buka Helm Emas!', target: 35, val: () => Math.max(G.deliveries, rankIdx() >= 3 ? 35 : 0), unlockSlot: 'riderHelmet', unlockId: 'crown_gold' }
     ];
     const achCount = () => ACHIEVEMENTS.filter(a => !!G.achievements[a.id]).length;
     function checkAchievements() {
@@ -21951,8 +22282,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         toastT('gar.switched', { name: loc(it, 'name') }, '');
       } else {
         if (it.legendOnly) { sfx.fail(); return false; } // earned cosmetic trophy — never purchasable with cash
-        if (slot === 'bike') {
-          const gs = bikeGateStatus(it);
+        if (it.gate) {
+          const gs = itemGateStatus(slot, it);
           if (gs.hasGate && !gs.met) {
             sfx.fail();
             toastT('gar.gateBlockedToast', { prog: gs.progressText }, '');
@@ -21996,7 +22327,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const owned = isOwnedItem(slot, it.id);
         const eq = G.garage[slot] === it.id;
         const isPinned = isBikeSlot && !owned && G.garage.pinBike === it.id;
-        const gs = (isBikeSlot && !owned) ? bikeGateStatus(it) : null;
+        const gs = (!owned && it.gate) ? itemGateStatus(slot, it) : null;
         const gateLocked = !!(gs && gs.hasGate && !gs.met);
         const cashShort = !owned && !it.legendOnly && !gateLocked && G.cash < it.price;
         const thumbUrl = ThumbStudio.getThumb(slot, it.id);
@@ -22015,9 +22346,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           : (owned ? t('gar.equip')
             : (it.legendOnly ? t('gar.unlockBy', { req: t(it.reqKey || 'gar.earnedOnly') })
               : (gateLocked ? gs.lockLabel
-                : (cashShort && isBikeSlot ? t('gar.needCash', { price: fmtMoney(it.price), short: fmtMoney(Math.ceil(it.price - G.cash)) }) : fmtMoney(it.price)))));
+                : (cashShort && (isBikeSlot || (gs && gs.hasGate)) ? t('gar.needCash', { price: fmtMoney(it.price), short: fmtMoney(Math.ceil(it.price - G.cash)) }) : fmtMoney(it.price)))));
         const dis = eq || (!owned && (it.legendOnly || gateLocked || G.cash < it.price));
-        const progPillHtml = (isBikeSlot && !owned && gs && gs.hasGate)
+        const progPillHtml = (!owned && gs && gs.hasGate)
           ? '<div class="cat-prog' + (gs.met ? ' met' : '') + '">' + gs.progressText + '</div>'
           : '';
         const footHtml = progPillHtml
@@ -23270,18 +23601,19 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!G.started) return;
       G.paused = p; $('pauseScreen').classList.toggle('show', p);
       if (p) clearTouchInput();
+      else if (restartArmed) { clearTimeout(restartArmT); restartArmT = null; restartArmed = false; syncRestartBtn(); } // TASK3: disarm temporary test reset on pause close
       updateRainAudio(p ? 0 : (G.weather ? G.weather.intensity : 0));
       checkOrientation(); // banner saran rotasi disembunyikan saat jeda, ditunda sampai resume
       if (!p && pendingOrderChoices && !G.order && !G.roam && !G.sheetOpen) showOrderChoices();
     }
     $('btnPause').addEventListener('click', () => setPaused(true));
     $('btnResume').addEventListener('click', () => { setPaused(false); sfx.click(); });
-    /* Restart sekarang BERARTI reset progres (P0-1: reload saja tidak
-       lagi menghapus apa pun karena progres tersimpan). Dua ketuk
-       dalam 4 dtk: ketuk pertama mengubah label jadi peringatan,
-       ketuk kedua menghapus save game (bahasa dipertahankan) & reload.
-       Dialog bawaan browser tidak dipakai — tidak berfungsi di
-       iframe sandbox, jadi konfirmasinya dua-ketuk di halaman. */
+    /* TEMPORARY TEST RESET (Hazen testing, v100 TASK3 — relabelled existing
+       btnRestart; revert/remove label after testing):
+       Dua ketuk dalam 4 dtk: ketuk pertama mengubah label jadi peringatan
+       (batal otomatis saat tutup Pause atau timeout 4 dtk), ketuk kedua
+       menghapus save game lewat wipeProgress() + progressWiped guard
+       (bahasa dipertahankan di save.settings) & reload. */
     let restartArmed = false, restartArmT = null;
     function syncRestartBtn() {
       const b = $('btnRestart');
@@ -23926,7 +24258,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       nearestBengkel: nearestBengkel,
       startBengkelRoute: startBengkelRoute,
       cancelBengkelRoute: cancelBengkelRoute,
-      completeBengkelRepair: completeBengkelRepair
+      completeBengkelRepair: completeBengkelRepair,
+      // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
+      DISPATCH_CFG: DISPATCH_CFG,
+      sampleAnchoredOrder: sampleAnchoredOrder,
+      itemGateStatus: itemGateStatus,
+      getCityCellStats: () => _cityChunkStats,
+      wipeProgress: wipeProgress,
+      setPaused: setPaused,
+      syncRestartBtn: syncRestartBtn,
+      isRestartArmed: () => restartArmed
     };
     if (G.weatherMode === 'rain') {
       G.weather.active = true; G.weather.intensity = 1;
