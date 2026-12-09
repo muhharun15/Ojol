@@ -1,4 +1,4 @@
-const CACHE = 'ojol-rush-v96';
+const CACHE = 'ojol-rush-v98';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
