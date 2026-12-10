@@ -1650,6 +1650,7 @@
           <div class="btn-row">
             <button class="ghostBtn" id="btnCam2">Camera: High</button>
             <button class="ghostBtn" id="btnCurbMode">Curb: Full</button>
+            <button class="ghostBtn" id="btnGuidanceMode">Guidance: Turns Only</button>
             <button class="ghostBtn" id="btnFeesToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
             <!-- TEMPORARY test reset button (Hazen testing) — relabelled existing btnRestart; revert/remove after testing -->
@@ -2088,6 +2089,11 @@
         'curb.mode.full': 'Curb: Full',
         'curb.mode.fast': 'Curb: Fast',
         'curb.mode.compact': 'Curb: Compact',
+        /* v109 GPS ribbon guidance setting + one-time post-tutorial hint */
+        'guidance.mode.full': 'Guidance: Full',
+        'guidance.mode.turns': 'Guidance: Turns Only',
+        'guidance.mode.minimap': 'Guidance: Minimap Only',
+        'guidance.hint': 'GPS ribbon now shows turns only — change in Pause → Ride & Assists',
         'curb.who.cust': 'Passenger',
         'curb.who.driver': 'You',
         'curb.p0a': 'Right at the pickup pin, right?',
@@ -2414,6 +2420,11 @@
         'curb.mode.full': 'Interaksi: Penuh',
         'curb.mode.fast': 'Interaksi: Cepat',
         'curb.mode.compact': 'Interaksi: Ringkas',
+        /* v109 pengaturan pita GPS + petunjuk sekali sesudah tutorial */
+        'guidance.mode.full': 'Panduan: Penuh',
+        'guidance.mode.turns': 'Panduan: Belokan Saja',
+        'guidance.mode.minimap': 'Panduan: Minimap Saja',
+        'guidance.hint': 'Pita GPS kini tampil saat belokan saja — ubah di Jeda → Berkendara & Bantuan',
         'curb.who.cust': 'Penumpang',
         'curb.who.driver': 'Kamu',
         'curb.p0a': 'Sesuai titik ya, Bang?',
@@ -2514,10 +2525,11 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
     const _hasOwn = Object.prototype.hasOwnProperty;
     const VALID_CURB_MODES = { full: true, fast: true, compact: true };
+    const VALID_GUIDANCE_MODES = { full: true, turns: true, minimap: true };
     const VALID_TIME_MODES = { auto: true, day: true, sore: true, night: true };
     const VALID_WEATHER_MODES = { auto: true, clear: true, rain: true };
     const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const save = { settings: { lang: null, curbMode: null, muted: false, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
+    const save = { settings: { lang: null, curbMode: null, guidanceMode: null, guidanceHintSeen: null, muted: false, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
     /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
     const CURB_CFG = {
       full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2 },
@@ -2561,6 +2573,8 @@
         if (p && p.settings && typeof p.settings === 'object') {
           if (_hasOwn.call(STRINGS, p.settings.lang)) save.settings.lang = p.settings.lang;
           if (_hasOwn.call(VALID_CURB_MODES, p.settings.curbMode)) save.settings.curbMode = p.settings.curbMode;
+          if (_hasOwn.call(VALID_GUIDANCE_MODES, p.settings.guidanceMode)) save.settings.guidanceMode = p.settings.guidanceMode;
+          if (typeof p.settings.guidanceHintSeen === 'boolean') save.settings.guidanceHintSeen = p.settings.guidanceHintSeen;
           if (p.settings.muted === true) save.settings.muted = true; // v104: legacy save tanpa field = bersuara
           if (typeof p.settings.feesOn === 'boolean') save.settings.feesOn = p.settings.feesOn;
           if (typeof p.settings.assistOn === 'boolean') save.settings.assistOn = p.settings.assistOn;
@@ -2622,7 +2636,29 @@
         stampbook: G.stampbook ? { stamps: Object.assign({}, G.stampbook.stamps) } : undefined,
         gacor: G.gacor ? { foundDay: G.gacor.foundDay || '', totalFound: G.gacor.totalFound || 0 } : undefined,
         doubleDone: G.doubleDone || 0,
-        mysteryDone: G.mysteryDone || 0
+        mysteryDone: G.mysteryDone || 0,
+        /* v109: special-order rarity budget counters (cd/since/skip persisted; sess written as marker & reset on load = per page load) */
+        specialBudget: G.specialBudget ? {
+          cd: {
+            odd: G.specialBudget.cd.odd || 0,
+            vip: G.specialBudget.cd.vip || 0,
+            double: G.specialBudget.cd.double || 0,
+            mystery: G.specialBudget.cd.mystery || 0
+          },
+          since: {
+            odd: G.specialBudget.since.odd || 0,
+            vip: G.specialBudget.since.vip || 0,
+            double: G.specialBudget.since.double || 0,
+            mystery: G.specialBudget.since.mystery || 0
+          },
+          oddSkipsToday: G.specialBudget.oddSkipsToday || 0,
+          oddSkipDay: G.specialBudget.oddSkipDay || '',
+          sess: {
+            vip: G.specialBudget.sess.vip || 0,
+            double: G.specialBudget.sess.double || 0,
+            mystery: G.specialBudget.sess.mystery || 0
+          }
+        } : undefined
       };
     }
     function saveProgress(force) {
@@ -2831,6 +2867,27 @@
       }
       G.doubleDone = num(loadedGame.doubleDone, 0, 0, 1e6);
       G.mysteryDone = num(loadedGame.mysteryDone, 0, 0, 1e6);
+      const spb = loadedGame.specialBudget;
+      if (spb && typeof spb === 'object') {
+        if (spb.cd && typeof spb.cd === 'object') {
+          G.specialBudget.cd.odd = num(spb.cd.odd, 0, 0, 20);
+          G.specialBudget.cd.vip = num(spb.cd.vip, 0, 0, 20);
+          G.specialBudget.cd.double = num(spb.cd.double, 0, 0, 20);
+          G.specialBudget.cd.mystery = num(spb.cd.mystery, 0, 0, 20);
+        }
+        if (spb.since && typeof spb.since === 'object') {
+          G.specialBudget.since.odd = num(spb.since.odd, 0, 0, 999);
+          G.specialBudget.since.vip = num(spb.since.vip, 0, 0, 999);
+          G.specialBudget.since.double = num(spb.since.double, 0, 0, 999);
+          G.specialBudget.since.mystery = num(spb.since.mystery, 0, 0, 999);
+        }
+        G.specialBudget.oddSkipDay = typeof spb.oddSkipDay === 'string' ? spb.oddSkipDay : '';
+        G.specialBudget.oddSkipsToday = num(spb.oddSkipsToday, 0, 0, 999);
+      }
+      // v109: session caps (VIP/Double/Mystery) are page-load scoped — always reset on load (same pattern as graceUsedThisSession)
+      G.specialBudget.sess.vip = 0;
+      G.specialBudget.sess.double = 0;
+      G.specialBudget.sess.mystery = 0;
       return true;
     }
     /* Tanggal REAL (lokal) untuk misi harian & streak (brief MVP §7 —
@@ -2873,6 +2930,10 @@
       if (G.daily.day !== today) {
         G.daily.day = today; G.daily.orders = 0; G.daily.nearMiss = 0; G.daily.clean = 0;
         G.daily.claimed = { d_orders: false, d_nearmiss: false, d_clean: false };
+      }
+      if (G.specialBudget && G.specialBudget.oddSkipDay !== today) {
+        G.specialBudget.oddSkipDay = today;
+        G.specialBudget.oddSkipsToday = 0;
       }
       weeklySync();
     }
@@ -2965,6 +3026,7 @@
       syncSoundBtn();
       syncTimeModeBtn();
       if (typeof syncCurbModeBtn === 'function') syncCurbModeBtn();
+      if (typeof syncGuidanceModeBtn === 'function') syncGuidanceModeBtn();
       if (typeof refreshCurbSubtitle === 'function') refreshCurbSubtitle(true);
       syncWeatherUI();
       if (G.streetHail && G.streetHail.active) refreshHailLabel();
@@ -3136,6 +3198,7 @@
       streak: { count: 0, lastDay: '' },
       feesOn: save.settings.feesOn !== null ? save.settings.feesOn : true, assistOn: save.settings.assistOn !== null ? save.settings.assistOn : true, // Settings: biaya kecelakaan + assist rem pemula (persisted in save.settings)
       curbMode: save.settings.curbMode || (PREFERS_REDUCED_MOTION_INIT ? 'fast' : 'full'), // Stage 1A: 'full' | 'fast' | 'compact' (persisted in save.settings)
+      guidanceMode: save.settings.guidanceMode || 'turns',        // v109: 'full' | 'turns' | 'minimap' (default 'turns', persisted in save.settings)
       timeMode: save.settings.timeMode || 'auto',                 // Lighting override: 'auto' (local clock) | 'day' | 'sore' | 'night' (persisted in save.settings)
       weatherMode: save.settings.weatherMode || 'auto',           // Weather override: 'auto' | 'clear' | 'rain' (persisted in save.settings)
       weather: { active: false, intensity: 0, t: 88, dur: 0 },
@@ -3165,6 +3228,12 @@
       stampbook: { stamps: {} },
       gacor: { foundDay: '', totalFound: 0, auraT: 0 },
       doubleDone: 0, mysteryDone: 0,
+      specialBudget: {
+        cd: { odd: 0, vip: 0, double: 0, mystery: 0 },
+        since: { odd: 0, vip: 0, double: 0, mystery: 0 },
+        oddSkipsToday: 0, oddSkipDay: '',
+        sess: { vip: 0, double: 0, mystery: 0 }
+      },
       bengkelRoute: { active: false, spotId: '', wait: 0 },
       photoMode: false, riderPose: 'ride'
     };
@@ -12001,55 +12070,267 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       return gpsPath;
     }
+    /* v109: GPS ribbon Turns-only guidance + shared zero-allocation turn detector + smooth fade */
+    const RIBBON_CFG = {
+      fullOpacity: 0.78,
+      turnsOpacity: 0.55,
+      fadeInSec: 0.3,
+      fadeOutSec: 0.5,
+      turnLookaheadMin: 80,
+      turnLookaheadSec: 4.0,
+      turnClearMargin: 12,
+      turnMinTail: 14,
+      finalApproachDist: 60,
+      offRouteShowD: 6.5,
+      offRouteClearD: 5.0,
+      offRouteSpan: 80
+    };
     const _ribX = new Float32Array(ROUTE_MAXP), _ribZ = new Float32Array(ROUTE_MAXP);
+    const _ribTurnOut = { found: false, d: 0, dist: 0, seg: 0, along: 0, endSeg: 0, endAlong: 0 };
+    const _navTurnOut = { found: false, d: 0, dist: 0, seg: 0, along: 0, endSeg: 0, endAlong: 0 };
     let _ribLastSig = '';
-    function updateRouteRibbon() {
+    let _ribOpacity = 0, _ribTargetOp = 0, _ribHasGeo = false, _ribWantShow = false;
+    let _ribEffMode = 'turns', _ribReason = 'none', _ribSegEndAlong = 0;
+    let _ribHoldKey = '', _ribHoldBuiltAt = -99, _ribHoldEndAlong = -1, _ribOffRoute = false;
+    function getGuidanceMode() {
+      const m = (G && G.guidanceMode) ? G.guidanceMode : save.settings.guidanceMode;
+      return VALID_GUIDANCE_MODES[m] ? m : 'turns';
+    }
+    function isGuidanceForcedFull() {
+      return G.tutStep < 3 || G.deliveries === 0 || !!(G.order && G.order.first);
+    }
+    function effectiveGuidanceMode() {
+      return isGuidanceForcedFull() ? 'full' : getGuidanceMode();
+    }
+    /* Shared zero-allocation next-turn detector used by both navInfo() (HUD pill) and updateRouteRibbon() (Turns-only). */
+    function findNextPathTurn(path, pr, maxDist, out) {
+      out.found = false;
+      if (!path || !path.pts || path.pts.length < 3 || !path.cum || !pr) return out;
+      const pts = path.pts, cum = path.cum, n = pts.length;
+      const seg0 = Math.min(Math.max(0, pr.seg), n - 2);
+      const a0 = Math.atan2(pts[seg0 + 1][0] - pts[seg0][0], pts[seg0 + 1][1] - pts[seg0][1]);
+      for (let i = seg0 + 1; i < n - 1; i++) {
+        const dTurn = cum[i] - pr.along;
+        if (dTurn > maxDist) break;
+        const a1 = Math.atan2(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+        let d = a1 - a0;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        if (Math.abs(d) > 0.5) {
+          let endI = i + 1, prevA = a1;
+          while (endI < n - 1 && (cum[endI + 1] - cum[i]) <= 36 && (cum[endI + 1] - cum[endI]) <= 8) {
+            const na = Math.atan2(pts[endI + 1][0] - pts[endI][0], pts[endI + 1][1] - pts[endI][1]);
+            let stepD = na - prevA;
+            while (stepD > Math.PI) stepD -= 2 * Math.PI;
+            while (stepD < -Math.PI) stepD += 2 * Math.PI;
+            if (Math.abs(stepD) < 0.16) break;
+            prevA = na;
+            endI++;
+          }
+          out.found = true;
+          out.d = d;
+          out.dist = dTurn;
+          out.seg = i;
+          out.along = cum[i];
+          out.endSeg = endI;
+          out.endAlong = cum[endI];
+          return out;
+        }
+      }
+      return out;
+    }
+    function hideRouteRibbonImmediate(reason) {
+      _ribWantShow = false;
+      _ribTargetOp = 0;
+      _ribOpacity = 0;
+      _ribHasGeo = false;
+      _ribLastSig = '';
+      _ribHoldEndAlong = -1;
+      _ribOffRoute = false;
+      _ribSegEndAlong = 0;
+      _ribReason = reason || 'none';
+      routeMat.opacity = 0;
+      routeMesh.visible = false;
+      if (typeof updateWaypointArrow === 'function') updateWaypointArrow();
+    }
+    function stepRouteRibbonFade(dt) {
+      if (!_ribHasGeo && !_ribWantShow) {
+        if (routeMesh.visible) routeMesh.visible = false;
+        return;
+      }
+      if (_ribOpacity !== _ribTargetOp) {
+        if (REDUCED_MOTION) {
+          _ribOpacity = _ribTargetOp;
+        } else if (_ribOpacity < _ribTargetOp) {
+          const rateIn = RIBBON_CFG.turnsOpacity / RIBBON_CFG.fadeInSec;
+          _ribOpacity = Math.min(_ribTargetOp, _ribOpacity + rateIn * dt);
+        } else {
+          const rateOut = RIBBON_CFG.turnsOpacity / RIBBON_CFG.fadeOutSec;
+          _ribOpacity = Math.max(_ribTargetOp, _ribOpacity - rateOut * dt);
+        }
+        routeMat.opacity = _ribOpacity;
+      }
+      if (_ribTargetOp <= 0 && _ribOpacity <= 0.005) {
+        _ribOpacity = 0;
+        routeMat.opacity = 0;
+        routeMesh.visible = false;
+      } else if (_ribHasGeo && _ribOpacity > 0.005) {
+        routeMesh.visible = true;
+      }
+    }
+    function getRibbonState() {
+      return {
+        mode: getGuidanceMode(),
+        effMode: effectiveGuidanceMode(),
+        forcedFull: isGuidanceForcedFull(),
+        visible: !!routeMesh.visible,
+        opacity: routeMat.opacity,
+        targetOpacity: _ribTargetOp,
+        wantShow: _ribWantShow,
+        reason: _ribReason,
+        segEndAlong: _ribSegEndAlong,
+        offRoute: _ribOffRoute,
+        holdEndAlong: _ribHoldEndAlong,
+        hasGeo: _ribHasGeo,
+        wpArrowHidden: !!(typeof _wpHidden !== 'undefined' && _wpHidden),
+        guidanceHintSeen: save.settings.guidanceHintSeen === true
+      };
+    }
+    function updateRouteRibbon(instant) {
       const act = activeGpsTarget();
-      if (!act) { routeMesh.visible = false; _ribLastSig = ''; return; }
+      if (!act) { _ribEffMode = effectiveGuidanceMode(); hideRouteRibbonImmediate('no_target'); return; }
+      const effMode = effectiveGuidanceMode();
+      _ribEffMode = effMode;
+      if (effMode === 'minimap') { hideRouteRibbonImmediate('minimap'); return; }
       const o = act.order;
       const path = ensureGpsPath(false);
       const pr = gpsLastProj;
-      if (!path || !path.pts || path.pts.length < 2 || !pr) { routeMesh.visible = false; _ribLastSig = ''; return; }
+      if (!path || !path.pts || path.pts.length < 2 || !pr) { hideRouteRibbonImmediate('no_path'); return; }
+      if (gpsKey !== _ribHoldKey || gpsBuiltAt !== _ribHoldBuiltAt) {
+        _ribHoldKey = gpsKey;
+        _ribHoldBuiltAt = gpsBuiltAt;
+        _ribHoldEndAlong = -1;
+      }
+      let wantShow = false, segEndAlong = path.len, targetOp = 0, reason = 'none', snapNow = false;
+      if (effMode === 'full') {
+        wantShow = true;
+        segEndAlong = path.len;
+        targetOp = RIBBON_CFG.fullOpacity;
+        reason = isGuidanceForcedFull() ? 'tutorial_full' : 'full';
+        snapNow = true;
+      } else {
+        if (gpsOffRoad || pr.d > RIBBON_CFG.offRouteShowD) _ribOffRoute = true;
+        else if (!gpsOffRoad && pr.d <= RIBBON_CFG.offRouteClearD) _ribOffRoute = false;
+        const remDist = Math.max(0, path.len - pr.along);
+        const showDist = Math.max(RIBBON_CFG.turnLookaheadMin, Math.abs(player.speed) * RIBBON_CFG.turnLookaheadSec);
+        const tn = findNextPathTurn(path, pr, Math.max(160, showDist), _ribTurnOut);
+        if (tn.found && tn.dist <= showDist) {
+          const turnEnd = Math.min(path.len, Math.max(tn.along + RIBBON_CFG.turnMinTail, tn.endAlong + RIBBON_CFG.turnClearMargin));
+          if (turnEnd > _ribHoldEndAlong) _ribHoldEndAlong = turnEnd;
+        }
+        if (_ribHoldEndAlong > 0 && pr.along >= _ribHoldEndAlong) _ribHoldEndAlong = -1;
+        if (_ribOffRoute) {
+          wantShow = true;
+          reason = 'offroute';
+          snapNow = true;
+          const offEnd = Math.min(path.len, pr.along + RIBBON_CFG.offRouteSpan);
+          segEndAlong = _ribHoldEndAlong > offEnd ? _ribHoldEndAlong : offEnd;
+        } else if (tn.found && tn.dist <= showDist) {
+          wantShow = true;
+          reason = 'turn';
+          const turnEnd = Math.min(path.len, Math.max(tn.along + RIBBON_CFG.turnMinTail, tn.endAlong + RIBBON_CFG.turnClearMargin));
+          segEndAlong = remDist <= RIBBON_CFG.finalApproachDist ? path.len : Math.max(_ribHoldEndAlong, turnEnd);
+        } else if (_ribHoldEndAlong > pr.along) {
+          wantShow = true;
+          reason = 'turn_clear';
+          segEndAlong = remDist <= RIBBON_CFG.finalApproachDist ? path.len : _ribHoldEndAlong;
+        } else if (remDist <= RIBBON_CFG.finalApproachDist) {
+          wantShow = true;
+          reason = 'arrival';
+          segEndAlong = path.len;
+        } else {
+          wantShow = false;
+          reason = 'straight';
+          segEndAlong = pr.along;
+        }
+        targetOp = wantShow ? RIBBON_CFG.turnsOpacity : 0;
+      }
+      _ribWantShow = wantShow;
+      _ribTargetOp = targetOp;
+      _ribReason = reason;
+      _ribSegEndAlong = segEndAlong;
+      if (!wantShow) {
+        if (instant || REDUCED_MOTION || !_ribHasGeo || _ribOpacity <= 0.005) {
+          _ribOpacity = 0;
+          routeMat.opacity = 0;
+          routeMesh.visible = false;
+        }
+        return;
+      }
       const rCol = act.kind === 'bengkel' ? 0xff9447
         : (o && o.isOdd ? 0xc084fc
           : (o && o.isDouble ? (o.phase === 'pickup' ? 0xffb020 : 0x34d399)
             : (o && o.vip ? 0xffd24c : (act.kind === 'pickup' ? 0xffb020 : 0x2fbf5a))));
-      const ribSig = gpsKey + '|' + pr.seg + '|' + Math.round(pr.x * 4) + ',' + Math.round(pr.z * 4) + '|' + rCol;
-      if (routeMesh.visible && _ribLastSig === ribSig) return;
-      _ribLastSig = ribSig;
-      const pts = path.pts;
-      // Collect clean deduplicated ribbon spine points into pre-allocated typed arrays (zero per-tick allocations)
-      let spLen = 0;
-      _ribX[spLen] = pr.x; _ribZ[spLen] = pr.z; spLen++;
-      for (let i = pr.seg + 1; i < pts.length; i++) {
-        const lx = _ribX[spLen - 1], lz = _ribZ[spLen - 1];
-        const px = pts[i][0], pz = pts[i][1];
-        const dx0 = px - lx, dz0 = pz - lz;
-        if (dx0 * dx0 + dz0 * dz0 >= 0.0625) { _ribX[spLen] = px; _ribZ[spLen] = pz; spLen++; }
-        if (spLen >= ROUTE_MAXP) break;
+      const segEndQ = segEndAlong >= path.len - 0.5 ? -1 : Math.round(segEndAlong * 0.5);
+      const ribSig = gpsKey + '|' + effMode + '|' + pr.seg + '|' + Math.round(pr.x * 4) + ',' + Math.round(pr.z * 4) + '|' + segEndQ + '|' + rCol;
+      if (!_ribHasGeo || _ribLastSig !== ribSig) {
+        _ribLastSig = ribSig;
+        const pts = path.pts, cum = path.cum;
+        // Collect clean deduplicated ribbon spine points into pre-allocated typed arrays (zero per-tick allocations)
+        let spLen = 0;
+        _ribX[spLen] = pr.x; _ribZ[spLen] = pr.z; spLen++;
+        for (let i = pr.seg + 1; i < pts.length; i++) {
+          const px = pts[i][0], pz = pts[i][1];
+          if (segEndAlong < path.len && cum && cum[i] > segEndAlong) {
+            const c0 = i === pr.seg + 1 ? pr.along : cum[i - 1];
+            const p0x = i === pr.seg + 1 ? pr.x : pts[i - 1][0];
+            const p0z = i === pr.seg + 1 ? pr.z : pts[i - 1][1];
+            const span = cum[i] - c0;
+            if (span > 1e-4 && segEndAlong > c0) {
+              const f = clamp((segEndAlong - c0) / span, 0, 1);
+              const ex = p0x + (px - p0x) * f, ez = p0z + (pz - p0z) * f;
+              const lx = _ribX[spLen - 1], lz = _ribZ[spLen - 1];
+              if ((ex - lx) * (ex - lx) + (ez - lz) * (ez - lz) >= 0.0625 && spLen < ROUTE_MAXP) {
+                _ribX[spLen] = ex; _ribZ[spLen] = ez; spLen++;
+              }
+            }
+            break;
+          }
+          const lx = _ribX[spLen - 1], lz = _ribZ[spLen - 1];
+          const dx0 = px - lx, dz0 = pz - lz;
+          if (dx0 * dx0 + dz0 * dz0 >= 0.0625) { _ribX[spLen] = px; _ribZ[spLen] = pz; spLen++; }
+          if (spLen >= ROUTE_MAXP) break;
+        }
+        if (spLen < 2) { _ribHasGeo = false; routeMesh.visible = false; return; }
+        let w = 0, wu = 0, distAcc = 0;
+        const hw = 0.62;
+        for (let i = 0; i < spLen; i++) {
+          const px = _ribX[i], pz = _ribZ[i];
+          if (i > 0) distAcc += Math.hypot(px - _ribX[i - 1], pz - _ribZ[i - 1]);
+          const pvx = i > 0 ? _ribX[i - 1] : px, pvz = i > 0 ? _ribZ[i - 1] : pz;
+          const qx = i < spLen - 1 ? _ribX[i + 1] : px, qz = i < spLen - 1 ? _ribZ[i + 1] : pz;
+          let dx = qx - pvx, dz = qz - pvz;
+          const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+          const ox = -dz * hw, oz = dx * hw;
+          routePos[w++] = px + ox; routePos[w++] = 0.09; routePos[w++] = pz + oz;
+          routePos[w++] = px - ox; routePos[w++] = 0.09; routePos[w++] = pz - oz;
+          const vCoord = distAcc / 3.8;
+          routeUv[wu++] = 0; routeUv[wu++] = vCoord;
+          routeUv[wu++] = 1; routeUv[wu++] = vCoord;
+        }
+        routeGeo.attributes.position.needsUpdate = true;
+        routeGeo.attributes.uv.needsUpdate = true;
+        routeGeo.setDrawRange(0, (spLen - 1) * 6);
+        routeMat.color.setHex(rCol);
+        _ribHasGeo = true;
       }
-      if (spLen < 2) { routeMesh.visible = false; return; }
-      let w = 0, wu = 0, distAcc = 0;
-      const hw = 0.62;
-      for (let i = 0; i < spLen; i++) {
-        const px = _ribX[i], pz = _ribZ[i];
-        if (i > 0) distAcc += Math.hypot(px - _ribX[i - 1], pz - _ribZ[i - 1]);
-        const pvx = i > 0 ? _ribX[i - 1] : px, pvz = i > 0 ? _ribZ[i - 1] : pz;
-        const qx = i < spLen - 1 ? _ribX[i + 1] : px, qz = i < spLen - 1 ? _ribZ[i + 1] : pz;
-        let dx = qx - pvx, dz = qz - pvz;
-        const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-        const ox = -dz * hw, oz = dx * hw;
-        routePos[w++] = px + ox; routePos[w++] = 0.09; routePos[w++] = pz + oz;
-        routePos[w++] = px - ox; routePos[w++] = 0.09; routePos[w++] = pz - oz;
-        const vCoord = distAcc / 3.8;
-        routeUv[wu++] = 0; routeUv[wu++] = vCoord;
-        routeUv[wu++] = 1; routeUv[wu++] = vCoord;
-      }
-      routeGeo.attributes.position.needsUpdate = true;
-      routeGeo.attributes.uv.needsUpdate = true;
-      routeGeo.setDrawRange(0, (spLen - 1) * 6);
-      routeMat.color.setHex(rCol);
       routeMesh.visible = true;
+      if (instant || snapNow || REDUCED_MOTION) {
+        _ribOpacity = targetOp;
+        routeMat.opacity = targetOp;
+      } else {
+        routeMat.opacity = _ribOpacity;
+      }
     }
 
     /* teks melayang (+$ …) */
@@ -22208,6 +22489,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.orderTimer = total;
       G.roam = false;
       pendingOrderChoices = false;
+      currentOrderChoices = null;
       hideOrderChoices();
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
@@ -22257,6 +22539,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.orderTimer = total;
       G.roam = false;
       pendingOrderChoices = false;
+      currentOrderChoices = null;
       hideOrderChoices();
       pickupZone.position.set(from.x, 0, from.z); pickupZone.visible = true;
       const pTag = G.order.isOdd ? '❓ ' : G.order.isMystery ? '❓ ' : G.order.vip ? '⭐ ' : '📦 ';
@@ -22380,17 +22663,139 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        maks 1 Double Order 2P→2D (makanan/paket, unlock Box Lv2 atau ≥2 antar),
        dan sesekali VIP / Mystery Parcel (?) / Hotspot tanpa clutter. Kartu reguler
        di-anchor ke posisi pemain dengan band jarak 30/50/20 + fallback mulus. */
-    function orderCandidates() {
+    /* v109: Special-order rarity budget (replaces deterministic choiceGen modulo).
+       Max 1 special card per tray, >=2 regular cards. Hotspot is NOT a special for this budget.
+       Session = page load (sess caps reset on load); cd/since persist; oddSkipsToday is day-scoped. */
+    const SPECIAL_BUDGET_CFG = {
+      odd:     { chance: 0.35, skipChance: 0.15, skipThreshold: 3, cooldown: 2, pity: 5, weight: 3 },
+      vip:     { chance: 0.18, cooldown: 4, pity: 9, sessionCap: 2, weight: 2 },
+      double:  { chance: 0.15, firstChance: 0.22, firstPity: 6, cooldown: 3, sessionCap: 2, weight: 2 },
+      mystery: { chance: 0.10, cooldown: 5, sessionCap: 1, weight: 1 }
+    };
+    const SPECIAL_ORDER_KEYS = ['odd', 'vip', 'double', 'mystery'];
+    let _lastTrayInfo = { gen: 0, special: null, reason: 'none', day: '', total: 0, regularCount: 0, hasHot: false, cards: [] };
+    function ensureSpecialBudget() {
+      if (!G.specialBudget) {
+        G.specialBudget = {
+          cd: { odd: 0, vip: 0, double: 0, mystery: 0 },
+          since: { odd: 0, vip: 0, double: 0, mystery: 0 },
+          oddSkipsToday: 0, oddSkipDay: '',
+          sess: { vip: 0, double: 0, mystery: 0 }
+        };
+      }
+      return G.specialBudget;
+    }
+    function syncSpecialBudgetDay(today) {
+      const sb = ensureSpecialBudget();
+      if (sb.oddSkipDay !== today) {
+        sb.oddSkipDay = today;
+        sb.oddSkipsToday = 0;
+      }
+      return sb;
+    }
+    function recordTrayPick(pickedCard, trayCards, todayOverride) {
+      const tray = trayCards || currentOrderChoices;
+      if (!tray || !tray.length || !pickedCard) return false;
+      const hadOdd = tray.some(c => !!c.isOdd);
+      if (hadOdd && !pickedCard.isOdd) {
+        const today = (typeof todayOverride === 'string' && todayOverride) ? todayOverride : dayStr(0);
+        const sb = syncSpecialBudgetDay(today);
+        sb.oddSkipsToday = (sb.oddSkipsToday || 0) + 1;
+        if (G.started) saveProgress();
+        return true;
+      }
+      return false;
+    }
+    function getSpecialBudgetSnapshot() {
+      const sb = ensureSpecialBudget();
+      return {
+        choiceGen: G.choiceGen || 0,
+        cd: Object.assign({}, sb.cd),
+        since: Object.assign({}, sb.since),
+        oddSkipsToday: sb.oddSkipsToday || 0,
+        oddSkipDay: sb.oddSkipDay || '',
+        sess: Object.assign({}, sb.sess),
+        lastTray: Object.assign({}, _lastTrayInfo, { cards: _lastTrayInfo.cards.map(c => Object.assign({}, c)) })
+      };
+    }
+    function resetSpecialBudget(opts) {
+      opts = opts || {};
+      const sb = ensureSpecialBudget();
+      if (!opts.keepCd) sb.cd = { odd: 0, vip: 0, double: 0, mystery: 0 };
+      if (!opts.keepSince) sb.since = { odd: 0, vip: 0, double: 0, mystery: 0 };
+      if (!opts.keepSess) sb.sess = { vip: 0, double: 0, mystery: 0 };
+      if (!opts.keepSkips) { sb.oddSkipsToday = 0; sb.oddSkipDay = typeof opts.today === 'string' ? opts.today : dayStr(0); }
+      return getSpecialBudgetSnapshot();
+    }
+    function orderCandidates(opts) {
+      opts = opts || {};
+      const rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
+      const pickR = arr => arr[Math.floor(rng() * arr.length)];
       const out = [], used = new Set();
       let guard = 0;
       G.choiceGen = (G.choiceGen || 0) + 1;
-      const today = dayStr(0);
+      const today = (typeof opts.today === 'string' && opts.today) ? opts.today : dayStr(0);
+      const sb = syncSpecialBudgetDay(today);
       const oddToday = getTodayAnomaly(today);
-      const wantOdd = G.deliveries >= 1 && G.tutStep >= 3 && (!G.dailyAnomaly || G.dailyAnomaly.lastDoneDay !== today);
+      const oddDoneToday = !!(G.dailyAnomaly && G.dailyAnomaly.lastDoneDay === today);
       const doubleUnlocked = G.tutStep >= 3 && (G.boxLvl >= 2 || G.deliveries >= 2);
-      const wantDouble = doubleUnlocked && (G.choiceGen % 3 === 2 || (G.doubleDone === 0 && G.deliveries >= 2 && G.choiceGen % 2 === 0));
-      const wantVip = G.deliveries >= 1 && (G.choiceGen % 3 === 1) && !(wantOdd && wantDouble);
-      const wantMystery = !wantOdd && !wantVip && G.deliveries >= 2 && (G.choiceGen % 4 === 0);
+      const elig = {
+        odd: G.deliveries >= 1 && G.tutStep >= 3 && !oddDoneToday && !!oddToday,
+        vip: G.deliveries >= 1 && sb.sess.vip < SPECIAL_BUDGET_CFG.vip.sessionCap,
+        double: doubleUnlocked && sb.sess.double < SPECIAL_BUDGET_CFG.double.sessionCap,
+        mystery: G.deliveries >= 2 && oddDoneToday && sb.sess.mystery < SPECIAL_BUDGET_CFG.mystery.sessionCap
+      };
+      const oddFatigued = sb.oddSkipsToday >= SPECIAL_BUDGET_CFG.odd.skipThreshold;
+      const firstDouble = (G.doubleDone || 0) === 0;
+      const pityHits = [], rollHits = [];
+      for (let i = 0; i < SPECIAL_ORDER_KEYS.length; i++) {
+        const k = SPECIAL_ORDER_KEYS[i];
+        if (!elig[k] || sb.cd[k] > 0) continue;
+        const cfg = SPECIAL_BUDGET_CFG[k];
+        let isPity = false, p = cfg.chance;
+        if (k === 'odd') {
+          p = oddFatigued ? cfg.skipChance : cfg.chance;
+          isPity = !oddFatigued && sb.since.odd >= cfg.pity;
+        } else if (k === 'vip') {
+          isPity = sb.since.vip >= cfg.pity;
+        } else if (k === 'double') {
+          p = firstDouble ? cfg.firstChance : cfg.chance;
+          isPity = firstDouble && sb.since.double >= cfg.firstPity;
+        }
+        if (isPity) pityHits.push(k);
+        else if (rng() < p) rollHits.push(k);
+      }
+      let chosen = null, reason = 'none';
+      const pool = pityHits.length ? pityHits : rollHits;
+      if (pool.length === 1) {
+        chosen = pool[0];
+        reason = pityHits.length ? 'pity' : 'roll';
+      } else if (pool.length > 1) {
+        let totW = 0;
+        for (let i = 0; i < pool.length; i++) totW += SPECIAL_BUDGET_CFG[pool[i]].weight;
+        let r = rng() * totW;
+        chosen = pool[pool.length - 1];
+        for (let i = 0; i < pool.length; i++) {
+          r -= SPECIAL_BUDGET_CFG[pool[i]].weight;
+          if (r <= 0) { chosen = pool[i]; break; }
+        }
+        reason = pityHits.length ? 'pity' : 'roll';
+      }
+      for (let i = 0; i < SPECIAL_ORDER_KEYS.length; i++) {
+        const k = SPECIAL_ORDER_KEYS[i];
+        if (k === chosen) {
+          sb.cd[k] = SPECIAL_BUDGET_CFG[k].cooldown;
+          sb.since[k] = 0;
+          if (_hasOwn.call(sb.sess, k)) sb.sess[k]++;
+        } else {
+          if (sb.cd[k] > 0) sb.cd[k]--;
+          if (elig[k]) sb.since[k]++;
+        }
+      }
+      const wantOdd = chosen === 'odd';
+      const wantDouble = chosen === 'double';
+      const wantVip = chosen === 'vip';
+      const wantMystery = chosen === 'mystery';
       const hotSpot = (G.hotspot && G.hotspot.idx >= 0) ? PICKUPS[G.hotspot.idx] : null;
       if (wantOdd && oddToday) {
         used.add(oddToday.from.name + '>' + oddToday.to.name);
@@ -22405,27 +22810,40 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const ds = pickDoubleSpec();
         out.push({ isDouble: true, dbl: ds, from: ds.p1, to: ds.d2, type: ds.type });
       }
+      const hotSlot = chosen ? 1 : 0;
       let regularCount = 0;
       while (out.length < 3 && guard++ < 28) {
-        const forceHot = !!hotSpot && !out.some(x => x.hot) && out.length === (out.length ? 1 : 0);
-        const smp = sampleAnchoredOrder(player.x, player.z, { used, forcedFrom: forceHot ? hotSpot : null });
+        const forceHot = !!hotSpot && !out.some(x => x.hot) && out.length === hotSlot;
+        const smp = sampleAnchoredOrder(player.x, player.z, { used, forcedFrom: forceHot ? hotSpot : null, rng });
         const from = smp.from, to = smp.to;
         const key = from.name + '>' + to.name;
         if (used.has(key)) continue; used.add(key);
         const isFirstRegular = regularCount === 0;
         regularCount++;
         const makeMyst = wantMystery && isFirstRegular;
-        const tp = makeMyst ? (Math.random() < 0.5 ? 'paket' : 'makanan') : pick(ORDER_TYPES);
+        const tp = makeMyst ? (rng() < 0.5 ? 'paket' : 'makanan') : pickR(ORDER_TYPES);
         const isHot = !!hotSpot && from === hotSpot;
         out.push({
           from, to, type: tp,
-          item: makeMyst ? pick(MYSTERY_SURPRISE_ITEMS) : pick(ORDER_ITEMS[tp]),
+          item: makeMyst ? pickR(MYSTERY_SURPRISE_ITEMS) : pickR(ORDER_ITEMS[tp]),
           vip: wantVip && isFirstRegular,
           isMystery: makeMyst,
           hot: isHot,
           band: smp.band
         });
       }
+      let plainRegular = 0;
+      const cardMeta = [];
+      for (let i = 0; i < out.length; i++) {
+        const c = out[i];
+        const kind = c.isOdd ? 'odd' : c.isDouble ? 'double' : c.vip ? 'vip' : c.isMystery ? 'mystery' : 'regular';
+        if (kind === 'regular') plainRegular++;
+        cardMeta.push({ kind, type: c.type, hot: !!c.hot });
+      }
+      _lastTrayInfo = {
+        gen: G.choiceGen, special: chosen, reason, day: today,
+        total: out.length, regularCount: plainRegular, hasHot: out.some(x => !!x.hot), cards: cardMeta
+      };
       return out;
     }
     let pendingOrderChoices = false, currentOrderChoices = null;
@@ -22445,7 +22863,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             '<div class="oitem">' + t('dbl.routeSum') + ' · ' + t('dbl.batchTag') + '</div>' +
             '<div class="or2">' + pname(ds.p1) + ' + ' + pname(ds.p2) + ' → ' + pname(ds.d1) + ' + ' + pname(ds.d2) + '</div>' +
             '<div class="om">' + t('oc.time', { t: est, dist: dd }) + '</div>';
-          b.addEventListener('click', () => { hideOrderChoices(); makeDoubleOrder(ds); sfx.click(); });
+          b.addEventListener('click', () => { recordTrayPick(c); hideOrderChoices(); makeDoubleOrder(ds); sfx.click(); });
           row.appendChild(b);
           continue;
         }
@@ -22471,6 +22889,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           '<div class="or2">' + pname(c.from) + ' → ' + pname(c.to) + '</div>' +
           '<div class="om">' + t('oc.time', { t: est, dist: dd }) + pbMeta + '</div>';
         b.addEventListener('click', () => {
+          recordTrayPick(c);
           hideOrderChoices();
           makeOrder(c.from, c.to, c.type, false, {
             item: c.item, vip: c.vip, hot: isHot,
@@ -22489,6 +22908,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       dailySync();
       const ocEl = $('orderChoices');
       const wasOpen = ocEl.classList.contains('show'); // v105: ping hanya saat tray muncul baru, bukan saat sudah terbuka
+      /* v109: guard against tray re-show re-rolling active choices or advancing rarity budget counters */
+      if (wasOpen && currentOrderChoices && currentOrderChoices.length) {
+        renderOrderChoices();
+        return;
+      }
       currentOrderChoices = orderCandidates();
       renderOrderChoices();
       ocEl.classList.add('show');
@@ -22500,6 +22924,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         ocEl.classList.remove('oc-fresh'); void ocEl.offsetWidth; ocEl.classList.add('oc-fresh');
         clearTimeout(ORDER_PING.tm); ORDER_PING.tm = setTimeout(() => ocEl.classList.remove('oc-fresh'), 600);
       }
+      saveProgress();
     }
     function hideOrderChoices() {
       $('orderChoices').classList.remove('oc-fresh');
@@ -22738,7 +23163,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
       dropZone.visible = false;
-      routeMesh.visible = false;
+      hideRouteRibbonImmediate('drop_done');
       gpsPath = null; gpsKey = ''; gpsLastProj = null;
       const isGoldDrop = !!(o.vip || pbSavedSec !== null || o.isDouble || o.isOdd);
       triggerPulse(o.to.x, o.to.z, o.isOdd ? 0xc084fc : (isGoldDrop ? 0xffd24c : 0x2fbf5a));
@@ -22790,7 +23215,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
       pickupZone.visible = false; dropZone.visible = false;
-      routeMesh.visible = false;
+      hideRouteRibbonImmediate('crash_fail');
       gpsPath = null; gpsKey = ''; gpsLastProj = null;
       document.getElementById('orderCard').style.display = 'none';
       if (keptLeg1) toastT('dbl.leg1Kept', null, 'warn');
@@ -22820,7 +23245,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.bengkelRoute.wait = 0;
       bengkelRing.visible = false;
       if (!G.order) {
-        routeMesh.visible = false;
+        hideRouteRibbonImmediate('bengkel_cancel');
         gpsPath = null; gpsKey = ''; gpsLastProj = null;
       }
       if (!silent) updateHUD(true);
@@ -23471,6 +23896,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
         if (oc.style.display !== 'inline-flex') { oc.style.display = 'inline-flex'; oc.style.alignItems = 'center'; oc.style.gap = '5px'; }
       } else if (oc._k !== '') { oc._k = ''; oc.style.display = 'none'; }
+      maybeShowGuidanceHint();
+    }
+    /* v109: one-time post-tutorial guidance toast — never fires mid-order-tray/pause/sheet/photo/receipt/welcome/crash */
+    function maybeShowGuidanceHint() {
+      if (save.settings.guidanceHintSeen === true) return false;
+      if (!G.started || isGuidanceForcedFull()) return false;
+      if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || welcomeOpen || G.portraitBlock) return false;
+      if ($('orderChoices').classList.contains('show') || $('crashBanner').classList.contains('show')) return false;
+      if (!G.order && !G.roam) return false;
+      if (toastBusy) return false;
+      save.settings.guidanceHintSeen = true;
+      persistSettingsOnly();
+      toastT('guidance.hint', null, '');
+      return true;
     }
     /* Titik di jalur aktif sejauh `ahead` meter di depan proyeksi pemain
        (atau ujung jalur bila lebih dekat). Panah menunjuk ke SINI — arah
@@ -23495,18 +23934,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       let dist = null, turn = null;
       if (path && path.pts && path.pts.length > 1 && path.cum && pr) {
         dist = Math.max(0, path.len - pr.along) + (gpsOffRoad ? pr.d : 0);
-        const pts = path.pts, cum = path.cum;
-        const a0 = Math.atan2(pts[Math.min(pr.seg + 1, pts.length - 1)][0] - pts[pr.seg][0],
-                              pts[Math.min(pr.seg + 1, pts.length - 1)][1] - pts[pr.seg][1]);
-        for (let i = pr.seg + 1; i < pts.length - 1; i++) {
-          const dTurn = cum[i] - pr.along;
-          if (dTurn > 160) break;
-          const a1 = Math.atan2(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
-          let d = a1 - a0;
-          while (d > Math.PI) d -= 2 * Math.PI;
-          while (d < -Math.PI) d += 2 * Math.PI;
-          if (Math.abs(d) > 0.5) { turn = { d: d, dist: dTurn }; break; }
-        }
+        const tn = findNextPathTurn(path, pr, 160, _navTurnOut);
+        if (tn.found) turn = { d: tn.d, dist: tn.dist };
       }
       if (dist === null || !isFinite(dist)) dist = dist2(player.x, player.z, tgt.x, tgt.z);
       return { dist: dist, turn: turn };
@@ -23526,9 +23955,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         wpTurn.textContent = t('nav.straight');
       }
     }
-    let _wpLastDeg = null, _wpLastCol = '';
+    let _wpLastDeg = null, _wpLastCol = '', _wpHidden = false;
     function updateWaypointArrow() {
       const act = activeGpsTarget();
+      /* v109: hide duplicate waypoint arrow while on-road GPS ribbon is actually visible; nav pill text & minimap stay */
+      const ribbonVis = !!(act && routeMesh.visible && routeMat.opacity > 0.02);
+      if (ribbonVis) {
+        if (!_wpHidden) { _wpHidden = true; wpArrow.style.display = 'none'; }
+        return;
+      }
+      if (_wpHidden) { _wpHidden = false; wpArrow.style.display = ''; }
       if (!act) {
         if (G.streetHail && G.streetHail.active) {
           const bearing = Math.atan2(G.streetHail.x - player.x, G.streetHail.z - player.z);
@@ -25582,6 +26018,30 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       });
     }
     syncCurbModeBtn();
+    function syncGuidanceModeBtn() {
+      const b = document.getElementById('btnGuidanceMode'); if (!b) return;
+      const mode = getGuidanceMode();
+      b.innerHTML = ICO.roam(15) + '<span>' + t('guidance.mode.' + mode) + '</span>';
+      b.setAttribute('aria-pressed', mode !== 'turns' ? 'true' : 'false');
+    }
+    function setGuidanceMode(mode) {
+      if (!VALID_GUIDANCE_MODES[mode]) mode = 'turns';
+      G.guidanceMode = mode;
+      save.settings.guidanceMode = mode;
+      syncGuidanceModeBtn();
+      persistSettingsOnly();
+      _ribLastSig = '';
+      updateRouteRibbon(true);
+      updateWaypointArrow();
+    }
+    if ($('btnGuidanceMode')) {
+      $('btnGuidanceMode').addEventListener('click', () => {
+        const cur = getGuidanceMode();
+        const next = cur === 'turns' ? 'full' : cur === 'full' ? 'minimap' : 'turns';
+        setGuidanceMode(next); sfx.click();
+      });
+    }
+    syncGuidanceModeBtn();
     if ($('btnWeatherMode')) {
       $('btnWeatherMode').addEventListener('click', () => {
         const next = G.weatherMode === 'auto' ? 'rain' : G.weatherMode === 'rain' ? 'clear' : 'auto';
@@ -25957,8 +26417,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updatePedestrians(dt);
       updateBirds(dt);
       updatePulse(dt);
+      stepRouteRibbonFade(dt);
       if (!REDUCED_MOTION) {
-        if (routeMesh.visible) ROUTE_TEX.offset.y = (ROUTE_TEX.offset.y - dt * 1.45) % 1;
+        if (routeMesh.visible && routeMat.opacity > 0.01) ROUTE_TEX.offset.y = (ROUTE_TEX.offset.y - dt * 1.45) % 1;
         if (cloudMesh) cloudMesh.position.x = Math.sin(G.elapsed * 0.03) * 14;
       }
     }
@@ -26209,6 +26670,26 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // v103 Stage 1A Living-Curb read-only QC hooks (no gameplay cheats)
       getCurbState: getCurbState, getCurbMode: getCurbMode, setCurbMode: setCurbMode,
       CURB_CFG: CURB_CFG,
+      // v109 verification hooks: special-order rarity budget + GPS ribbon Turns-only guidance
+      SPECIAL_BUDGET_CFG: SPECIAL_BUDGET_CFG,
+      specialBudget: getSpecialBudgetSnapshot,
+      resetSpecialBudget: resetSpecialBudget,
+      recordTrayPick: recordTrayPick,
+      RIBBON_CFG: RIBBON_CFG,
+      VALID_GUIDANCE_MODES: VALID_GUIDANCE_MODES,
+      getGuidanceMode: getGuidanceMode,
+      setGuidanceMode: setGuidanceMode,
+      effectiveGuidanceMode: effectiveGuidanceMode,
+      isGuidanceForcedFull: isGuidanceForcedFull,
+      getRibbonState: getRibbonState,
+      stepRouteRibbonFade: stepRouteRibbonFade,
+      maybeShowGuidanceHint: maybeShowGuidanceHint,
+      findNextPathTurn: (maxDist) => {
+        const p = gpsPath || player.path, pr = gpsPath ? gpsLastProj : player._proj;
+        const o = { found: false, d: 0, dist: 0, seg: 0, along: 0, endSeg: 0, endAlong: 0 };
+        return (p && pr) ? findNextPathTurn(p, pr, maxDist || 160, o) : o;
+      },
+      routeMesh: routeMesh, routeMat: routeMat,
       scene: scene, camera: camera
     };
     Object.defineProperty(window, '__curb', { get: getCurbState, configurable: true });
