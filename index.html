@@ -320,7 +320,7 @@
       }
       .iconBtn:active { transform: scale(.93); }
       .iconBtn[aria-pressed="true"] { border-color: var(--ojol); color: var(--ojol-hi); background: rgba(15, 42, 26, .9); }
-      #btnSound[aria-pressed="true"] { border-color: rgba(255,77,66,.6); color: var(--danger-hi); background: rgba(58, 16, 12, .85); }
+      #btnSound[aria-pressed="false"] { border-color: rgba(255,77,66,.6); color: var(--danger-hi); background: rgba(58, 16, 12, .85); }
       #btnCam.orbited { border-color: var(--amber); color: var(--amber-hi); background: rgba(68, 44, 6, .92); }
       #btnPause { border-color: var(--border-strong); background: var(--bg-hud); }
 
@@ -3224,14 +3224,43 @@
 
     /* ---------------- Audio (synth kecil, tanpa file) ---------------- */
     let AC = null, muted = !!save.settings.muted; // v104: preferensi suara tersimpan
-    function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') { const r = AC.resume(); if (r && r.catch) r.catch(() => {}); } return AC; }
+    /* v121 batch audio lifecycle: master gain tunggal (mute/ad instan untuk
+       ekor one-shot terjadwal), retry konstruktor terbatas, one-shot di-drop
+       saat context bukan 'running' (tak menumpuk di currentTime beku lalu
+       meledak serentak saat resume), context 'closed' dibuat ulang. */
+    let masterGain = null, _acTries = 0, _acNextTry = 0;
+    let rainAudio = null, _lastRainWant = -1, _rainAudioTries = 0, _rainAudioNextTry = 0, _rainStopTimer = 0; // v119 retry rain; v121 timer stop loop sesudah fade
+    const AUDIO_QC = { scheduled: 0, dropped: 0, acCreated: 0 };
+    function ac() {
+      if (AC && AC.state === 'closed') { AC = null; masterGain = null; rainAudio = null; _lastRainWant = -1; _rainAudioTries = 0; _rainAudioNextTry = 0; if (_rainStopTimer) { clearTimeout(_rainStopTimer); _rainStopTimer = 0; } }
+      if (!AC) {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return null; // v121: tanpa WebAudio = definitif, jangan throw/retry tiap frame
+        if (_acTries >= 4 || performance.now() < _acNextTry) return null; // v121: retry terbatas berjedah ala rain v119
+        _acTries++;
+        try { AC = new Ctor(); _acTries = 0; AUDIO_QC.acCreated++; }
+        catch (e) { AC = null; _acNextTry = performance.now() + 5000 * _acTries; return null; }
+      }
+      if (AC.state === 'suspended' || AC.state === 'interrupted') { const r = AC.resume(); if (r && r.catch) r.catch(() => {}); }
+      return AC;
+    }
+    function masterOut(c) {
+      if (!masterGain) { masterGain = c.createGain(); masterGain.gain.value = muted ? 0 : 1; masterGain.connect(c.destination); }
+      return masterGain;
+    }
+    function applyMasterMute() { // v121: mute/ad-mute instan (ramp 10 ms anti-klik) untuk semua sumber termasuk ekor terjadwal
+      if (!AC || !masterGain) return;
+      const t = AC.currentTime, g = masterGain.gain;
+      try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(muted ? 0 : 1, t + 0.01); } catch (e) {}
+    }
     function beep(freq, t0, dur, type, vol) {
-      if (muted) return; const c = ac(); if (!c) return;
+      if (muted) return; const c = ac(); if (!c || c.state !== 'running') { AUDIO_QC.dropped++; return; } // v121: drop, jangan jadwalkan di waktu beku
+      AUDIO_QC.scheduled++;
       const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
       o.type = type || 'sine'; o.frequency.value = freq;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(c.destination);
+      o.connect(g); g.connect(masterOut(c));
       o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} };
       o.start(t); o.stop(t + dur + 0.05);
     }
@@ -3252,7 +3281,8 @@
       let lv = 0; try { lv = Math.max(0, Math.min(3, G.hornLvl | 0)); } catch (e) { lv = 0; } // G const di bawah (TDZ): aman, tak ada panggilan saat boot
       const L = HORN_LV[lv], peak = L.g.reduce((a, b) => a + b, 0);
       HORN_QC.count++; HORN_QC.lastLvl = lv; HORN_QC.lastFreqs = L.f.slice(); HORN_QC.lastPeak = +peak.toFixed(3);
-      if (muted) return; const c = ac(); if (!c) return;
+      if (muted) return; const c = ac(); if (!c || c.state !== 'running') { AUDIO_QC.dropped++; return; } // v121: drop saat bukan running
+      AUDIO_QC.scheduled++;
       HORN_QC.audible++;
       for (let n = 0; n < 2; n++) {
         const t0 = c.currentTime + 0.005 + n * 0.17, dur = 0.12;
@@ -3264,7 +3294,7 @@
           g.gain.setTargetAtTime(L.g[i], t0, 0.005);                 // atak ~14 ms
           g.gain.setValueAtTime(L.g[i], t0 + dur - 0.045);
           g.gain.linearRampToValueAtTime(0, t0 + dur);               // lepas 45 ms → 0 (tanpa klik)
-          bp.connect(lp); lp.connect(g); g.connect(c.destination);
+          bp.connect(lp); lp.connect(g); g.connect(masterOut(c));
           for (let k = 0; k < 2; k++) {
             const o = c.createOscillator(), og = c.createGain(), f = L.f[i] * (k ? 1.006 : 0.994);
             o.type = 'sawtooth'; og.gain.value = 0.5;
@@ -3297,15 +3327,26 @@
       orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); }, // v105: ping "orderan masuk" dua nada (B5→E6)
       curbThank: () => { beep(660, 0, 0.055, 'sine', 0.045); beep(880, 0.055, 0.08, 'sine', 0.05); }
     };
-    let rainAudio = null, _lastRainWant = -1, _rainAudioTries = 0, _rainAudioNextTry = 0; // v119: retry buat rainAudio terbatas (maks 4x, jeda 5dtk x percobaan)
     function updateRainAudio(intensity) {
-      const want = (!muted && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && intensity > 0.04) ? intensity * 0.028 : 0; // v119: dunia beku (sheet/photo/receipt) = bisu, konsisten pause/hidden/mute/ad
+      const want = (!muted && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !G.portraitBlock && !document.hidden && intensity > 0.04) ? intensity * 0.028 : 0; // v119 dunia beku bisu; v121 +hidden/portraitBlock (cleanup ad saat hidden tak memulihkan rain di background)
       if (Math.abs(want - _lastRainWant) < 0.0004) return;
       if (want <= 0) {
         _lastRainWant = 0;
         if (rainAudio && rainAudio.gain && AC) rainAudio.gain.gain.setTargetAtTime(0.0001, AC.currentTime, 0.12);
+        if (rainAudio && rainAudio.src && !_rainStopTimer) { // v121: loop tak jalan selamanya di -80 dB; stop+null sesudah fade, dibuat ulang hujan berikut
+          const node = rainAudio;
+          _rainStopTimer = setTimeout(() => {
+            _rainStopTimer = 0;
+            if (rainAudio === node && _lastRainWant <= 0) {
+              try { node.src.stop(); } catch (e) {}
+              try { node.src.disconnect(); node.flt.disconnect(); node.gain.disconnect(); } catch (e) {}
+              rainAudio = null;
+            }
+          }, 700);
+        }
         return;
       }
+      if (_rainStopTimer) { clearTimeout(_rainStopTimer); _rainStopTimer = 0; } // v121: hujan kembali sebelum stop = batalkan
       const c = ac(); if (!c) return;
       if (rainAudio && rainAudio.failed) {
         if (_rainAudioTries >= 4 || performance.now() < _rainAudioNextTry) return; // v119: _lastRainWant sengaja tak diubah agar retry dinilai lagi nanti, tanpa spam buat buffer
@@ -3322,7 +3363,7 @@
           const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
           const flt = c.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1150; flt.Q.value = 0.7;
           const gn = c.createGain(); gn.gain.value = 0.0001;
-          src.connect(flt); flt.connect(gn); gn.connect(c.destination); src.start();
+          src.connect(flt); flt.connect(gn); gn.connect(masterOut(c)); src.start();
           rainAudio = { src, flt, gain: gn };
         } catch (e) { rainAudio = { failed: true }; _rainAudioNextTry = performance.now() + 5000 * _rainAudioTries; return; } // v119: gagal sekali bukan permanen; retry terbatas berjedah
       }
@@ -26330,9 +26371,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     syncWeatherUI();
     function syncSoundBtn() {
       $('btnSound').innerHTML = muted ? ICO.soundOff(19) : ICO.soundOn(19);
-      $('btnSound').setAttribute('aria-pressed', muted ? 'true' : 'false');
+      $('btnSound').setAttribute('aria-pressed', muted ? 'false' : 'true'); // v121: label 'Sound/Suara' pressed = suara nyala
     }
-    $('btnSound').addEventListener('click', () => { muted = !muted; save.settings.muted = muted; persistSettingsOnly(); syncSoundBtn(); updateRainAudio(G.weather ? G.weather.intensity : 0); if (!muted) sfx.click(); });
+    $('btnSound').addEventListener('click', () => { muted = !muted; save.settings.muted = muted; persistSettingsOnly(); syncSoundBtn(); applyMasterMute(); updateRainAudio(G.weather ? G.weather.intensity : 0); if (!muted) sfx.click(); });
     /* Pengaturan MVP (§3.5/§4.4): toggle biaya kecelakaan (mematikan
        DENDA saja — banner & feedback kecelakaan tetap tampil) dan
        assist rem pemula. Keduanya tersimpan di save.settings (bertahan saat wipe) & save v3. */
@@ -26771,9 +26812,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     dailySync();
     /* P0-1: simpan saat tab disembunyikan / halaman ditutup */
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { clearTouchInput(); updateRainAudio(0); saveProgress(true); }
+      if (document.hidden) { clearTouchInput(); updateRainAudio(0); saveProgress(true); if (AC && AC.state === 'running') { const r = AC.suspend(); if (r && r.catch) r.catch(() => {}); } } // v121: AC tak jalan di background
       else {
         if (window.__lastFrameAt) window.__lastFrameAt = performance.now();
+        ac(); // v121: resume context sesudah suspend hidden/interupsi
         if (!G.started || G.paused) syncNightSky();
         else updateRainAudio(G.weather ? G.weather.intensity : 0);
       }
@@ -26826,11 +26868,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!prov) { if (typeof handlers.onDismiss === 'function') handlers.onDismiss('no_sdk'); return false; }
         busy = true;
         const prevMuted = muted, prevPaused = G.paused;
-        muted = true; updateRainAudio(0);
+        muted = true; applyMasterMute(); updateRainAudio(0); // v121: ekor one-shot ikut bisu instan saat ad
         if (G.started && !prevPaused) setPaused(true);
         const cleanup = () => {
           busy = false;
-          muted = prevMuted; syncSoundBtn();
+          muted = prevMuted; syncSoundBtn(); applyMasterMute();
           if (G.started && !prevPaused) setPaused(false);
           updateRainAudio(G.paused ? 0 : (G.weather ? G.weather.intensity : 0));
         };
@@ -26898,6 +26940,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       setWeatherMode: setWeatherMode, getWeather: () => G.weather,
       // v119 hooks (QC): state audio hujan + faktor basah kontinu
       getRainAudioState: () => ({ want: _lastRainWant, failed: !!(rainAudio && rainAudio.failed), hasGain: !!(rainAudio && rainAudio.gain), gain: (rainAudio && rainAudio.gain) ? rainAudio.gain.gain.value : null, tries: _rainAudioTries }),
+      // v121 hooks (QC): state audio lifecycle + pemicu sfx/updateRainAudio
+      getAudioState: () => ({ acState: AC ? AC.state : null, masterGain: masterGain ? masterGain.gain.value : null, muted: muted, hasRainSrc: !!(rainAudio && rainAudio.src), rainWant: _lastRainWant, acTries: _acTries, scheduled: AUDIO_QC.scheduled, dropped: AUDIO_QC.dropped, acCreated: AUDIO_QC.acCreated }),
+      sfx: sfx, updateRainAudio: updateRainAudio,
       wetBrakeMulAt: wetBrakeMulAt, wetMarginAt: wetMarginAt,
       spawnStreetHail: spawnStreetHail, acceptStreetHail: acceptStreetHail, getStreetHail: () => G.streetHail, getHotspot: () => G.hotspot,
       exportRiderCard: exportRiderCard, exportRiderCardBlob: exportRiderCardBlob, claimLoginBonus: claimLoginBonus, claimWeekly: claimWeekly, rolloverBonusPending: () => _rolloverBonusPending, streakDisplayCount: streakDisplayCount, dailySync: dailySync, claimDaily: claimDaily,
