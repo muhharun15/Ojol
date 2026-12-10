@@ -1821,7 +1821,7 @@
         'toast.rushStart': 'RUSH HOUR! All fares ×2 for 45s', 'toast.rushEnd': 'Rush hour over',
         'toast.pickupDone': 'Picked up! Deliver to {place}', 'toast.delivered': 'Delivered! +{fare}',
         'toast.lateCut': ' (late −40%)', 'toast.tip': ' + tip {tip}',
-        'toast.missionDone': 'Mission complete! +{fare}', 'toast.moduleBuilt': '{name} built!',
+        'toast.missionDone': 'Mission complete! +{fare}', 'toast.rolloverBonus': 'Unclaimed mission bonus paid out! +{fare}', 'toast.moduleBuilt': '{name} built!',
         'toast.speedUp': 'Speed upgraded to Lv {lv}', 'toast.boxUp': 'Delivery box upgraded to Lv {lv}',
         'toast.driverHired': 'New driver started working!',
         'toast.camHigh': 'Camera: High (wide view)', 'toast.camLow': 'Camera: Low (closer feel)',
@@ -2152,7 +2152,7 @@
         'toast.rushStart': 'JAM SIBUK! Semua tarif ×2 selama 45 dtk', 'toast.rushEnd': 'Jam sibuk selesai',
         'toast.pickupDone': 'Terambil! Antar ke {place}', 'toast.delivered': 'Terkirim! +{fare}',
         'toast.lateCut': ' (telat −40%)', 'toast.tip': ' + tip {tip}',
-        'toast.missionDone': 'Misi selesai! +{fare}', 'toast.moduleBuilt': '{name} dibangun!',
+        'toast.missionDone': 'Misi selesai! +{fare}', 'toast.rolloverBonus': 'Bonus misi yang belum diklaim cair! +{fare}', 'toast.moduleBuilt': '{name} dibangun!',
         'toast.speedUp': 'Kecepatan naik ke Lv {lv}', 'toast.boxUp': 'Box antar naik ke Lv {lv}',
         'toast.driverHired': 'Driver baru mulai bekerja!',
         'toast.camHigh': 'Kamera: Tinggi (pandangan luas)', 'toast.camLow': 'Kamera: Rendah (lebih dekat)',
@@ -2919,9 +2919,35 @@
       { kind: 'nearmiss', key: 'week.nearmiss', target: 20, reward: 70 },
       { kind: 'special', key: 'week.special', target: 5, reward: 80 }
     ];
+    /* MISI HARIAN (MVP §7): contoh brief persis — antar 5 order /
+       3 near-miss / 1 order tanpa kecelakaan; hadiah di pita $5–$15.
+       v113: definisi dipindah ke sini (sebelum dailySync) supaya
+       rollover bisa mencairkan bonus yang sudah earned tapi belum
+       diklaim dari tabel yang sama — satu sumber kebenaran. */
+    const DAILY_MISSIONS = [
+      { id: 'd_orders', icon: '📦', key: 'daily.orders', target: 5, reward: 10, val: () => G.daily.orders },
+      { id: 'd_nearmiss', icon: '💨', key: 'daily.nearmiss', target: 3, reward: 8, val: () => G.daily.nearMiss },
+      { id: 'd_clean', icon: '🛡', key: 'daily.clean', target: 1, reward: 12, val: () => G.daily.clean }
+    ];
+    /* v113 rollover adil: bonus misi harian/mingguan yang SUDAH
+       earned tapi belum diklaim tidak hangus saat hari/minggu
+       berganti (pulang besok / main lewat tengah malam) — cair
+       otomatis sekali, lalu periode baru mulai bersih. Klaim manual
+       di periode yang sama tidak berubah; grant terjadi SEBELUM
+       reset sehingga sync kedua tidak membayar lagi (idempoten).
+       Toast ditahan sampai Mulai bila rollover terdeteksi di menu. */
+    let _rolloverBonusPending = 0;
+    function grantRolloverBonus(amt) {
+      if (!(amt > 0)) return;
+      G.cash += amt;
+      if (G.started) toastT('toast.rolloverBonus', { fare: fmtMoney(amt) }, 'money');
+      else _rolloverBonusPending += amt;
+      saveProgress(true);
+    }
     function weeklySync() {
       const wk = weekStr();
       if (G.weekly.week !== wk) {
+        if (G.weekly.week && !G.weekly.claimed && G.weekly.progress >= G.weekly.target) grantRolloverBonus(G.weekly.reward);
         let h = 0; for (let i = 0; i < wk.length; i++) h = (h * 31 + wk.charCodeAt(i)) | 0;
         const tpl = WEEKLY_TEMPLATES[Math.abs(h) % WEEKLY_TEMPLATES.length];
         G.weekly = { week: wk, kind: tpl.kind, progress: 0, target: tpl.target, reward: tpl.reward, claimed: false };
@@ -2930,6 +2956,9 @@
     function dailySync() {
       const today = dayStr(0);
       if (G.daily.day !== today) {
+        let due = 0;
+        for (const dm of DAILY_MISSIONS) if (!G.daily.claimed[dm.id] && dm.val() >= dm.target) due += dm.reward;
+        if (due > 0) grantRolloverBonus(due);
         G.daily.day = today; G.daily.orders = 0; G.daily.nearMiss = 0; G.daily.clean = 0;
         G.daily.claimed = { d_orders: false, d_nearmiss: false, d_clean: false };
       }
@@ -2938,6 +2967,11 @@
         G.specialBudget.oddSkipsToday = 0;
       }
       weeklySync();
+    }
+    /* v113: streak yang sudah putus (terakhir antar > kemarin) tidak
+       ditampilkan seolah masih hidup di Welcome/Misi/Profil. */
+    function streakDisplayCount() {
+      return (G.streak.lastDay === dayStr(0) || G.streak.lastDay === dayStr(1)) ? G.streak.count : 0;
     }
     function streakOnDelivery() {
       const today = dayStr(0);
@@ -23577,13 +23611,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.missionsClaimed[m.id] = true; addCash(m.reward); sfx.buy();
       toastT('toast.missionDone', { fare: fmtMoney(m.reward) }, 'money'); saveProgress(true); checkMissions(); refreshSheet(); updateHUD(true);
     }
-    /* MISI HARIAN (MVP §7): contoh brief persis — antar 5 order /
-       3 near-miss / 1 order tanpa kecelakaan; hadiah di pita $5–$15. */
-    const DAILY_MISSIONS = [
-      { id: 'd_orders', icon: '📦', key: 'daily.orders', target: 5, reward: 10, val: () => G.daily.orders },
-      { id: 'd_nearmiss', icon: '💨', key: 'daily.nearmiss', target: 3, reward: 8, val: () => G.daily.nearMiss },
-      { id: 'd_clean', icon: '🛡', key: 'daily.clean', target: 1, reward: 12, val: () => G.daily.clean }
-    ];
     function dailyVal(dm) { dailySync(); return dm.val(); }
     function claimDaily(id) {
       dailySync();
@@ -24761,7 +24788,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         // 7-Day Rider Check-In Calendar (no dark patterns — progress never resets on missed days)
         const canCal = canClaimLogin();
         const curIdx = (G.loginCal.dayIdx || 0) % LOGIN_REWARDS.length;
-        html += '<div class="sheet-sec-head"><span>' + ICO.calendar(13) + ' ' + t('cal.head') + '</span><span>' + ICO.flame(13) + ' ' + t('streak.line', { n: G.streak.count }) + '</span></div>';
+        html += '<div class="sheet-sec-head"><span>' + ICO.calendar(13) + ' ' + t('cal.head') + '</span><span>' + ICO.flame(13) + ' ' + t('streak.line', { n: streakDisplayCount() }) + '</span></div>';
         html += '<div class="cal-grid">';
         const completedWeekToday = !canCal && curIdx === 0 && (G.loginCal.totalClaims || 0) > 0;
         for (let di = 0; di < LOGIN_REWARDS.length; di++) {
@@ -24821,7 +24848,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           '<div class="prof-top"><div><div class="prof-rank">' + t('rank.' + ri) + ' ' + rankStarStr() + '</div>' +
           '<div class="prof-title">' + ICO.trophy(12) + '<span>' + currentTitleName() + '</span></div></div>' +
           '<div class="prof-rating">★ ' + (G.rating || 4.85).toFixed(2) + '</div></div>' +
-          '<div style="font-size:12px;color:var(--ink-dim);margin-top:6px">' + ICO.bike(13) + ' <b style="color:var(--ink)">' + loc(bDef, 'name') + '</b> · ' + ICO.flame(12) + ' ' + t('streak.line', { n: G.streak.count }) + '</div>' +
+          '<div style="font-size:12px;color:var(--ink-dim);margin-top:6px">' + ICO.bike(13) + ' <b style="color:var(--ink)">' + loc(bDef, 'name') + '</b> · ' + ICO.flame(12) + ' ' + t('streak.line', { n: streakDisplayCount() }) + '</div>' +
           '<div class="prof-grid">' +
             '<div class="prof-stat"><b>' + G.deliveries + '</b><span>' + t('prof.deliveries') + '</span></div>' +
             '<div class="prof-stat"><b>' + G.cleanDeliveries + '</b><span>' + t('prof.clean') + '</span></div>' +
@@ -25924,7 +25951,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const rankProg = rankProgText();
       let html = '<p class="tag" style="margin:0 0 10px;text-align:left">' + t('welcome.head') + '</p>';
       html += '<div class="wel-stats">';
-      html += '<div class="wel-pill">' + ICO.flame(14) + ' ' + t('streak.line', { n: G.streak.count }) + '</div>';
+      html += '<div class="wel-pill">' + ICO.flame(14) + ' ' + t('streak.line', { n: streakDisplayCount() }) + '</div>';
       html += '<div class="wel-pill">' + ICO.star(14) + ' ' + t('rank.line', { rank: t('rank.' + ri) + ' ' + rankStarStr(), prog: rankProg }) + '</div>';
       html += '</div>';
       html += '<div class="wel-head">' + ICO.target(14) + '<span>' + t('daily.head') + '</span></div>';
@@ -25973,6 +26000,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       camYaw = player.heading; camPos.set(player.x - Math.sin(camYaw) * 11, 6, player.z - Math.cos(camYaw) * 11);
       if (hadSave && G.deliveries > 0) toastT('toast.restored', null, 'money'); // P0-1: progres lama dipulihkan
       dailySync();
+      if (_rolloverBonusPending > 0) { toastT('toast.rolloverBonus', { fare: fmtMoney(_rolloverBonusPending) }, 'money'); _rolloverBonusPending = 0; }
       if (G.tutStep < 3) {
         /* Pemain baru: order pertama (mudah, lurus) + tutorial
            gas → belok → rem (brief §6). */
@@ -26675,7 +26703,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // v95 verification hooks: weather/rain, street events, PNG card export, check-in calendar, weekly, rivals, underglow
       setWeatherMode: setWeatherMode, getWeather: () => G.weather,
       spawnStreetHail: spawnStreetHail, acceptStreetHail: acceptStreetHail, getStreetHail: () => G.streetHail, getHotspot: () => G.hotspot,
-      exportRiderCard: exportRiderCard, exportRiderCardBlob: exportRiderCardBlob, claimLoginBonus: claimLoginBonus, claimWeekly: claimWeekly,
+      exportRiderCard: exportRiderCard, exportRiderCardBlob: exportRiderCardBlob, claimLoginBonus: claimLoginBonus, claimWeekly: claimWeekly, rolloverBonusPending: () => _rolloverBonusPending, streakDisplayCount: streakDisplayCount, dailySync: dailySync, claimDaily: claimDaily,
       getRankedRivals: getRankedRivals, getUnderGlow: () => ({ mesh: playerUnderGlow, mat: playerUnderGlowMat }),
       // v96 verification hooks: sore sunset lighting, Pos Tertib safety checkpoint, Warung Kopi pit-stop, route PB records, hidden ad adapter
       soreFactorAt: soreFactorAt, getSoreFactor: () => soreFactor,
