@@ -23094,7 +23094,19 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         addCash(pay1); G.totalEarned += pay1; G.deliveries++;
         G.rankScore++; // v102: +1 per delivery selesai (leg 1 Double); bonus spesial/pro HANYA di leg akhir
         dailySync(); G.daily.orders++; streakOnDelivery();
-        if (o.crashFree) { G.cleanDeliveries++; G.daily.clean++; }
+        /* v116: leg 1 adalah antar bersih nyata (cleanDeliveries/daily.clean sudah +1 di sini),
+           jadi weekly-clean ("clean deliveries") + cleanStreak ikut +1 per leg — konsisten dgn
+           wording achievement/weekly. Rating & weekly-special tetap per-order di leg akhir. */
+        if (o.crashFree) {
+          G.cleanDeliveries++; G.daily.clean++;
+          G.cleanStreak = (G.cleanStreak || 0) + 1;
+          if (G.cleanStreak > (G.bestCleanStreak || 0)) G.bestCleanStreak = G.cleanStreak;
+          if (G.weekly && G.weekly.kind === 'clean') {
+            const wasWkDone1 = G.weekly.progress >= G.weekly.target;
+            G.weekly.progress++;
+            if (!wasWkDone1 && G.weekly.progress >= G.weekly.target && !G.weekly.claimed) toastT('week.readyToast', { fare: fmtMoney(G.weekly.reward) }, 'money');
+          }
+        }
         o.paidSoFar = (o.paidSoFar || 0) + pay1;
         o.legsDelivered = 1;
         G.nmCashThisOrder = 0; // reset per-leg near-miss cap cleanly for Leg 2
