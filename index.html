@@ -877,6 +877,71 @@
         body:not(.fake-landscape) #orderChoices.phone .ocard { min-height: 0; padding: 6px 10px; }
       }
 
+      /* ---------- STAGE 1B-2a: ACTIVE ORDER PHONE APP SKIN ----------
+         Strip dispatch yang sama berubah kulit aplikasi Kilat Express saat
+         order aktif + phoneMode phone (kelas .phone-app dari
+         syncPhoneModeBtn). Token permukaan sama frame tray 1B-1.
+         Geometri NOL berubah: padding/border-width/font/line-height tidak
+         disentuh (border tetap 1px, tepi atas fase 2px amber/hijau/merah
+         dipertahankan eksplisit di bawah agar border-color permukaan tidak
+         menimpanya). Tanpa order aktif (:not(.no-order) gagal) strip tetap
+         gelap; classic tanpa .phone-app = v121 persis. */
+      #dispatchHud.phone-app:not(.no-order) {
+        background: #eef4ee; border-color: #10231a; border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.7);
+        transition: background-color .18s, border-color .18s, color .18s;
+      }
+      #dispatchHud.phone-app.phase-pickup:not(.no-order) { border-top-color: var(--amber); }
+      #dispatchHud.phone-app.phase-drop:not(.no-order) { border-top-color: var(--ojol); }
+      #dispatchHud.phone-app.crit:not(.no-order),
+      #dispatchHud.phone-app.late:not(.no-order) { border-color: rgba(255,77,66,.78); border-top-color: var(--danger); }
+      #dispatchHud.phone-app:not(.no-order) #questBar .q { color: #14261b; }
+      #dispatchHud.phone-app:not(.no-order) .disp-fare { color: #0f7a3c; }
+      #dispatchHud.phone-app:not(.no-order) .rushChipInCard {
+        background: #ffe9b8; border-color: #d9a521; color: #7a4d00;
+      }
+      #dispatchHud.phone-app:not(.no-order) #waypoint { border-top-color: rgba(16,35,26,.14); }
+      #dispatchHud.phone-app:not(.no-order) #wpArrow { color: #9a6200; }
+      #dispatchHud.phone-app.phase-drop:not(.no-order) #wpArrow { color: #0f7a3c; }
+      #dispatchHud.phone-app:not(.no-order) #wpText { color: #14261b; }
+      #dispatchHud.phone-app:not(.no-order) .wp-sep { color: #5a6f62; }
+      #dispatchHud.phone-app:not(.no-order) #wpTurn { color: #43584c; }
+      #dispatchHud.phone-app:not(.no-order) .tlabel { background: rgba(16,35,26,.08); color: #33463a; }
+      #dispatchHud.phone-app.crit:not(.no-order) .tlabel,
+      #dispatchHud.phone-app.late:not(.no-order) .tlabel { background: #f6d2cd; color: #8f1d12; }
+      #dispatchHud.phone-app:not(.no-order) .pb-split {
+        background: #d9f2e2; border-color: #57c493; color: #0b5c2e;
+      }
+      #dispatchHud.phone-app:not(.no-order) .pb-split.behind {
+        background: #ffedc2; border-color: #d9a521; color: #7a4d00;
+      }
+      #dispatchHud.phone-app:not(.no-order) .disp-badge {
+        background: #ffedc2; border-color: #d9a521; color: #7a4d00;
+      }
+      #dispatchHud.phone-app.phase-drop:not(.no-order) .disp-badge {
+        background: #d9f2e2; border-color: #57c493; color: #0b5c2e;
+      }
+      #dispatchHud.phone-app:not(.no-order) .disp-badge.is-vip {
+        background: #ffe9b8; border-color: #d9a521; color: #7a4d00;
+      }
+      #dispatchHud.phone-app:not(.no-order) .disp-badge.is-hot {
+        background: #ffe0d1; border-color: #e07a4a; color: #8f2d0c;
+      }
+      #dispatchHud.phone-app:not(.no-order) .disp-badge.is-hail {
+        background: #d3f4fb; border-color: #3aa7c4; color: #075e73;
+      }
+      #dispatchHud.phone-app:not(.no-order) .disp-badge.is-odd {
+        background: #eadcff; border-color: #a678e8; color: #5b21b6;
+      }
+      #dispatchHud.phone-app:not(.no-order) .disp-badge.is-double {
+        background: #d1f0e2; border-color: #3fae82; color: #065f46;
+      }
+      #dispatchHud.phone-app:not(.no-order) #orderCard .timerWrap { background: rgba(16,35,26,.14); }
+      @media (max-height: 500px) {
+        #dispatchHud.phone-app:not(.no-order) { border-radius: 14px; }
+      }
+      body.fake-landscape #dispatchHud.phone-app:not(.no-order) { border-radius: 14px; }
+
       /* ---------- SHARED BUTTONS & MODALS (Title / Pause / Welcome) ---------- */
       .overlay {
         position: fixed; inset: 0; z-index: 20; display: none;
@@ -26345,6 +26410,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const mode = getPhoneMode();
       const oc = document.getElementById('orderChoices');
       if (oc) oc.classList.toggle('phone', mode === 'phone');
+      const dh = document.getElementById('dispatchHud');
+      if (dh) dh.classList.toggle('phone-app', mode === 'phone');
       const b = document.getElementById('btnPhoneMode'); if (!b) return;
       b.innerHTML = ICO.pin(15) + '<span>' + t('phone.mode.' + mode) + '</span>';
       b.setAttribute('aria-pressed', mode === 'phone' ? 'true' : 'false');
