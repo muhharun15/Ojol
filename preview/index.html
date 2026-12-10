@@ -1826,7 +1826,7 @@
         'toast.driverHired': 'New driver started working!',
         'toast.camHigh': 'Camera: High (wide view)', 'toast.camLow': 'Camera: Low (closer feel)',
         'toast.navRecalc': 'Route recalculated', 'toast.backOnRoad': 'Bike put back on the road',
-        'float.crash': 'Ouch! Crashed', 'float.nearMiss': 'Near miss! +{fare}', 'float.nearCombo': 'COMBO ×3! +{fare}',
+        'float.crash': 'Ouch! Crashed', 'float.nearMiss': 'Near miss! +{fare}', 'float.nearCombo': 'COMBO ×3! +{fare}', 'float.nearMissCap': 'Near miss!', 'float.nearComboCap': 'COMBO ×3!',
         'hint.step1': 'Ride to <b>{place}</b> and <b>stop in the green zone</b>',
         'hint.step2': 'Picked up! Ride to the <b>drop-off</b> and stop in the green zone',
         'hint.step3': 'Nice delivery! Pick a new order or upgrade in <b>Garage</b>',
@@ -2157,7 +2157,7 @@
         'toast.driverHired': 'Driver baru mulai bekerja!',
         'toast.camHigh': 'Kamera: Tinggi (pandangan luas)', 'toast.camLow': 'Kamera: Rendah (lebih dekat)',
         'toast.navRecalc': 'Navigasi dihitung ulang', 'toast.backOnRoad': 'Motor dikembalikan ke jalan',
-        'float.crash': 'Aduh! Nabrak', 'float.nearMiss': 'Nyaris! +{fare}', 'float.nearCombo': 'KOMBO ×3! +{fare}',
+        'float.crash': 'Aduh! Nabrak', 'float.nearMiss': 'Nyaris! +{fare}', 'float.nearCombo': 'KOMBO ×3! +{fare}', 'float.nearMissCap': 'Nyaris!', 'float.nearComboCap': 'KOMBO ×3!',
         'hint.step1': 'Kendarai ke <b>{place}</b> dan <b>berhenti di zona hijau</b>',
         'hint.step2': 'Terambil! Antar ke <b>tujuan</b> dan berhenti di zona hijau',
         'hint.step3': 'Mantap! Pilih order berikutnya atau upgrade di <b>Garasi</b>',
@@ -15078,9 +15078,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
                 G.weekly.progress++;
                 if (!wasDone && G.weekly.progress >= G.weekly.target && !G.weekly.claimed) toastT('week.readyToast', { fare: fmtMoney(G.weekly.reward) }, 'money');
               }
-              const nmPaidB = awardNearMiss(1); floatText(t('float.nearMiss', { fare: fmtMoney(nmPaidB) }), player.x, 2.8, player.z, '#ffe9a8');
+              const nmPaidB = awardNearMiss(1); floatText(nmPaidB > 0 ? t('float.nearMiss', { fare: fmtMoney(nmPaidB) }) : t('float.nearMissCap'), player.x, 2.8, player.z, '#ffe9a8');
               G.nmCombo++;
-              if (G.nmCombo >= 3) { G.nmCombo = 0; const nmComboPaidB = awardNearMiss(5); floatText(t('float.nearCombo', { fare: fmtMoney(nmComboPaidB) }), player.x, 3.6, player.z, '#8dffa9'); sfx.coin(); }
+              if (G.nmCombo >= 3) { G.nmCombo = 0; const nmComboPaidB = awardNearMiss(5); floatText(nmComboPaidB > 0 ? t('float.nearCombo', { fare: fmtMoney(nmComboPaidB) }) : t('float.nearComboCap'), player.x, 3.6, player.z, '#8dffa9'); if (nmComboPaidB > 0) sfx.coin(); else sfx.nearMiss(); }
               else sfx.nearMiss();
               checkMissions();
             }
@@ -15108,9 +15108,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
                 G.weekly.progress++;
                 if (!wasDone && G.weekly.progress >= G.weekly.target && !G.weekly.claimed) toastT('week.readyToast', { fare: fmtMoney(G.weekly.reward) }, 'money');
               }
-              const nmPaid = awardNearMiss(1); floatText(t('float.nearMiss', { fare: fmtMoney(nmPaid) }), player.x, 2.8, player.z, '#ffe9a8');
+              const nmPaid = awardNearMiss(1); floatText(nmPaid > 0 ? t('float.nearMiss', { fare: fmtMoney(nmPaid) }) : t('float.nearMissCap'), player.x, 2.8, player.z, '#ffe9a8');
               G.nmCombo++;
-              if (G.nmCombo >= 3) { G.nmCombo = 0; const nmComboPaid = awardNearMiss(5); floatText(t('float.nearCombo', { fare: fmtMoney(nmComboPaid) }), player.x, 3.6, player.z, '#8dffa9'); sfx.coin(); }
+              if (G.nmCombo >= 3) { G.nmCombo = 0; const nmComboPaid = awardNearMiss(5); floatText(nmComboPaid > 0 ? t('float.nearCombo', { fare: fmtMoney(nmComboPaid) }) : t('float.nearComboCap'), player.x, 3.6, player.z, '#8dffa9'); if (nmComboPaid > 0) sfx.coin(); else sfx.nearMiss(); }
               else sfx.nearMiss();
               checkMissions();
             }
