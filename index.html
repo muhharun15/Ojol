@@ -2619,6 +2619,8 @@
         discovered: Object.assign({}, G.discovered),
         vipDone: G.vipDone || 0, rainDone: G.rainDone || 0, hailDone: G.hailDone || 0, hotDone: G.hotDone || 0,
         safeCheckDone: G.safeCheckDone || 0, coffeeDone: G.coffeeDone || 0, pbBroken: G.pbBroken || 0,
+        /* v114: bonus ter-earn tidak hilang saat reload — sisa buff Ngopi + bonus order berikutnya + sisa aura Gacor ikut tersimpan (pagehide menyimpan sisa terakhir; timer hanya berjalan saat main, jadi reload = jeda, bukan farm). */
+        coffeeNextBonus: !!G.coffeeNextBonus, coffeeBuffT: Math.max(0, Math.min(45, G.coffeeBuffT || 0)),
         routeRecords: G.routeRecords ? Object.assign({}, G.routeRecords) : {},
         cleanStreak: G.cleanStreak || 0, bestCleanStreak: G.bestCleanStreak || 0,
         rating: Math.round((G.rating || 4.85) * 100) / 100, title: G.title || 'rookie',
@@ -2635,7 +2637,7 @@
           lastReceipt: G.dailyAnomaly.lastReceipt ? Object.assign({}, G.dailyAnomaly.lastReceipt) : null
         } : undefined,
         stampbook: G.stampbook ? { stamps: Object.assign({}, G.stampbook.stamps) } : undefined,
-        gacor: G.gacor ? { foundDay: G.gacor.foundDay || '', totalFound: G.gacor.totalFound || 0 } : undefined,
+        gacor: G.gacor ? { foundDay: G.gacor.foundDay || '', totalFound: G.gacor.totalFound || 0, auraT: Math.max(0, Math.min(90, G.gacor.auraT || 0)) } : undefined,
         doubleDone: G.doubleDone || 0,
         mysteryDone: G.mysteryDone || 0,
         /* v109: special-order rarity budget counters (cd/since/skip persisted; sess written as marker & reset on load = per page load) */
@@ -2795,6 +2797,8 @@
       G.hotDone = num(loadedGame.hotDone, 0, 0, 1e6);
       G.safeCheckDone = num(loadedGame.safeCheckDone, 0, 0, 1e6);
       G.coffeeDone = num(loadedGame.coffeeDone, 0, 0, 1e6);
+      G.coffeeNextBonus = loadedGame.coffeeNextBonus === true; // v114: save lama tanpa field = false
+      G.coffeeBuffT = num(loadedGame.coffeeBuffT, 0, 0, 45);
       G.pbBroken = num(loadedGame.pbBroken, 0, 0, 1e6);
       if (loadedGame.routeRecords && typeof loadedGame.routeRecords === 'object') {
         const rr = {};
@@ -2866,6 +2870,7 @@
       if (gc && typeof gc === 'object') {
         G.gacor.foundDay = typeof gc.foundDay === 'string' ? gc.foundDay : '';
         G.gacor.totalFound = num(gc.totalFound, 0, 0, 1e6);
+        G.gacor.auraT = num(gc.auraT, 0, 0, 90); // v114: save lama tanpa field = 0
       }
       G.doubleDone = num(loadedGame.doubleDone, 0, 0, 1e6);
       G.mysteryDone = num(loadedGame.mysteryDone, 0, 0, 1e6);
