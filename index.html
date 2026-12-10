@@ -3019,6 +3019,46 @@
       o.start(t); o.stop(t + dur + 0.05);
     }
     /* v105: instrumen QC ping order. count = niat ping (batch baru tampil, termasuk saat mute); audible = benar-benar dibunyikan (tidak mute). */
+    /* v108: klakson cakram bebek/matic. Fundamental 410-540 Hz (klakson motor Indonesia 12V: ~410/510 Hz tipe pasangan, tunggal ~450 Hz);
+       tiap suara = 2 gergaji detune (jepit membran ber-beat) → bandpass 1,15 kHz (resonansi corong) → lowpass; pitch turun ~4% dalam 30 ms (settle),
+       atak 14 ms (setTargetAtTime, tanpa klik), lepas 40 ms ke 0. Pola "tin-tin" ganda 0,17 dtk. Level klakson 0-3: Lv0 tipis 1 nada, Lv1 1 nada lebih penuh,
+       Lv2 dua nada (interval ~3:4), Lv3 tiga nada lebih terang. Mekanik (compliance/range/slowCap) tidak disentuh. Muted = sama persis dengan beep() (flag 'muted' yang sama, juga AdBridge).
+       HORN_QC.lastPeak = batas atas analitik jumlah gain puncak (osilator 2×0,5 × gain suara; filter ≤ ~1) — puncak nyata lebih rendah. */
+    const HORN_QC = { count: 0, audible: 0, lastLvl: 0, lastPeak: 0, lastFreqs: [] };
+    const HORN_LV = [
+      { f: [450], g: [0.055], lp: 1900 },
+      { f: [450], g: [0.062], lp: 2400 },
+      { f: [420, 560], g: [0.046, 0.040], lp: 2900 },
+      { f: [410, 515, 640], g: [0.042, 0.038, 0.026], lp: 3500 }
+    ];
+    function hornSound() {
+      let lv = 0; try { lv = Math.max(0, Math.min(3, G.hornLvl | 0)); } catch (e) { lv = 0; } // G const di bawah (TDZ): aman, tak ada panggilan saat boot
+      const L = HORN_LV[lv], peak = L.g.reduce((a, b) => a + b, 0);
+      HORN_QC.count++; HORN_QC.lastLvl = lv; HORN_QC.lastFreqs = L.f.slice(); HORN_QC.lastPeak = +peak.toFixed(3);
+      if (muted) return; const c = ac(); if (!c) return;
+      HORN_QC.audible++;
+      for (let n = 0; n < 2; n++) {
+        const t0 = c.currentTime + 0.005 + n * 0.17, dur = 0.12;
+        for (let i = 0; i < L.f.length; i++) {
+          const g = c.createGain(), bp = c.createBiquadFilter(), lp = c.createBiquadFilter();
+          bp.type = 'bandpass'; bp.frequency.value = 1150; bp.Q.value = 0.9;
+          lp.type = 'lowpass'; lp.frequency.value = L.lp; lp.Q.value = 0.7;
+          g.gain.setValueAtTime(0, t0);
+          g.gain.setTargetAtTime(L.g[i], t0, 0.005);                 // atak ~14 ms
+          g.gain.setValueAtTime(L.g[i], t0 + dur - 0.045);
+          g.gain.linearRampToValueAtTime(0, t0 + dur);               // lepas 45 ms → 0 (tanpa klik)
+          bp.connect(lp); lp.connect(g); g.connect(c.destination);
+          for (let k = 0; k < 2; k++) {
+            const o = c.createOscillator(), og = c.createGain(), f = L.f[i] * (k ? 1.006 : 0.994);
+            o.type = 'sawtooth'; og.gain.value = 0.5;
+            o.frequency.setValueAtTime(f * 1.04, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.03);
+            o.connect(og); og.connect(bp);
+            o.onended = () => { try { o.disconnect(); og.disconnect(); if (k === 0) { bp.disconnect(); lp.disconnect(); g.disconnect(); } } catch (e) {} };
+            o.start(t0); o.stop(t0 + dur + 0.02);
+          }
+        }
+      }
+    }
     const ORDER_PING = { count: 0, audible: 0, last: 0, tm: 0 };
     const sfx = {
       click: () => beep(660, 0, 0.07, 'triangle', 0.08),
@@ -3026,7 +3066,7 @@
       coin: () => { beep(988, 0, 0.08, 'square', 0.06); beep(1319, 0.07, 0.1, 'square', 0.06); beep(1568, 0.14, 0.16, 'square', 0.06); },
       buy: () => { beep(587, 0, 0.09, 'triangle'); beep(880, 0.08, 0.14, 'triangle'); beep(1175, 0.16, 0.18, 'triangle'); },
       fail: () => beep(196, 0, 0.22, 'sawtooth', 0.07),
-      horn: () => { beep(392, 0, 0.12, 'square', 0.07); beep(392, 0.16, 0.12, 'square', 0.07); },
+      horn: () => hornSound(),
       boost: () => { beep(392, 0, 0.1, 'sawtooth', 0.05); beep(587, 0.05, 0.1, 'sawtooth', 0.05); beep(880, 0.1, 0.18, 'triangle', 0.09); },
       nearMiss: () => { beep(740, 0, 0.065, 'triangle', 0.075); beep(1046, 0.055, 0.09, 'sine', 0.065); },
       hail: () => { beep(660, 0, 0.08, 'sine', 0.07); beep(880, 0.08, 0.11, 'sine', 0.08); },
@@ -25677,7 +25717,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        lagi menerima input berkendara apa pun (boost-tekan-kanvas lama
        DIHAPUS — garis merah pivot: tidak ada sisa jalur kontrol lama).
        ================================================================ */
-    const IN = { steer: 0, keySteer: 0, gasBtn: false, brakeBtn: false, boostBtn: false, revBtn: false, gas: false, brake: false, boost: false, rev: false, revKey: false };
+    const IN = { steer: 0, keySteer: 0, gasBtn: false, brakeBtn: false, boostBtn: false, revBtn: false, gas: false, gasImplied: false, brake: false, boost: false, rev: false, revKey: false };
     const keysDown = {};
     function triggerManualHonk() {
       if (G.photoMode) return; // v107: foto mode = tanpa klakson (cegah twist no_horn terpicu diam-diam)
@@ -25707,7 +25747,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const left = keysDown['KeyA'] || keysDown['ArrowLeft'], right = keysDown['KeyD'] || keysDown['ArrowRight'];
       IN.keySteer = damp(IN.keySteer || 0, (left ? 1 : 0) - (right ? 1 : 0), 12, dt);
       if (joyId === null) IN.steer = IN.keySteer; // joystick aktif menang atas keyboard
-      IN.gas = IN.gasBtn || !!(keysDown['KeyW'] || keysDown['ArrowUp']);
+      /* v108: BOOST sentuh sendirian = gas tersirat (HP: joystick + BOOST cukup, tanpa menahan GAS dulu). Hanya tombol sentuh (boostBtn), bukan Shift:
+         di PC W/Shift terpisah dan gas otomatis dari Shift tanpa sengaja akan mengubah rasa keyboard. REM/Space/REV/S↓ menang (tanpa gas tersirat);
+         UI terbuka/jeda/foto = tidak ada gas tersirat. Boost-ban pascacelaka tetap memberi gas tersirat (motor jalan normal, boost terkunci oleh wantBoost). */
+      const impliedGas = IN.boostBtn && !IN.brakeBtn && !keysDown['Space'] && !IN.revBtn && !(keysDown['KeyS'] || keysDown['ArrowDown']) &&
+        G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen;
+      IN.gasImplied = impliedGas;
+      IN.gas = IN.gasBtn || impliedGas || !!(keysDown['KeyW'] || keysDown['ArrowUp']);
+      { const ge = $('btnGas'), want = IN.gasBtn || impliedGas; if (ge && ge.classList.contains('on') !== want) ge.classList.toggle('on', want); }
       /* S/↓ = mundur setara tombol REV (gate/cap sama di updatePlayer),
          gabungan dengan rem lama: selama motor masih lebih cepat dari
          gate REV (1,5 m/dtk) S/↓ mengerem; sesudah pelan/berhenti ia
@@ -26094,7 +26141,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       saveProgress: saveProgress, fleetCost: fleetCost, districtCost: districtCost,
       followLookAhead: followLookAhead,
       satSigned: satSigned, // v43 (D14): uji badan SAT diekspos untuk instrumen semua-pasangan harness (QC yang memutuskan instrumennya)
-      IN: IN, crashLogic: crashLogic, nightFactorAt: nightFactorAt, getNightFactor: () => nightFactor, rankIdx: rankIdx, rankStars: rankStars, rankProgText: rankProgText, rankLabel: rankLabel, RANK_THRESH: RANK_THRESH, RANK_STARS: RANK_STARS, showOrderChoices: showOrderChoices, orderPing: ORDER_PING, setSepBypass: (v) => { _sepBypass = !!v; },
+      IN: IN, crashLogic: crashLogic, nightFactorAt: nightFactorAt, getNightFactor: () => nightFactor, rankIdx: rankIdx, rankStars: rankStars, rankProgText: rankProgText, rankLabel: rankLabel, RANK_THRESH: RANK_THRESH, RANK_STARS: RANK_STARS, showOrderChoices: showOrderChoices, orderPing: ORDER_PING, hornQC: HORN_QC, setSepBypass: (v) => { _sepBypass = !!v; },
       // Next-pass verification hooks (Kuro runtime verification): headlight, GPS road ribbon, swipe camera, garage & showcase
       getGpsPath: () => gpsPath, buildGpsRoute: buildGpsRoute, ensureGpsPath: ensureGpsPath, updateRouteRibbon: updateRouteRibbon,
       CAM_SWIPE: CAM_SWIPE, resetCamOrbit: resetCamOrbit,
