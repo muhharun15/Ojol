@@ -655,6 +655,7 @@
       }
       #crashBanner.show { display: block; }
       body.crash-open #orderChoices { visibility: hidden; } /* v107: tray yang sudah terbuka menyingkir selama banner (ping tidak diulang) */
+      body.crash-open #dispatchHud { visibility: hidden; } /* v112: strip dispatch ikut menyingkir selama banner crash (layout grid tetap, tidak saling menimpa di layar pendek) */
       #crashTitle {
         display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         font-size: 18px; font-weight: 900; letter-spacing: .04em; color: var(--danger-hi);
@@ -2695,7 +2696,8 @@
       G.deliveries = num(loadedGame.deliveries, 0, 0, 1e9);
       G.totalEarned = num(loadedGame.totalEarned, 0, 0, 1e12);
       /* v107: reload di tengah tutorial (belum ada antaran, belum ada progres nyata) mengulang tutorial & tidak menampilkan Welcome Back. Save lama tanpa tutStep = perilaku lama. */
-      tutResume = loadedGame.tutStep === 0 && G.deliveries === 0 && G.totalEarned === 0 && G.cash === 25 && !(loadedGame.missionsClaimed && Object.keys(loadedGame.missionsClaimed).some(k => loadedGame.missionsClaimed[k]));
+      tutResume = loadedGame.tutStep === 0 && G.deliveries === 0 && G.totalEarned === 0 && G.cash <= 25 && // v112: denda crash/perbaikan saat tutorial menurunkan kas <25; totalEarned===0 tetap penjaga progres nyata
+         !(loadedGame.missionsClaimed && Object.keys(loadedGame.missionsClaimed).some(k => loadedGame.missionsClaimed[k]));
       G.speedLvl = num(loadedGame.speedLvl, 1, 1, 8);
       G.boxLvl = num(loadedGame.boxLvl, 1, 1, 5);
       if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
@@ -23245,7 +23247,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
     /* ---------------- Optional Bengkel Detour Routing (50% Discount, $0 Cash Safe) ---------------- */
     function bengkelRepairFee() {
-      const raw = G.pendingRepairFee || 20;
+      const raw = G.pendingRepairFee || CRASH_FEE.parah;
       const half = Math.ceil(raw * 0.5);
       return Math.min(half, Math.max(0, Math.floor(G.cash))); // cash $0 -> $0 emergency patch (anti-soft-lock!)
     }
@@ -23595,7 +23597,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        penalti topSpeed −20% hilang. Bukan modul yang dibeli. */
     function repairBike() {
       if (!G.bikeDamage.damaged) return;
-      const fee = G.pendingRepairFee || 20;
+      const fee = G.pendingRepairFee || CRASH_FEE.parah;
       if (G.cash < fee) { sfx.fail(); return; }
       G.cash -= fee; G.crashStats.totalFees += fee;
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
@@ -23925,7 +23927,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     /* v109: one-time post-tutorial guidance toast — never fires mid-order-tray/pause/sheet/photo/receipt/welcome/crash */
     function maybeShowGuidanceHint() {
       if (save.settings.guidanceHintSeen === true) return false;
-      if (!G.started || isGuidanceForcedFull()) return false;
+      if (!G.started || isGuidanceForcedFull() || getGuidanceMode() !== 'turns') return false; // v112: hint hanya benar bila mode memang 'turns'
       if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || welcomeOpen || G.portraitBlock) return false;
       if ($('orderChoices').classList.contains('show') || $('crashBanner').classList.contains('show')) return false;
       if (!G.order && !G.roam) return false;
@@ -24721,8 +24723,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           const bDef = findCat('bike', G.garage.bike);
           html += rowHTML(ICO.bike(20), loc(bDef, 'name'), t('sheet.bikeDesc'),
             dmg.damaged ? t('sheet.condBad') : t('sheet.condLine', { pct: dmg.condition }),
-            dmg.damaged ? t('sheet.repairBtn', { fee: fmtMoney(G.pendingRepairFee || 20) }) : t('sheet.repairedOk'),
-            dmg.damaged && G.cash < (G.pendingRepairFee || 20), !dmg.damaged, 'repair', dmg.damaged ? 'danger' : '');
+            dmg.damaged ? t('sheet.repairBtn', { fee: fmtMoney(G.pendingRepairFee || CRASH_FEE.parah) }) : t('sheet.repairedOk'),
+            dmg.damaged && G.cash < (G.pendingRepairFee || CRASH_FEE.parah), !dmg.damaged, 'repair', dmg.damaged ? 'danger' : '');
           if (dmg.damaged && !G.order) {
             const bkN = nearestBengkel(), bkFee = bengkelRepairFee();
             html += rowHTML(ICO.wrench(19), t('bengkel.cta'), loc(bkN, 'name') + ' · ' + (bkFee > 0 ? t('bengkel.ctaOff', { fee: fmtMoney(bkFee) }) : t('bengkel.ctaFree')),
@@ -26082,6 +26084,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!VALID_GUIDANCE_MODES[mode]) mode = 'turns';
       G.guidanceMode = mode;
       save.settings.guidanceMode = mode;
+      save.settings.guidanceHintSeen = true; // v112: mode diganti manual -> toast one-time "turns only" tidak boleh muncul basi sesudahnya
       syncGuidanceModeBtn();
       persistSettingsOnly();
       _ribLastSig = '';
