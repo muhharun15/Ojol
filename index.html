@@ -2101,7 +2101,22 @@
         'curb.d2a': 'Right at your drop-off spot.',
         'curb.d2b': 'Spot on! Thanks so much!',
         'curb.d3a': 'Arrived — check your belongings!',
-        'curb.d3b': 'Got everything. Hope orders stay busy!'
+        'curb.d3b': 'Got everything. Hope orders stay busy!',
+        'curb.who.merch': 'Merchant',
+        'curb.who.send': 'Sender',
+        'curb.who.buyer': 'Customer',
+        'ho.fp0': "Order's ready, still hot!",
+        'ho.fp1': 'Packed tight. Ride safe, sir!',
+        'ho.fp2': 'Here you go, nice and warm.',
+        'ho.kp0': 'Please handle with care.',
+        'ho.kp1': 'Address is on the label.',
+        'ho.kp2': 'Thanks for coming, driver!',
+        'ho.fd0': 'Finally! Thanks, driver!',
+        'ho.fd1': 'Still warm? Awesome, thanks!',
+        'ho.fd2': 'Thanks! Five stars for you.',
+        'ho.kd0': "Got it, thank you!",
+        'ho.kd1': "Parcel's fine, thanks a lot!",
+        'ho.kd2': 'Thanks, driver. Ride safe!'
       },
       id: {
         'boot.loading': 'Sedang memuat…', 'boot.text': 'Menyiapkan kota, jalan & motor. Di koneksi lambat ini bisa butuh beberapa detik — jangan ditutup dulu ya.',
@@ -2411,7 +2426,22 @@
         'curb.d2a': 'Titik pas di sini ya, Kak.',
         'curb.d2b': 'Pas banget, Bang. Makasih banyak!',
         'curb.d3a': 'Sudah tiba, Kak — cek barangnya ya.',
-        'curb.d3b': 'Aman semua, Bang. Lancar terus orderannya!'
+        'curb.d3b': 'Aman semua, Bang. Lancar terus orderannya!',
+        'curb.who.merch': 'Penjual',
+        'curb.who.send': 'Pengirim',
+        'curb.who.buyer': 'Pelanggan',
+        'ho.fp0': 'Pesanannya, Bang. Masih panas!',
+        'ho.fp1': 'Sudah komplit ya, Bang.',
+        'ho.fp2': 'Hati-hati di jalan, Bang!',
+        'ho.kp0': 'Tolong hati-hati ya, Bang.',
+        'ho.kp1': 'Alamat sudah di label.',
+        'ho.kp2': 'Makasih sudah jemput, Bang!',
+        'ho.fd0': 'Makasih, Bang! Pas lapar.',
+        'ho.fd1': 'Wah, masih hangat. Makasih!',
+        'ho.fd2': 'Mantap, Bang. Bintang lima!',
+        'ho.kd0': 'Diterima ya, makasih Bang!',
+        'ho.kd1': 'Paketnya aman, makasih Bang!',
+        'ho.kd2': 'Makasih, Bang. Hati-hati!'
       }
     };
     /* Consistent inline SVG icon helper (24x24 geometric stroke/fill set, zero OEM emoji drift) */
@@ -2475,7 +2505,7 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
     const VALID_CURB_MODES = { full: true, fast: true, compact: true };
     const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const save = { settings: { lang: null, curbMode: null } };
+    const save = { settings: { lang: null, curbMode: null, muted: false } };
     /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
     const CURB_CFG = {
       full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2 },
@@ -2493,8 +2523,11 @@
       dlgVisible: false, dlgWho: 'cust', dlgKey: '',
       poseWeight: 0, handBlend: 0, camBlend: 0, camFocusX: 0, camFocusZ: 0,
       commitCount: 0, cancelCount: 0, lastEvent: 'init',
-      _bagP: [], _bagD: [], _bagH: [], _lastP: -1, _lastD: -1, _lastH: -1
+      _bagP: [], _bagD: [], _bagH: [], _lastP: -1, _lastD: -1, _lastH: -1,
+      hoT: 0, hoKey: '', hoLastKey: '', hoCount: 0, hoBag: [[], [], [], []], hoLast: [-1, -1, -1, -1]
     };
+    const CURB_WHO_KEY = { cust: 'curb.who.cust', driver: 'curb.who.driver', merch: 'curb.who.merch', send: 'curb.who.send', buyer: 'curb.who.buyer' };
+    const HO_PFX = ['ho.fp', 'ho.kp', 'ho.fd', 'ho.kd'], HO_WHO = ['merch', 'send', 'buyer', 'buyer'];
     let _curbG = null;
     let curbCust = null, curbHelmet = null;
     let _curbSubEl = null, _curbSubWhoEl = null, _curbSubLineEl = null;
@@ -2516,6 +2549,7 @@
         if (p && p.settings) {
           if (STRINGS[p.settings.lang]) save.settings.lang = p.settings.lang;
           if (VALID_CURB_MODES[p.settings.curbMode]) save.settings.curbMode = p.settings.curbMode;
+          if (p.settings.muted === true) save.settings.muted = true; // v104: legacy save tanpa field = bersuara
         }
         if (p && p.game && typeof p.game === 'object') { loadedGame = p.game; loadedLastSeen = +p.game.lastSeen || 0; hadSave = true; }
       }
@@ -2933,7 +2967,7 @@
     const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
     /* ---------------- Audio (synth kecil, tanpa file) ---------------- */
-    let AC = null, muted = false;
+    let AC = null, muted = !!save.settings.muted; // v104: preferensi suara tersimpan
     function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') { const r = AC.resume(); if (r && r.catch) r.catch(() => {}); } return AC; }
     function beep(freq, t0, dur, type, vol) {
       if (muted) return; const c = ac(); if (!c) return;
@@ -13442,6 +13476,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!el) return;
       const g = _curbG;
       const blocked = !g || !g.started || g.paused || g.sheetOpen || g.photoMode || receiptOpen || g.portraitBlock;
+      if (blocked && CURB.hoT > 0) { CURB.hoT = 0; CURB.hoKey = ''; CURB.dlgVisible = false; CURB.dlgKey = ''; } // v104: baris serah-terima sementara, jangan menunggu di balik jeda/sheet
       const wantShow = !blocked && CURB.dlgVisible && !!CURB.dlgKey;
       if (!force && wantShow === _curbSubShown && (!wantShow || (_curbSubKey === CURB.dlgKey && _curbSubWho === CURB.dlgWho && _curbSubLang === lang))) return;
       _curbSubShown = wantShow;
@@ -13452,12 +13487,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       _curbSubKey = CURB.dlgKey;
       _curbSubWho = CURB.dlgWho;
       _curbSubLang = lang;
-      el.classList.toggle('who-cust', CURB.dlgWho === 'cust');
-      if (_curbSubWhoEl) _curbSubWhoEl.textContent = t(CURB.dlgWho === 'cust' ? 'curb.who.cust' : 'curb.who.driver');
+      el.classList.toggle('who-cust', CURB.dlgWho !== 'driver');
+      if (_curbSubWhoEl) _curbSubWhoEl.textContent = t(CURB_WHO_KEY[CURB.dlgWho] || 'curb.who.cust');
       if (_curbSubLineEl) _curbSubLineEl.textContent = t(CURB.dlgKey);
       el.classList.add('show');
     }
     function showCurbDialogue(who, key, chirpFn) {
+      CURB.hoT = 0; CURB.hoKey = '';
       CURB.dlgWho = who;
       CURB.dlgKey = key;
       CURB.dlgVisible = true;
@@ -13465,6 +13501,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (chirpFn) chirpFn();
     }
     function hideCurbDialogue() {
+      CURB.hoT = 0; CURB.hoKey = '';
       CURB.dlgVisible = false;
       CURB.dlgKey = '';
       refreshCurbSubtitle(false);
@@ -13669,7 +13706,36 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         player.zoneWait = 0;
       }
     }
+    /* v104: baris serah-terima makanan/paket (pakai plat #curbSub; tanpa timing/ekonomi) */
+    function showHandoverLine(o, phase) {
+      if (!o || o.isOdd || o.isMystery) return; // odd/misteri: callout pengungkapan tidak diganggu
+      if (o.type !== 'makanan' && o.type !== 'paket') return;
+      if (CURB.active || getCurbMode() === 'compact') return;
+      const cat = (o.type === 'makanan' ? 0 : 1) + (phase === 'pickup' ? 0 : 2);
+      let bag = CURB.hoBag[cat];
+      if (!bag.length) {
+        bag.push(0, 1, 2);
+        for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp; }
+        if (bag[2] === CURB.hoLast[cat]) { const tmp = bag[0]; bag[0] = bag[2]; bag[2] = tmp; }
+      }
+      const idx = bag.pop();
+      CURB.hoLast[cat] = idx;
+      const key = HO_PFX[cat] + idx;
+      CURB.dlgWho = HO_WHO[cat]; CURB.dlgKey = key; CURB.dlgVisible = true;
+      CURB.hoT = 1.6; CURB.hoKey = key; CURB.hoLastKey = key; CURB.hoCount++;
+      refreshCurbSubtitle(false);
+      sfx.chirp();
+    }
+    function zoneCommit(o) {
+      const ph = o.phase;
+      if (ph === 'pickup') completePickup(); else completeDrop();
+      showHandoverLine(o, ph);
+    }
     function stepCurbAnim(dt) {
+      if (CURB.hoT > 0) {
+        CURB.hoT -= dt;
+        if (CURB.hoT <= 0) { if (CURB.hoKey && CURB.dlgKey === CURB.hoKey) hideCurbDialogue(); CURB.hoT = 0; CURB.hoKey = ''; }
+      }
       if (!CURB.active) {
         CURB.poseWeight = damp(CURB.poseWeight, 0, 10, dt);
         if (CURB.poseWeight < 0.002) CURB.poseWeight = 0;
@@ -13970,6 +14036,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         pickupZoneTrimmed: _curbPickupZoneTrimmed,
         subtitleVisible: !!(subEl && subEl.classList.contains('show')),
         subtitleText: _curbSubLineEl ? _curbSubLineEl.textContent : '',
+        handoverKey: CURB.hoKey, handoverLastKey: CURB.hoLastKey, handoverCount: CURB.hoCount, handoverT: Math.round(CURB.hoT * 1000) / 1000, subtitleWho: _curbSubWhoEl ? _curbSubWhoEl.textContent : '', muted: muted, savedMuted: !!save.settings.muted,
         hasRiderRoot: !!(player && player.bike && player.bike.riderRoot)
       };
     }
@@ -24792,13 +24859,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           updateCurbOrderZone(dt, o, zt, zd);
         } else if (zd < 3.4 && Math.abs(player.speed) < 1.1 && sepClear(player, PROX_HARD_M)) {
           player.zoneWait += dt;
-          if (player.zoneWait > 0.45) { player.zoneWait = 0; if (o.phase === 'pickup') completePickup(); else completeDrop(); }
+          if (player.zoneWait > 0.45) { player.zoneWait = 0; zoneCommit(o); }
         } else if (zd < 7 && Math.abs(player.speed) < 0.5 && sepClear(player, PROX_HARD_M)) {
           // kantong ditempati kendaraan lain: serah-terima dari mulut
           // kantong — menunggu berhenti penuh ±1,3 dtk tetap dihitung
           // selesai, supaya pemain tidak terkunci di belakang driver lain.
           player.zoneWait += dt * 0.35;
-          if (player.zoneWait > 0.45) { player.zoneWait = 0; if (o.phase === 'pickup') completePickup(); else completeDrop(); }
+          if (player.zoneWait > 0.45) { player.zoneWait = 0; zoneCommit(o); }
         } else player.zoneWait = 0;
       }
       updateBengkelBay(dt);
@@ -25404,7 +25471,17 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       $('btnSound').innerHTML = muted ? ICO.soundOff(19) : ICO.soundOn(19);
       $('btnSound').setAttribute('aria-pressed', muted ? 'true' : 'false');
     }
-    $('btnSound').addEventListener('click', () => { muted = !muted; syncSoundBtn(); updateRainAudio(G.weather ? G.weather.intensity : 0); if (!muted) sfx.click(); });
+    function persistSettingsOnly() {
+      if (G.started) { saveProgress(true); return; }
+      if (progressWiped) return;
+      try { // menu: jangan serialisasi G kosong; gabungkan settings ke save yang ada
+        const raw = localStorage.getItem(SAVE_KEY);
+        const p = raw ? JSON.parse(raw) : { v: SAVE_VER };
+        p.settings = save.settings;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+      } catch (e) { /* abaikan */ }
+    }
+    $('btnSound').addEventListener('click', () => { muted = !muted; save.settings.muted = muted; persistSettingsOnly(); syncSoundBtn(); updateRainAudio(G.weather ? G.weather.intensity : 0); if (!muted) sfx.click(); });
     /* Pengaturan MVP (§3.5/§4.4): toggle biaya kecelakaan (mematikan
        DENDA saja — banner & feedback kecelakaan tetap tampil) dan
        assist rem pemula. Keduanya tersimpan di save v3. */
