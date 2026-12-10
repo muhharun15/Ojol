@@ -26997,7 +26997,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     </script>
     <script>
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        // updateViaCache:'none' so the worker script itself is never served
+        // stale from the HTTP cache. Long sessions / installed-PWA resumes
+        // may not navigate for hours, so re-check for an update at most
+        // every 30 minutes; the new worker activates silently and applies
+        // on the next reload (no mid-game reload, no prompt).
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+            let lastCheck = Date.now();
+            const checkUpdate = () => {
+              if (document.visibilityState === 'visible' && Date.now() - lastCheck >= 30 * 60 * 1000) {
+                lastCheck = Date.now();
+                reg.update().catch(() => {});
+              }
+            };
+            document.addEventListener('visibilitychange', checkUpdate);
+            setInterval(checkUpdate, 15 * 60 * 1000);
+          }).catch(() => {});
+        });
       }
     </script>
   </body>
