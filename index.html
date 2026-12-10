@@ -3297,9 +3297,9 @@
       orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); }, // v105: ping "orderan masuk" dua nada (B5→E6)
       curbThank: () => { beep(660, 0, 0.055, 'sine', 0.045); beep(880, 0.055, 0.08, 'sine', 0.05); }
     };
-    let rainAudio = null, _lastRainWant = -1;
+    let rainAudio = null, _lastRainWant = -1, _rainAudioTries = 0, _rainAudioNextTry = 0; // v119: retry buat rainAudio terbatas (maks 4x, jeda 5dtk x percobaan)
     function updateRainAudio(intensity) {
-      const want = (!muted && G.started && !G.paused && intensity > 0.04) ? intensity * 0.028 : 0;
+      const want = (!muted && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && intensity > 0.04) ? intensity * 0.028 : 0; // v119: dunia beku (sheet/photo/receipt) = bisu, konsisten pause/hidden/mute/ad
       if (Math.abs(want - _lastRainWant) < 0.0004) return;
       if (want <= 0) {
         _lastRainWant = 0;
@@ -3307,7 +3307,12 @@
         return;
       }
       const c = ac(); if (!c) return;
+      if (rainAudio && rainAudio.failed) {
+        if (_rainAudioTries >= 4 || performance.now() < _rainAudioNextTry) return; // v119: _lastRainWant sengaja tak diubah agar retry dinilai lagi nanti, tanpa spam buat buffer
+        rainAudio = null;
+      }
       if (!rainAudio) {
+        _rainAudioTries++;
         try {
           const len = Math.floor(c.sampleRate * 2);
           const buf = c.createBuffer(1, len, c.sampleRate);
@@ -3319,7 +3324,7 @@
           const gn = c.createGain(); gn.gain.value = 0.0001;
           src.connect(flt); flt.connect(gn); gn.connect(c.destination); src.start();
           rainAudio = { src, flt, gain: gn };
-        } catch (e) { rainAudio = { failed: true }; }
+        } catch (e) { rainAudio = { failed: true }; _rainAudioNextTry = performance.now() + 5000 * _rainAudioTries; return; } // v119: gagal sekali bukan permanen; retry terbatas berjedah
       }
       _lastRainWant = want;
       if (rainAudio && rainAudio.gain) rainAudio.gain.gain.setTargetAtTime(want, c.currentTime, 0.18);
@@ -11167,6 +11172,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       rainMesh.instanceMatrix.needsUpdate = true;
     }
     let _lastRoadWetI = -1;
+    /* v119: faktor basah KONTINU (dulu lompat di intensity 0,25: rem 1->0,970, margin AWAS 1->1,035).
+       Rem: ramp 0,25->1, tidak pernah lebih keras dari rumus lama, maks tetap -12% di intensity 1.
+       Margin AWAS: ramp kuadratik di bawah 0,25 lalu rumus lama persis, tidak pernah lebih kecil
+       dari lama (peringatan tak pernah lebih telat), maks tetap +14% di intensity 1. */
+    function wetBrakeMulAt(i) { const f = Math.max(0, Math.min(1, ((i || 0) - 0.25) / 0.75)); return 1 - 0.12 * f; }
+    function wetMarginAt(i) { const x = Math.max(0, Math.min(1, i || 0)); return 1 + 0.14 * x * Math.min(1, x / 0.25); }
     function setWeatherMode(mode) {
       if (mode !== 'auto' && mode !== 'clear' && mode !== 'rain') mode = 'auto';
       G.weatherMode = mode;
@@ -23214,6 +23225,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const mul1 = o.left <= 0 ? 0.6 : (o.shaken ? 0.7 : 1);
         if (mul1 < 1) pay1 = Math.round(pay1 * mul1);
         else if (o.crashFree && o.left >= 0.2 * o.total) pay1 += 2;
+        /* v119: bonus hujan dibayar di leg yang bersih+tepat waktu (prinsip per-leg v116) —
+           leg-1 hujan bersih tak lagi hilang bila leg-2 telat/crash. o.rainBonusPaid menahan
+           double-pay di leg akhir; hujan yang baru mulai di leg-2 tetap dibayar di leg akhir. */
+        const rainBonus1 = !!(o.crashFree && o.left > 0 && ((G.weather && G.weather.active) || o.rained));
+        if (rainBonus1) { pay1 += 2; o.rainBonusPaid = true; G.rainDone = (G.rainDone || 0) + 1; }
         const _pinBeforeLeg1 = pinBikeSnapshot();
         const _rkLeg1 = rankSnap();
         addCash(pay1); G.totalEarned += pay1; G.deliveries++;
@@ -23246,7 +23262,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         sfx.coin();
         dropZone.position.set(o.to.x, 0, o.to.z); dropZone.visible = true;
         dropLabel = setZoneLabel(dropZone, dropLabel, '🏠 2/2 ' + pname(o.to), 'rgba(6, 72, 42, 0.92)');
-        showCheckpointCallout(() => t('callout.dropLeg', { n: 1, fare: fmtMoney(pay1) }), () => t('callout.toPlace', { place: pname(o.to) }), '');
+        showCheckpointCallout(() => t('callout.dropLeg', { n: 1, fare: fmtMoney(pay1) }), () => t('callout.toPlace', { place: pname(o.to) }) + (rainBonus1 ? t('weather.rainBonus') : ''), ''); // v119: bonusKeys hujan sama seperti leg akhir
         rankCelebrate(_rkLeg1);
         checkAchievements(); checkMissions(); notifyPinnedProgress(_pinBeforeLeg1); saveProgress(true);
         ensureGpsPath(true); updateRouteRibbon(); updateOrderCard(); updateHUD(true);
@@ -23271,7 +23287,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (cleanOnTime && o.hot) { pay += 3; bonusKeys.push('hot.bonus'); G.hotDone = (G.hotDone || 0) + 1; }
       if (cleanOnTime && o.hail) { pay += 4; bonusKeys.push('hail.bonus'); }
       if (o.hail) G.hailDone = (G.hailDone || 0) + 1;
-      if (cleanOnTime && inRain) { pay += 2; bonusKeys.push('weather.rainBonus'); G.rainDone = (G.rainDone || 0) + 1; }
+      if (cleanOnTime && inRain && !o.rainBonusPaid) { pay += 2; bonusKeys.push('weather.rainBonus'); G.rainDone = (G.rainDone || 0) + 1; } // v119: tanpa double-pay bila sudah dibayar di leg-1 Double
       if (cleanOnTime && G.coffeeNextBonus) { pay += 3; bonusKeys.push('coffee.bonus'); G.coffeeNextBonus = false; }
       if (cleanOnTime && G.gacor && G.gacor.auraT > 0) { pay += 3; bonusKeys.push('gacor.bonus'); }
       if (cleanOnTime && o.isDouble) { pay += 5; bonusKeys.push('dbl.batchBonus'); }
@@ -24351,12 +24367,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function openSheet(tab) {
       if (G.photoMode) exitPhotoMode();
       sheetTab = tab || sheetTab; G.sheetOpen = true;
+      updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat sheet
       clearTouchInput();
       $('sheet').classList.add('show'); refreshSheet(); sfx.click();
       checkOrientation(); // banner saran rotasi disembunyikan saat sheet terbuka, ditunda sampai sheet ditutup
     }
     function closeSheet() {
       G.sheetOpen = false; $('sheet').classList.remove('show');
+      updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan (gate receipt/photo tetap menahan bila terbuka)
       resetCamOrbit(true);
       if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.photoMode && !receiptOpen) showOrderChoices();
       checkOrientation(); // banner yang ditunda boleh muncul lagi setelah sheet ditutup (tetap tunda bila tray/struk terbuka)
@@ -24377,6 +24395,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function enterPhotoMode() {
       G.sheetOpen = false; $('sheet').classList.remove('show');
       G.photoMode = true;
+      updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat photo
       G.riderPose = G.riderPose || 'wave';
       CAM_SWIPE.yaw = 0; CAM_SWIPE.pitch = 0.04; CAM_SWIPE.zoom = 1.0;
       clearTouchInput();
@@ -24387,6 +24406,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function exitPhotoMode() {
       G.photoMode = false;
+      updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan (openSheet sesudahnya membisukan lagi)
       G.riderPose = 'ride';
       document.body.classList.remove('photo-mode');
       resetCamOrbit(true);
@@ -24679,12 +24699,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function openReceiptModal(customRec) {
       renderReceiptModal(customRec);
       receiptOpen = true;
+      updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat receipt
       clearTouchInput();
       if ($('receiptScreen')) $('receiptScreen').classList.add('show');
       checkOrientation();
     }
     function closeReceiptModal() {
       receiptOpen = false;
+      updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan sesudah receipt
       if ($('receiptScreen')) $('receiptScreen').classList.remove('show');
       if (G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode) showOrderChoices();
       checkOrientation();
@@ -25441,7 +25463,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           if (closing > 1 && gap / closing < 0.5) { assistBrake = true; break; }
         }
       }
-      const wetBrakeMul = (G.weather && G.weather.intensity > 0.25) ? (1 - 0.12 * G.weather.intensity) : 1;
+      const wetBrakeMul = wetBrakeMulAt(G.weather ? G.weather.intensity : 0); // v119: kontinu, maks -12%
       if (brakeIn) {
         player.speed = player.speed < 0 ? Math.min(0, player.speed + B_EMERG * wetBrakeMul * dt) : Math.max(0, player.speed - B_EMERG * wetBrakeMul * dt);
       } else if (revIn && !gasIn && player.speed <= 1.5) {
@@ -25984,7 +26006,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       let risk = false;
       if (G.started && !G.paused && p.speed > 2) {
         const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
-        const wetMargin = (G.weather && G.weather.intensity > 0.25) ? (1 + 0.14 * G.weather.intensity) : 1;
+        const wetMargin = wetMarginAt(G.weather ? G.weather.intensity : 0); // v119: kontinu, maks +14%
         const limit = dStopM(p.speed) * wetMargin + 3;
         for (const u of ALL_VEH) {
           if (u === p) continue;
@@ -26874,6 +26896,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       setTimeMode: setTimeMode, getHeadlight: () => ({ pivot: playerHeadPoolPivot, pool: playerHeadPool, mat: playerHeadPoolMat }),
       // v95 verification hooks: weather/rain, street events, PNG card export, check-in calendar, weekly, rivals, underglow
       setWeatherMode: setWeatherMode, getWeather: () => G.weather,
+      // v119 hooks (QC): state audio hujan + faktor basah kontinu
+      getRainAudioState: () => ({ want: _lastRainWant, failed: !!(rainAudio && rainAudio.failed), hasGain: !!(rainAudio && rainAudio.gain), gain: (rainAudio && rainAudio.gain) ? rainAudio.gain.gain.value : null, tries: _rainAudioTries }),
+      wetBrakeMulAt: wetBrakeMulAt, wetMarginAt: wetMarginAt,
       spawnStreetHail: spawnStreetHail, acceptStreetHail: acceptStreetHail, getStreetHail: () => G.streetHail, getHotspot: () => G.hotspot,
       exportRiderCard: exportRiderCard, exportRiderCardBlob: exportRiderCardBlob, claimLoginBonus: claimLoginBonus, claimWeekly: claimWeekly, rolloverBonusPending: () => _rolloverBonusPending, streakDisplayCount: streakDisplayCount, dailySync: dailySync, claimDaily: claimDaily,
       getRankedRivals: getRankedRivals, getUnderGlow: () => ({ mesh: playerUnderGlow, mat: playerUnderGlowMat }),
