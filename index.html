@@ -3051,7 +3051,7 @@
         if ($('crashTitleTxt')) $('crashTitleTxt').textContent = t('crash.title');
         if (crashBannerEv) $('crashBody').innerHTML = crashBannerBodyHtml(crashBannerEv, crashBannerFee);
         if (crashBannerEv && crashBannerEv.severity === 'parah' && !crashBannerEv.repaired && (crashBannerEv._feeDue || 0) > 0) {
-          $('btnRepairNow').innerHTML = ICO.wrench(15) + '<span>' + t('crash.repairNow', { fee: fmtMoney(crashBannerEv._feeDue) }) + '</span>';
+          $('btnRepairNow').innerHTML = ICO.wrench(15) + '<span>' + t('crash.repairNow', { fee: fmtMoney(crashRepairBill(crashBannerEv)) }) + '</span>';
           $('btnRepairLater').textContent = t('crash.repairLater');
         }
       }
@@ -23276,6 +23276,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.crashStats.totalFees += fee;
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
       cancelBengkelRoute(true);
+      closeCrashDecisionOnRepair(); // v110
       triggerPulse(bk.x, bk.z, 0x1fd164);
       sfx.buy();
       if (fee > 0) {
@@ -23306,7 +23307,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!REDUCED_MOTION) bengkelRing.scale.setScalar(1 + Math.sin(G.elapsed * 5.0) * 0.08);
       }
       // Stopping at ANY Bengkel bay while damaged triggers the 50% detour repair (even if driven manually without GPS)
-      if (nearBk && dist2(player.x, player.z, nearBk.x, nearBk.z) < 4.8 && Math.abs(player.speed) < 1.5) {
+      if (crashDecisionOpen()) { G.bengkelRoute.wait = 0; } // v110: motor kini penyok sejak tabrakan — bay tidak boleh memotong jendela keputusan 6 dtk (alur lama: bay baru aktif setelah Nanti)
+      else if (nearBk && dist2(player.x, player.z, nearBk.x, nearBk.z) < 4.8 && Math.abs(player.speed) < 1.5) {
         G.bengkelRoute.wait = (G.bengkelRoute.wait || 0) + dt;
         if (G.bengkelRoute.wait >= 0.45) { G.bengkelRoute.wait = 0; completeBengkelRepair(nearBk); }
       } else if (G.bengkelRoute) {
@@ -23577,6 +23579,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.cash -= fee; G.crashStats.totalFees += fee;
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
       cancelBengkelRoute(true);
+      closeCrashDecisionOnRepair(); // v110: banner Parah yang masih terbuka ditutup — tidak bisa menagih lagi
       sfx.buy(); toastT('crash.repaired', null, 'money'); saveProgress(true); updateHUD(true);
     }
 
@@ -25640,7 +25643,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
            tidak ada yang perlu dibayar sekarang maupun nanti, jadi
            tidak ada pilihan Perbaiki/Nanti yang ditawarkan. */
         if (fee <= 0) { ev.repaired = true; ev.repairedAtTick = ev.tick; showCrashBanner(ev, 0); }
-        else showCrashBanner(ev, fee); // tombol banner yang memutuskan (timeout = Nanti)
+        else {
+          /* v110: penyok + tagihan dicatat SAAT tabrakan (sebelum banner & sebelum saveProgress di akhir handler) —
+             reload/tab-kill/app-swipe di jendela keputusan tidak lagi menghapus denda atau penyok. Perbaiki Sekarang
+             membayar sekali & menghapusnya; Nanti/timeout hanya menutup banner (state sudah benar). */
+          recordParahBill(ev, fee);
+          showCrashBanner(ev, fee); // tombol banner yang memutuskan (timeout = Nanti)
+        }
         if (orderEffect === 'failed') failOrderByCrash();
         if (chargeable) rankOnCrash();
       } else {
@@ -25711,7 +25720,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const showBtns = ev.severity === 'parah' && !ev.repaired && (ev._feeDue || 0) > 0;
       $('crashBtns').classList.toggle('show', showBtns);
       if (showBtns) {
-        $('btnRepairNow').innerHTML = ICO.wrench(15) + '<span>' + t('crash.repairNow', { fee: fmtMoney(ev._feeDue) }) + '</span>';
+        $('btnRepairNow').innerHTML = ICO.wrench(15) + '<span>' + t('crash.repairNow', { fee: fmtMoney(crashRepairBill(ev)) }) + '</span>';
         $('btnRepairLater').textContent = t('crash.repairLater');
       }
       $('crashBanner').classList.add('show');
@@ -25727,8 +25736,32 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // v107: tray yang ditunda karena banner muncul sekarang (ping hanya saat tray benar-benar tampil, via showOrderChoices)
       if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices();
     }
+    /* v110 — tagihan perbaikan dicatat saat tabrakan Parah (bukan saat tombol). Aturan Parah kedua saat motor
+       sudah penyok + tagihan pending: tagihan DITAMBAH (tidak ditimpa, tidak ada denda yang hilang diam-diam),
+       dibatasi 2×CRASH_FEE.parah dan 50% kas (cermin cap50), tapi tidak pernah di bawah tagihan lama / denda baru.
+       Satu motor = satu tagihan: Perbaiki Sekarang membayar seluruh tagihan sekaligus. */
+    function recordParahBill(ev, fee) {
+      const prev = G.bikeDamage.damaged ? (G.pendingRepairFee || CRASH_FEE.parah) : 0;
+      let bill = fee;
+      if (prev > 0) bill = Math.min(prev + fee, Math.max(prev, fee, Math.min(CRASH_FEE.parah * 2, Math.floor(G.cash * 0.5))));
+      G.bikeDamage.damaged = true; G.bikeDamage.condition = 60; G.pendingRepairFee = bill;
+      ev._billBefore = prev; ev._billAfter = bill;
+    }
+    function crashRepairBill(ev) { return G.bikeDamage.damaged ? (G.pendingRepairFee || ev._feeDue || 0) : (ev._feeDue || 0); }
+    function crashDecisionOpen() {
+      const ev = crashBannerEv;
+      return !!(ev && ev.severity === 'parah' && !ev.repaired && (ev._feeDue || 0) > 0 && ev.feePending === undefined);
+    }
+    /* Garasi/Bengkel memperbaiki motor selagi banner masih terbuka → banner ditutup, tombolnya tidak boleh menagih lagi. */
+    function closeCrashDecisionOnRepair() {
+      if (!crashDecisionOpen()) return;
+      const ev = crashBannerEv;
+      ev.repaired = true; ev.repairedAtTick = Math.round(simNow / TRAFFIC_DT); ev.feePending = ev._feeDue || 0; ev.repairedVia = 'garage-or-bengkel';
+      hideCrashBanner();
+    }
     function settleRepairNow(ev) {
-      const fee = Math.min(ev._feeDue || 0, Math.max(0, Math.floor(G.cash)));
+      if (!G.bikeDamage.damaged) { hideCrashBanner(); return; } // sudah diperbaiki (Garasi/Bengkel/klik ganda) → tidak menagih lagi
+      const fee = Math.min(crashRepairBill(ev), Math.max(0, Math.floor(G.cash)));
       G.cash -= fee; G.crashStats.totalFees += fee;
       ev.fee = fee; ev.repaired = true; ev.repairedAtTick = Math.round(simNow / TRAFFIC_DT);
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
@@ -25737,10 +25770,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       hideCrashBanner(); saveProgress(true); updateHUD(true);
     }
     function settleRepairLater(ev) {
-      ev.fee = 0; ev.repaired = false;
-      ev.feePending = ev._feeDue || 0; // fix-MVP §10a(iii): log event mencerminkan biaya yang PENDING (dulu ev.fee=0 terbaca "gratis" padahal $20 tetap terutang di pendingRepairFee)
-      G.bikeDamage.damaged = true; G.bikeDamage.condition = 60; G.pendingRepairFee = ev._feeDue || 20;
-      saveProgress(true); updateHUD(true);
+      /* v110: dent + pendingRepairFee SUDAH dicatat saat tabrakan (recordParahBill) — Nanti/timeout hanya mencatat log. */
+      if (ev.repaired) return;
+      ev.fee = 0;
+      ev.feePending = ev._feeDue || 0; // fix-MVP §10a(iii): log event mencerminkan biaya yang PENDING
     }
     $('btnRepairNow').addEventListener('click', () => { if (crashBannerEv) settleRepairNow(crashBannerEv); });
     $('btnRepairLater').addEventListener('click', () => { if (crashBannerEv) { settleRepairLater(crashBannerEv); hideCrashBanner(); } });
@@ -26650,6 +26683,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       pickDoubleSpec: pickDoubleSpec,
       DOUBLE_PICKUP_PAIRS: DOUBLE_PICKUP_PAIRS,
       bengkelRepairFee: bengkelRepairFee,
+      // v110 hooks (QC): parah decision window state + settle functions + garage repair
+      getCrashBanner: () => ({ ev: crashBannerEv, open: crashDecisionOpen(), shown: $('crashBanner').classList.contains('show'), bill: crashBannerEv ? crashRepairBill(crashBannerEv) : 0, left: crashBannerLeft, blocked: crashBannerBlocked() }),
+      settleRepairNow: settleRepairNow, settleRepairLater: settleRepairLater, repairBike: repairBike, showCrashBanner: showCrashBanner, hideCrashBanner: hideCrashBanner, CRASH_FEE: CRASH_FEE,
       nearestBengkel: nearestBengkel,
       startBengkelRoute: startBengkelRoute,
       cancelBengkelRoute: cancelBengkelRoute,
