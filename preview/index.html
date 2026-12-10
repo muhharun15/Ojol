@@ -2511,9 +2511,12 @@
        cap 8 jam, minimum pergi 5 menit.
        ================================================================ */
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
+    const _hasOwn = Object.prototype.hasOwnProperty;
     const VALID_CURB_MODES = { full: true, fast: true, compact: true };
+    const VALID_TIME_MODES = { auto: true, day: true, sore: true, night: true };
+    const VALID_WEATHER_MODES = { auto: true, clear: true, rain: true };
     const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const save = { settings: { lang: null, curbMode: null, muted: false } };
+    const save = { settings: { lang: null, curbMode: null, muted: false, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
     /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
     const CURB_CFG = {
       full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2 },
@@ -2554,16 +2557,21 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
-        if (p && p.settings) {
-          if (STRINGS[p.settings.lang]) save.settings.lang = p.settings.lang;
-          if (VALID_CURB_MODES[p.settings.curbMode]) save.settings.curbMode = p.settings.curbMode;
+        if (p && p.settings && typeof p.settings === 'object') {
+          if (_hasOwn.call(STRINGS, p.settings.lang)) save.settings.lang = p.settings.lang;
+          if (_hasOwn.call(VALID_CURB_MODES, p.settings.curbMode)) save.settings.curbMode = p.settings.curbMode;
           if (p.settings.muted === true) save.settings.muted = true; // v104: legacy save tanpa field = bersuara
+          if (typeof p.settings.feesOn === 'boolean') save.settings.feesOn = p.settings.feesOn;
+          if (typeof p.settings.assistOn === 'boolean') save.settings.assistOn = p.settings.assistOn;
+          if (_hasOwn.call(VALID_TIME_MODES, p.settings.timeMode)) save.settings.timeMode = p.settings.timeMode;
+          if (_hasOwn.call(VALID_WEATHER_MODES, p.settings.weatherMode)) save.settings.weatherMode = p.settings.weatherMode;
+          if (typeof p.settings.camHigh === 'boolean') save.settings.camHigh = p.settings.camHigh;
         }
         if (p && p.game && typeof p.game === 'object') { loadedGame = p.game; loadedLastSeen = +p.game.lastSeen || 0; hadSave = true; }
       }
     } catch (e) { /* abaikan */ }
     let lastSaveAt = 0, progressWiped = false;
-    function saveGame() { saveProgress(true); } // ganti bahasa ikut menyimpan snapshot game utuh — menimpa dengan settings saja akan menghapus progres
+    function saveGame() { persistSettingsOnly(); } // v106: gabungkan settings ke save yang ada (menjaga p.game) tanpa serialisasi G kosong sebelum Mulai
     function serializeGame() {
       return {
         cash: Math.round(G.cash), deliveries: G.deliveries, totalEarned: Math.round(G.totalEarned),
@@ -2617,10 +2625,24 @@
     }
     function saveProgress(force) {
       if (progressWiped) return; // jangan timpa ulang setelah wipeProgress() saat pagehide/beforeunload reload
+      if (!G.started && !hadSave) return; // v106: cegah ghost-save G kosong sebelum pemain menekan Mulai
       const now = performance.now();
       if (!force && now - lastSaveAt < 1500) return; // throttle: addCash near-miss tidak membanjiri storage
       lastSaveAt = now;
       try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VER, settings: save.settings, game: serializeGame() })); } catch (e) { /* abaikan */ }
+    }
+    function persistSettingsOnly() {
+      if (G.started) { saveProgress(true); return; }
+      if (progressWiped) return;
+      try { // menu/pre-start: jangan serialisasi G kosong; gabungkan settings ke save yang ada (menjaga p.game)
+        const raw = localStorage.getItem(SAVE_KEY);
+        let p = null;
+        try { p = raw ? JSON.parse(raw) : null; } catch (e) { p = null; }
+        if (!p || typeof p !== 'object' || Array.isArray(p)) p = { v: SAVE_VER };
+        p.v = SAVE_VER;
+        p.settings = save.settings;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+      } catch (e) { /* abaikan */ }
     }
     function wipeProgress() {
       progressWiped = true;
@@ -2638,7 +2660,7 @@
       if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
       G.hornLvl = num(loadedGame.hornLvl, 0, 0, 3);
       G.hintStep = num(loadedGame.hintStep, 0, 0, 3);
-      G.camHigh = loadedGame.camHigh !== false;
+      if (save.settings.camHigh === null && typeof loadedGame.camHigh === 'boolean') { G.camHigh = loadedGame.camHigh; save.settings.camHigh = G.camHigh; }
       /* v3 (MVP §5) — MIGRASI: field idle v2 (drivers, modules,
          fleetBikes, districtLvl, pendingOffline/offline earnings)
          SENGAJA tidak dibaca lagi — ekonomi idle mati di pivot.
@@ -2694,7 +2716,10 @@
       const st = loadedGame.streak;
       if (st && typeof st === 'object') { G.streak.count = num(st.count, 0, 0, 1e5); G.streak.lastDay = typeof st.lastDay === 'string' ? st.lastDay : ''; }
       const ct = loadedGame.controls;
-      if (ct && typeof ct === 'object') { G.feesOn = ct.fees !== false; G.assistOn = ct.assist !== false; }
+      if (ct && typeof ct === 'object') {
+        if (save.settings.feesOn === null && typeof ct.fees === 'boolean') { G.feesOn = ct.fees; save.settings.feesOn = G.feesOn; }
+        if (save.settings.assistOn === null && typeof ct.assist === 'boolean') { G.assistOn = ct.assist; save.settings.assistOn = G.assistOn; }
+      }
       const gr = loadedGame.garage;
       if (gr && typeof gr === 'object') {
         if (gr.owned && typeof gr.owned === 'object') for (const k in gr.owned) if (gr.owned[k]) G.garage.owned[k] = true;
@@ -2751,8 +2776,8 @@
       G.bestCleanStreak = num(loadedGame.bestCleanStreak, 0, 0, 1e6);
       if (typeof loadedGame.rating === 'number' && isFinite(loadedGame.rating)) G.rating = clamp(loadedGame.rating, 3.5, 5.0);
       if (typeof loadedGame.title === 'string') G.title = loadedGame.title;
-      if (loadedGame.timeMode === 'auto' || loadedGame.timeMode === 'day' || loadedGame.timeMode === 'sore' || loadedGame.timeMode === 'night') G.timeMode = loadedGame.timeMode;
-      if (loadedGame.weatherMode === 'auto' || loadedGame.weatherMode === 'clear' || loadedGame.weatherMode === 'rain') G.weatherMode = loadedGame.weatherMode;
+      if (save.settings.timeMode === null && _hasOwn.call(VALID_TIME_MODES, loadedGame.timeMode)) { G.timeMode = loadedGame.timeMode; save.settings.timeMode = G.timeMode; }
+      if (save.settings.weatherMode === null && _hasOwn.call(VALID_WEATHER_MODES, loadedGame.weatherMode)) { G.weatherMode = loadedGame.weatherMode; save.settings.weatherMode = G.weatherMode; }
       const lc = loadedGame.loginCal;
       if (lc && typeof lc === 'object') {
         G.loginCal.dayIdx = num(lc.dayIdx, 0, 0, 6);
@@ -2970,7 +2995,7 @@
     function setLanguage(code) {
       if (!STRINGS[code]) code = 'en';
       lang = code;
-      save.settings.lang = code; saveGame();
+      save.settings.lang = code; persistSettingsOnly();
       applyLanguage();
     }
     const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
@@ -3051,7 +3076,7 @@
       fleetBikes: 0, districtLvl: 0, hornLvl: 0,
       drivers: [], order: null, orderTimer: 0,
       rush: { active: false, t: 100, dur: 0 },       // rush berikutnya ~100 dtk
-      camHigh: true, hintStep: 0, elapsed: 0, driverIncomeEma: 0,
+      camHigh: save.settings.camHigh !== null ? save.settings.camHigh : true, hintStep: 0, elapsed: 0, driverIncomeEma: 0,
       missionsClaimed: {},
       /* --- MVP Mode Nyetir (v3) --- */
       tutStep: 0,                       // tutorial: 0 gas → 1 belok → 2 rem → 3 selesai
@@ -3064,10 +3089,10 @@
       nmCashThisOrder: 0, // fix-MVP-4 §3: near-miss $ paid on the CURRENT order — capped at $5 (reset on makeOrder + completeDrop); session-only, not saved
       daily: { day: '', orders: 0, nearMiss: 0, clean: 0, claimed: { d_orders: false, d_nearmiss: false, d_clean: false } },
       streak: { count: 0, lastDay: '' },
-      feesOn: true, assistOn: true,     // Settings: biaya kecelakaan + assist rem pemula
+      feesOn: save.settings.feesOn !== null ? save.settings.feesOn : true, assistOn: save.settings.assistOn !== null ? save.settings.assistOn : true, // Settings: biaya kecelakaan + assist rem pemula (persisted in save.settings)
       curbMode: save.settings.curbMode || (PREFERS_REDUCED_MOTION_INIT ? 'fast' : 'full'), // Stage 1A: 'full' | 'fast' | 'compact' (persisted in save.settings)
-      timeMode: 'auto',                 // Lighting override: 'auto' (local clock) | 'day' | 'night'
-      weatherMode: 'auto',              // Weather override: 'auto' | 'clear' | 'rain'
+      timeMode: save.settings.timeMode || 'auto',                 // Lighting override: 'auto' (local clock) | 'day' | 'sore' | 'night' (persisted in save.settings)
+      weatherMode: save.settings.weatherMode || 'auto',           // Weather override: 'auto' | 'clear' | 'rain' (persisted in save.settings)
       weather: { active: false, intensity: 0, t: 88, dur: 0 },
       hotspot: { idx: -1, t: 38, dur: 0 },
       streetHail: { active: false, spotIdx: -1, x: 0, z: 0, t: 18, dur: 0, wait: 0 },
@@ -10875,6 +10900,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function setWeatherMode(mode) {
       if (mode !== 'auto' && mode !== 'clear' && mode !== 'rain') mode = 'auto';
       G.weatherMode = mode;
+      save.settings.weatherMode = mode;
       if (mode === 'rain') { G.weather.active = true; G.weather.intensity = Math.max(G.weather.intensity, 0.85); G.weather.dur = 60; }
       else if (mode === 'clear') { G.weather.active = false; G.weather.intensity = 0; G.weather.t = 95; }
       syncWeatherUI();
@@ -10883,7 +10909,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       refreshNightFactor(true);
       syncNightSky();
       updateRainAudio(G.weather.intensity);
-      saveProgress(true);
+      persistSettingsOnly();
     }
     function updateWeather(dt) {
       const w = G.weather;
@@ -22422,6 +22448,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       renderOrderChoices();
       ocEl.classList.add('show');
       document.body.classList.add('choices-open');
+      checkOrientation(); // v106: tunda banner saran rotasi portrait selama tray order terbuka
       if (!wasOpen) {
         ORDER_PING.count++; ORDER_PING.last = performance.now();
         if (!muted) { ORDER_PING.audible++; sfx.orderPing(); }
@@ -22433,6 +22460,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       $('orderChoices').classList.remove('oc-fresh');
       $('orderChoices').classList.remove('show');
       document.body.classList.remove('choices-open');
+      checkOrientation(); // v106: izinkan banner saran rotasi yang ditunda tampil setelah tray ditutup
     }
     function completePickup() {
       const o = G.order; if (!o) return;
@@ -23654,8 +23682,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function closeSheet() {
       G.sheetOpen = false; $('sheet').classList.remove('show');
       resetCamOrbit(true);
-      checkOrientation(); // banner yang ditunda boleh muncul lagi setelah sheet ditutup
-      if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused) showOrderChoices();
+      if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.photoMode && !receiptOpen) showOrderChoices();
+      checkOrientation(); // banner yang ditunda boleh muncul lagi setelah sheet ditutup (tetap tunda bila tray/struk terbuka)
     }
     function currentTitleName() {
       const tt = RIDER_TITLES.find(x => x.id === G.title && (!x.achId || G.achievements[x.achId])) || RIDER_TITLES[0];
@@ -23690,8 +23718,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         player.bike.armL.rotation.set(0, 0, 0); player.bike.armR.rotation.set(0, 0, 0);
         player.bike.legL.rotation.set(0, 0, 0); player.bike.legR.rotation.set(0, 0, 0);
       }
+      if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !receiptOpen) showOrderChoices();
       checkOrientation();
-      if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused) showOrderChoices();
     }
     let poseClock = 0;
     function updateRiderPose(dt) {
@@ -23982,8 +24010,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function closeReceiptModal() {
       receiptOpen = false;
       if ($('receiptScreen')) $('receiptScreen').classList.remove('show');
-      checkOrientation();
       if (G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode) showOrderChoices();
+      checkOrientation();
     }
     function exportReceiptPng(dryRun, customRec) {
       try {
@@ -24376,9 +24404,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const bcw = $('btnClaimWeekly');
       if (bcw) bcw.addEventListener('click', claimWeekly);
       const bmr = $('btnMisiReceipt');
-      if (bmr) bmr.addEventListener('click', () => { closeSheet(); openReceiptModal(); sfx.click(); });
+      if (bmr) bmr.addEventListener('click', () => { openReceiptModal(); closeSheet(); sfx.click(); });
       const bpr = $('btnProfReceipt');
-      if (bpr) bpr.addEventListener('click', () => { closeSheet(); openReceiptModal(); sfx.click(); });
+      if (bpr) bpr.addEventListener('click', () => { openReceiptModal(); closeSheet(); sfx.click(); });
       body.querySelectorAll('[data-mission]').forEach(b => b.addEventListener('click', () => claimMission(MISSIONS.find(m => m.id === b.dataset.mission))));
       body.querySelectorAll('[data-daily]').forEach(b => b.addEventListener('click', () => claimDaily(b.dataset.daily)));
       body.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
@@ -25371,7 +25399,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
     /* ---------------- Tombol & layar ---------------- */
     $('btnStart').addEventListener('click', () => {
-      ac(); sfx.coin();
+      ac();
       // TIDAK lagi meminta fullscreen / screen.orientation.lock di sini.
       // Di dalam shell aplikasi (iframe), kunci orientasi itu selalu ditolak
       // diam-diam — dan di sebagian WebView Android percobaan fullscreen-nya
@@ -25387,10 +25415,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (G.tutStep < 3) {
         /* Pemain baru: order pertama (mudah, lurus) + tutorial
            gas → belok → rem (brief §6). */
+        sfx.coin();
         newOrder(true);
         showHintT('tut.gas');
       } else {
-        showOrderChoices(); // pemain lama langsung memilih order (§2)
+        showOrderChoices(); // pemain lama langsung memilih order (§2); orderPing menjadi bunyi pembuka
       }
       checkOrientation();
     });
@@ -25401,8 +25430,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       else if (restartArmed) { clearTimeout(restartArmT); restartArmT = null; restartArmed = false; syncRestartBtn(); } // TASK3: disarm temporary test reset on pause close
       updateRainAudio(p ? 0 : (G.weather ? G.weather.intensity : 0));
       refreshCurbSubtitle(false);
+      if (!p && pendingOrderChoices && !G.order && !G.roam && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
       checkOrientation(); // banner saran rotasi disembunyikan saat jeda, ditunda sampai resume
-      if (!p && pendingOrderChoices && !G.order && !G.roam && !G.sheetOpen) showOrderChoices();
     }
     $('btnPause').addEventListener('click', () => setPaused(true));
     $('btnResume').addEventListener('click', () => { setPaused(false); sfx.click(); });
@@ -25435,12 +25464,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function toggleCam() {
       if (isCamOrbited()) { resetCamOrbit(false); sfx.click(); return; }
       G.camHigh = !G.camHigh;
+      save.settings.camHigh = G.camHigh;
       syncCamBtns();
-      saveProgress(true);
+      persistSettingsOnly();
       toastT(G.camHigh ? 'toast.camHigh' : 'toast.camLow', null, '');
     }
     $('btnCam').addEventListener('click', toggleCam);
-    $('btnCam2').addEventListener('click', () => { resetCamOrbit(true); G.camHigh = !G.camHigh; syncCamBtns(); saveProgress(true); toastT(G.camHigh ? 'toast.camHigh' : 'toast.camLow', null, ''); });
+    $('btnCam2').addEventListener('click', () => { resetCamOrbit(true); G.camHigh = !G.camHigh; save.settings.camHigh = G.camHigh; syncCamBtns(); persistSettingsOnly(); toastT(G.camHigh ? 'toast.camHigh' : 'toast.camLow', null, ''); });
     function syncTimeModeBtn() {
       const b = $('btnTimeMode'); if (!b) return;
       const mode = G.timeMode || 'auto';
@@ -25450,9 +25480,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function setTimeMode(mode) {
       if (mode !== 'auto' && mode !== 'day' && mode !== 'sore' && mode !== 'night') mode = 'auto';
       G.timeMode = mode;
+      save.settings.timeMode = mode;
       syncTimeModeBtn();
       syncNightSky();
-      saveProgress(true);
+      persistSettingsOnly();
     }
     if ($('btnTimeMode')) {
       $('btnTimeMode').addEventListener('click', () => {
@@ -25472,7 +25503,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.curbMode = mode;
       save.settings.curbMode = mode;
       syncCurbModeBtn();
-      saveProgress(true);
+      persistSettingsOnly();
     }
     if ($('btnCurbMode')) {
       $('btnCurbMode').addEventListener('click', () => {
@@ -25493,20 +25524,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       $('btnSound').innerHTML = muted ? ICO.soundOff(19) : ICO.soundOn(19);
       $('btnSound').setAttribute('aria-pressed', muted ? 'true' : 'false');
     }
-    function persistSettingsOnly() {
-      if (G.started) { saveProgress(true); return; }
-      if (progressWiped) return;
-      try { // menu: jangan serialisasi G kosong; gabungkan settings ke save yang ada
-        const raw = localStorage.getItem(SAVE_KEY);
-        const p = raw ? JSON.parse(raw) : { v: SAVE_VER };
-        p.settings = save.settings;
-        localStorage.setItem(SAVE_KEY, JSON.stringify(p));
-      } catch (e) { /* abaikan */ }
-    }
     $('btnSound').addEventListener('click', () => { muted = !muted; save.settings.muted = muted; persistSettingsOnly(); syncSoundBtn(); updateRainAudio(G.weather ? G.weather.intensity : 0); if (!muted) sfx.click(); });
     /* Pengaturan MVP (§3.5/§4.4): toggle biaya kecelakaan (mematikan
        DENDA saja — banner & feedback kecelakaan tetap tampil) dan
-       assist rem pemula. Keduanya tersimpan di save v3. */
+       assist rem pemula. Keduanya tersimpan di save.settings (bertahan saat wipe) & save v3. */
     function syncSettingsBtns() {
       const bf = $('btnFeesToggle'), ba = $('btnAssistToggle');
       bf.innerHTML = ICO.cash(15) + '<span>' + t(G.feesOn ? 'settings.feesOn' : 'settings.feesOff') + '</span>';
@@ -25514,8 +25535,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       ba.innerHTML = ICO.shield(15) + '<span>' + t(G.assistOn ? 'settings.assistOn' : 'settings.assistOff') + '</span>';
       ba.setAttribute('aria-pressed', G.assistOn ? 'true' : 'false');
     }
-    $('btnFeesToggle').addEventListener('click', () => { G.feesOn = !G.feesOn; syncSettingsBtns(); saveProgress(true); sfx.click(); });
-    $('btnAssistToggle').addEventListener('click', () => { G.assistOn = !G.assistOn; syncSettingsBtns(); saveProgress(true); sfx.click(); });
+    $('btnFeesToggle').addEventListener('click', () => { G.feesOn = !G.feesOn; save.settings.feesOn = G.feesOn; syncSettingsBtns(); persistSettingsOnly(); sfx.click(); });
+    $('btnAssistToggle').addEventListener('click', () => { G.assistOn = !G.assistOn; save.settings.assistOn = G.assistOn; syncSettingsBtns(); persistSettingsOnly(); sfx.click(); });
     syncSettingsBtns();
     syncCamBtns();
     syncRestartBtn();
@@ -25744,9 +25765,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const portrait = window.innerHeight > window.innerWidth;
       G.portraitBlock = false;
       // landscape palsu aktif = tampilan sudah landscape, banner saran putar tidak perlu
-      // menu jeda terbuka = banner ditunda sampai resume, supaya tidak menutupi tombol bahasa di layar jeda
-      // sheet Garage/Missions terbuka = banner ditunda sampai sheet ditutup, supaya tidak menutupi bawah sheet
-      const show = portrait && !fakeLandscapeActive() && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !portraitDismissed;
+      // menu jeda / sheet / photo / struk / tray order terbuka = banner ditunda sampai ditutup,
+      // supaya tidak menutupi tombol bahasa, bawah sheet, maupun kartu order ke-3 di portrait
+      const choicesOpen = document.body.classList.contains('choices-open');
+      const show = portrait && !fakeLandscapeActive() && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !choicesOpen && !portraitDismissed;
       $('rotateOverlay').classList.toggle('show', show);
       /* Banner ini cuma saran, tapi bentangannya menutupi speedometer,
          tepi bawah kartu order, dan tombol samping. Di video playtest
@@ -25755,9 +25777,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (show && !portraitTimerOn) {
         portraitTimerOn = true;
         setTimeout(() => {
-          // timer habis saat jeda/sheet terbuka: jangan dismiss diam-diam — banner tetap ditunda,
-          // timer 7 detik dimulai ulang saat resume/sheet ditutup menampilkan banner lagi
-          if (G.paused || G.sheetOpen || G.photoMode || receiptOpen) { portraitTimerOn = false; return; }
+          // timer habis saat jeda/sheet/photo/struk/tray order terbuka: jangan dismiss diam-diam — banner tetap ditunda,
+          // timer 7 detik dimulai ulang saat ditutup menampilkan banner lagi
+          if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || document.body.classList.contains('choices-open')) { portraitTimerOn = false; return; }
           portraitDismissed = true; checkOrientation();
         }, 7000);
       }
