@@ -654,6 +654,7 @@
         text-align: center; box-shadow: var(--shadow-modal);
       }
       #crashBanner.show { display: block; }
+      body.crash-open #orderChoices { visibility: hidden; } /* v107: tray yang sudah terbuka menyingkir selama banner (ping tidak diulang) */
       #crashTitle {
         display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         font-size: 18px; font-weight: 900; letter-spacing: .04em; color: var(--danger-hi);
@@ -2578,6 +2579,7 @@
         speedLvl: G.speedLvl, boxLvl: G.boxLvl, hornLvl: G.hornLvl, hintStep: G.hintStep,
         missionsClaimed: Object.assign({}, G.missionsClaimed),
         camHigh: G.camHigh, lastSeen: Date.now(),
+        tutStep: G.tutStep >= 3 ? 3 : 0, // v107: tutorial selesai/belum (field baru; save lama tanpa field = dianggap selesai)
         /* v3 (MVP §5) + fix-MVP §7: statistik kecelakaan + kondisi
            motor + rank + misi harian (tanggal REAL) + streak +
            pilihan kontrol. crashesLast5Min KINI diserialisasi lewat
@@ -2649,12 +2651,15 @@
       try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VER, settings: save.settings })); } catch (e) { /* abaikan */ }
     }
     let welcomeOpen = false, receiptOpen = false;
+    let tutResume = false;
     function loadProgressIntoG() {
       if (!loadedGame) return false;
       const num = (v, dflt, lo, hi) => { v = +v; return isFinite(v) ? clamp(Math.floor(v), lo, hi) : dflt; };
       G.cash = num(loadedGame.cash, 25, 0, 1e12);
       G.deliveries = num(loadedGame.deliveries, 0, 0, 1e9);
       G.totalEarned = num(loadedGame.totalEarned, 0, 0, 1e12);
+      /* v107: reload di tengah tutorial (belum ada antaran, belum ada progres nyata) mengulang tutorial & tidak menampilkan Welcome Back. Save lama tanpa tutStep = perilaku lama. */
+      tutResume = loadedGame.tutStep === 0 && G.deliveries === 0 && G.totalEarned === 0 && G.cash === 25 && !(loadedGame.missionsClaimed && Object.keys(loadedGame.missionsClaimed).some(k => loadedGame.missionsClaimed[k]));
       G.speedLvl = num(loadedGame.speedLvl, 1, 1, 8);
       G.boxLvl = num(loadedGame.boxLvl, 1, 1, 5);
       if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
@@ -22439,7 +22444,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function showOrderChoices() {
       if (!G.started || G.order) return;
-      if (G.paused || G.sheetOpen || G.photoMode || receiptOpen) { pendingOrderChoices = true; return; }
+      if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || (crashBannerEv && $('crashBanner').classList.contains('show'))) { pendingOrderChoices = true; return; } // v107: tunda tray selagi banner kecelakaan tampil
       pendingOrderChoices = false;
       dailySync();
       const ocEl = $('orderChoices');
@@ -25190,7 +25195,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     /* Banner kecelakaan: premium, non-modal — game tetap berjalan,
        banner hilang sendiri ≤ 2,5 dtk kecuali Parah yang menunggu
        pilihan Perbaiki/Nanti (timeout 6 dtk = Nanti). */
-    let crashBannerTimer = null, crashBannerEv = null, crashBannerFee = 0;
+    let crashBannerTimer = null, crashBannerEv = null, crashBannerFee = 0, crashBannerLeft = 0, crashBannerLastT = 0;
+    /* v107: jendela keputusan 6 dtk TIDAK berjalan saat jeda / sheet / foto / struk / tab tersembunyi
+       (sisa waktu dibekukan lalu lanjut) — keputusan tidak boleh kedaluwarsa di balik UI lain. */
+    function crashBannerBlocked() { return !!(G.paused || G.sheetOpen || G.photoMode || receiptOpen || document.hidden); }
+    function crashBannerTick() {
+      const now = performance.now(), dt = Math.min(250, Math.max(0, now - crashBannerLastT)); crashBannerLastT = now;
+      const ev = crashBannerEv;
+      if (!ev) { clearInterval(crashBannerTimer); crashBannerTimer = null; return; }
+      if (crashBannerBlocked()) return;
+      crashBannerLeft -= dt;
+      if (crashBannerLeft > 0) return;
+      if (ev.severity === 'parah' && !ev.repaired && (ev._feeDue || 0) > 0) settleRepairLater(ev);
+      hideCrashBanner();
+    }
     function crashBannerBodyHtml(ev, fee) {
       const sevTxt = t('crash.' + ev.severity);
       let body;
@@ -25206,6 +25224,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return body;
     }
     function showCrashBanner(ev, fee) {
+      /* v107: banner kedua saat keputusan Parah lama belum diambil → selesaikan yang lama sebagai "Nanti" (sama dengan timeout lama) agar tidak menggantung tanpa status */
+      const prevEv = crashBannerEv;
+      if (prevEv && prevEv !== ev && prevEv.severity === 'parah' && !prevEv.repaired && (prevEv._feeDue || 0) > 0 && prevEv.feePending === undefined) settleRepairLater(prevEv);
       crashBannerEv = ev;
       crashBannerFee = fee;
       const ctTxt = $('crashTitleTxt');
@@ -25218,10 +25239,18 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         $('btnRepairLater').textContent = t('crash.repairLater');
       }
       $('crashBanner').classList.add('show');
-      clearTimeout(crashBannerTimer);
-      crashBannerTimer = setTimeout(() => { if (crashBannerEv === ev && ev.severity === 'parah' && !ev.repaired && (ev._feeDue || 0) > 0) settleRepairLater(ev); hideCrashBanner(); }, showBtns ? 6000 : 2500);
+      document.body.classList.add('crash-open'); // v107: tray order disembunyikan (CSS) selama banner tampil — tidak saling menimpa
+      clearInterval(crashBannerTimer);
+      crashBannerLeft = showBtns ? 6000 : 2500; crashBannerLastT = performance.now();
+      crashBannerTimer = setInterval(crashBannerTick, 100);
     }
-    function hideCrashBanner() { $('crashBanner').classList.remove('show'); crashBannerEv = null; }
+    function hideCrashBanner() {
+      $('crashBanner').classList.remove('show'); crashBannerEv = null;
+      clearInterval(crashBannerTimer); crashBannerTimer = null;
+      document.body.classList.remove('crash-open');
+      // v107: tray yang ditunda karena banner muncul sekarang (ping hanya saat tray benar-benar tampil, via showOrderChoices)
+      if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices();
+    }
     function settleRepairNow(ev) {
       const fee = Math.min(ev._feeDue || 0, Math.max(0, Math.floor(G.cash)));
       G.cash -= fee; G.crashStats.totalFees += fee;
@@ -25651,6 +25680,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const IN = { steer: 0, keySteer: 0, gasBtn: false, brakeBtn: false, boostBtn: false, revBtn: false, gas: false, brake: false, boost: false, rev: false, revKey: false };
     const keysDown = {};
     function triggerManualHonk() {
+      if (G.photoMode) return; // v107: foto mode = tanpa klakson (cegah twist no_horn terpicu diam-diam)
       player.honkWant = true; player.honkWantT = simNow;
       if (G.order && G.order.isOdd && G.order.oddDef && G.order.oddDef.twist === 'no_horn') G.order.twistBroken = true;
       const nowMs = performance.now();
@@ -25662,7 +25692,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     window.addEventListener('keydown', e => {
       keysDown[e.code] = true;
-      if (e.code === 'KeyH' && !e.repeat && G.started && !G.paused && !G.sheetOpen && !receiptOpen) triggerManualHonk();
+      if (e.code === 'KeyH' && !e.repeat && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) triggerManualHonk();
       if (e.code === 'Escape' && !e.repeat && G.started) {
         if (receiptOpen) closeReceiptModal();
         else if (G.photoMode) exitPhotoMode();
@@ -25950,7 +25980,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        Pad pembelian modul disembunyikan permanen; mesh modul
        pangkalan tidak pernah ditampilkan sebagai aset yang dibeli. */
     pads.forEach(p => { p.zone.visible = false; });
-    if (hadSave) G.tutStep = 3; // pemain lama tidak mengulang tutorial
+    if (hadSave && !tutResume) G.tutStep = 3; // pemain lama tidak mengulang tutorial
     dailySync();
     /* P0-1: simpan saat tab disembunyikan / halaman ditutup */
     document.addEventListener('visibilitychange', () => {
@@ -26140,7 +26170,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (roadAsphaltMat) roadAsphaltMat.color.copy(DRY_ROAD_COL).lerp(WET_ROAD_COL, 0.48);
       positionRainDrops(0);
     }
-    if (hadSave) { renderWelcome(); welcomeOpen = true; $('welcomeScreen').classList.add('show'); } // MVP §7: layar pulang (misi harian + streak + rank) di atas layar judul — tanpa uang offline
+    if (hadSave && !tutResume) { renderWelcome(); welcomeOpen = true; $('welcomeScreen').classList.add('show'); } // MVP §7: layar pulang (misi harian + streak + rank) di atas layar judul — tanpa uang offline
     applyLanguage();
     checkMissions();
     drawMinimap();
