@@ -547,6 +547,12 @@
       #hint b { color: var(--amber-hi); font-weight: 800; }
       @keyframes hintIn { from { opacity: 0; transform: translateY(6px); } }
       body.choices-open #hint, body.choices-open #curbSub { display: none !important; }
+      /* v105: subtitle serah-terima menang atas hint selama tampil (tanpa tumpang-tindih); hint kembali sendiri bila jendelanya masih berjalan */
+      body.curb-sub-on #hint { visibility: hidden; }
+      /* v105: denyut halus tray order baru (opacity/transform saja; di-set sekali per batch baru, bukan saat re-render) */
+      @keyframes ocPing { 0% { opacity: .55; transform: translateY(8px) scale(.985); } 60% { opacity: 1; transform: translateY(-2px) scale(1.005); } 100% { opacity: 1; transform: none; } }
+      #orderChoices.oc-fresh { animation: ocPing .42s ease-out 1; }
+      @media (prefers-reduced-motion: reduce) { #orderChoices.oc-fresh { animation: none; } }
 
       /* ---------- MANUAL DRIVING CONTROLS (#driveUI) ---------- */
       #driveUI { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: none; }
@@ -1535,14 +1541,14 @@
       <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
       <div id="pedals">
         <div class="pedalCol">
-          <button class="pedal horn" id="btnHorn" aria-label="Horn"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 4V6L7 10H3Z"/><path d="M17 9a4 4 0 0 1 0 6M20 7a7 7 0 0 1 0 10"/></svg></span><span class="pl" data-i18n="ctl.horn">HORN</span></button>
-          <button class="pedal boost" id="btnBoost" aria-label="Boost"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></span><span class="pl" data-i18n="ctl.boost">BOOST</span></button>
+          <button class="pedal horn" id="btnHorn" data-i18n-aria="aria.horn" aria-label="Horn"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 4V6L7 10H3Z"/><path d="M17 9a4 4 0 0 1 0 6M20 7a7 7 0 0 1 0 10"/></svg></span><span class="pl" data-i18n="ctl.horn">HORN</span></button>
+          <button class="pedal boost" id="btnBoost" data-i18n-aria="aria.boost" aria-label="Boost"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></span><span class="pl" data-i18n="ctl.boost">BOOST</span></button>
         </div>
         <div class="pedalCol">
-          <button class="pedal rev" id="btnRev" aria-label="Reverse"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 19 4 7h16l-8 12Z"/></svg></span><span class="pl" data-i18n="ctl.rev">REV</span></button>
-          <button class="pedal brake" id="btnBrake" aria-label="Brake"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="8 3 16 3 21 8 21 16 16 21 8 21 3 16 3 8 8 3"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="pl" data-i18n="ctl.brake">BRAKE</span></button>
+          <button class="pedal rev" id="btnRev" data-i18n-aria="aria.rev" aria-label="Reverse"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 19 4 7h16l-8 12Z"/></svg></span><span class="pl" data-i18n="ctl.rev">REV</span></button>
+          <button class="pedal brake" id="btnBrake" data-i18n-aria="aria.brake" aria-label="Brake"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="8 3 16 3 21 8 21 16 16 21 8 21 3 16 3 8 8 3"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="pl" data-i18n="ctl.brake">BRAKE</span></button>
         </div>
-        <button class="pedal gas" id="btnGas" aria-label="Gas"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 4 4 14h5v6h6v-6h5L12 4Z"/></svg></span><span class="pl" data-i18n="ctl.gas">GAS</span></button>
+        <button class="pedal gas" id="btnGas" data-i18n-aria="aria.gas" aria-label="Gas"><span class="pi"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 4 4 14h5v6h6v-6h5L12 4Z"/></svg></span><span class="pl" data-i18n="ctl.gas">GAS</span></button>
       </div>
     </div>
 
@@ -1563,7 +1569,7 @@
       <div id="ocRow"></div>
     </div>
 
-    <div id="sheet" role="dialog" aria-modal="true" aria-label="Garage and Missions">
+    <div id="sheet" role="dialog" aria-modal="true" data-i18n-aria="aria.sheet" aria-label="Garage and Missions">
       <div id="sheetHead">
         <div class="tabs" id="sheetTabs" role="tablist">
           <button class="tabBtn on" data-tab="motor" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M9.5 16.5H13l2.5-6.5H12l-2 3.5H6.5M14 7h3l1.5 3"/></svg><span data-i18n="tab.motor">Bike</span></button>
@@ -1571,13 +1577,13 @@
           <button class="tabBtn" data-tab="misi" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><span data-i18n="tab.missions">Missions</span></button>
           <button class="tabBtn" data-tab="profile" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg><span data-i18n="tab.profile">Profile</span></button>
         </div>
-        <div id="sheetCash" aria-label="Cash balance">$0</div>
+        <div id="sheetCash" data-i18n-aria="aria.cash" aria-label="Cash balance">$0</div>
         <button id="sheetClose" data-i18n-title="common.close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="sheetBody"></div>
     </div>
 
-    <div id="photoHud" role="region" aria-label="Rider Showcase">
+    <div id="photoHud" role="region" data-i18n-aria="aria.showcase" aria-label="Rider Showcase">
       <div class="photo-card">
         <div class="photo-top">
           <div class="photo-id">
@@ -1601,7 +1607,7 @@
       </div>
     </div>
 
-    <div class="overlay show" id="startScreen" role="dialog" aria-modal="true" aria-label="Ojol Rush 3D">
+    <div class="overlay show" id="startScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.start" aria-label="Ojol Rush 3D">
       <div class="card">
         <div class="start-grid">
           <div class="start-hero">
@@ -1632,7 +1638,7 @@
       </div>
     </div>
 
-    <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" aria-label="Paused">
+    <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
       <div class="card">
         <div class="brand-kicker">Kilat Express</div>
         <h1 style="font-size:25px" data-i18n="pause.title">Taking a Break</h1>
@@ -1672,7 +1678,7 @@
       </div>
     </div>
 
-    <div class="overlay" id="welcomeScreen" style="z-index:25" role="dialog" aria-modal="true" aria-label="Welcome Back">
+    <div class="overlay" id="welcomeScreen" style="z-index:25" role="dialog" aria-modal="true" data-i18n-aria="aria.welcome" aria-label="Welcome Back">
       <div class="card">
         <div class="brand-kicker">Kilat Express</div>
         <h1 style="font-size:24px" id="welcomeTitle">Welcome Back, Rider!</h1>
@@ -1682,7 +1688,7 @@
       </div>
     </div>
 
-    <div class="overlay" id="receiptScreen" style="z-index:26" role="dialog" aria-modal="true" aria-label="Kilat Receipt">
+    <div class="overlay" id="receiptScreen" style="z-index:26" role="dialog" aria-modal="true" data-i18n-aria="aria.receipt" aria-label="Kilat Receipt">
       <div class="card" style="max-width:410px">
         <div class="brand-kicker" data-i18n="odd.receiptKicker">Kilat Express Receipt</div>
         <h1 style="font-size:21px" id="receiptTitle">Orderan Aneh Receipt</h1>
@@ -1701,7 +1707,7 @@
       <button class="ghostBtn" id="btnKeepPortrait" data-i18n="rotate.keep">Keep Portrait</button>
     </div>
 
-    <div id="fatalScreen" role="alertdialog" aria-modal="true" aria-label="Game Stopped">
+    <div id="fatalScreen" role="alertdialog" aria-modal="true" data-i18n-aria="aria.fatal" aria-label="Game Stopped">
       <div class="fatal-ico"><svg class="ico" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9.5v4.5M12 17h.01"/></svg></div>
       <h2 data-i18n="fatal.title">Game Stopped</h2>
       <p id="fatalMsg" data-i18n="fatal.msg">Something went wrong while the game was running.</p>
@@ -1825,6 +1831,7 @@
         'tut.steer': 'Slide the <b>left thumb joystick</b> to steer at the junction',
         'tut.brake': 'Hold <b>BRAKE</b> early to stop in the zone · Stuck? Hold <b>REV</b> (or <b>S/↓</b>)',
         'menu.missions': 'Missions', 'menu.garage': 'Garage',
+        'aria.horn': 'Horn', 'aria.boost': 'Boost', 'aria.rev': 'Reverse', 'aria.brake': 'Brake', 'aria.gas': 'Gas', 'aria.sheet': 'Garage and Missions', 'aria.cash': 'Cash balance', 'aria.showcase': 'Rider Showcase', 'aria.start': 'Ojol Rush 3D', 'aria.paused': 'Paused', 'aria.welcome': 'Welcome Back', 'aria.receipt': 'Kilat Receipt', 'aria.fatal': 'Game Stopped',
         'ctl.gas': 'GAS', 'ctl.brake': 'BRAKE', 'ctl.boost': 'BOOST', 'ctl.horn': 'HORN', 'ctl.rev': 'REV',
         'awas.brake': 'BRAKE!', 'awas.boost': 'DROP BOOST — BRAKE!',
         'crash.title': 'CRASH!',
@@ -2150,6 +2157,7 @@
         'tut.steer': 'Geser <b>joystick jempol kiri</b> untuk belok di simpang',
         'tut.brake': 'Tahan <b>REM</b> lebih awal di zona · Kejepit? Tahan <b>REV</b> (atau <b>S/↓</b>)',
         'menu.missions': 'Misi', 'menu.garage': 'Garasi',
+        'aria.horn': 'Klakson', 'aria.boost': 'Boost', 'aria.rev': 'Mundur', 'aria.brake': 'Rem', 'aria.gas': 'Gas', 'aria.sheet': 'Garasi dan Misi', 'aria.cash': 'Saldo kas', 'aria.showcase': 'Pamer Rider', 'aria.start': 'Ojol Rush 3D', 'aria.paused': 'Dijeda', 'aria.welcome': 'Selamat Datang Kembali', 'aria.receipt': 'Struk Kilat', 'aria.fatal': 'Game Berhenti',
         'ctl.gas': 'GAS', 'ctl.brake': 'REM', 'ctl.boost': 'BOOST', 'ctl.horn': 'KLAKSON', 'ctl.rev': 'REV',
         'awas.brake': 'REM!', 'awas.boost': 'LEPAS BOOST — REM!',
         'crash.title': 'KECELAKAAN!',
@@ -2896,6 +2904,7 @@
       document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
       document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
       document.querySelectorAll('[data-i18n-title]').forEach(el => { const v = t(el.getAttribute('data-i18n-title')); el.setAttribute('title', v); el.setAttribute('aria-label', v); });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')))); // v105: aria-label dialog/pedal ikut bahasa
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('on', b.getAttribute('data-lang-btn') === lang));
       updateHUD(true);
       if (G.order) {
@@ -2979,6 +2988,8 @@
       o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} };
       o.start(t); o.stop(t + dur + 0.05);
     }
+    /* v105: instrumen QC ping order. count = niat ping (batch baru tampil, termasuk saat mute); audible = benar-benar dibunyikan (tidak mute). */
+    const ORDER_PING = { count: 0, audible: 0, last: 0, tm: 0 };
     const sfx = {
       click: () => beep(660, 0, 0.07, 'triangle', 0.08),
       pickup: () => { beep(523, 0, 0.09, 'triangle'); beep(784, 0.09, 0.12, 'triangle'); },
@@ -2996,6 +3007,7 @@
       pbRecord: () => { beep(784, 0, 0.07, 'triangle', 0.08); beep(1046, 0.07, 0.08, 'triangle', 0.08); beep(1319, 0.14, 0.09, 'triangle', 0.08); beep(1568, 0.22, 0.20, 'sine', 0.095); },
       curbGreet: () => { beep(540, 0, 0.055, 'sine', 0.045); beep(680, 0.05, 0.065, 'sine', 0.045); },
       curbHelmet: () => { beep(420, 0, 0.045, 'triangle', 0.04); beep(620, 0.045, 0.055, 'sine', 0.04); },
+      orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); }, // v105: ping "orderan masuk" dua nada (B5→E6)
       curbThank: () => { beep(660, 0, 0.055, 'sine', 0.045); beep(880, 0.055, 0.08, 'sine', 0.05); }
     };
     let rainAudio = null, _lastRainWant = -1;
@@ -13480,6 +13492,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const wantShow = !blocked && CURB.dlgVisible && !!CURB.dlgKey;
       if (!force && wantShow === _curbSubShown && (!wantShow || (_curbSubKey === CURB.dlgKey && _curbSubWho === CURB.dlgWho && _curbSubLang === lang))) return;
       _curbSubShown = wantShow;
+      document.body.classList.toggle('curb-sub-on', wantShow); // v105: hint disembunyikan (visibility) selama subtitle tampil
       if (!wantShow) {
         el.classList.remove('show');
         return;
@@ -22403,12 +22416,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (G.paused || G.sheetOpen || G.photoMode || receiptOpen) { pendingOrderChoices = true; return; }
       pendingOrderChoices = false;
       dailySync();
+      const ocEl = $('orderChoices');
+      const wasOpen = ocEl.classList.contains('show'); // v105: ping hanya saat tray muncul baru, bukan saat sudah terbuka
       currentOrderChoices = orderCandidates();
       renderOrderChoices();
-      $('orderChoices').classList.add('show');
+      ocEl.classList.add('show');
       document.body.classList.add('choices-open');
+      if (!wasOpen) {
+        ORDER_PING.count++; ORDER_PING.last = performance.now();
+        if (!muted) { ORDER_PING.audible++; sfx.orderPing(); }
+        ocEl.classList.remove('oc-fresh'); void ocEl.offsetWidth; ocEl.classList.add('oc-fresh');
+        clearTimeout(ORDER_PING.tm); ORDER_PING.tm = setTimeout(() => ocEl.classList.remove('oc-fresh'), 600);
+      }
     }
     function hideOrderChoices() {
+      $('orderChoices').classList.remove('oc-fresh');
       $('orderChoices').classList.remove('show');
       document.body.classList.remove('choices-open');
     }
@@ -26020,7 +26042,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       saveProgress: saveProgress, fleetCost: fleetCost, districtCost: districtCost,
       followLookAhead: followLookAhead,
       satSigned: satSigned, // v43 (D14): uji badan SAT diekspos untuk instrumen semua-pasangan harness (QC yang memutuskan instrumennya)
-      IN: IN, crashLogic: crashLogic, nightFactorAt: nightFactorAt, getNightFactor: () => nightFactor, rankIdx: rankIdx, rankStars: rankStars, rankProgText: rankProgText, rankLabel: rankLabel, RANK_THRESH: RANK_THRESH, RANK_STARS: RANK_STARS, showOrderChoices: showOrderChoices, setSepBypass: (v) => { _sepBypass = !!v; },
+      IN: IN, crashLogic: crashLogic, nightFactorAt: nightFactorAt, getNightFactor: () => nightFactor, rankIdx: rankIdx, rankStars: rankStars, rankProgText: rankProgText, rankLabel: rankLabel, RANK_THRESH: RANK_THRESH, RANK_STARS: RANK_STARS, showOrderChoices: showOrderChoices, orderPing: ORDER_PING, setSepBypass: (v) => { _sepBypass = !!v; },
       // Next-pass verification hooks (Kuro runtime verification): headlight, GPS road ribbon, swipe camera, garage & showcase
       getGpsPath: () => gpsPath, buildGpsRoute: buildGpsRoute, ensureGpsPath: ensureGpsPath, updateRouteRibbon: updateRouteRibbon,
       CAM_SWIPE: CAM_SWIPE, resetCamOrbit: resetCamOrbit,
