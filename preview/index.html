@@ -780,6 +780,103 @@
       .oc-pb { color: var(--ojol-hi); font-weight: 800; }
       .oc-new { color: var(--info); font-weight: 800; }
 
+      /* ---------- STAGE 1B-1: PHONE APP FRAME (Kilat Express, non-modal) ----------
+         Presentation only: same #orderChoices box/geometry, same cards/logic.
+         Classic mode (no .phone) = v116 tray pixel-identical; status/home hidden.
+         No backdrop-filter over WebGL, no new animation (ocPing + reduced-motion
+         rules above already cover the fresh-batch pulse). Frame itself is
+         pointer-events:none so gaps never block driving touches. */
+      .ph-frame { pointer-events: none; }
+      #orderChoices:not(.phone) .ph-status, #orderChoices:not(.phone) .ph-home { display: none; }
+      #orderChoices.phone .ph-frame {
+        background: #eef4ee; border: 2px solid #10231a; border-radius: 18px;
+        padding: 8px 8px 6px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.7);
+      }
+      #orderChoices.phone .ph-status {
+        display: flex; align-items: center; gap: 6px;
+        min-height: 22px; padding: 0 4px 4px;
+        font-size: 11px; font-weight: 800; color: #173d28;
+        pointer-events: none;
+      }
+      #orderChoices.phone .ph-app { letter-spacing: .02em; white-space: nowrap; }
+      #orderChoices.phone .ph-dot {
+        margin-left: auto; width: 8px; height: 8px; border-radius: 50%;
+        background: #17b352; box-shadow: 0 0 0 2px rgba(23,179,82,.22); flex: none;
+      }
+      #orderChoices.phone #phState { color: #0f5c2e; white-space: nowrap; }
+      #orderChoices.phone #ocHead {
+        background: transparent; border: 0; box-shadow: none;
+        color: #10231a; padding: 4px; font-size: 13px;
+      }
+      #orderChoices.phone #btnRoamFree {
+        background: #ffffff; color: #0f5c2e; border-color: #b9d6c2;
+        min-height: 44px; box-shadow: 0 2px 6px rgba(16,35,26,.14);
+      }
+      #orderChoices.phone .ocard {
+        background: #ffffff; color: #14261b; border-color: #cfe0d4;
+        box-shadow: 0 2px 6px rgba(16,35,26,.14);
+      }
+      #orderChoices.phone .ocard:hover { background: #f2f8f3; border-color: #17b352; }
+      #orderChoices.phone .ocard.is-vip {
+        border-color: #e3b93c;
+        background: linear-gradient(180deg, #fff6dd, #fffdf4);
+        box-shadow: 0 2px 8px rgba(180,130,10,.25);
+      }
+      #orderChoices.phone .ocard.is-hot {
+        border-color: #f08a5f;
+        background: linear-gradient(180deg, #ffe9e0, #fff8f4);
+      }
+      #orderChoices.phone .ocard.is-odd {
+        border-color: #b98ae0;
+        background: linear-gradient(180deg, #f3e8ff, #fdfaff);
+        box-shadow: 0 2px 8px rgba(140,80,200,.22);
+      }
+      #orderChoices.phone .ocard.is-double {
+        border-color: #57c493;
+        background: linear-gradient(180deg, #e2f6ec, #f7fffb);
+      }
+      #orderChoices.phone .ocard .ot { color: #0f7a3c; }
+      #orderChoices.phone .ocard.t-makanan .ot { color: #9a6200; }
+      #orderChoices.phone .ocard.t-penumpang .ot { color: #14649c; }
+      #orderChoices.phone .ocard .of { color: #0f7a3c; }
+      #orderChoices.phone .ocard .oitem { color: #9a6200; }
+      #orderChoices.phone .ocard .or2 { color: #14261b; }
+      #orderChoices.phone .ocard .om { color: #43584c; }
+      #orderChoices.phone .oc-pb { color: #0f7a3c; }
+      #orderChoices.phone .oc-new { color: #14649c; }
+      #orderChoices.phone .ph-home {
+        width: 96px; height: 4px; border-radius: 2px;
+        background: rgba(16,35,26,.35); margin: 7px auto 1px;
+        pointer-events: none;
+      }
+      /* Landscape phone lies wide-short in the holder: tighter radius;
+         very short landscape drops the status bar (cards > decoration). */
+      @media (max-height: 500px) {
+        #orderChoices.phone .ph-frame { border-radius: 14px; }
+      }
+      @media (max-height: 400px) and (orientation: landscape) {
+        #orderChoices.phone .ph-status { display: none; }
+      }
+      body.fake-landscape #orderChoices.phone .ph-frame { border-radius: 14px; }
+      @media (max-width: 400px) and (orientation: portrait) {
+        body.fake-landscape #orderChoices.phone .ph-status { display: none; }
+      }
+      /* Short portrait (<=700x700, real portrait only): compact phone frame.
+         360x640 tray was 391px (+60 vs orig 331) and overlapped HUD buttons;
+         this saves 68px (status 22 + home 12 + frame pad 8 + bar margin 4
+         + row gaps 4 + card pad 18) -> ~323px. Fonts and the 44px roam
+         button unchanged; classic (no .phone), taller portrait, landscape
+         and fake-landscape untouched. */
+      @media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+        body:not(.fake-landscape) #orderChoices.phone .ph-status,
+        body:not(.fake-landscape) #orderChoices.phone .ph-home { display: none; }
+        body:not(.fake-landscape) #orderChoices.phone .ph-frame { padding: 3px 6px; border-radius: 14px; }
+        body:not(.fake-landscape) #orderChoices.phone .oc-bar { margin-bottom: 3px; }
+        body:not(.fake-landscape) #orderChoices.phone #ocRow { gap: 4px; }
+        body:not(.fake-landscape) #orderChoices.phone .ocard { min-height: 0; padding: 6px 10px; }
+      }
+
       /* ---------- SHARED BUTTONS & MODALS (Title / Pause / Welcome) ---------- */
       .overlay {
         position: fixed; inset: 0; z-index: 20; display: none;
@@ -1563,12 +1660,16 @@
       </div>
     </div>
 
-    <div id="orderChoices">
-      <div class="oc-bar">
-        <div id="ocHead" data-i18n="oc.head">Choose your next order</div>
-        <button class="ghostBtn" id="btnRoamFree"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14 14 7.8 16.2 10 10 16.2 7.8" fill="currentColor" stroke="none"/></svg><span data-i18n="oc.roam">Free roam</span></button>
+    <div id="orderChoices" class="phone" role="region" data-i18n-aria="aria.phone" aria-label="Kilat Express order app">
+      <div class="ph-frame">
+        <div class="ph-status"><span class="ph-app">Kilat Express</span><span class="ph-dot" aria-hidden="true"></span><span id="phState">Online</span></div>
+        <div class="oc-bar">
+          <div id="ocHead" data-i18n="oc.head">Choose your next order</div>
+          <button class="ghostBtn" id="btnRoamFree"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14 14 7.8 16.2 10 10 16.2 7.8" fill="currentColor" stroke="none"/></svg><span data-i18n="oc.roam">Free roam</span></button>
+        </div>
+        <div id="ocRow"></div>
+        <div class="ph-home" aria-hidden="true"></div>
       </div>
-      <div id="ocRow"></div>
     </div>
 
     <div id="sheet" role="dialog" aria-modal="true" data-i18n-aria="aria.sheet" aria-label="Garage and Missions">
@@ -1652,6 +1753,7 @@
             <button class="ghostBtn" id="btnCam2">Camera: High</button>
             <button class="ghostBtn" id="btnCurbMode">Curb: Full</button>
             <button class="ghostBtn" id="btnGuidanceMode">Guidance: Turns Only</button>
+            <button class="ghostBtn" id="btnPhoneMode" aria-pressed="true">Phone: App</button>
             <button class="ghostBtn" id="btnFeesToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
             <!-- TEMPORARY test reset button (Hazen testing) — relabelled existing btnRestart; revert/remove after testing -->
@@ -1855,6 +1957,10 @@
         'crash.coach': 'Tip: hold BRAKE before queues — braking early beats braking hard',
         'oc.head': 'Choose your next order', 'oc.roam': 'Free roam',
         'oc.time': '±{t}s · {dist} m',
+        'phone.online': 'Online', 'phone.incoming': 'Order incoming!',
+        'phone.pickupDist': 'Pickup {d} m',
+        'phone.mode.phone': 'Phone: App', 'phone.mode.classic': 'Phone: Classic',
+        'aria.phone': 'Kilat Express order app',
         'type.penumpang': 'Passenger', 'type.makanan': 'Food', 'type.paket': 'Parcel',
         'roam.cruise': 'Free Roam', 'roam.find': 'Find Orders',
         'rank.0': 'Ojol Pemula', 'rank.1': 'Ojol Andal', 'rank.2': 'Ojol Cepat', 'rank.3': 'Raja Jalanan', 'rank.4': 'Legenda Ojol',
@@ -2186,6 +2292,10 @@
         'crash.coach': 'Tip: tahan REM sebelum antrean — ngerem awal lebih aman',
         'oc.head': 'Pilih order berikutnya', 'oc.roam': 'Jalan-jalan',
         'oc.time': '±{t} dtk · {dist} m',
+        'phone.online': 'Online', 'phone.incoming': 'Order masuk!',
+        'phone.pickupDist': 'Jemput {d} m',
+        'phone.mode.phone': 'Hape: Aplikasi', 'phone.mode.classic': 'Hape: Klasik',
+        'aria.phone': 'Aplikasi order Kilat Express',
         'type.penumpang': 'Penumpang', 'type.makanan': 'Makanan', 'type.paket': 'Paket',
         'roam.cruise': 'Jalan-Jalan', 'roam.find': 'Cari Order',
         'rank.0': 'Ojol Pemula', 'rank.1': 'Ojol Andal', 'rank.2': 'Ojol Cepat', 'rank.3': 'Raja Jalanan', 'rank.4': 'Legenda Ojol',
@@ -2527,10 +2637,11 @@
     const _hasOwn = Object.prototype.hasOwnProperty;
     const VALID_CURB_MODES = { full: true, fast: true, compact: true };
     const VALID_GUIDANCE_MODES = { full: true, turns: true, minimap: true };
+    const VALID_PHONE_MODES = { phone: true, classic: true }; // Stage 1B-1: 'phone' app frame | 'classic' v116 tray
     const VALID_TIME_MODES = { auto: true, day: true, sore: true, night: true };
     const VALID_WEATHER_MODES = { auto: true, clear: true, rain: true };
     const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const save = { settings: { lang: null, curbMode: null, guidanceMode: null, guidanceHintSeen: null, muted: false, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
+    const save = { settings: { lang: null, curbMode: null, guidanceMode: null, phoneMode: null, guidanceHintSeen: null, muted: false, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
     /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
     const CURB_CFG = {
       full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2 },
@@ -2575,6 +2686,7 @@
           if (_hasOwn.call(STRINGS, p.settings.lang)) save.settings.lang = p.settings.lang;
           if (_hasOwn.call(VALID_CURB_MODES, p.settings.curbMode)) save.settings.curbMode = p.settings.curbMode;
           if (_hasOwn.call(VALID_GUIDANCE_MODES, p.settings.guidanceMode)) save.settings.guidanceMode = p.settings.guidanceMode;
+          if (_hasOwn.call(VALID_PHONE_MODES, p.settings.phoneMode)) save.settings.phoneMode = p.settings.phoneMode;
           if (typeof p.settings.guidanceHintSeen === 'boolean') save.settings.guidanceHintSeen = p.settings.guidanceHintSeen;
           if (p.settings.muted === true) save.settings.muted = true; // v104: legacy save tanpa field = bersuara
           if (typeof p.settings.feesOn === 'boolean') save.settings.feesOn = p.settings.feesOn;
@@ -3068,6 +3180,7 @@
       syncTimeModeBtn();
       if (typeof syncCurbModeBtn === 'function') syncCurbModeBtn();
       if (typeof syncGuidanceModeBtn === 'function') syncGuidanceModeBtn();
+      if (typeof syncPhoneModeBtn === 'function') syncPhoneModeBtn(); // Stage 1B-1: label tombol hape + kelas .phone ikut bahasa/mode
       if (typeof refreshCurbSubtitle === 'function') refreshCurbSubtitle(true);
       syncWeatherUI();
       if (G.streetHail && G.streetHail.active) refreshHailLabel();
@@ -3085,6 +3198,7 @@
       if (typeof refreshHarbourSign === 'function') refreshHarbourSign();
       if (G.photoMode) updatePhotoCard();
       if ($('orderChoices').classList.contains('show') && currentOrderChoices) renderOrderChoices();
+      if (typeof syncPhState === 'function') syncPhState(); // Stage 1B-1: status hape (Online/Order masuk) ikut bahasa aktif
       if (welcomeOpen) renderWelcome();
       const bCtaLang = $('bengkelCta');
       if (bCtaLang) bCtaLang.setAttribute('aria-label', t('bengkel.cta'));
@@ -3240,6 +3354,7 @@
       feesOn: save.settings.feesOn !== null ? save.settings.feesOn : true, assistOn: save.settings.assistOn !== null ? save.settings.assistOn : true, // Settings: biaya kecelakaan + assist rem pemula (persisted in save.settings)
       curbMode: save.settings.curbMode || (PREFERS_REDUCED_MOTION_INIT ? 'fast' : 'full'), // Stage 1A: 'full' | 'fast' | 'compact' (persisted in save.settings)
       guidanceMode: save.settings.guidanceMode || 'turns',        // v109: 'full' | 'turns' | 'minimap' (default 'turns', persisted in save.settings)
+      phoneMode: save.settings.phoneMode || 'phone',              // Stage 1B-1: 'phone' | 'classic' (default 'phone', persisted in save.settings; legacy save = phone)
       timeMode: save.settings.timeMode || 'auto',                 // Lighting override: 'auto' (local clock) | 'day' | 'sore' | 'night' (persisted in save.settings)
       weatherMode: save.settings.weatherMode || 'auto',           // Weather override: 'auto' | 'clear' | 'rain' (persisted in save.settings)
       weather: { active: false, intensity: 0, t: 88, dur: 0 },
@@ -22899,7 +23014,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const today = dayStr(0);
       return !trayStash.some(c => c.isOdd && c.oddDay && c.oddDay !== today);
     }
+    /* Stage 1B-1: status hape. Fresh batch -> 'Order masuk!'; render berikutnya
+       atau hide -> 'Online'. Teks saja, tanpa timer/flag game baru. */
+    let _phIncoming = false;
+    function syncPhState() {
+      const el = document.getElementById('phState');
+      if (el) el.textContent = t(_phIncoming ? 'phone.incoming' : 'phone.online');
+    }
     function renderOrderChoices() {
+      _phIncoming = false; syncPhState();
       const row = $('ocRow'); row.innerHTML = '';
       if (!currentOrderChoices) return;
       for (const c of currentOrderChoices) {
@@ -22914,7 +23037,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           b.innerHTML = '<div class="ocard-top"><span class="ot">' + orderTypeIco(ds.type, 13) + '<span>' + t('type.' + ds.type) + '</span>' + tag + '</span><span class="of">' + fmtMoney(fare) + '</span></div>' +
             '<div class="oitem">' + t('dbl.routeSum') + ' · ' + t('dbl.batchTag') + '</div>' +
             '<div class="or2">' + pname(ds.p1) + ' + ' + pname(ds.p2) + ' → ' + pname(ds.d1) + ' + ' + pname(ds.d2) + '</div>' +
-            '<div class="om">' + t('oc.time', { t: est, dist: dd }) + '</div>';
+            '<div class="om">' + t('phone.pickupDist', { d: Math.round(dist2(player.x, player.z, ds.p1.x, ds.p1.z)) }) + ' · ' + t('oc.time', { t: est, dist: dd }) + '</div>';
           b.addEventListener('click', () => { recordTrayPick(c); hideOrderChoices(); makeDoubleOrder(ds); sfx.click(); });
           row.appendChild(b);
           continue;
@@ -22939,7 +23062,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         b.innerHTML = '<div class="ocard-top"><span class="ot">' + orderTypeIco(c.type, 13) + '<span>' + t('type.' + c.type) + '</span>' + tag + '</span><span class="of">' + fmtMoney(fare) + '</span></div>' +
           (subItem ? '<div class="oitem">' + subItem + '</div>' : '') +
           '<div class="or2">' + pname(c.from) + ' → ' + pname(c.to) + '</div>' +
-          '<div class="om">' + t('oc.time', { t: est, dist: dd }) + pbMeta + '</div>';
+          '<div class="om">' + t('phone.pickupDist', { d: Math.round(dist2(player.x, player.z, c.from.x, c.from.z)) }) + ' · ' + t('oc.time', { t: est, dist: dd }) + pbMeta + '</div>';
         b.addEventListener('click', () => {
           recordTrayPick(c);
           hideOrderChoices();
@@ -22980,6 +23103,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       document.body.classList.add('choices-open');
       checkOrientation(); // v106: tunda banner saran rotasi portrait selama tray order terbuka
       if (!wasOpen) {
+        _phIncoming = true; syncPhState(); // Stage 1B-1: status hape 'Order masuk!' sekali per batch fresh (stash/re-render tidak lewat sini)
         ORDER_PING.count++; ORDER_PING.last = performance.now();
         if (!muted) { ORDER_PING.audible++; sfx.orderPing(); }
         ocEl.classList.remove('oc-fresh'); void ocEl.offsetWidth; ocEl.classList.add('oc-fresh');
@@ -22988,6 +23112,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       saveProgress();
     }
     function hideOrderChoices() {
+      _phIncoming = false; syncPhState(); // Stage 1B-1: status hape kembali Online
       $('orderChoices').classList.remove('oc-fresh');
       $('orderChoices').classList.remove('show');
       document.body.classList.remove('choices-open');
@@ -26144,6 +26269,34 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       });
     }
     syncGuidanceModeBtn();
+    /* Stage 1B-1: mode hape order. 'phone' = frame aplikasi Kilat Express,
+       'classic' = tray v116 persis (frame/status/home dimatikan via CSS).
+       Persist save.settings.phoneMode (bertahan wipe, legacy = phone). */
+    function getPhoneMode() {
+      const m = (G && G.phoneMode) ? G.phoneMode : save.settings.phoneMode;
+      return VALID_PHONE_MODES[m] ? m : 'phone';
+    }
+    function syncPhoneModeBtn() {
+      const mode = getPhoneMode();
+      const oc = document.getElementById('orderChoices');
+      if (oc) oc.classList.toggle('phone', mode === 'phone');
+      const b = document.getElementById('btnPhoneMode'); if (!b) return;
+      b.innerHTML = ICO.pin(15) + '<span>' + t('phone.mode.' + mode) + '</span>';
+      b.setAttribute('aria-pressed', mode === 'phone' ? 'true' : 'false');
+    }
+    function setPhoneMode(mode) {
+      if (!VALID_PHONE_MODES[mode]) mode = 'phone';
+      G.phoneMode = mode;
+      save.settings.phoneMode = mode;
+      syncPhoneModeBtn();
+      persistSettingsOnly();
+    }
+    if ($('btnPhoneMode')) {
+      $('btnPhoneMode').addEventListener('click', () => {
+        setPhoneMode(getPhoneMode() === 'phone' ? 'classic' : 'phone'); sfx.click();
+      });
+    }
+    syncPhoneModeBtn();
     if ($('btnWeatherMode')) {
       $('btnWeatherMode').addEventListener('click', () => {
         const next = G.weatherMode === 'auto' ? 'rain' : G.weatherMode === 'rain' ? 'clear' : 'auto';
@@ -26784,6 +26937,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       VALID_GUIDANCE_MODES: VALID_GUIDANCE_MODES,
       getGuidanceMode: getGuidanceMode,
       setGuidanceMode: setGuidanceMode,
+      VALID_PHONE_MODES: VALID_PHONE_MODES,
+      getPhoneMode: getPhoneMode,
+      setPhoneMode: setPhoneMode,
+      getPhoneState: () => _phIncoming ? 'incoming' : 'online',
       effectiveGuidanceMode: effectiveGuidanceMode,
       isGuidanceForcedFull: isGuidanceForcedFull,
       getRibbonState: getRibbonState,
