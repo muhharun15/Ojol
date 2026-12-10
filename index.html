@@ -22847,6 +22847,17 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return out;
     }
     let pendingOrderChoices = false, currentOrderChoices = null;
+    /* v111: un-picked tray survives Free Roam / bengkel-route hide (no re-roll, no ping, no budget advance).
+       Invalidated by identity: makeOrder/makeDoubleOrder null currentOrderChoices (covers pick, hail, any order). Expired on odd-day rollover. */
+    let trayStash = null;
+    function stashOrderChoices() {
+      if ($('orderChoices').classList.contains('show') && currentOrderChoices && currentOrderChoices.length) trayStash = currentOrderChoices;
+    }
+    function trayStashValid() {
+      if (!trayStash || trayStash !== currentOrderChoices || !trayStash.length) return false;
+      const today = dayStr(0);
+      return !trayStash.some(c => c.isOdd && c.oddDay && c.oddDay !== today);
+    }
     function renderOrderChoices() {
       const row = $('ocRow'); row.innerHTML = '';
       if (!currentOrderChoices) return;
@@ -22913,6 +22924,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         renderOrderChoices();
         return;
       }
+      if (!wasOpen && trayStashValid()) { // v111: restore stashed tray as-is: no re-roll, no budget advance, no ping
+        trayStash = null;
+        renderOrderChoices();
+        ocEl.classList.add('show');
+        document.body.classList.add('choices-open');
+        checkOrientation();
+        return;
+      }
+      trayStash = null;
       currentOrderChoices = orderCandidates();
       renderOrderChoices();
       ocEl.classList.add('show');
@@ -23256,6 +23276,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const bk = (forcedId && BENGKEL_SPOTS.find(b => b.id === forcedId)) || nearestBengkel();
       if (!bk) return null;
       G.bengkelRoute = { active: true, spotId: bk.id, wait: 0 };
+      stashOrderChoices();
       G.roam = true;
       pendingOrderChoices = false;
       hideOrderChoices();
@@ -26194,11 +26215,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!G.started || G.order) { sfx.click(); return; }
       if (G.bengkelRoute && G.bengkelRoute.active) { cancelBengkelRoute(true); G.roam = false; showOrderChoices(); }
       else if (G.roam) { G.roam = false; showOrderChoices(); }
-      else { G.roam = true; pendingOrderChoices = false; hideOrderChoices(); }
+      else { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); }
       updateHUD(true); sfx.click();
     });
     if ($('bengkelCta')) $('bengkelCta').addEventListener('click', () => { startBengkelRoute(); });
-    $('btnRoamFree').addEventListener('click', () => { G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
+    $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
        satu listener untuk semua tombol data-lang-btn */
     document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => { setLanguage(b.getAttribute('data-lang-btn')); sfx.click(); }));
@@ -26635,7 +26656,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       saveProgress: saveProgress, fleetCost: fleetCost, districtCost: districtCost,
       followLookAhead: followLookAhead,
       satSigned: satSigned, // v43 (D14): uji badan SAT diekspos untuk instrumen semua-pasangan harness (QC yang memutuskan instrumennya)
-      IN: IN, crashLogic: crashLogic, nightFactorAt: nightFactorAt, getNightFactor: () => nightFactor, rankIdx: rankIdx, rankStars: rankStars, rankProgText: rankProgText, rankLabel: rankLabel, RANK_THRESH: RANK_THRESH, RANK_STARS: RANK_STARS, showOrderChoices: showOrderChoices, orderPing: ORDER_PING, hornQC: HORN_QC, setSepBypass: (v) => { _sepBypass = !!v; },
+      IN: IN, crashLogic: crashLogic, nightFactorAt: nightFactorAt, getNightFactor: () => nightFactor, rankIdx: rankIdx, rankStars: rankStars, rankProgText: rankProgText, rankLabel: rankLabel, RANK_THRESH: RANK_THRESH, RANK_STARS: RANK_STARS, showOrderChoices: showOrderChoices, trayStashed: () => !!trayStash, orderPing: ORDER_PING, hornQC: HORN_QC, setSepBypass: (v) => { _sepBypass = !!v; },
       // Next-pass verification hooks (Kuro runtime verification): headlight, GPS road ribbon, swipe camera, garage & showcase
       getGpsPath: () => gpsPath, buildGpsRoute: buildGpsRoute, ensureGpsPath: ensureGpsPath, updateRouteRibbon: updateRouteRibbon,
       CAM_SWIPE: CAM_SWIPE, resetCamOrbit: resetCamOrbit,
