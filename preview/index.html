@@ -794,7 +794,7 @@
       .ocard:active { transform: scale(.97); }
       .ocard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
       .ocard .ot {
-        display: inline-flex; align-items: center; gap: 4px;
+        display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; /* v131: chip hot sekunder/wording panjang wrap, tak overflow kartu sempit */
         font-weight: 800; font-size: 11px; letter-spacing: .03em; text-transform: uppercase;
         color: var(--ojol-hi);
       }
@@ -1568,6 +1568,10 @@
         #orderChoices { left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-bottom)); }
         body.foot-ready.bengkel-ready #orderChoices, body.foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 200px); overflow-y: auto; } /* v127 dua chip */
         .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
+        .ocard .ot { font-size: 10px; } /* v131: chip CLEAN·ON-TIME wrap di landscape pendek tanpa tray menimpa tombol */
+        .ocard .ohot, .ocard .oodd, .ocard .ovip, .ocard .odouble { font-size: 8.5px; padding: 1px 4px; }
+        .ocard { min-height: 0; padding: 6px 8px; } /* v131: tray landscape pendek tak menimpa tombol samping */
+        .ocard .or2 { font-size: 11px; } .ocard .om, .ocard .oitem { font-size: 10px; }
         /* Compact landscape title/pause cards so no awkward scroll on 360-430px height */
         .card { max-width: 680px; padding: 14px 18px; }
         .card h1 { font-size: 25px; }
@@ -2159,9 +2163,9 @@
         'weather.rainChip': 'RAIN +$2', 'weather.rainStart': 'Tropical rain! Wet roads — clean trips earn +$2 Rain Bonus',
         'weather.rainEnd': 'Rain cleared — dry grip restored', 'weather.rainBonus': ' + rain $2',
         'vip.tipBonus': ' + VIP $3',
-        'hot.chip': 'HOTSPOT +$3 CLEAN', 'hot.badge': 'HOT', 'hot.start': 'Hotspot active at {place}! Clean, on-time orders here pay +$3', 'hot.bonus': ' + hotspot $3',
-        'hail.label': '👋 OJOL! +$4 CLEAN', 'hail.badge': 'HAIL +$4 CLEAN', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Stop beside waving passenger', 'hail.toast': 'Spontaneous passenger waving at {place}! Stop beside them — clean, on-time drop pays +$4',
-        'hail.pickup': 'Street hail picked up! Drop off at {place} (+$4 if clean & on time)', 'hail.bonus': ' + hail $4',
+        'hot.chip': 'HOT +$3 CLEAN·ON-TIME', 'hot.chipMini': '+$3 CLEAN·ON-TIME', 'hot.badge': 'HOT', 'hot.start': 'Hotspot active at {place}! Clean, on-time orders here pay +$3', 'hot.bonus': ' + hotspot $3',
+        'hail.label': '👋 OJOL! +$4 CLEAN·ON-TIME', 'hail.badge': 'HAIL +$4 CLEAN·ON-TIME', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Stop beside waving passenger', 'hail.toast': 'Spontaneous passenger waving at {place}! Stop beside them — clean, on-time drop pays +$4',
+        'hail.bonus': ' + hail $4', // v131: string pickup hail mati dihapus (tanpa pemanggil; callout pickup existing yang tampil)
         'gar.secGlow': 'Underglow & Rim Accent', 'gar.secGloves': 'Rider Gloves', 'gar.secShoes': 'Shoes & Boots',
         'photo.exportBtn': 'Save Card', 'photo.exported': 'Rider Card PNG saved!', 'photo.shared': 'Rider Card shared!', 'photo.exportFail': 'Could not export image on this browser',
         'prof.exportBtn': 'Save Rider Card (PNG)', 'prof.rivalsHead': 'Kilat City Board (Style & Career)', 'prof.you': 'YOU', 'prof.scorePts': 'pts',
@@ -2513,9 +2517,9 @@
         'weather.rainChip': 'HUJAN +$2', 'weather.rainStart': 'Hujan tropis! Jalan agak licin — antar bersih dapat +$2 Bonus Hujan',
         'weather.rainEnd': 'Hujan reda — aspal kembali kering', 'weather.rainBonus': ' + hujan $2',
         'vip.tipBonus': ' + VIP $3',
-        'hot.chip': 'RAMAI +$3 BERSIH', 'hot.badge': 'RAMAI', 'hot.start': 'Zona ramai di {place}! Order bersih & tepat waktu dari sini dapat +$3', 'hot.bonus': ' + ramai $3',
-        'hail.label': '👋 OJOL! +$4 BERSIH', 'hail.badge': 'JALANAN +$4 BERSIH', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Berhenti di samping penumpang', 'hail.toast': 'Penumpang melambai di {place}! Berhenti di sampingnya — antar bersih & tepat waktu dapat +$4',
-        'hail.pickup': 'Penumpang jalanan naik! Antar ke {place} (bonus +$4 bila bersih & tepat waktu)', 'hail.bonus': ' + jalanan $4',
+        'hot.chip': 'RAMAI +$3 BERSIH·TEPAT', 'hot.chipMini': '+$3 BERSIH·TEPAT', 'hot.badge': 'RAMAI', 'hot.start': 'Zona ramai di {place}! Order bersih & tepat waktu dari sini dapat +$3', 'hot.bonus': ' + ramai $3',
+        'hail.label': '👋 OJOL! +$4 BERSIH·TEPAT', 'hail.badge': 'JALANAN +$4 BERSIH·TEPAT', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Berhenti di samping penumpang', 'hail.toast': 'Penumpang melambai di {place}! Berhenti di sampingnya — antar bersih & tepat waktu dapat +$4',
+        'hail.bonus': ' + jalanan $4', // v131: string pickup hail mati dihapus (tanpa pemanggil)
         'gar.secGlow': 'Lampu Kolong (Underglow)', 'gar.secGloves': 'Sarung Tangan', 'gar.secShoes': 'Sepatu & Sandal',
         'photo.exportBtn': 'Simpan Kartu', 'photo.exported': 'Kartu Rider PNG tersimpan!', 'photo.shared': 'Kartu Rider dibagikan!', 'photo.exportFail': 'Browser ini tidak mendukung ekspor gambar',
         'prof.exportBtn': 'Simpan Kartu Rider (PNG)', 'prof.rivalsHead': 'Papan Peringkat Kilat (Gaya & Karier)', 'prof.you': 'KAMU', 'prof.scorePts': 'poin',
@@ -23250,15 +23254,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const today = dayStr(0);
       return !trayStash.some(c => c.isOdd && c.oddDay && c.oddDay !== today);
     }
-    /* Stage 1B-1: status hape. Fresh batch -> 'Order masuk!'; render berikutnya
-       atau hide -> 'Online'. Teks saja, tanpa timer/flag game baru. */
+    /* Stage 1B-1: status hape. Fresh batch -> 'Order masuk!'; hide -> 'Online'.
+       v131: re-render tray yang sama (spawn/expiry hotspot, rush, bahasa)
+       mempertahankan status incoming, bukan flip ke Online. */
     let _phIncoming = false;
     function syncPhState() {
       const el = document.getElementById('phState');
       if (el) el.textContent = t(_phIncoming ? 'phone.incoming' : 'phone.online');
     }
     function renderOrderChoices() {
-      _phIncoming = false; syncPhState();
+      syncPhState(); // v131: jangan reset _phIncoming di re-render (hideOrderChoices yang mengembalikan Online)
       const row = $('ocRow'); row.innerHTML = '';
       if (!currentOrderChoices) return;
       for (const c of currentOrderChoices) {
@@ -23288,6 +23293,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           : c.isMystery ? '<span class="oodd">' + ICO.sparkle(10) + '<span>' + t('myst.badge') + '</span></span>'
           : c.vip ? '<span class="ovip">' + ICO.sparkle(10) + '<span>' + t('vip.chip') + '</span></span>'
           : (isHot ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chip') + '</span></span>' : '');
+        const hotTag = (isHot && (c.isOdd || c.isMystery || c.vip)) ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chipMini') + '</span></span>' : ''; // v131: bonus hotNow jangan tersembunyi di kartu spesial
         const rec = (!c.isOdd && !c.isMystery && G.routeRecords) ? G.routeRecords[routeKeyOf(c.from, c.to)] : null;
         const pbMeta = (c.isOdd || c.isMystery) ? ''
           : (rec ? ' · <span class="oc-pb">' + t('pb.cardTag', { t: rec.bestSec.toFixed(1) }) + '</span>'
@@ -23295,7 +23301,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const subItem = c.isOdd ? t('odd.teaser')
           : c.isMystery ? t('myst.teaser')
           : (c.item ? itemLabel(c.item) : '');
-        b.innerHTML = '<div class="ocard-top"><span class="ot">' + orderTypeIco(c.type, 13) + '<span>' + t('type.' + c.type) + '</span>' + tag + '</span><span class="of">' + fmtMoney(fare) + '</span></div>' +
+        b.innerHTML = '<div class="ocard-top"><span class="ot">' + orderTypeIco(c.type, 13) + '<span>' + t('type.' + c.type) + '</span>' + tag + hotTag + '</span><span class="of">' + fmtMoney(fare) + '</span></div>' +
           (subItem ? '<div class="oitem">' + subItem + '</div>' : '') +
           '<div class="or2">' + pname(c.from) + ' → ' + pname(c.to) + '</div>' +
           '<div class="om">' + t('phone.pickupDist', { d: Math.round(dist2(player.x, player.z, c.from.x, c.from.z)) }) + ' · ' + t('oc.time', { t: est, dist: dd }) + pbMeta + '</div>';
@@ -23707,6 +23713,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       else if (!G.bikeDamage || !G.bikeDamage.damaged) return null;
       const bk = (forcedId && BENGKEL_SPOTS.find(b => b.id === forcedId)) || nearestBengkel();
       if (!bk) return null;
+      if (G.streetHail && G.streetHail.active) { clearStreetHail(); G.streetHail.t = 28 + Math.random() * 20; } // v131: hail aktif jangan menyela rute bengkel/toko (konsisten gate spawn/tick v130); timer spawn reset 28-48 dtk
       G.bengkelRoute = { active: true, spotId: bk.id, wait: 0, kind: shop ? 'shop' : 'repair' };
       stashOrderChoices();
       G.roam = true;
@@ -24352,7 +24359,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (pb) {
         const pbCls = 'disp-badge' + (o.isOdd || o.isMystery ? ' is-odd' : o.isDouble ? ' is-double' : o.vip ? ' is-vip' : o.hail ? ' is-hail' : o.hot ? ' is-hot' : '');
         const legNum = (o.isDouble && o.stops) ? ((o.stops[o.stopIdx] || o.stops[0] || {}).leg || 1) : 0;
-        const pbKey = pbCls + '|' + o.phase + '|' + o.type + '|' + legNum + '|' + lang;
+        const pbKey = pbCls + '|' + o.phase + '|' + o.type + '|' + legNum + '|' + lang + '|' + (o.hot ? 'hot' : ''); // v131: hot ikut kunci agar badge sekunder tak basi
         if (pb._k !== pbKey) {
           pb._k = pbKey;
           pb.className = pbCls;
@@ -24361,7 +24368,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             const ico = o.phase === 'pickup' ? orderTypeIco(o.type, 12) : ICO.drop(12);
             pb.innerHTML = ico + '<span>' + lbl + '</span>';
           } else {
-            const pfx = o.isOdd ? (t('odd.badge') + ' · ') : o.isMystery ? (t('myst.badge') + ' · ') : o.vip ? 'VIP · ' : o.hail ? (t('hail.badge') + ' · ') : o.hot ? (t('hot.badge') + ' · ') : '';
+            const pfx = (o.isOdd ? (t('odd.badge') + ' · ') : o.isMystery ? (t('myst.badge') + ' · ') : o.vip ? 'VIP · ' : o.hail ? (t('hail.badge') + ' · ') : o.hot ? (t('hot.chip') + ' · ') : '')
+              + ((o.hot && (o.isOdd || o.isMystery || o.vip)) ? (t('hot.chipMini') + ' · ') : ''); // v131: bonus hot tetap terlihat di order spesial
             const ico = (o.isOdd || o.isMystery || o.vip) ? ICO.sparkle(11) : o.hail ? ICO.passenger(12) : o.hot ? ICO.flame(11) : (o.phase === 'pickup' ? orderTypeIco(o.type, 12) : ICO.drop(12));
             pb.innerHTML = ico + '<span>' + pfx + t(o.phase === 'pickup' ? 'disp.pickup' : 'disp.drop') + '</span>';
           }
