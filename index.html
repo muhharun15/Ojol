@@ -487,6 +487,8 @@
       /* v124: portrait pendek + tray terbuka: tray menyusut & scroll agar chip toko tidak tertutup tray */
       @media (max-width: 700px) and (orientation: portrait) and (max-height: 700px) {
         body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
+        /* v127: dua chip stack (Turun + Rute Bengkel/Masuk Toko) tidak menimpa tray */
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 396px); overflow-y: auto; }
       }
       .toast {
         background: var(--bg-hud-strong);
@@ -1564,6 +1566,7 @@
         #curbSub { bottom: 12px; left: 90px; right: 254px; max-width: 356px; padding: 6px 11px; }
         #curbSub .cs-line { font-size: 12px; }
         #orderChoices { left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+        body.foot-ready.bengkel-ready #orderChoices, body.foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 200px); overflow-y: auto; } /* v127 dua chip */
         .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
         /* Compact landscape title/pause cards so no awkward scroll on 360-430px height */
         .card { max-width: 680px; padding: 14px 18px; }
@@ -1625,6 +1628,7 @@
       body.fake-landscape #orderChoices {
         left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-left));
       }
+      body.fake-landscape.foot-ready.bengkel-ready #orderChoices, body.fake-landscape.foot-ready.shop-ready #orderChoices { max-height: 160px; overflow-y: auto; } /* v127 dua chip */
       body.fake-landscape .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
       body.fake-landscape .card { max-width: 680px; padding: 14px 18px; }
       body.fake-landscape .card h1 { font-size: 25px; }
@@ -23677,6 +23681,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function startBengkelRoute(forcedId, kind) {
       const shop = kind === 'shop';
       if (G.order) return null; // jangan ganggu rute order
+      if (typeof footOn === 'function' && footOn()) return null; // v127: rute tidak mulai saat jalan kaki (stash tray utuh)
       if (shop) { if (G.tutStep < 3) return null; }
       else if (!G.bikeDamage || !G.bikeDamage.damaged) return null;
       const bk = (forcedId && BENGKEL_SPOTS.find(b => b.id === forcedId)) || nearestBengkel();
@@ -24399,8 +24404,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // Optional non-blocking Bengkel CTA when damaged and no order is active (player chooses whether to route!)
       const bCta = _hudEl.bengkelCta;
       if (bCta) {
-        const showB = !!(G.started && damaged && !G.order && !(G.bengkelRoute && G.bengkelRoute.active) && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen);
+        const showB = !!(G.started && damaged && !G.order && !footOn() && !(G.bengkelRoute && G.bengkelRoute.active) && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen); // v127: tanpa chip rute saat jalan kaki
         bCta.classList.toggle('show', showB);
+        document.body.classList.toggle('bengkel-ready', showB); // v127
         if (showB) {
           const bkFee = bengkelRepairFee();
           _setTxt(_hudEl.bengkelCtaTxt, t('bengkel.cta'));
@@ -24508,7 +24514,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       _setTxt(_hudEl.roamLbl, t(G.roam ? 'roam.find' : 'roam.cruise'));
       const roamBtn = _hudEl.btnRoam;
-      roamBtn.disabled = !!o;
+      roamBtn.disabled = !!o || footOn(); // v127
       roamBtn.classList.toggle('active-roam', !o && !!G.roam);
       roamBtn.setAttribute('aria-pressed', (!o && !!G.roam) ? 'true' : 'false');
       const rIco = _hudEl.roamIco;
@@ -25359,7 +25365,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
            rusak (rusak = baris rute repair existing di sub-tab Upgrades).
            Order aktif = baris disabled (rute order tak diganggu); sudah di bay
            = arahkan Masuk Toko, bukan rute. */
-        if (!shopSheetSpot && G.tutStep >= 3 && !(G.bikeDamage && G.bikeDamage.damaged)) {
+        if (!shopSheetSpot && G.tutStep >= 3 && !(G.bikeDamage && G.bikeDamage.damaged) && !footOn()) { // v127
           const bkShopN = nearestBengkel(), bkShopD = dist2(player.x, player.z, bkShopN.x, bkShopN.z);
           if (G.order) {
             html += rowHTML(ICO.pin(19), t('shop.route'), t('shop.busyOrder'), null, t('shop.routeBtn'), true, false, 'route_shop', '');
@@ -25381,7 +25387,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             dmg.damaged ? t('sheet.condBad') : t('sheet.condLine', { pct: dmg.condition }),
             dmg.damaged ? t('sheet.repairBtn', { fee: fmtMoney(G.pendingRepairFee || CRASH_FEE.parah) }) : t('sheet.repairedOk'),
             dmg.damaged && G.cash < (G.pendingRepairFee || CRASH_FEE.parah), !dmg.damaged, 'repair', dmg.damaged ? 'danger' : '');
-          if (dmg.damaged && !G.order) {
+          if (dmg.damaged && !G.order && !footOn()) { // v127
             const bkN = nearestBengkel(), bkFee = bengkelRepairFee();
             html += rowHTML(ICO.wrench(19), t('bengkel.cta'), loc(bkN, 'name') + ' · ' + (bkFee > 0 ? t('bengkel.ctaOff', { fee: fmtMoney(bkFee) }) : t('bengkel.ctaFree')),
               null, t('bengkel.garageRoute'), false, false, 'route_bengkel', 'amber');
@@ -26926,7 +26932,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     /* Mode Jalan-Jalan (MVP §2): tanpa order, cruising bebas; satu
        ketukan kembali ke pilihan order. */
     $('btnRoam').addEventListener('click', () => {
-      if (!G.started || G.order) { sfx.click(); return; }
+      if (!G.started || G.order || footOn()) { sfx.click(); return; } // v127
       if (G.bengkelRoute && G.bengkelRoute.active) { cancelBengkelRoute(true); G.roam = false; showOrderChoices(); }
       else if (G.roam) { G.roam = false; showOrderChoices(); }
       else { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); }
