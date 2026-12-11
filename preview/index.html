@@ -2236,6 +2236,15 @@
         'shop.chip': 'Enter Shop',
         'shop.title': '{place} — Bengkel & Toko Kilat',
         'shop.sub': 'Upgrades, bikes and gear — right here at the workshop.',
+        'shop.route': 'Route to nearest Bengkel & Shop',
+        'shop.routeSub': '{place} · {dist} m — stop at the bay, then tap Enter Shop.',
+        'shop.routeBtn': 'Route',
+        'shop.routed': 'GPS set to {place}. Stop at the bay, then tap Enter Shop. Accepting an order cancels route.',
+        'shop.busyOrder': 'Finish your current order first — the shop route can wait.',
+        'shop.badge': 'SHOP',
+        'shop.stopHint': 'Stop at the bay, then tap Enter Shop',
+        'shop.here': 'You are at the bay — enter the shop right here.',
+        'shop.hereStop': 'You are at the bay — stop the bike, then tap Enter Shop.',
         'gar.legendTag': '★ LEGEND',
         'gar.earnedOnly': 'Earned Trophy',
         'gar.unlockOdd1': 'Finish 3 Daily Odd Orders',
@@ -2574,6 +2583,15 @@
         'shop.chip': 'Masuk Toko',
         'shop.title': '{place} — Bengkel & Toko Kilat',
         'shop.sub': 'Upgrade, motor, dan gear — langsung di bengkel ini.',
+        'shop.route': 'Rute ke Bengkel & Toko terdekat',
+        'shop.routeSub': '{place} · {dist} m — berhenti di bay, lalu ketuk Masuk Toko.',
+        'shop.routeBtn': 'Rute',
+        'shop.routed': 'GPS diarahkan ke {place}. Berhenti di bay, lalu ketuk Masuk Toko. Ambil order akan membatalkan rute.',
+        'shop.busyOrder': 'Selesaikan order dulu — rute toko bisa menunggu.',
+        'shop.badge': 'TOKO',
+        'shop.stopHint': 'Berhenti di bay, lalu ketuk Masuk Toko',
+        'shop.here': 'Kamu sudah di bay — masuk toko dari sini.',
+        'shop.hereStop': 'Kamu sudah di bay — berhenti dulu, lalu ketuk Masuk Toko.',
         'gar.legendTag': '★ LEGENDA',
         'gar.earnedOnly': 'Trofi Pencapaian',
         'gar.unlockOdd1': 'Selesaikan 3 Orderan Aneh',
@@ -3531,7 +3549,7 @@
         oddSkipsToday: 0, oddSkipDay: '',
         sess: { vip: 0, double: 0, mystery: 0 }
       },
-      bengkelRoute: { active: false, spotId: '', wait: 0 },
+      bengkelRoute: { active: false, spotId: '', wait: 0, kind: '' }, // v125 kind: 'repair'|'shop' (sesi saja)
       photoMode: false, riderPose: 'ride'
     };
     _curbG = G;
@@ -12345,7 +12363,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const suffix = o.isDouble ? (':s' + (o.stopIdx || 0)) : '';
         return { tgt, key: o.phase + ':' + tgt.name + suffix, kind: o.phase, order: o, bengkel: null };
       }
-      if (G.bengkelRoute && G.bengkelRoute.active && G.bikeDamage && G.bikeDamage.damaged) {
+      if (G.bengkelRoute && G.bengkelRoute.active && ((G.bikeDamage && G.bikeDamage.damaged) || G.bengkelRoute.kind === 'shop')) { // v125: rute shop hidup tanpa rusak
         const bk = BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId);
         if (bk) return { tgt: bk, key: 'bengkel:' + bk.id, kind: 'bengkel', order: null, bengkel: bk };
       }
@@ -23594,6 +23612,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.bengkelRoute.active = false;
       G.bengkelRoute.spotId = '';
       G.bengkelRoute.wait = 0;
+      G.bengkelRoute.kind = ''; // v125
       bengkelRing.visible = false;
       if (!G.order) {
         hideRouteRibbonImmediate('bengkel_cancel');
@@ -23602,11 +23621,18 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!silent) updateHUD(true);
       return true;
     }
-    function startBengkelRoute(forcedId) {
-      if (!G.bikeDamage || !G.bikeDamage.damaged || G.order) return null;
+    /* v125: kind 'repair' (default; pemanggil lama route_bengkel/bengkelCta
+       identik: wajib rusak) atau 'shop' (rute-ke-toko dari sheet motor: tanpa
+       order aktif & tutStep>=3 konsisten chip Masuk Toko, tanpa syarat rusak).
+       Satu logika rute: GPS ribbon + ring + stash tray + roam yang sama. */
+    function startBengkelRoute(forcedId, kind) {
+      const shop = kind === 'shop';
+      if (G.order) return null; // jangan ganggu rute order
+      if (shop) { if (G.tutStep < 3) return null; }
+      else if (!G.bikeDamage || !G.bikeDamage.damaged) return null;
       const bk = (forcedId && BENGKEL_SPOTS.find(b => b.id === forcedId)) || nearestBengkel();
       if (!bk) return null;
-      G.bengkelRoute = { active: true, spotId: bk.id, wait: 0 };
+      G.bengkelRoute = { active: true, spotId: bk.id, wait: 0, kind: shop ? 'shop' : 'repair' };
       stashOrderChoices();
       G.roam = true;
       pendingOrderChoices = false;
@@ -23618,7 +23644,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRouteRibbon();
       updateHUD(true);
       sfx.click();
-      toastT('bengkel.routed', { place: loc(bk, 'name') }, '');
+      toastT(shop ? 'shop.routed' : 'bengkel.routed', { place: loc(bk, 'name') }, ''); // v125
       return bk;
     }
     function completeBengkelRepair(bk) {
@@ -23645,19 +23671,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return true;
     }
     function updateBengkelBay(dt) {
-      if (!G.bikeDamage || !G.bikeDamage.damaged) {
+      const damaged = !!(G.bikeDamage && G.bikeDamage.damaged);
+      const shopRoute = !!(G.bengkelRoute && G.bengkelRoute.active && G.bengkelRoute.kind === 'shop'); // v125
+      if (!damaged && !shopRoute) {
         if (G.bengkelRoute && G.bengkelRoute.active) cancelBengkelRoute(true);
         bengkelRing.visible = false;
         return;
       }
       const routed = G.bengkelRoute && G.bengkelRoute.active ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null;
       const nearBk = nearestBengkel();
-      const showBk = routed || (nearBk && dist2(player.x, player.z, nearBk.x, nearBk.z) < 26 ? nearBk : null);
+      const showBk = routed || (damaged && nearBk && dist2(player.x, player.z, nearBk.x, nearBk.z) < 26 ? nearBk : null);
       bengkelRing.visible = !!showBk;
       if (showBk) {
         bengkelRing.position.set(showBk.x, 0.068, showBk.z);
         if (!REDUCED_MOTION) bengkelRing.scale.setScalar(1 + Math.sin(G.elapsed * 5.0) * 0.08);
       }
+      if (!damaged) { if (G.bengkelRoute) G.bengkelRoute.wait = 0; return; } // v125: rute shop murni — kedatangan ditangani updateShopBay (chip)
       // Stopping at ANY Bengkel bay while damaged triggers the 50% detour repair (even if driven manually without GPS)
       if (crashDecisionOpen()) { G.bengkelRoute.wait = 0; } // v110: motor kini penyok sejak tabrakan — bay tidak boleh memotong jendela keputusan 6 dtk (alur lama: bay baru aktif setelah Nanti)
       else if (nearBk && dist2(player.x, player.z, nearBk.x, nearBk.z) < 4.8 && Math.abs(player.speed) < 1.5) {
@@ -23682,7 +23711,19 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (shopBay.spotId !== bk.id) { shopBay.spotId = bk.id; shopBay.wait = 0; shopBay.ready = false; }
       if (!shopBay.ready) {
         shopBay.wait += dt;
-        if (shopBay.wait >= 0.45) shopBay.ready = true;
+        if (shopBay.wait >= 0.45) {
+          shopBay.ready = true;
+          /* v125 rantai rute->tiba->chip: rute shop selesai di bay mana pun;
+             tray yang di-stash startBengkelRoute kembali (pola repair selesai:
+             roam=false + tray sesudah jeda; pending=true agar tutup sheet toko
+             sebelum jeda habis tetap mengembalikan tray via closeSheet). */
+          if (G.bengkelRoute && G.bengkelRoute.active && G.bengkelRoute.kind === 'shop') {
+            cancelBengkelRoute(true);
+            G.roam = false; pendingOrderChoices = true;
+            setTimeout(() => { if (G.started && !G.order && !G.roam && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices(); }, 900);
+            updateHUD(true);
+          }
+        }
       }
     }
     function shopChipVisible() {
@@ -23963,7 +24004,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (G.cash < fee) { sfx.fail(); return; }
       G.cash -= fee; G.crashStats.totalFees += fee;
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
-      cancelBengkelRoute(true);
+      if (!G.bengkelRoute || G.bengkelRoute.kind !== 'shop') cancelBengkelRoute(true); // v125: rute shop tetap hidup sesudah repair sheet
       closeCrashDecisionOnRepair(); // v110: banner Parah yang masih terbuka ditutup — tidak bisa menagih lagi
       sfx.buy(); toastT('crash.repaired', null, 'money'); saveProgress(true); updateHUD(true);
     }
@@ -24177,7 +24218,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
       syncShopChip(); // v124 S1 chip Masuk Toko
       const o = G.order, dh = _hudEl.dispatchHud, ordCard = _hudEl.orderCard, pbEl = _hudEl.orderPbSplit;
-      const bkActive = !o && G.bengkelRoute && G.bengkelRoute.active && damaged ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null;
+      const bkActive = !o && G.bengkelRoute && G.bengkelRoute.active && (damaged || G.bengkelRoute.kind === 'shop') ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null; // v125
       if (o) {
         const tgt = o.phase === 'pickup' ? o.from : o.to;
         if (dh) {
@@ -24216,15 +24257,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (dh) { dh.classList.add('no-order', 'has-bengkel'); dh.classList.remove('has-hail', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
         if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
         const pb = _hudEl.orderPhaseBadge;
+        const bkShop = G.bengkelRoute.kind === 'shop' && !damaged; // v125: rusak di tengah rute shop -> strip repair mengambil alih
         if (pb) {
-          const bkK = 'bk:' + lang;
-          if (pb._k !== bkK) { pb._k = bkK; pb.className = 'disp-badge is-bengkel'; pb.innerHTML = ICO.wrench(11) + '<span>' + t('bengkel.badge') + '</span>'; }
+          const bkK = 'bk:' + (bkShop ? 'shop:' : '') + lang;
+          if (pb._k !== bkK) { pb._k = bkK; pb.className = 'disp-badge is-bengkel'; pb.innerHTML = (bkShop ? ICO.pin(11) : ICO.wrench(11)) + '<span>' + t(bkShop ? 'shop.badge' : 'bengkel.badge') + '</span>'; }
         }
         _setTxt(questText, t('bengkel.hudTitle', { place: loc(bkActive, 'name') }));
-        const bkFee = bengkelRepairFee();
-        _setTxt(questSub, bkFee > 0 ? t('bengkel.stopHint', { fee: fmtMoney(bkFee) }) : t('bengkel.stopHintFree'));
-        updateNavPill();
-        _setTxt(_hudEl.orderTLabel, bkFee > 0 ? fmtMoney(bkFee) : t('bengkel.ctaFree'));
+        if (bkShop) {
+          _setTxt(questSub, t('shop.stopHint'));
+          updateNavPill();
+          _setTxt(_hudEl.orderTLabel, Math.round(dist2(player.x, player.z, bkActive.x, bkActive.z)) + ' m');
+        } else {
+          const bkFee = bengkelRepairFee();
+          _setTxt(questSub, bkFee > 0 ? t('bengkel.stopHint', { fee: fmtMoney(bkFee) }) : t('bengkel.stopHintFree'));
+          updateNavPill();
+          _setTxt(_hudEl.orderTLabel, bkFee > 0 ? fmtMoney(bkFee) : t('bengkel.ctaFree'));
+        }
       } else if (G.streetHail && G.streetHail.active) {
         if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
         const sp = PICKUPS[G.streetHail.spotIdx] || PICKUPS[1];
@@ -25106,6 +25154,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const body = $('sheetBody'); let html = '';
       if (sheetTab === 'motor') {
         if (shopSheetSpot) html += '<div class="shop-head"><div class="sh-title">' + t('shop.title', { place: loc(shopSheetSpot, 'name') }) + '</div><div class="sh-sub">' + t('shop.sub') + '</div></div>'; // v124 S1 mode toko
+        /* v125 rute-ke-toko kontekstual (bukan tombol HUD permanen): hanya dari
+           niat belanja di tab motor, tutStep>=3, belum mode toko, motor tidak
+           rusak (rusak = baris rute repair existing di sub-tab Upgrades).
+           Order aktif = baris disabled (rute order tak diganggu); sudah di bay
+           = arahkan Masuk Toko, bukan rute. */
+        if (!shopSheetSpot && G.tutStep >= 3 && !(G.bikeDamage && G.bikeDamage.damaged)) {
+          const bkShopN = nearestBengkel(), bkShopD = dist2(player.x, player.z, bkShopN.x, bkShopN.z);
+          if (G.order) {
+            html += rowHTML(ICO.pin(19), t('shop.route'), t('shop.busyOrder'), null, t('shop.routeBtn'), true, false, 'route_shop', '');
+          } else if (bkShopD < 4.8) {
+            html += rowHTML(ICO.pin(19), t('shop.title', { place: loc(bkShopN, 'name') }), t(shopBay.ready ? 'shop.here' : 'shop.hereStop'), null, t('shop.chip'), !shopBay.ready, false, 'enter_shop', '');
+          } else {
+            html += rowHTML(ICO.pin(19), t('shop.route'), t('shop.routeSub', { place: loc(bkShopN, 'name'), dist: Math.round(bkShopD) }), null, t('shop.routeBtn'), false, false, 'route_shop', '');
+          }
+        }
         html += '<div class="sub-tabs" id="motorSubTabs">' +
           '<button class="subTab' + (motorSubTab === 'upgrades' ? ' on' : '') + '" data-sub="upgrades">' + t('gar.upgrades') + '</button>' +
           '<button class="subTab' + (motorSubTab === 'bikes' ? ' on' : '') + '" data-sub="bikes">' + t('gar.bikes') + ' (' + CATALOGUE.bike.length + ')</button>' +
@@ -25316,6 +25379,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         else if (act === 'horn' && hornCost() !== null && G.cash >= hornCost()) { G.cash -= hornCost(); G.hornLvl++; sfx.buy(); toastT('toast.hornUp', { lv: G.hornLvl }, 'money'); }
         else if (act === 'repair') { repairBike(); }
         else if (act === 'route_bengkel') { startBengkelRoute(); return; }
+        else if (act === 'route_shop') { startBengkelRoute(null, 'shop'); return; } // v125: menutup sheet + rute GPS ke bengkel terdekat
+        else if (act === 'enter_shop') { closeSheet(); openShopSheet(); return; } // v125: sudah di bay -> langsung mode toko
         saveProgress(true); // P0-1: pembelian = simpan paksa
         refreshSheet(); updateHUD(true);
       }));
@@ -26184,7 +26249,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.cash -= fee; G.crashStats.totalFees += fee;
       ev.fee = fee; ev.repaired = true; ev.repairedAtTick = Math.round(simNow / TRAFFIC_DT);
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
-      cancelBengkelRoute(true);
+      if (!G.bengkelRoute || G.bengkelRoute.kind !== 'shop') cancelBengkelRoute(true); // v125: rute shop tetap hidup sesudah settle repair
       toastT('crash.repaired', null, 'money'); sfx.buy();
       hideCrashBanner(); saveProgress(true); updateHUD(true);
     }
@@ -27153,8 +27218,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       cancelBengkelRoute: cancelBengkelRoute,
       completeBengkelRepair: completeBengkelRepair,
       // v124 hooks (QC): state chip toko + buka sheet toko
-      getShopState: () => ({ spotId: shopBay.spotId, wait: shopBay.wait, ready: shopBay.ready, chipVisible: shopChipVisible(), sheetSpot: shopSheetSpot ? shopSheetSpot.id : null }),
+      getShopState: () => ({ spotId: shopBay.spotId, wait: shopBay.wait, ready: shopBay.ready, chipVisible: shopChipVisible(), sheetSpot: shopSheetSpot ? shopSheetSpot.id : null, routeKind: G.bengkelRoute ? G.bengkelRoute.kind : null, routeSpot: G.bengkelRoute && G.bengkelRoute.active ? G.bengkelRoute.spotId : null }),
       openShopSheet: openShopSheet,
+      startShopRoute: () => startBengkelRoute(null, 'shop'), // v125 hook QC
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
       DISPATCH_CFG: DISPATCH_CFG,
       sampleAnchoredOrder: sampleAnchoredOrder,
