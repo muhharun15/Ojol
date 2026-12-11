@@ -466,6 +466,19 @@
       }
       #shopCta.show { display: inline-flex; }
       #shopCta:active { transform: scale(.96); }
+      /* v126 S2: chip Turun/Naik motor (pola #shopCta, stack centerAlerts yang sama) */
+      #footCta {
+        display: none; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+        min-height: 40px; padding: 6px 13px; border-radius: var(--r-pill);
+        background: linear-gradient(180deg, rgba(8, 52, 68, .95), rgba(4, 30, 40, .96));
+        border: 1.5px solid #22e5ff; color: #d9f8ff;
+        font-size: 12px; font-weight: 800; line-height: 1.15;
+        box-shadow: 0 4px 16px rgba(0,0,0,.44); white-space: nowrap;
+      }
+      #footCta.show { display: inline-flex; }
+      #footCta:active { transform: scale(.96); }
+      /* v126 S2: jalan kaki = pedal kanan sembunyi (joystick kiri jadi vektor jalan) */
+      body.on-foot #pedals { display: none; }
       .shop-head {
         padding: 10px 12px 4px; margin: 0 0 2px;
       }
@@ -473,7 +486,7 @@
       .shop-head .sh-sub { font-size: 12px; color: var(--ink-muted); line-height: 1.4; margin-top: 2px; }
       /* v124: portrait pendek + tray terbuka: tray menyusut & scroll agar chip toko tidak tertutup tray */
       @media (max-width: 700px) and (orientation: portrait) and (max-height: 700px) {
-        body:not(.fake-landscape).shop-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
       }
       .toast {
         background: var(--bg-hud-strong);
@@ -1484,7 +1497,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -1534,7 +1547,7 @@
         #condChip, #rushChip, #rainChip, #coffeeChip, #gacorChip { font-size: 9.5px; padding: 2px 5px; }
         #checkpointCallout { padding: 5px 13px; }
         #checkpointCallout .cc-main { font-size: 22px; }
-        #bengkelCta, #shopCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+        #bengkelCta, #shopCta, #footCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
         #minimap { width: 88px; height: 88px; }
         #dispatchHud { padding: 5px 10px 7px; }
         #sideBtns { gap: 5px; }
@@ -1586,7 +1599,7 @@
       body.fake-landscape #condChip, body.fake-landscape #rushChip, body.fake-landscape #rainChip, body.fake-landscape #coffeeChip, body.fake-landscape #gacorChip { font-size: 9.5px; padding: 2px 5px; }
       body.fake-landscape #checkpointCallout { padding: 5px 13px; }
       body.fake-landscape #checkpointCallout .cc-main { font-size: 22px; }
-      body.fake-landscape #bengkelCta, body.fake-landscape #shopCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+      body.fake-landscape #bengkelCta, body.fake-landscape #shopCta, body.fake-landscape #footCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
       body.fake-landscape #minimap { width: 88px; height: 88px; }
       body.fake-landscape #dispatchHud { padding: 5px 10px 7px; }
       body.fake-landscape #sideBtns { gap: 5px; }
@@ -1708,6 +1721,7 @@
           <div id="checkpointCallout" role="status" aria-live="polite"><div class="cc-main" id="ccMain"></div><div class="cc-sub" id="ccSub"></div></div>
           <button id="bengkelCta" type="button" aria-label="Route to nearest Bengkel"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-.5-.5-2.5 2.3-2.3Z"/></svg><span id="bengkelCtaTxt">Route to Bengkel</span><span class="btag" id="bengkelCtaFee">-50%</span></button>
           <button id="shopCta" type="button" aria-label="Enter Shop"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7 5.5 3h13L20 7M4 7h16v3a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0V7Zm1 6.5V21h14v-7.5"/></svg><span id="shopCtaTxt">Enter Shop</span></button>
+          <button id="footCta" type="button" aria-label="Get off bike"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M13 7l-2.5 5L13 15l1 6M10.5 12L7 15l-1 5M13 15l3 2.5L17.5 22M13 7l3 2 2.5 1"/></svg><span id="footCtaTxt">Get off</span></button>
           <div id="toasts" aria-live="polite"></div>
         </div>
 
@@ -2245,6 +2259,13 @@
         'shop.stopHint': 'Stop at the bay, then tap Enter Shop',
         'shop.here': 'You are at the bay — enter the shop right here.',
         'shop.hereStop': 'You are at the bay — stop the bike, then tap Enter Shop.',
+        'foot.off': 'Get off bike',
+        'foot.on': 'Get on bike',
+        'foot.hud': 'On foot',
+        'foot.hudSub': 'Walk with the left stick · bike {d} m away',
+        'foot.leash': 'Your bike is back there — stay within 14 m of it.',
+        'foot.toastOff': 'Parked. Walk around — your bike stays right here.',
+        'foot.toastOn': 'Back on the bike. Gas!',
         'gar.legendTag': '★ LEGEND',
         'gar.earnedOnly': 'Earned Trophy',
         'gar.unlockOdd1': 'Finish 3 Daily Odd Orders',
@@ -2592,6 +2613,13 @@
         'shop.stopHint': 'Berhenti di bay, lalu ketuk Masuk Toko',
         'shop.here': 'Kamu sudah di bay — masuk toko dari sini.',
         'shop.hereStop': 'Kamu sudah di bay — berhenti dulu, lalu ketuk Masuk Toko.',
+        'foot.off': 'Turun motor',
+        'foot.on': 'Naik motor',
+        'foot.hud': 'Jalan kaki',
+        'foot.hudSub': 'Jalan pakai joystick kiri · motor {d} m dari sini',
+        'foot.leash': 'Motor kamu di sana — jangan lebih dari 14 m.',
+        'foot.toastOff': 'Parkir. Jalan-jalan dulu — motor tetap di sini.',
+        'foot.toastOn': 'Naik lagi. Gas!',
         'gar.legendTag': '★ LEGENDA',
         'gar.earnedOnly': 'Trofi Pencapaian',
         'gar.unlockOdd1': 'Selesaikan 3 Orderan Aneh',
@@ -3315,6 +3343,8 @@
       if (bCtaLang) bCtaLang.setAttribute('aria-label', t('bengkel.cta'));
       const sCtaLang = $('shopCta');
       if (sCtaLang) sCtaLang.setAttribute('aria-label', t('shop.chip'));
+      const fCtaLang = $('footCta'); // v126 S2
+      if (fCtaLang && typeof syncFootChip === 'function') syncFootChip();
       if ($('crashBanner').classList.contains('show')) {
         if ($('crashTitleTxt')) $('crashTitleTxt').textContent = t('crash.title');
         if (crashBannerEv) $('crashBody').innerHTML = crashBannerBodyHtml(crashBannerEv, crashBannerFee);
@@ -11447,7 +11477,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (typeof updateHUD === 'function') updateHUD(true);
     }
     function spawnStreetHail(forcedIdx) {
-      if (G.order) return false;
+      if (G.order || (typeof footOn === 'function' && footOn())) return false; // v126 S2
       let idx = (typeof forcedIdx === 'number' && forcedIdx >= 1 && forcedIdx < PICKUPS.length) ? forcedIdx : -1;
       if (idx < 0) {
         let best = 1, bestD = Infinity;
@@ -11470,7 +11500,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function acceptStreetHail() {
       const sh = G.streetHail;
-      if (!sh.active || G.order) return false;
+      if (!sh.active || G.order || (typeof footOn === 'function' && footOn())) return false; // v126 S2
       const from = PICKUPS[sh.spotIdx] || PICKUPS[1];
       const hailStd = DROPS.filter(d => { const dd = dist2(from.x, from.z, d.x, d.z); return dd >= 80 && dd <= 215; });
       const hailOk = hailStd.length ? hailStd : DROPS.filter(d => { const dd = dist2(from.x, from.z, d.x, d.z); return dd >= 45 && dd <= 260; });
@@ -11541,7 +11571,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             hailGroup.userData.ring.scale.setScalar(1 + Math.sin(G.elapsed * 5.2) * 0.07);
           }
           const hd = dist2(player.x, player.z, sh.x, sh.z);
-          if (hd < 4.8 && Math.abs(player.speed) < 1.8 && sepClear(player, PROX_HARD_M)) {
+          if (hd < 4.8 && Math.abs(player.speed) < 1.8 && sepClear(player, PROX_HARD_M) && !(typeof footOn === 'function' && footOn())) { // v126 S2: hail tidak boarding saat jalan kaki
             sh.wait += dt;
             if (sh.wait >= 0.25) {
               sh.wait = 0;
@@ -11557,7 +11587,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // 3. Pos Tertib / Safety Checkpoint (positive Ojol-fair framing, zero fines, +$4 Safe Rider Bonus)
       updateSafeCheck(dt);
       // 4. Warung Kopi Pit-Stop Micro-Event (Ngopi Break, +$1 tip + 45s pep + +$3 next clean trip)
-      updateCoffeeStop(dt);
+      if (!(typeof footOn === 'function' && footOn())) updateCoffeeStop(dt); // v126 S2: tanpa interaksi saat jalan kaki
       // 5. Ramalan Spot Gacor daily hidden lucky spot discovery & bonus aura
       updateGacor(dt);
     }
@@ -13913,6 +13943,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const rainI = G.weather ? (G.weather.intensity || 0) : 0;
         playerUnderGlowMat.opacity = 0.24 + Math.max(0.42 * nightFactor, 0.22 * soreFactor, 0.22 * rainI);
       }
+      /* v126 S2: beli/equip saat jalan kaki mengganti riderRoot — avatar lama
+         (ter-detach di scene) dibuang, rider baru di-detach ke posisi avatar
+         supaya tidak ada rider dobel / avatar hilang. */
+      if (typeof FOOT !== 'undefined' && FOOT.mode === 'onfoot' && player.bike.riderRoot) {
+        if (old && old.riderRoot && old.riderRoot.parent === scene) scene.remove(old.riderRoot);
+        scene.attach(player.bike.riderRoot);
+        player.bike.riderRoot.position.set(FOOT.x, -0.24, FOOT.z);
+        player.bike.riderRoot.rotation.set(0, FOOT.heading, 0);
+      }
       if (player.cargo > 0) setCargoStack(player.bike, Math.min(player.cargo, 3));
       if (player.bike.passenger) player.bike.passenger.visible = hadPass;
       if (typeof syncCurbAfterBikeRebuild === 'function') syncCurbAfterBikeRebuild();
@@ -14944,25 +14983,30 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         return;
       }
 
+      /* v126 S2: jalan kaki = kamera mengikuti avatar lebih dekat, camYaw
+         TIDAK mengejar heading avatar (arah joystick relatif kamera stabil,
+         avatar yang berputar — pola GTA). Naik motor = chase seperti semula. */
+      const onFootCam = typeof footOn === 'function' && footOn();
+      const subjX = onFootCam ? FOOT.x : player.x, subjZ = onFootCam ? FOOT.z : player.z;
       const targetYaw = player.heading;
       let dy = targetYaw - camYaw;
       while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
-      camYaw += dy * (1 - Math.exp(-3.2 * dt));
-      const baseDist = (G.camHigh ? 11.5 : 8.6) * (1 + pBoost * 1.15) * CAM_SWIPE.zoomCur;
-      const baseHgt = (G.camHigh ? 5.4 : 3.1) * (1 + pBoost * 0.6);
+      if (!onFootCam) camYaw += dy * (1 - Math.exp(-3.2 * dt));
+      const baseDist = (onFootCam ? 5.6 : G.camHigh ? 11.5 : 8.6) * (1 + pBoost * (onFootCam ? 0.7 : 1.15)) * CAM_SWIPE.zoomCur;
+      const baseHgt = (G.camHigh ? 5.4 : 3.1) * (onFootCam ? 0.8 : 1) * (1 + pBoost * 0.6);
       const baseFov = 58 + pBoost * 26;
       const totalYaw = camYaw + CAM_SWIPE.yawCur;
       const fx = Math.sin(totalYaw), fz = Math.cos(totalYaw);
-      const spFrac = clamp(player.speed / topSpeed(), 0, BOOST_MUL);
+      const spFrac = onFootCam ? 0 : clamp(player.speed / topSpeed(), 0, BOOST_MUL); // v126 S2
       const baseElev = Math.atan2(baseHgt + spFrac * 0.7, baseDist);
       const elev = clamp(baseElev + CAM_SWIPE.pitchCur, 0.11, 1.12);
       const horizR = Math.cos(elev) * Math.hypot(baseDist, baseHgt + spFrac * 0.7);
       const vertY = Math.max(1.15, Math.sin(elev) * Math.hypot(baseDist, baseHgt + spFrac * 0.7));
-      const desX0 = player.x - fx * horizR, desY0 = vertY, desZ0 = player.z - fz * horizR;
+      const desX0 = subjX - fx * horizR, desY0 = vertY, desZ0 = subjZ - fz * horizR;
       const orbitBlend = clamp(Math.abs(CAM_SWIPE.yawCur) / 0.4, 0, 1);
-      const lookAhead = (1 - orbitBlend) * (2 + spFrac * 3.5);
+      const lookAhead = onFootCam ? 0 : (1 - orbitBlend) * (2 + spFrac * 3.5); // v126 S2
       let desX = desX0, desY = desY0, desZ = desZ0;
-      let lookX = player.x + fx * lookAhead, lookY = 1.15, lookZ = player.z + fz * lookAhead;
+      let lookX = subjX + fx * lookAhead, lookY = 1.15, lookZ = subjZ + fz * lookAhead;
       let targetFov = baseFov + spFrac * 12;
 
       // Stage 1A Living-Curb camera blend: smoothly frame bike + customer, portrait farther than landscape;
@@ -16137,6 +16181,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        Mengembalikan true saat titik akhir (stop node) tercapai.
        ============================================================ */
     function followLanePath(veh, dt, cfg) {
+      if (veh === player && typeof footOn === 'function' && footOn()) { veh.speed = 0; veh.latOff = 0; veh._latApplied = 0; veh.reverseT = 0; return true; } // v126 S2: motor parkir diam persis
       const path = veh.path;
       if (!path || !path.pts || !path.pts.length) { veh._braking = true; veh.speed = Math.max(0, veh.speed - cfg.brake * dt); veh.steerVis = 0; return true; } // _braking: flag visual pasif lampu rem, tidak dibaca logika kecepatan
       // manuver mundur gridlock breaker (lihat mutualBlockLogic):
@@ -17621,8 +17666,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           }
           if (pairFreezeT > 4 && sa.pen > targetPen56) pushF = Math.max(pushF, Math.min(0.18, (sa.pen - targetPen56) / 2 + 0.02)); // fix-MVP §2: dorongan defisit-penuh untuk pasangan beku PROX (berlaku juga bila kelas pasangan di atas tidak memberi lantai dorongan)
           if (proxCreep2 && sa.pen > targetPen56) pushF = Math.max(pushF, Math.min(0.18, (sa.pen - targetPen56) / 2 + 0.02)); // fix-MVP-2 §2: dorongan defisit-penuh untuk PROX creep-release (sama seperti pasangan beku)
-          v.x -= sa.nx * pushF; v.z -= sa.nz * pushF;
-          u.x += sa.nx * pushF; u.z += sa.nz * pushF;
+          if (!(typeof footOn === 'function' && footOn() && (v === player || u === player))) { // v126 S2
+            v.x -= sa.nx * pushF; v.z -= sa.nz * pushF;
+            u.x += sa.nx * pushF; u.z += sa.nz * pushF;
+          }
         }
       }
     /* fix-MVP-2 §2 — CF QUEUE RE-SPACING (pass ke-2, terpisah dari
@@ -17648,6 +17695,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        baterai FP (total pCap + delivery). */
     for (let i = 0; i < ALL_VEH.length; i++) {
       const fol = ALL_VEH[i];
+      if (fol === player && typeof footOn === 'function' && footOn()) continue; // v126 S2: re-spacing tidak menyeret motor parkir
       if (fol.waitState || !fol.leader) continue;
       const lead = fol.leader;
       if (lead.waitState) continue;
@@ -23243,6 +23291,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function showOrderChoices() {
       if (!G.started || G.order) return;
+      if (typeof footOn === 'function' && footOn()) { pendingOrderChoices = true; return; } // v126 S2: tray ditahan saat jalan kaki, kembali sesudah naik motor
       if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || (crashBannerEv && $('crashBanner').classList.contains('show'))) { pendingOrderChoices = true; return; } // v107: tunda tray selagi banner kecelakaan tampil
       pendingOrderChoices = false;
       dailySync();
@@ -23689,7 +23738,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!damaged) { if (G.bengkelRoute) G.bengkelRoute.wait = 0; return; } // v125: rute shop murni — kedatangan ditangani updateShopBay (chip)
       // Stopping at ANY Bengkel bay while damaged triggers the 50% detour repair (even if driven manually without GPS)
       if (crashDecisionOpen()) { G.bengkelRoute.wait = 0; } // v110: motor kini penyok sejak tabrakan — bay tidak boleh memotong jendela keputusan 6 dtk (alur lama: bay baru aktif setelah Nanti)
-      else if (nearBk && dist2(player.x, player.z, nearBk.x, nearBk.z) < 4.8 && Math.abs(player.speed) < 1.5) {
+      else if (nearBk && dist2(player.x, player.z, nearBk.x, nearBk.z) < 4.8 && Math.abs(player.speed) < 1.5 && !footOn()) { // v126 S2: repair bay tidak jalan saat jalan kaki
         G.bengkelRoute.wait = (G.bengkelRoute.wait || 0) + dt;
         if (G.bengkelRoute.wait >= 0.45) { G.bengkelRoute.wait = 0; completeBengkelRepair(nearBk); }
       } else if (G.bengkelRoute) {
@@ -23705,7 +23754,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     let shopBay = { spotId: '', wait: 0, ready: false };
     function shopBayReset() { shopBay.spotId = ''; shopBay.wait = 0; shopBay.ready = false; }
     function updateShopBay(dt) {
-      if (!G.started || G.order || G.tutStep < 3 || crashDecisionOpen()) { shopBayReset(); return; }
+      if (!G.started || G.order || G.tutStep < 3 || crashDecisionOpen() || footOn()) { shopBayReset(); return; } // v126 S2: tanpa interaksi toko saat jalan kaki (S4 nanti)
       const bk = nearestBengkel();
       if (!bk || dist2(player.x, player.z, bk.x, bk.z) >= 4.8 || Math.abs(player.speed) >= 1.5) { shopBayReset(); return; }
       if (shopBay.spotId !== bk.id) { shopBay.spotId = bk.id; shopBay.wait = 0; shopBay.ready = false; }
@@ -23727,8 +23776,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     function shopChipVisible() {
-      return !!(shopBay.ready && G.started && !G.order && G.tutStep >= 3 &&
-        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen());
+      return !!(shopBay.ready && G.started && !G.order && G.tutStep >= 3 && !footOn() &&
+        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen()); // v126 S2
     }
     function syncShopChip() {
       const el = $('shopCta'); if (!el) return;
@@ -23737,6 +23786,149 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       document.body.classList.toggle('shop-ready', showS);
       if (showS) _setTxt($('shopCtaTxt'), t('shop.chip'));
     }
+
+    /* ================================================================
+       v126 S2 DISMOUNT CORE SANDBOX (spec stage-shop-dismount-spec §3/§4.1-2)
+       State sesi saja (nol migrasi save): player.x/z TETAP posisi motor
+       parkir selama ON_FOOT — traffic/minimap/GPS/zona membaca motor
+       seperti semula; avatar punya FOOT.x/z sendiri, kamera + chip
+       membaca avatar. riderRoot existing (v103) di-detach ke scene.
+       Batas slice: tanpa interaksi order/toko saat ON_FOOT (S3/S4),
+       tanpa gerbang pembelian (Q1 Hazen), dock btnGarage tetap.
+       ================================================================ */
+    const FOOT = { mode: 'mounted', x: 0, z: 0, heading: 0, bikeX: 0, bikeZ: 0, bikeHeading: 0, walkPhase: 0, moving: 0, leashToastAt: -9 };
+    const FOOT_LEASH_M = 14, FOOT_WALK_MS = 2.6, FOOT_MOUNT_M = 2.2;
+    function footOn() { return FOOT.mode === 'onfoot'; }
+    function footUiBlocked() {
+      return !G.started || G.paused || G.sheetOpen || G.photoMode || receiptOpen || crashDecisionOpen() || document.hidden;
+    }
+    function footChipState() {
+      if (footUiBlocked() || G.order || G.tutStep < 3) return '';
+      if (footOn()) return dist2(FOOT.x, FOOT.z, player.x, player.z) <= FOOT_MOUNT_M ? 'on' : '';
+      if (Math.abs(player.speed) >= 0.3 || CURB.active) return '';
+      if (player.bike && player.bike.passenger && player.bike.passenger.visible) return '';
+      return 'off';
+    }
+    function syncFootChip() {
+      const el = $('footCta'); if (!el) return;
+      const st = footChipState();
+      el.classList.toggle('show', !!st);
+      document.body.classList.toggle('foot-ready', st === 'off');
+      document.body.classList.toggle('on-foot', footOn());
+      if (st) {
+        _setTxt($('footCtaTxt'), t(st === 'off' ? 'foot.off' : 'foot.on'));
+        el.setAttribute('aria-label', t(st === 'off' ? 'foot.off' : 'foot.on'));
+      }
+    }
+    function dismountBike() {
+      if (footChipState() !== 'off' || !player.bike || !player.bike.riderRoot) return false;
+      FOOT.bikeX = player.x; FOOT.bikeZ = player.z; FOOT.bikeHeading = player.heading;
+      player.speed = 0; player.boostT = 0;
+      /* turun di sisi kiri motor (kebiasaan ojol); bila sisi itu tertutup
+         collider, coba sisi kanan — avatar tidak pernah spawn di dalam tembok. */
+      const lx = Math.cos(player.heading), lz = -Math.sin(player.heading);
+      let ax = player.x + lx * 0.95, az = player.z + lz * 0.95;
+      let cc = collide(ax, az, 0.35);
+      if (Math.hypot(cc[0] - ax, cc[1] - az) > 0.3) {
+        ax = player.x - lx * 0.95; az = player.z - lz * 0.95;
+        cc = collide(ax, az, 0.35);
+      }
+      FOOT.x = cc[0]; FOOT.z = cc[1]; FOOT.heading = player.heading; FOOT.walkPhase = 0; FOOT.moving = 0;
+      scene.attach(player.bike.riderRoot);
+      player.bike.riderRoot.position.set(FOOT.x, -0.24, FOOT.z);
+      player.bike.riderRoot.rotation.set(0, FOOT.heading, 0);
+      FOOT.mode = 'onfoot';
+      /* tray order di-stash + ditahan (pending) selama jalan kaki: order
+         tidak bisa diterima/mulai, tidak soft-lock — tray yang sama kembali
+         persis sesudah naik motor (pola stash v111). */
+      if ($('orderChoices').classList.contains('show')) {
+        stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices();
+      }
+      clearTouchInput();
+      syncFootChip(); syncShopChip(); updateHUD(true);
+      sfx.click(); toastT('foot.toastOff', null, '');
+      return true;
+    }
+    function mountBike() {
+      if (!footOn() || footUiBlocked()) return false;
+      if (dist2(FOOT.x, FOOT.z, player.x, player.z) > FOOT_MOUNT_M) return false;
+      const b = player.bike;
+      if (!b || !b.riderRoot) return false;
+      b.leanG.add(b.riderRoot);
+      b.riderRoot.position.set(0, 0, 0); b.riderRoot.rotation.set(0, 0, 0);
+      if (b.armL) {
+        b.armL.rotation.set(0, 0, 0); b.armR.rotation.set(0, 0, 0);
+        b.legL.rotation.set(0, 0, 0); b.legR.rotation.set(0, 0, 0);
+      }
+      /* motor parkir tidak pernah digeser selama ON_FOOT (separation +
+         crashLogic di-gate), jadi posisi/heading kembali persis. */
+      player.x = FOOT.bikeX; player.z = FOOT.bikeZ; player.heading = FOOT.bikeHeading; player.speed = 0;
+      b.root.position.set(player.x, 0, player.z); b.root.rotation.y = player.heading;
+      b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
+      FOOT.mode = 'mounted'; FOOT.moving = 0;
+      clearTouchInput();
+      syncFootChip(); updateHUD(true);
+      if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
+      sfx.click(); toastT('foot.toastOn', null, '');
+      return true;
+    }
+    function updateFoot(dt) {
+      /* vektor joystick kiri (IN.joyX kanan+, IN.joyY bawah+) atau WASD/panah;
+         arah relatif kamera (camYaw + orbit), bukan heading motor/avatar. */
+      let jx = IN.joyX || 0, jy = IN.joyY || 0;
+      if (Math.hypot(jx, jy) < 0.12) {
+        jx = ((keysDown['KeyD'] || keysDown['ArrowRight']) ? 1 : 0) - ((keysDown['KeyA'] || keysDown['ArrowLeft']) ? 1 : 0);
+        jy = ((keysDown['KeyS'] || keysDown['ArrowDown']) ? 1 : 0) - ((keysDown['KeyW'] || keysDown['ArrowUp']) ? 1 : 0);
+      }
+      const mag = Math.min(1, Math.hypot(jx, jy));
+      FOOT.moving = mag;
+      if (mag > 0.12) {
+        const yaw = camYaw + CAM_SWIPE.yawCur;
+        const fx = Math.sin(yaw), fz = Math.cos(yaw);       // menjauhi kamera (joystick atas)
+        const rx = -Math.cos(yaw), rz = Math.sin(yaw);      // kanan layar
+        let vx = (fx * -jy + rx * jx), vz = (fz * -jy + rz * jx);
+        const vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl;
+        const wantHeading = Math.atan2(vx, vz);
+        let dh = wantHeading - FOOT.heading;
+        while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
+        FOOT.heading += dh * (1 - Math.exp(-12 * dt));
+        FOOT.x += vx * FOOT_WALK_MS * mag * dt;
+        FOOT.z += vz * FOOT_WALK_MS * mag * dt;
+        FOOT.walkPhase += dt * 9 * mag;
+      }
+      const cc = collide(FOOT.x, FOOT.z, 0.35);
+      FOOT.x = cc[0]; FOOT.z = cc[1];
+      /* tidak menembus motor sendiri */
+      let mdx = FOOT.x - player.x, mdz = FOOT.z - player.z;
+      const md = Math.hypot(mdx, mdz);
+      if (md < 0.55 && md > 1e-4) { FOOT.x = player.x + mdx / md * 0.55; FOOT.z = player.z + mdz / md * 0.55; }
+      /* leash 14 m dari motor parkir: tertahan halus di lingkaran, tanpa teleport */
+      mdx = FOOT.x - player.x; mdz = FOOT.z - player.z;
+      const ld = Math.hypot(mdx, mdz);
+      if (ld > FOOT_LEASH_M) {
+        FOOT.x = player.x + mdx / ld * FOOT_LEASH_M;
+        FOOT.z = player.z + mdz / ld * FOOT_LEASH_M;
+        if (G.elapsed - FOOT.leashToastAt > 6) { FOOT.leashToastAt = G.elapsed; toastT('foot.leash', null, 'warn'); }
+      }
+      const b = player.bike;
+      if (b && b.riderRoot) {
+        const bob = (!REDUCED_MOTION && mag > 0.12) ? Math.abs(Math.sin(FOOT.walkPhase)) * 0.045 : 0;
+        b.riderRoot.position.set(FOOT.x, -0.24 + bob, FOOT.z);
+        b.riderRoot.rotation.set(0, FOOT.heading, 0);
+        if (b.armL) {
+          const sw = REDUCED_MOTION ? 0 : Math.sin(FOOT.walkPhase) * 0.5 * mag;
+          b.armL.rotation.x = damp(b.armL.rotation.x, 0.72 + sw, 14, dt);
+          b.armR.rotation.x = damp(b.armR.rotation.x, 0.72 - sw, 14, dt);
+          b.armL.rotation.y = 0; b.armR.rotation.y = 0;
+          b.armL.rotation.z = damp(b.armL.rotation.z, 0.08, 14, dt);
+          b.armR.rotation.z = damp(b.armR.rotation.z, -0.08, 14, dt);
+          b.legL.rotation.x = damp(b.legL.rotation.x, 0.62 - sw, 14, dt);
+          b.legR.rotation.x = damp(b.legR.rotation.x, 0.62 + sw, 14, dt);
+          b.legL.rotation.z = 0; b.legR.rotation.z = 0;
+        }
+      }
+    }
+
     function openShopSheet() {
       if (!shopChipVisible()) return false;
       const bk = BENGKEL_SPOTS.find(b => b.id === shopBay.spotId);
@@ -24216,7 +24408,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       }
 
-      syncShopChip(); // v124 S1 chip Masuk Toko
+      syncShopChip(); syncFootChip(); // v124 S1 chip Masuk Toko / v126 S2 chip Turun-Naik
       const o = G.order, dh = _hudEl.dispatchHud, ordCard = _hudEl.orderCard, pbEl = _hudEl.orderPbSplit;
       const bkActive = !o && G.bengkelRoute && G.bengkelRoute.active && (damaged || G.bengkelRoute.kind === 'shop') ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null; // v125
       if (o) {
@@ -24252,6 +24444,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             pbEl.style.display = 'none';
           }
         }
+      } else if (footOn()) { // v126 S2: strip dispatch menunjukkan state jalan kaki + jarak motor
+        if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
+        if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
+        if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
+        _setTxt(questText, t('foot.hud'));
+        _setTxt(questSub, t('foot.hudSub', { d: Math.round(dist2(FOOT.x, FOOT.z, player.x, player.z)) }));
+        _setTxt(wpText, Math.round(dist2(FOOT.x, FOOT.z, player.x, player.z)) + ' m');
+        _setTxt(wpTurn, '');
       } else if (bkActive) {
         if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
         if (dh) { dh.classList.add('no-order', 'has-bengkel'); dh.classList.remove('has-hail', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
@@ -24611,7 +24811,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat sheet
       clearTouchInput();
       $('sheet').classList.add('show'); refreshSheet(); sfx.click();
-      syncShopChip(); // v124: updateHUD beku selama sheet, sembunyikan chip sekarang
+      syncShopChip(); syncFootChip(); // v124/v126: updateHUD beku selama sheet, sembunyikan chip sekarang
       checkOrientation(); // banner saran rotasi disembunyikan saat sheet terbuka, ditunda sampai sheet ditutup
     }
     function closeSheet() {
@@ -24620,7 +24820,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan (gate receipt/photo tetap menahan bila terbuka)
       resetCamOrbit(true);
       if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.photoMode && !receiptOpen) showOrderChoices();
-      syncShopChip(); // v124
+      syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation(); // banner yang ditunda boleh muncul lagi setelah sheet ditutup (tetap tunda bila tray/struk terbuka)
     }
     function currentTitleName() {
@@ -24645,7 +24845,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       CAM_SWIPE.yaw = 0; CAM_SWIPE.pitch = 0.04; CAM_SWIPE.zoom = 1.0;
       clearTouchInput();
       document.body.classList.add('photo-mode');
-      syncShopChip(); // v124
+      syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation();
       updatePhotoCard();
       sfx.click();
@@ -24661,7 +24861,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         player.bike.legL.rotation.set(0, 0, 0); player.bike.legR.rotation.set(0, 0, 0);
       }
       if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !receiptOpen) showOrderChoices();
-      syncShopChip(); // v124
+      syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation();
     }
     let poseClock = 0;
@@ -24949,7 +25149,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat receipt
       clearTouchInput();
       if ($('receiptScreen')) $('receiptScreen').classList.add('show');
-      syncShopChip(); // v124
+      syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation();
     }
     function closeReceiptModal() {
@@ -24957,7 +25157,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan sesudah receipt
       if ($('receiptScreen')) $('receiptScreen').classList.remove('show');
       if (G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode) showOrderChoices();
-      syncShopChip(); // v124
+      syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation();
     }
     function exportReceiptPng(dryRun, customRec) {
@@ -25486,6 +25686,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     let _sepBypass = false; // fix-MVP-2 §3: TEST HOOK — when true, the §1 separator (position + velocity block) is skipped so staging probes can place the player in real SAT contact and drive the natural crashLogic pipeline (E1/E3/Sentuhan staging). Set ONLY by probes via __OJOL.setSepBypass; never set by gameplay code. Disclosed in the fix-MVP-2 essay.
     function separatePlayerFromVehicles() {
       const p = player;
+      if (footOn()) return; // v126 S2: motor parkir tidak digeser kendaraan AI; avatar ghost
       if (_sepBypass) return; // fix-MVP-2 §3: test hook — staging probes may bypass the separator; NEVER set in gameplay (see setSepBypass in __OJOL export)
       for (const u of ALL_VEH) {
         if (u === p) continue;
@@ -25663,6 +25864,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function updatePlayer(dt) {
       pollInput(dt);
+      if (footOn()) { // v126 S2: motor parkir diam persis; avatar yang bergerak
+        player._preSep = {};
+        player.speed = 0; player.boostT = 0;
+        const b = player.bike;
+        b.root.position.set(player.x, 0, player.z); b.root.rotation.y = player.heading;
+        player.lean = damp(player.lean, 0.07, 6, dt); // standar samping
+        b.leanG.rotation.z = player.lean; b.leanG.rotation.x = 0; b.leanG.position.y = 0;
+        b.steerG.rotation.y = damp(b.steerG.rotation.y, 0, 8, dt);
+        if (b.brakeLamp) b.brakeLamp.material.emissiveIntensity = 0.35;
+        b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
+        boostLines.visible = false;
+        updateFoot(dt);
+        updateBengkelBay(dt);
+        updateShopBay(dt);
+        return;
+      }
       player._preSep = {}; // fix-MVP-2 §1: fresh pre-separation contact map for this tick (both separator passes write here, first-wins per pair)
       const gasIn = IN.gas, brakeIn = IN.brake, steerIn = IN.steer, revIn = IN.rev;
       /* BOOST TAHAN (dari tombol BOOST / Shift): aktif hanya selagi
@@ -25911,6 +26128,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const e3Track = { id: -1, dStop: Infinity, vP: 0 };
     const dStopM = v => v * 0.7 + (v * v) / (2 * 5.0); // jarak pengereman §3.3 E3: t_react 0,7 + b normal 5,0
     function crashLogic(dt) {
+      if (footOn()) { for (const rec of crashPairs.values()) rec.pen = -1; return; } // v126 S2: tanpa fee/banner saat jalan kaki; kontak basi dibersihkan
       const p = player;
       /* E3 bookkeeping: saat leader CF pemain berhenti, catat jarak
          & kecepatan pemain SAAT ITU — bahan menilai "tidak
@@ -26454,7 +26672,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(p ? 0 : (G.weather ? G.weather.intensity : 0));
       refreshCurbSubtitle(false);
       if (!p && pendingOrderChoices && !G.order && !G.roam && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
-      syncShopChip(); // v124
+      syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation(); // banner saran rotasi disembunyikan saat jeda, ditunda sampai resume
     }
     $('btnPause').addEventListener('click', () => setPaused(true));
@@ -26716,6 +26934,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     });
     if ($('bengkelCta')) $('bengkelCta').addEventListener('click', () => { startBengkelRoute(); });
     if ($('shopCta')) $('shopCta').addEventListener('click', () => { openShopSheet(); }); // v124 S1
+    if ($('footCta')) $('footCta').addEventListener('click', () => { if (footOn()) mountBike(); else dismountBike(); }); // v126 S2
     $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
        satu listener untuk semua tombol data-lang-btn */
@@ -26728,10 +26947,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        lagi menerima input berkendara apa pun (boost-tekan-kanvas lama
        DIHAPUS — garis merah pivot: tidak ada sisa jalur kontrol lama).
        ================================================================ */
-    const IN = { steer: 0, keySteer: 0, gasBtn: false, brakeBtn: false, boostBtn: false, revBtn: false, gas: false, gasImplied: false, brake: false, boost: false, rev: false, revKey: false };
+    const IN = { steer: 0, joyX: 0, joyY: 0, keySteer: 0, gasBtn: false, brakeBtn: false, boostBtn: false, revBtn: false, gas: false, gasImplied: false, brake: false, boost: false, rev: false, revKey: false };
     const keysDown = {};
     function triggerManualHonk() {
-      if (G.photoMode) return; // v107: foto mode = tanpa klakson (cegah twist no_horn terpicu diam-diam)
+      if (G.photoMode || footOn()) return; // v126 S2: klakson nonaktif saat jalan kaki // v107: foto mode = tanpa klakson (cegah twist no_horn terpicu diam-diam)
       player.honkWant = true; player.honkWantT = simNow;
       if (G.order && G.order.isOdd && G.order.oddDef && G.order.oddDef.twist === 'no_horn') G.order.twistBroken = true;
       const nowMs = performance.now();
@@ -26744,6 +26963,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     window.addEventListener('keydown', e => {
       keysDown[e.code] = true;
       if (e.code === 'KeyH' && !e.repeat && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) triggerManualHonk();
+      if (e.code === 'KeyE' && !e.repeat && G.started) { if (footOn()) mountBike(); else dismountBike(); } // v126 S2
       if (e.code === 'Escape' && !e.repeat && G.started) {
         if (receiptOpen) closeReceiptModal();
         else if (G.photoMode) exitPhotoMode();
@@ -26804,15 +27024,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     joyZone.addEventListener('pointermove', e => {
       if (e.pointerId !== joyId) return;
       const dx = clamp((e.offsetX - joyCx) / 48, -1, 1);
-      IN.steer = -dx;
-      joyKnob.style.transform = 'translate(calc(-50% + ' + (dx * 40) + 'px),-50%)';
+      const dy = clamp((e.offsetY - joyCy) / 48, -1, 1); // v126 S2: vektor joystick untuk jalan kaki
+      IN.steer = -dx; IN.joyX = dx; IN.joyY = dy;
+      joyKnob.style.transform = 'translate(calc(-50% + ' + (dx * 40) + 'px),calc(-50% + ' + (dy * 40) + 'px))';
     });
     function joyRelease(e) {
       if (e.pointerId !== joyId) return;
-      joyId = null; IN.steer = 0; joyBase.style.display = 'none';
+      joyId = null; IN.steer = 0; IN.joyX = 0; IN.joyY = 0; joyBase.style.display = 'none'; // v126 S2
     }
     function clearTouchInput() {
-      joyId = null; IN.steer = 0;
+      joyId = null; IN.steer = 0; IN.joyX = 0; IN.joyY = 0; // v126 S2
       if (joyBase) joyBase.style.display = 'none';
       IN.gasBtn = false; IN.brakeBtn = false; IN.boostBtn = false; IN.revBtn = false;
       document.querySelectorAll('#pedals .pedal.on').forEach(el => el.classList.remove('on'));
@@ -27220,6 +27441,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // v124 hooks (QC): state chip toko + buka sheet toko
       getShopState: () => ({ spotId: shopBay.spotId, wait: shopBay.wait, ready: shopBay.ready, chipVisible: shopChipVisible(), sheetSpot: shopSheetSpot ? shopSheetSpot.id : null, routeKind: G.bengkelRoute ? G.bengkelRoute.kind : null, routeSpot: G.bengkelRoute && G.bengkelRoute.active ? G.bengkelRoute.spotId : null }),
       openShopSheet: openShopSheet,
+      // v126 hooks (QC): state dismount sandbox
+      getFootState: () => ({ mode: FOOT.mode, x: FOOT.x, z: FOOT.z, heading: FOOT.heading, bikeX: FOOT.bikeX, bikeZ: FOOT.bikeZ, bikeHeading: FOOT.bikeHeading, moving: FOOT.moving, chip: footChipState(), chipShown: !!($('footCta') && $('footCta').classList.contains('show')), riderParent: player.bike.riderRoot ? (player.bike.riderRoot.parent === scene ? 'scene' : player.bike.riderRoot.parent === player.bike.leanG ? 'leanG' : 'other') : null, leash: FOOT_LEASH_M, distBike: dist2(FOOT.x, FOOT.z, player.x, player.z), camYaw: camYaw, yawCur: CAM_SWIPE.yawCur }),
+      dismountBike: dismountBike, mountBike: mountBike,
       startShopRoute: () => startBengkelRoute(null, 'shop'), // v125 hook QC
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
       DISPATCH_CFG: DISPATCH_CFG,
