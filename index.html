@@ -455,6 +455,26 @@
         padding: 2px 6px; border-radius: var(--r-pill); font-size: 10px; font-weight: 900;
         background: #ff9447; color: #240c02;
       }
+      /* v124 S1: chip Masuk Toko saat berhenti di bay bengkel (pola #bengkelCta) */
+      #shopCta {
+        display: none; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+        min-height: 40px; padding: 6px 13px; border-radius: var(--r-pill);
+        background: linear-gradient(180deg, rgba(10, 58, 34, .95), rgba(6, 34, 20, .96));
+        border: 1.5px solid #1fd164; color: #d9ffe6;
+        font-size: 12px; font-weight: 800; line-height: 1.15;
+        box-shadow: 0 4px 16px rgba(0,0,0,.44); white-space: nowrap;
+      }
+      #shopCta.show { display: inline-flex; }
+      #shopCta:active { transform: scale(.96); }
+      .shop-head {
+        padding: 10px 12px 4px; margin: 0 0 2px;
+      }
+      .shop-head .sh-title { font-size: 16px; font-weight: 900; color: var(--ink); line-height: 1.2; }
+      .shop-head .sh-sub { font-size: 12px; color: var(--ink-muted); line-height: 1.4; margin-top: 2px; }
+      /* v124: portrait pendek + tray terbuka: tray menyusut & scroll agar chip toko tidak tertutup tray */
+      @media (max-width: 700px) and (orientation: portrait) and (max-height: 700px) {
+        body:not(.fake-landscape).shop-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
+      }
       .toast {
         background: var(--bg-hud-strong);
         border: 1px solid var(--border-strong);
@@ -1464,7 +1484,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -1514,7 +1534,7 @@
         #condChip, #rushChip, #rainChip, #coffeeChip, #gacorChip { font-size: 9.5px; padding: 2px 5px; }
         #checkpointCallout { padding: 5px 13px; }
         #checkpointCallout .cc-main { font-size: 22px; }
-        #bengkelCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+        #bengkelCta, #shopCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
         #minimap { width: 88px; height: 88px; }
         #dispatchHud { padding: 5px 10px 7px; }
         #sideBtns { gap: 5px; }
@@ -1566,7 +1586,7 @@
       body.fake-landscape #condChip, body.fake-landscape #rushChip, body.fake-landscape #rainChip, body.fake-landscape #coffeeChip, body.fake-landscape #gacorChip { font-size: 9.5px; padding: 2px 5px; }
       body.fake-landscape #checkpointCallout { padding: 5px 13px; }
       body.fake-landscape #checkpointCallout .cc-main { font-size: 22px; }
-      body.fake-landscape #bengkelCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+      body.fake-landscape #bengkelCta, body.fake-landscape #shopCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
       body.fake-landscape #minimap { width: 88px; height: 88px; }
       body.fake-landscape #dispatchHud { padding: 5px 10px 7px; }
       body.fake-landscape #sideBtns { gap: 5px; }
@@ -1687,6 +1707,7 @@
           <div id="safeCheckBar" role="status" aria-live="polite"></div>
           <div id="checkpointCallout" role="status" aria-live="polite"><div class="cc-main" id="ccMain"></div><div class="cc-sub" id="ccSub"></div></div>
           <button id="bengkelCta" type="button" aria-label="Route to nearest Bengkel"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-.5-.5-2.5 2.3-2.3Z"/></svg><span id="bengkelCtaTxt">Route to Bengkel</span><span class="btag" id="bengkelCtaFee">-50%</span></button>
+          <button id="shopCta" type="button" aria-label="Enter Shop"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7 5.5 3h13L20 7M4 7h16v3a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0V7Zm1 6.5V21h14v-7.5"/></svg><span id="shopCtaTxt">Enter Shop</span></button>
           <div id="toasts" aria-live="polite"></div>
         </div>
 
@@ -1996,7 +2017,7 @@
         'float.crash': 'Ouch! Crashed', 'float.nearMiss': 'Near miss! +{fare}', 'float.nearCombo': 'COMBO ×3! +{fare}', 'float.nearMissCap': 'Near miss!', 'float.nearComboCap': 'COMBO ×3!',
         'hint.step1': 'Ride to <b>{place}</b> and <b>stop in the green zone</b>',
         'hint.step2': 'Picked up! Ride to the <b>drop-off</b> and stop in the green zone',
-        'hint.step3': 'Nice delivery! Pick a new order or upgrade in <b>Garage</b>',
+        'hint.step3': 'Nice delivery! Pick a new order or stop at a <b>Bengkel</b> to upgrade',
         'tut.gas': 'Hold <b>GAS</b> (bottom right) to ride',
         'tut.steer': 'Slide the <b>left thumb joystick</b> to steer at the junction',
         'tut.brake': 'Hold <b>BRAKE</b> early to stop in the zone · Stuck? Hold <b>REV</b> (or <b>S/↓</b>)',
@@ -2212,6 +2233,9 @@
         'bengkel.repaired': 'Bike fixed at {place}! Paid {fee} (50% detour discount)',
         'bengkel.repairedFree': 'Emergency patch at {place}! Free with $0 cash — ride safe!',
         'bengkel.garageRoute': 'Route (−50%)',
+        'shop.chip': 'Enter Shop',
+        'shop.title': '{place} — Bengkel & Toko Kilat',
+        'shop.sub': 'Upgrades, bikes and gear — right here at the workshop.',
         'gar.legendTag': '★ LEGEND',
         'gar.earnedOnly': 'Earned Trophy',
         'gar.unlockOdd1': 'Finish 3 Daily Odd Orders',
@@ -2331,7 +2355,7 @@
         'float.crash': 'Aduh! Nabrak', 'float.nearMiss': 'Nyaris! +{fare}', 'float.nearCombo': 'KOMBO ×3! +{fare}', 'float.nearMissCap': 'Nyaris!', 'float.nearComboCap': 'KOMBO ×3!',
         'hint.step1': 'Kendarai ke <b>{place}</b> dan <b>berhenti di zona hijau</b>',
         'hint.step2': 'Terambil! Antar ke <b>tujuan</b> dan berhenti di zona hijau',
-        'hint.step3': 'Mantap! Pilih order berikutnya atau upgrade di <b>Garasi</b>',
+        'hint.step3': 'Mantap! Pilih order berikutnya atau mampir <b>Bengkel</b> buat upgrade',
         'tut.gas': 'Tahan <b>GAS</b> (kanan bawah) untuk jalan',
         'tut.steer': 'Geser <b>joystick jempol kiri</b> untuk belok di simpang',
         'tut.brake': 'Tahan <b>REM</b> lebih awal di zona · Kejepit? Tahan <b>REV</b> (atau <b>S/↓</b>)',
@@ -2547,6 +2571,9 @@
         'bengkel.repaired': 'Motor beres di {place}! Bayar {fee} (diskon 50%)',
         'bengkel.repairedFree': 'Tambal darurat di {place}! Gratis saat kas $0 — hati-hati di jalan!',
         'bengkel.garageRoute': 'Rute (−50%)',
+        'shop.chip': 'Masuk Toko',
+        'shop.title': '{place} — Bengkel & Toko Kilat',
+        'shop.sub': 'Upgrade, motor, dan gear — langsung di bengkel ini.',
         'gar.legendTag': '★ LEGENDA',
         'gar.earnedOnly': 'Trofi Pencapaian',
         'gar.unlockOdd1': 'Selesaikan 3 Orderan Aneh',
@@ -3268,6 +3295,8 @@
       if (welcomeOpen) renderWelcome();
       const bCtaLang = $('bengkelCta');
       if (bCtaLang) bCtaLang.setAttribute('aria-label', t('bengkel.cta'));
+      const sCtaLang = $('shopCta');
+      if (sCtaLang) sCtaLang.setAttribute('aria-label', t('shop.chip'));
       if ($('crashBanner').classList.contains('show')) {
         if ($('crashTitleTxt')) $('crashTitleTxt').textContent = t('crash.title');
         if (crashBannerEv) $('crashBody').innerHTML = crashBannerBodyHtml(crashBannerEv, crashBannerFee);
@@ -23638,6 +23667,46 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         G.bengkelRoute.wait = 0;
       }
     }
+    /* v124 S1 Toko Fisik v1: berhenti di bay bengkel mana pun (radius/dwell/speed
+       sama pola repair: <4,8 m, |speed|<1,5, dwell 0,45 dtk) tanpa order aktif &
+       tutStep>=3 -> chip Masuk Toko siap. State sesi saja (nol migrasi save).
+       Repair bay existing tidak disentuh: rusak+berhenti = repair jalan seperti
+       sekarang, chip toko tetap bisa dipakai sesudahnya (atau sheet dibuka dulu,
+       repair lanjut sesudah sheet ditutup — dunia beku selama sheet). */
+    let shopBay = { spotId: '', wait: 0, ready: false };
+    function shopBayReset() { shopBay.spotId = ''; shopBay.wait = 0; shopBay.ready = false; }
+    function updateShopBay(dt) {
+      if (!G.started || G.order || G.tutStep < 3 || crashDecisionOpen()) { shopBayReset(); return; }
+      const bk = nearestBengkel();
+      if (!bk || dist2(player.x, player.z, bk.x, bk.z) >= 4.8 || Math.abs(player.speed) >= 1.5) { shopBayReset(); return; }
+      if (shopBay.spotId !== bk.id) { shopBay.spotId = bk.id; shopBay.wait = 0; shopBay.ready = false; }
+      if (!shopBay.ready) {
+        shopBay.wait += dt;
+        if (shopBay.wait >= 0.45) shopBay.ready = true;
+      }
+    }
+    function shopChipVisible() {
+      return !!(shopBay.ready && G.started && !G.order && G.tutStep >= 3 &&
+        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen());
+    }
+    function syncShopChip() {
+      const el = $('shopCta'); if (!el) return;
+      const showS = shopChipVisible();
+      el.classList.toggle('show', showS);
+      document.body.classList.toggle('shop-ready', showS);
+      if (showS) _setTxt($('shopCtaTxt'), t('shop.chip'));
+    }
+    function openShopSheet() {
+      if (!shopChipVisible()) return false;
+      const bk = BENGKEL_SPOTS.find(b => b.id === shopBay.spotId);
+      if (!bk) return false;
+      if ($('orderChoices').classList.contains('show')) {
+        stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices();
+      }
+      motorSubTab = 'upgrades';
+      openSheet('motor', bk);
+      return true;
+    }
 
     /* ---------------- Pads pembelian di pangkalan ---------------- */
     const MODULES = [
@@ -23994,6 +24063,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       coffeeChip: $('coffeeChip'), coffeeChipTxt: $('coffeeChipTxt'),
       gacorChip: $('gacorChip'), gacorChipTxt: $('gacorChipTxt'),
       bengkelCta: $('bengkelCta'), bengkelCtaTxt: $('bengkelCtaTxt'), bengkelCtaFee: $('bengkelCtaFee'),
+      shopCta: $('shopCta'), shopCtaTxt: $('shopCtaTxt'),
       dispatchHud: $('dispatchHud'), orderCard: $('orderCard'), orderRoute: $('orderRoute'),
       orderFare: $('orderFare'), orderPhaseBadge: $('orderPhaseBadge'),
       orderTimer: $('orderTimer'), orderTLabel: $('orderTLabel'), orderPbSplit: $('orderPbSplit'),
@@ -24105,6 +24175,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       }
 
+      syncShopChip(); // v124 S1 chip Masuk Toko
       const o = G.order, dh = _hudEl.dispatchHud, ordCard = _hudEl.orderCard, pbEl = _hudEl.orderPbSplit;
       const bkActive = !o && G.bengkelRoute && G.bengkelRoute.active && damaged ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null;
       if (o) {
@@ -24484,19 +24555,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
     /* ---------------- Sheet (garasi / gaya / misi / profil) + Photo Showcase ---------------- */
     let sheetTab = 'motor', motorSubTab = 'upgrades';
-    function openSheet(tab) {
+    let shopSheetSpot = null; // v124 S1: non-null = sheet dibuka dari bay bengkel (mode toko)
+    function openSheet(tab, shopBk) {
       if (G.photoMode) exitPhotoMode();
+      shopSheetSpot = shopBk || null;
       sheetTab = tab || sheetTab; G.sheetOpen = true;
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat sheet
       clearTouchInput();
       $('sheet').classList.add('show'); refreshSheet(); sfx.click();
+      syncShopChip(); // v124: updateHUD beku selama sheet, sembunyikan chip sekarang
       checkOrientation(); // banner saran rotasi disembunyikan saat sheet terbuka, ditunda sampai sheet ditutup
     }
     function closeSheet() {
+      shopSheetSpot = null; // v124 S1
       G.sheetOpen = false; $('sheet').classList.remove('show');
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan (gate receipt/photo tetap menahan bila terbuka)
       resetCamOrbit(true);
       if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.photoMode && !receiptOpen) showOrderChoices();
+      syncShopChip(); // v124
       checkOrientation(); // banner yang ditunda boleh muncul lagi setelah sheet ditutup (tetap tunda bila tray/struk terbuka)
     }
     function currentTitleName() {
@@ -24513,6 +24589,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       document.querySelectorAll('#photoPoses .poseBtn').forEach(b => b.classList.toggle('on', b.dataset.pose === G.riderPose));
     }
     function enterPhotoMode() {
+      shopSheetSpot = null; // v124 S1
       G.sheetOpen = false; $('sheet').classList.remove('show');
       G.photoMode = true;
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat photo
@@ -24520,6 +24597,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       CAM_SWIPE.yaw = 0; CAM_SWIPE.pitch = 0.04; CAM_SWIPE.zoom = 1.0;
       clearTouchInput();
       document.body.classList.add('photo-mode');
+      syncShopChip(); // v124
       checkOrientation();
       updatePhotoCard();
       sfx.click();
@@ -24535,6 +24613,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         player.bike.legL.rotation.set(0, 0, 0); player.bike.legR.rotation.set(0, 0, 0);
       }
       if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !receiptOpen) showOrderChoices();
+      syncShopChip(); // v124
       checkOrientation();
     }
     let poseClock = 0;
@@ -24822,6 +24901,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat receipt
       clearTouchInput();
       if ($('receiptScreen')) $('receiptScreen').classList.add('show');
+      syncShopChip(); // v124
       checkOrientation();
     }
     function closeReceiptModal() {
@@ -24829,6 +24909,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan sesudah receipt
       if ($('receiptScreen')) $('receiptScreen').classList.remove('show');
       if (G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode) showOrderChoices();
+      syncShopChip(); // v124
       checkOrientation();
     }
     function exportReceiptPng(dryRun, customRec) {
@@ -25024,6 +25105,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const sc = $('sheetCash'); if (sc) sc.textContent = fmtMoney(G.cash);
       const body = $('sheetBody'); let html = '';
       if (sheetTab === 'motor') {
+        if (shopSheetSpot) html += '<div class="shop-head"><div class="sh-title">' + t('shop.title', { place: loc(shopSheetSpot, 'name') }) + '</div><div class="sh-sub">' + t('shop.sub') + '</div></div>'; // v124 S1 mode toko
         html += '<div class="sub-tabs" id="motorSubTabs">' +
           '<button class="subTab' + (motorSubTab === 'upgrades' ? ' on' : '') + '" data-sub="upgrades">' + t('gar.upgrades') + '</button>' +
           '<button class="subTab' + (motorSubTab === 'bikes' ? ' on' : '') + '" data-sub="bikes">' + t('gar.bikes') + ' (' + CATALOGUE.bike.length + ')</button>' +
@@ -25737,6 +25819,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         } else player.zoneWait = 0;
       }
       updateBengkelBay(dt);
+      updateShopBay(dt); // v124 S1
     }
 
     /* ================================================================
@@ -26306,6 +26389,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRainAudio(p ? 0 : (G.weather ? G.weather.intensity : 0));
       refreshCurbSubtitle(false);
       if (!p && pendingOrderChoices && !G.order && !G.roam && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
+      syncShopChip(); // v124
       checkOrientation(); // banner saran rotasi disembunyikan saat jeda, ditunda sampai resume
     }
     $('btnPause').addEventListener('click', () => setPaused(true));
@@ -26566,6 +26650,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateHUD(true); sfx.click();
     });
     if ($('bengkelCta')) $('bengkelCta').addEventListener('click', () => { startBengkelRoute(); });
+    if ($('shopCta')) $('shopCta').addEventListener('click', () => { openShopSheet(); }); // v124 S1
     $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
        satu listener untuk semua tombol data-lang-btn */
@@ -27067,6 +27152,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       startBengkelRoute: startBengkelRoute,
       cancelBengkelRoute: cancelBengkelRoute,
       completeBengkelRepair: completeBengkelRepair,
+      // v124 hooks (QC): state chip toko + buka sheet toko
+      getShopState: () => ({ spotId: shopBay.spotId, wait: shopBay.wait, ready: shopBay.ready, chipVisible: shopChipVisible(), sheetSpot: shopSheetSpot ? shopSheetSpot.id : null }),
+      openShopSheet: openShopSheet,
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
       DISPATCH_CFG: DISPATCH_CFG,
       sampleAnchoredOrder: sampleAnchoredOrder,
