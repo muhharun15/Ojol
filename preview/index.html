@@ -2159,9 +2159,9 @@
         'weather.rainChip': 'RAIN +$2', 'weather.rainStart': 'Tropical rain! Wet roads — clean trips earn +$2 Rain Bonus',
         'weather.rainEnd': 'Rain cleared — dry grip restored', 'weather.rainBonus': ' + rain $2',
         'vip.tipBonus': ' + VIP $3',
-        'hot.chip': 'HOTSPOT +$3', 'hot.badge': 'HOT', 'hot.start': 'Hotspot active at {place}! Orders here pay +$3', 'hot.bonus': ' + hotspot $3',
-        'hail.label': '👋 OJOL! +$4', 'hail.badge': 'HAIL +$4', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Stop beside waving passenger', 'hail.toast': 'Spontaneous passenger waving at {place}! Stop beside them for +$4',
-        'hail.pickup': 'Street hail picked up! Drop off at {place} (+$4 bonus)', 'hail.bonus': ' + hail $4',
+        'hot.chip': 'HOTSPOT +$3 CLEAN', 'hot.badge': 'HOT', 'hot.start': 'Hotspot active at {place}! Clean, on-time orders here pay +$3', 'hot.bonus': ' + hotspot $3',
+        'hail.label': '👋 OJOL! +$4 CLEAN', 'hail.badge': 'HAIL +$4 CLEAN', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Stop beside waving passenger', 'hail.toast': 'Spontaneous passenger waving at {place}! Stop beside them — clean, on-time drop pays +$4',
+        'hail.pickup': 'Street hail picked up! Drop off at {place} (+$4 if clean & on time)', 'hail.bonus': ' + hail $4',
         'gar.secGlow': 'Underglow & Rim Accent', 'gar.secGloves': 'Rider Gloves', 'gar.secShoes': 'Shoes & Boots',
         'photo.exportBtn': 'Save Card', 'photo.exported': 'Rider Card PNG saved!', 'photo.shared': 'Rider Card shared!', 'photo.exportFail': 'Could not export image on this browser',
         'prof.exportBtn': 'Save Rider Card (PNG)', 'prof.rivalsHead': 'Kilat City Board (Style & Career)', 'prof.you': 'YOU', 'prof.scorePts': 'pts',
@@ -2513,9 +2513,9 @@
         'weather.rainChip': 'HUJAN +$2', 'weather.rainStart': 'Hujan tropis! Jalan agak licin — antar bersih dapat +$2 Bonus Hujan',
         'weather.rainEnd': 'Hujan reda — aspal kembali kering', 'weather.rainBonus': ' + hujan $2',
         'vip.tipBonus': ' + VIP $3',
-        'hot.chip': 'RAMAI +$3', 'hot.badge': 'RAMAI', 'hot.start': 'Zona ramai di {place}! Order dari sini dapat +$3', 'hot.bonus': ' + ramai $3',
-        'hail.label': '👋 OJOL! +$4', 'hail.badge': 'JALANAN +$4', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Berhenti di samping penumpang', 'hail.toast': 'Penumpang melambai di {place}! Berhenti di sampingnya untuk +$4',
-        'hail.pickup': 'Penumpang jalanan naik! Antar ke {place} (bonus +$4)', 'hail.bonus': ' + jalanan $4',
+        'hot.chip': 'RAMAI +$3 BERSIH', 'hot.badge': 'RAMAI', 'hot.start': 'Zona ramai di {place}! Order bersih & tepat waktu dari sini dapat +$3', 'hot.bonus': ' + ramai $3',
+        'hail.label': '👋 OJOL! +$4 BERSIH', 'hail.badge': 'JALANAN +$4 BERSIH', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Berhenti di samping penumpang', 'hail.toast': 'Penumpang melambai di {place}! Berhenti di sampingnya — antar bersih & tepat waktu dapat +$4',
+        'hail.pickup': 'Penumpang jalanan naik! Antar ke {place} (bonus +$4 bila bersih & tepat waktu)', 'hail.bonus': ' + jalanan $4',
         'gar.secGlow': 'Lampu Kolong (Underglow)', 'gar.secGloves': 'Sarung Tangan', 'gar.secShoes': 'Sepatu & Sandal',
         'photo.exportBtn': 'Simpan Kartu', 'photo.exported': 'Kartu Rider PNG tersimpan!', 'photo.shared': 'Kartu Rider dibagikan!', 'photo.exportFail': 'Browser ini tidak mendukung ekspor gambar',
         'prof.exportBtn': 'Simpan Kartu Rider (PNG)', 'prof.rivalsHead': 'Papan Peringkat Kilat (Gaya & Karier)', 'prof.you': 'KAMU', 'prof.scorePts': 'poin',
@@ -11482,14 +11482,17 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function spawnStreetHail(forcedIdx) {
       if (G.order || (typeof footOn === 'function' && footOn())) return false; // v126 S2
+      if (G.bengkelRoute && G.bengkelRoute.active) return false; // v130: hail jangan menyela rute bengkel/toko
       let idx = (typeof forcedIdx === 'number' && forcedIdx >= 1 && forcedIdx < PICKUPS.length) ? forcedIdx : -1;
       if (idx < 0) {
-        let best = 1, bestD = Infinity;
+        // v130: kandidat acak 35-110 m (bukan nearest deterministik berulang); tak ada kandidat = gagal, retry 3-5 dtk
+        const hailCands = [];
         for (let i = 1; i < PICKUPS.length; i++) {
           const d = dist2(player.x, player.z, PICKUPS[i].x, PICKUPS[i].z);
-          if (d > 22 && d < bestD) { bestD = d; best = i; }
+          if (d >= 35 && d <= 110) hailCands.push(i);
         }
-        idx = best;
+        if (!hailCands.length) return false;
+        idx = hailCands[Math.floor(Math.random() * hailCands.length)];
       }
       const sp = PICKUPS[idx]; if (!sp) return false;
       G.streetHail.active = true; G.streetHail.spotIdx = idx; G.streetHail.x = sp.x; G.streetHail.z = sp.z;
@@ -11550,12 +11553,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             hotspotRing.scale.setScalar(ps);
           }
         }
-        if (hs.dur <= 0) { hs.idx = -1; hs.t = 45 + Math.random() * 35; hotspotRing.visible = false; }
+        if (hs.dur <= 0) { hs.idx = -1; hs.t = 70 + Math.random() * 50; hotspotRing.visible = false; if ($('orderChoices').classList.contains('show') && currentOrderChoices) renderOrderChoices(); } // v130: gap 70-120 (duty ~44%), expiry re-render tray agar chip hot tak membeku
       } else {
         hotspotRing.visible = false;
         hs.t -= dt;
         if (hs.t <= 0 && G.deliveries >= 1) {
-          hs.idx = 1 + Math.floor(Math.random() * (PICKUPS.length - 1));
+          // v130: bias spawn 60-160 m dari pemain; fallback 3 spot terdekat ke pita itu (tetap acak di antaranya)
+          const hotCands = [];
+          for (let i = 1; i < PICKUPS.length; i++) {
+            const d = dist2(player.x, player.z, PICKUPS[i].x, PICKUPS[i].z);
+            if (d >= 60 && d <= 160) hotCands.push(i);
+          }
+          if (!hotCands.length) {
+            const byBand = [];
+            for (let i = 1; i < PICKUPS.length; i++) { const d = dist2(player.x, player.z, PICKUPS[i].x, PICKUPS[i].z); byBand.push({ i, off: d < 60 ? 60 - d : d - 160 }); }
+            byBand.sort((a, b) => a.off - b.off);
+            for (let k = 0; k < Math.min(3, byBand.length); k++) hotCands.push(byBand[k].i);
+          }
+          hs.idx = hotCands[Math.floor(Math.random() * hotCands.length)];
           hs.dur = 75;
           toastT('hot.start', { place: pname(PICKUPS[hs.idx]) }, 'money');
           if ($('orderChoices').classList.contains('show') && currentOrderChoices) renderOrderChoices();
@@ -11584,9 +11599,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           } else sh.wait = 0;
           if (sh.active && sh.dur <= 0) { clearStreetHail(); sh.t = 28 + Math.random() * 20; }
         }
-      } else if (G.roam && G.deliveries >= 1) {
+      } else if (G.roam && G.deliveries >= 1 && !(G.bengkelRoute && G.bengkelRoute.active)) {
         sh.t -= dt;
-        if (sh.t <= 0) { spawnStreetHail(); }
+        if (sh.t <= 0 && !spawnStreetHail()) sh.t = 3 + Math.random() * 2; // v130: spawn gagal (ON_FOOT/tanpa kandidat) retry 3-5 dtk, bukan tiap frame
       }
       // 3. Pos Tertib / Safety Checkpoint (positive Ojol-fair framing, zero fines, +$4 Safe Rider Bonus)
       updateSafeCheck(dt);
@@ -23190,7 +23205,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const hotSlot = chosen ? 1 : 0;
       let regularCount = 0;
       while (out.length < 3 && guard++ < 28) {
-        const forceHot = !!hotSpot && !out.some(x => x.hot) && out.length === hotSlot;
+        const forceHot = !!hotSpot && dist2(player.x, player.z, hotSpot.x, hotSpot.z) <= 120 && !out.some(x => x.hot) && out.length === hotSlot; // v130: jangan paksa kartu jemput jauh demi +$3 bersyarat
         const smp = sampleAnchoredOrder(player.x, player.z, { used, forcedFrom: forceHot ? hotSpot : null, rng });
         const from = smp.from, to = smp.to;
         const key = from.name + '>' + to.name;
@@ -23266,7 +23281,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const fare = fareFor(c.from, c.to);
         const dd = Math.round(dist2(c.from.x, c.from.z, c.to.x, c.to.z));
         const est = Math.round(dd / 5.5 + 55 + (c.type === 'penumpang' ? 4 : 0));
-        const isHot = !!c.hot || (G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from);
+        const isHot = !!(G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from); // v130: dinilai ulang, c.hot beku tak berlaku sesudah expiry
         const clsExtra = c.isOdd ? ' is-odd' : c.isMystery ? ' is-odd' : c.vip ? ' is-vip' : (isHot ? ' is-hot' : '');
         b.className = 'ocard t-' + c.type + clsExtra;
         const tag = c.isOdd ? '<span class="oodd">' + ICO.sparkle(10) + '<span>' + t('odd.badge') + ' ' + c.oddIssue + '</span></span>'
@@ -23287,8 +23302,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         b.addEventListener('click', () => {
           recordTrayPick(c);
           hideOrderChoices();
+          const hotNow = !!(G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from); // v130: nilai ulang saat accept
           makeOrder(c.from, c.to, c.type, false, {
-            item: c.item, vip: c.vip, hot: isHot,
+            item: c.item, vip: c.vip, hot: hotNow,
             isOdd: !!c.isOdd, oddDef: c.oddDef, oddDay: c.oddDay, oddIssue: c.oddIssue,
             isMystery: !!c.isMystery
           });
@@ -23495,8 +23511,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const inRain = !!(G.weather && G.weather.active) || !!o.rained;
       const bonusKeys = [];
       if (cleanOnTime && o.vip) { pay += 3; bonusKeys.push('vip.tipBonus'); }
-      if (cleanOnTime && o.hot) { pay += 3; bonusKeys.push('hot.bonus'); G.hotDone = (G.hotDone || 0) + 1; }
+      if (cleanOnTime && o.hot) { pay += 3; bonusKeys.push('hot.bonus'); }
       if (cleanOnTime && o.hail) { pay += 4; bonusKeys.push('hail.bonus'); }
+      if (o.hot) G.hotDone = (G.hotDone || 0) + 1; // v130: counter = selesai (selaras hailDone + weekly special), bonus tetap hanya bersih/tepat-waktu
       if (o.hail) G.hailDone = (G.hailDone || 0) + 1;
       if (cleanOnTime && inRain && !o.rainBonusPaid) { pay += 2; bonusKeys.push('weather.rainBonus'); G.rainDone = (G.rainDone || 0) + 1; } // v119: tanpa double-pay bila sudah dibayar di leg-1 Double
       if (cleanOnTime && G.coffeeNextBonus) { pay += 3; bonusKeys.push('coffee.bonus'); G.coffeeNextBonus = false; }
