@@ -2875,13 +2875,14 @@
       G.deliveries = num(loadedGame.deliveries, 0, 0, 1e9);
       G.totalEarned = num(loadedGame.totalEarned, 0, 0, 1e12);
       /* v107: reload di tengah tutorial (belum ada antaran, belum ada progres nyata) mengulang tutorial & tidak menampilkan Welcome Back. Save lama tanpa tutStep = perilaku lama. */
-      tutResume = loadedGame.tutStep === 0 && G.deliveries === 0 && G.totalEarned === 0 && G.cash <= 25 && // v112: denda crash/perbaikan saat tutorial menurunkan kas <25; totalEarned===0 tetap penjaga progres nyata
+      tutResume = loadedGame.tutStep === 0 && G.deliveries === 0 && G.totalEarned === 0 && // v123: kas BUKAN penjaga — near-miss leg jemput (+$1..$5) / klaim daily (+$8) menaikkan kas >25 sebelum antar pertama dan dulu membatalkan resume; tutStep tersimpan 0 + tanpa antaran/totalEarned/misi = belum lulus tutorial (selesai tersimpan 3, save lama tanpa field != 0)
          !(loadedGame.missionsClaimed && Object.keys(loadedGame.missionsClaimed).some(k => loadedGame.missionsClaimed[k]));
       G.speedLvl = num(loadedGame.speedLvl, 1, 1, 8);
       G.boxLvl = num(loadedGame.boxLvl, 1, 1, 5);
       if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
       G.hornLvl = num(loadedGame.hornLvl, 0, 0, 3);
       G.hintStep = num(loadedGame.hintStep, 0, 0, 3);
+      if (tutResume && G.hintStep === 2) G.hintStep = 1; // v123: order tak persisten — reload tengah tutorial mulai lagi dari leg jemput; tanpa ini completePickup (hintStep<=1) tak pernah menampilkan ulang hint.step2 di leg antar sesi baru
       if (save.settings.camHigh === null && typeof loadedGame.camHigh === 'boolean') { G.camHigh = loadedGame.camHigh; save.settings.camHigh = G.camHigh; }
       /* v3 (MVP §5) — MIGRASI: field idle v2 (drivers, modules,
          fleetBikes, districtLvl, pendingOffline/offline earnings)
@@ -23509,7 +23510,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         o.isOdd ? 'cc-odd' : (isGoldDrop ? 'cc-gold' : ''),
         1250
       );
-      if (G.hintStep === 2) { G.hintStep = 3; showHintT('hint.step3'); setTimeout(() => { if (G.hintStep === 3) hideHint(); }, 7000); }
+      if (G.tutStep < 3) G.tutStep = 3; // v123: antar pertama menutup tutorial walau belok 1,1 rad baru tercapai di leg antar dan berhenti di zona drop tanpa REM ditahan (tutTick langkah rem tak pernah terpicu) — tanpa ini hujan/event/odd/double terkunci + guidance full sampai brake-stop/jemput berikut
+      if (G.hintStep === 2) { G.hintStep = 3; showHintT('hint.step3'); } // v123: auto-hide 6dtk showHintT saja (beku saat dunia beku); setTimeout dinding 7dtk lama dibuang agar tak menembus bekunya
       G.order = null; G.nmCashThisOrder = 0; // fix-MVP-4 §3: cap $5/order resets on completeDrop (mandated reset)
       document.getElementById('orderCard').style.display = 'none';
       rankCelebrate(_rkDrop);
@@ -23901,14 +23903,26 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const $ = id => document.getElementById(id);
     const questText = $('questText'), questSub = $('questSub'), wpArrow = $('wpArrow'), wpText = $('wpText'), wpTurn = $('wpTurn');
     const hintEl = $('hint');
-    let hintTimer = null;
+    let hintTimer = null, hintLeft = 0, hintLastT = 0;
+    /* v123: auto-hide hint (step1/step2 9dtk, step3 6dtk) beku selagi dunia
+       beku — pola crashBannerTick (interval 100ms + sisa waktu), bukan
+       setTimeout dinding yang tetap jalan saat pause/sheet/photo/receipt/
+       hidden dan menghilangkan petunjuk selagi pemain di UI. */
+    function hintBlocked() { return !G.started || G.paused || G.sheetOpen || G.photoMode || receiptOpen || G.portraitBlock || document.hidden; }
+    function hintTick() {
+      const now = performance.now(), dt = Math.min(2000, Math.max(0, now - hintLastT)); hintLastT = now; // cap 2dtk: tick yang kelaparan jank foreground tetap menghitung waktu nyata terlihat; tick beku memperbarui hintLastT + listener visibility di bawah menutup celah tick ter-throttle saat hidden
+      if (hintBlocked()) return;
+      hintLeft -= dt;
+      if (hintLeft <= 0) hideHint();
+    }
     function showHint(html, autoMs) {
       hintEl.innerHTML = html;
       hintEl.style.display = 'block';
-      clearTimeout(hintTimer);
-      if (autoMs > 0) hintTimer = setTimeout(() => hideHint(), autoMs);
+      clearInterval(hintTimer); hintTimer = null;
+      if (autoMs > 0) { hintLeft = autoMs; hintLastT = performance.now(); hintTimer = setInterval(hintTick, 100); }
     }
-    function hideHint() { clearTimeout(hintTimer); hintEl.style.display = 'none'; }
+    function hideHint() { clearInterval(hintTimer); hintTimer = null; hintLeft = 0; hintEl.style.display = 'none'; }
+    document.addEventListener('visibilitychange', () => { hintLastT = performance.now(); }); // v123: kembali visible = sisa hint utuh, waktu hidden tak terhitung walau tick ter-throttle
     /* P0 UI (riset UI 3D §3.6/§6.4): SATU sistem antrean toast — satu zona
        (di bawah pill navigasi), MAKS 1 toast terlihat pada satu waktu,
        antrean maks 3, durasi 2.6 detik, dan toast yang sama dalam 5 detik
@@ -27010,6 +27024,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // v121 hooks (QC): state audio lifecycle + pemicu sfx/updateRainAudio
       getAudioState: () => ({ acState: AC ? AC.state : null, masterGain: masterGain ? masterGain.gain.value : null, muted: muted, hasRainSrc: !!(rainAudio && rainAudio.src), rainWant: _lastRainWant, acTries: _acTries, scheduled: AUDIO_QC.scheduled, dropped: AUDIO_QC.dropped, acCreated: AUDIO_QC.acCreated }),
       sfx: sfx, updateRainAudio: updateRainAudio,
+      // v123 hooks (QC): sisa auto-hide hint + pemicu showHintT
+      getHintState: () => ({ left: hintLeft, blocked: hintBlocked(), shown: hintEl.style.display !== 'none', key: lastHint ? lastHint.key : null }), showHintT: showHintT,
       wetBrakeMulAt: wetBrakeMulAt, wetMarginAt: wetMarginAt,
       spawnStreetHail: spawnStreetHail, acceptStreetHail: acceptStreetHail, getStreetHail: () => G.streetHail, getHotspot: () => G.hotspot,
       exportRiderCard: exportRiderCard, exportRiderCardBlob: exportRiderCardBlob, claimLoginBonus: claimLoginBonus, claimWeekly: claimWeekly, rolloverBonusPending: () => _rolloverBonusPending, streakDisplayCount: streakDisplayCount, dailySync: dailySync, claimDaily: claimDaily,
