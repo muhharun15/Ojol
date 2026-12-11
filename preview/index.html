@@ -14291,6 +14291,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (curbCust) curbCust.visible = false;
       resetCurbCustPose();
       hideCurbDialogue();
+      if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices(); // v128
     }
     function startCurbAnim(kind, orderObj, spot, mouthStart) {
       if (CURB.active) return false;
@@ -14463,7 +14464,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function stepCurbAnim(dt) {
       if (CURB.hoT > 0) {
         CURB.hoT -= dt;
-        if (CURB.hoT <= 0) { if (CURB.hoKey && CURB.dlgKey === CURB.hoKey) hideCurbDialogue(); CURB.hoT = 0; CURB.hoKey = ''; }
+        if (CURB.hoT <= 0) { if (CURB.hoKey && CURB.dlgKey === CURB.hoKey) hideCurbDialogue(); CURB.hoT = 0; CURB.hoKey = ''; if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices(); } // v128: tray pending selama baris serah-terima tampil sesudah baris selesai
       }
       if (!CURB.active) {
         CURB.poseWeight = damp(CURB.poseWeight, 0, 10, dt);
@@ -14712,6 +14713,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         curbHelmet.visible = false;
         resetCurbCustPose();
         hideCurbDialogue();
+        if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices(); // v128: tray pending selama walk_away tampil sesudah customer selesai
       } else {
         refreshCurbSubtitle(false);
       }
@@ -23296,7 +23298,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function showOrderChoices() {
       if (!G.started || G.order) return;
       if (typeof footOn === 'function' && footOn()) { pendingOrderChoices = true; return; } // v126 S2: tray ditahan saat jalan kaki, kembali sesudah naik motor
-      if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || (crashBannerEv && $('crashBanner').classList.contains('show'))) { pendingOrderChoices = true; return; } // v107: tunda tray selagi banner kecelakaan tampil
+      if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || document.hidden || CURB.active || CURB.hoT > 0 || (crashBannerEv && $('crashBanner').classList.contains('show'))) { pendingOrderChoices = true; return; } // v107 banner kecelakaan; v128: tray jangan menimpa dialog customer curb aktif/baris serah-terima (choices-open menyembunyikan subtitle; timer tray wall-clock bisa mendahului hoT game-time saat FPS rendah/hidden) & jangan ping saat tab hidden — pending, tampil sesudah curb selesai/tab visible
       pendingOrderChoices = false;
       dailySync();
       const ocEl = $('orderChoices');
@@ -27276,6 +27278,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         ac(); // v121: resume context sesudah suspend hidden/interupsi
         if (!G.started || G.paused) syncNightSky();
         else updateRainAudio(G.weather ? G.weather.intensity : 0);
+        if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices(); // v128: tray yang ditahan saat hidden tampil saat visible (guard lain tetap di showOrderChoices)
       }
     });
     window.addEventListener('pagehide', () => saveProgress(true));
