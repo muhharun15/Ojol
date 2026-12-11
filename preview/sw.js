@@ -1,8 +1,8 @@
-const CACHE = 'ojol-rush-preview-v132';
+const CACHE = 'ojol-rush-preview-v133';
 // Only this app's own versioned caches are ours to delete: Cache Storage is
 // shared per origin, so root must not wipe the preview cache (or caches of
 // other projects on the same GitHub Pages origin), and vice versa.
-const OWN_CACHE = /^ojol-rush-preview-v\d+$/;
+const OWN_CACHE = /^ojol-rush-v\d+$/;
 // Canonical assets only. './' is deliberately absent: it is the same 3 MB
 // document as './index.html', and precaching both stored it twice.
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon.svg'];
