@@ -14300,6 +14300,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const cfg = CURB_CFG[mode] || CURB_CFG.full;
       const isPickup = (kind === 'pickup' || kind === 'hail');
       CURB.active = true;
+      // v129: tray yang SUDAH terbuka saat curb mulai (hail tanpa order aktif) di-stash+pending+disembunyikan agar dialog boarding terlihat (body.choices-open menyembunyikan #curbSub) & kartu tray tak bisa diklik selama boarding; flush cancel/done existing mengembalikan stash persis tanpa ping/reroll, commit hail -> makeOrder pending=false+current=null sehingga tray tak kembali saat order aktif.
+      if ($('orderChoices').classList.contains('show')) { stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices(); }
       CURB.kind = kind;
       CURB.mode = mode;
       CURB.phase = isPickup ? 'approach' : 'dismount';

@@ -1,4 +1,4 @@
-const CACHE = 'ojol-rush-preview-v128';
+const CACHE = 'ojol-rush-preview-v129';
 // Only this app's own versioned caches are ours to delete: Cache Storage is
 // shared per origin, so root must not wipe the preview cache (or caches of
 // other projects on the same GitHub Pages origin), and vice versa.
