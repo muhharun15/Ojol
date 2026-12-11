@@ -228,6 +228,31 @@
         background: rgba(255,148,71,.24); color: #ffd4b0; border-color: #ff9447;
       }
       #dispatchHud.no-order:not(.has-hail):not(.has-bengkel) .disp-badge { display: none; }
+      /* v132: badge panjang (spesial/hot/hail) di layar <=900px jadi baris
+         sendiri yang wrap; judul quest + fare baris kedua. Sebelumnya badge
+         flex:none nowrap 204-246px terpotong overflow:hidden strip portrait
+         158-180px dan judul quest qW=0 (re-audit v131). Order normal dan
+         layar lebar tidak berubah; classic + phone-app sama. */
+      @media (max-width: 900px) {
+        #dispatchHud.badge-long .disp-top { flex-wrap: wrap; row-gap: 3px; }
+        #dispatchHud.badge-long .disp-badge { flex: 1 1 100%; min-width: 0; }
+        #dispatchHud.badge-long .disp-badge > span { min-width: 0; line-height: 1.25; }
+        #dispatchHud.badge-long #questBar .q { flex: 1 1 0; }
+      }
+      /* v132: order normal portrait: badge+fare baris 1, judul quest baris 2
+         penuh (sebelumnya qW 30px di 360, 0 di 320). Landscape tidak berubah. */
+      @media (max-width: 700px) and (orientation: portrait) {
+        body:not(.fake-landscape) #dispatchHud:not(.no-order):not(.badge-long) .disp-top { flex-wrap: wrap; row-gap: 3px; }
+        body:not(.fake-landscape) #dispatchHud:not(.no-order):not(.badge-long) .disp-fare,
+        body:not(.fake-landscape) #dispatchHud:not(.no-order):not(.badge-long) .rushChipInCard { order: 2; }
+        body:not(.fake-landscape) #dispatchHud:not(.no-order):not(.badge-long) .disp-fare { margin-left: auto; }
+        body:not(.fake-landscape) #dispatchHud:not(.no-order):not(.badge-long) #questBar .q { order: 3; flex: 1 1 100%; }
+      }
+      /* v132: 320px kata BERSIH·TEPAT (75px) > ruang badge 70px; font badge
+         panjang diperkecil agar utuh tanpa memecah kata. */
+      @media (max-width: 380px) {
+        #dispatchHud.badge-long .disp-badge { font-size: 8.5px; letter-spacing: .01em; }
+      }
       #questBar .q {
         flex: 1; min-width: 0;
         font-size: 13.5px; font-weight: 800; line-height: 1.2;
@@ -489,6 +514,13 @@
         body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
         /* v127: dua chip stack (Turun + Rute Bengkel/Masuk Toko) tidak menimpa tray */
         body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 396px); overflow-y: auto; }
+      }
+      /* v132: tray <=380px portrait + chip Turun/Toko: max-height -24px dari
+         aturan v124 di atas agar tepi atas tray turun melewati footCta
+         (overlap 107x17 di 320, hudTop lebih tinggi); bawah tetap, 390+ utuh. */
+      @media (max-width: 380px) and (orientation: portrait) and (max-height: 700px) {
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices { max-height: calc(100dvh - 376px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
       }
       .toast {
         background: var(--bg-hud-strong);
@@ -24343,7 +24375,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const o = G.order, card = _hudEl.orderCard, dh = _hudEl.dispatchHud;
       if (!o) {
         if (card.style.display !== 'none') card.style.display = 'none';
-        if (dh) { dh.classList.add('no-order'); dh.classList.remove('phase-pickup', 'phase-drop', 'crit', 'late'); }
+        if (dh) { dh.classList.add('no-order'); dh.classList.remove('phase-pickup', 'phase-drop', 'crit', 'late'); dh.classList.toggle('badge-long', !!(G.streetHail && G.streetHail.active)); } // v132: loop updateHUD->updateOrderCard, hail menunggu tetap badge-long
         return;
       }
       if (card.style.display !== 'block') card.style.display = 'block';
@@ -24351,6 +24383,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         dh.classList.remove('no-order');
         dh.classList.toggle('phase-pickup', o.phase === 'pickup');
         dh.classList.toggle('phase-drop', o.phase === 'drop');
+        dh.classList.toggle('badge-long', !!(o.isOdd || o.isMystery || o.vip || o.hail || o.hot)); // v132
       }
       const pk = o.type === 'penumpang' ? 'order.pickupPassenger' : o.type === 'makanan' ? 'order.pickupFood' : 'order.pickup';
       _setTxt(_hudEl.orderRoute, o.phase === 'pickup' ? t(pk, { place: pname(o.from) }) : t('order.drop', { place: pname(o.to), from: pname(o.from) }));
@@ -24481,7 +24514,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       } else if (footOn()) { // v126 S2: strip dispatch menunjukkan state jalan kaki + jarak motor
         if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
-        if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
+        if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late', 'badge-long'); }
         if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
         _setTxt(questText, t('foot.hud'));
         _setTxt(questSub, t('foot.hudSub', { d: Math.round(dist2(FOOT.x, FOOT.z, player.x, player.z)) }));
@@ -24489,7 +24522,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         _setTxt(wpTurn, '');
       } else if (bkActive) {
         if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
-        if (dh) { dh.classList.add('no-order', 'has-bengkel'); dh.classList.remove('has-hail', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
+        if (dh) { dh.classList.add('no-order', 'has-bengkel'); dh.classList.remove('has-hail', 'phase-pickup', 'phase-drop', 'crit', 'late', 'badge-long'); }
         if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
         const pb = _hudEl.orderPhaseBadge;
         const bkShop = G.bengkelRoute.kind === 'shop' && !damaged; // v125: rusak di tengah rute shop -> strip repair mengambil alih
@@ -24511,7 +24544,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       } else if (G.streetHail && G.streetHail.active) {
         if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
         const sp = PICKUPS[G.streetHail.spotIdx] || PICKUPS[1];
-        if (dh) { dh.classList.add('no-order', 'has-hail'); dh.classList.remove('has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
+        if (dh) { dh.classList.add('no-order', 'has-hail', 'badge-long'); dh.classList.remove('has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); } // v132
         if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
         const pb = _hudEl.orderPhaseBadge;
         if (pb) {
@@ -24526,7 +24559,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         _setTxt(_hudEl.orderTLabel, t('order.timeShort', { t: Math.max(0, Math.ceil(G.streetHail.dur)) }));
       } else if (G.roam) {
         if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
-        if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
+        if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late', 'badge-long'); }
         if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
         _setTxt(questText, t('quest.roam'));
         _setTxt(questSub, t('quest.brand'));
@@ -24534,7 +24567,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         _setTxt(wpTurn, '');
       } else {
         if (pbEl && pbEl.style.display !== 'none') pbEl.style.display = 'none';
-        if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late'); }
+        if (dh) { dh.classList.add('no-order'); dh.classList.remove('has-hail', 'has-bengkel', 'phase-pickup', 'phase-drop', 'crit', 'late', 'badge-long'); }
         if (ordCard.style.display !== 'none') ordCard.style.display = 'none';
         _setTxt(questText, t('quest.searching'));
         _setTxt(questSub, G.started ? t('quest.choose') : t('quest.brand'));
