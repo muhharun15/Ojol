@@ -520,24 +520,34 @@
          701-780 menimpa chip (412x732 satu chip overlap 112x5, dua chip ovH36/5; re-audit
          v132). Cap hanya mengikat saat perlu: 390x760 satu chip cap408>390 tak berubah,
          844+ di luar media; dua chip cap -396 => tepi atas tray 250 > dasar stack chip ~245. */
-      @media (max-width: 700px) and (orientation: portrait) and (max-height: 785px) {
-        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
+      /* v134: cap chip-stack lengkap (re-audit v133) — bengkel-ready ikut tier
+         1-chip (sendirian bkOv36@701), pasangan bengkel+shop ikut tier 2-chip,
+         tier 3-chip -44px lagi (foot+bengkel+shop ovH31-33), band 785->900:
+         cap hanya mengikat saat tray h390 memang akan menimpa (1-chip H<742,
+         2-chip H<786, 3-chip H<830), di atas itu cap>390 = tak berubah. */
+      @media (max-width: 700px) and (orientation: portrait) and (max-height: 900px) {
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
         /* v127: dua chip stack (Turun + Rute Bengkel/Masuk Toko) tidak menimpa tray */
-        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 396px); overflow-y: auto; }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 396px); overflow-y: auto; }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 440px); overflow-y: auto; }
       }
       /* v132: tray <=380px portrait + chip Turun/Toko: max-height -24px dari
          aturan v124 di atas agar tepi atas tray turun melewati footCta
          (overlap 107x17 di 320, hudTop lebih tinggi); bawah tetap, 390+ utuh. */
       @media (max-width: 380px) and (orientation: portrait) and (max-height: 700px) {
-        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices { max-height: calc(100dvh - 376px); }
-        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 376px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 464px); }
       }
       /* v133: 320px stack chip lebih rendah (dasar 223/264 vs 201/242 di 360+),
          cap dasar v133 (tepi tray 206/250) belum cukup; -24px yang sama
          diperluas ke band 701-785 khusus <=340px agar 360 tak ikut menyusut. */
-      @media (max-width: 340px) and (orientation: portrait) and (min-height: 701px) and (max-height: 785px) {
-        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices { max-height: calc(100dvh - 376px); }
-        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
+      /* v134: band <=340 diperluas 785->900 (dua chip 320x786-799 ov14->0;
+         cap mengikat hanya H<766/810/854 per tier, 844 1-2 chip tak berubah). */
+      @media (max-width: 340px) and (orientation: portrait) and (min-height: 701px) and (max-height: 900px) {
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 376px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 464px); }
       }
       .toast {
         background: var(--bg-hud-strong);
@@ -1615,7 +1625,7 @@
         #curbSub { bottom: 12px; left: 90px; right: 254px; max-width: 356px; padding: 6px 11px; }
         #curbSub .cs-line { font-size: 12px; }
         #orderChoices { left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-bottom)); }
-        body.foot-ready.bengkel-ready #orderChoices, body.foot-ready.shop-ready #orderChoices { max-height: calc(100dvh - 200px); overflow-y: auto; } /* v127 dua chip */
+        body.foot-ready.bengkel-ready #orderChoices, body.foot-ready.shop-ready #orderChoices, body.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 200px); overflow-y: auto; } /* v127 dua chip, v134 +bengkel+shop */
         .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
         .ocard .ot { font-size: 10px; } /* v131: chip CLEAN·ON-TIME wrap di landscape pendek tanpa tray menimpa tombol */
         .ocard .ohot, .ocard .oodd, .ocard .ovip, .ocard .odouble { font-size: 8.5px; padding: 1px 4px; }
@@ -1681,7 +1691,7 @@
       body.fake-landscape #orderChoices {
         left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-left));
       }
-      body.fake-landscape.foot-ready.bengkel-ready #orderChoices, body.fake-landscape.foot-ready.shop-ready #orderChoices { max-height: 160px; overflow-y: auto; } /* v127 dua chip */
+      body.fake-landscape.foot-ready.bengkel-ready #orderChoices, body.fake-landscape.foot-ready.shop-ready #orderChoices, body.fake-landscape.bengkel-ready.shop-ready #orderChoices { max-height: 160px; overflow-y: auto; } /* v127 dua chip, v134 +bengkel+shop */
       body.fake-landscape .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
       body.fake-landscape .card { max-width: 680px; padding: 14px 18px; }
       body.fake-landscape .card h1 { font-size: 25px; }
