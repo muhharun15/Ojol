@@ -549,6 +549,18 @@
         body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
         body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 464px); }
       }
+      /* v135: portrait pendek tray TANPA chip (bergerak/tut<3/penumpang) menimpa
+         dispatchHud di H568 (31px@320, 9px@340-412, classic 320 39px; re-audit
+         v134). Cap dasar tanpa kelas chip: tepi atas tray >= dasar dispatchHud+6
+         (109+6 umum, 131+6 @<=340 krn hudTop lebih tinggi, terukur 320/321); selektor chip di atas
+         lebih spesifik jadi tier 1/2/3-chip tak berubah. Cap hanya mengikat saat
+         perlu (phone h322: H<583 umum/H<605 @<=340; classic h330: H<591/613). */
+      @media (max-width: 700px) and (orientation: portrait) and (max-height: 650px) { /* v136: 620->650, classic h348/long h367 overlap H621-643 */
+        body:not(.fake-landscape) #orderChoices { max-height: calc(100dvh - 261px); overflow-y: auto; }
+      }
+      @media (max-width: 340px) and (orientation: portrait) and (max-height: 650px) {
+        body:not(.fake-landscape) #orderChoices { max-height: calc(100dvh - 283px); }
+      }
       .toast {
         background: var(--bg-hud-strong);
         border: 1px solid var(--border-strong);
@@ -1625,6 +1637,10 @@
         #curbSub { bottom: 12px; left: 90px; right: 254px; max-width: 356px; padding: 6px 11px; }
         #curbSub .cs-line { font-size: 12px; }
         #orderChoices { left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+        /* v135: landscape pendek H<358 1-chip ovH36 (568x320 dasar chip 96; tray
+           konten panjang h280 juga menimpa dispatchHud tanpa chip); cap dasar
+           tepi tray >=102, hanya mengikat saat perlu (640x360 tray h224 cap248). */
+        #orderChoices { max-height: calc(100dvh - 112px); overflow-y: auto; }
         body.foot-ready.bengkel-ready #orderChoices, body.foot-ready.shop-ready #orderChoices, body.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 200px); overflow-y: auto; } /* v127 dua chip, v134 +bengkel+shop */
         .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
         .ocard .ot { font-size: 10px; } /* v131: chip CLEAN·ON-TIME wrap di landscape pendek tanpa tray menimpa tombol */
@@ -1643,6 +1659,309 @@
         #sheet { max-height: 86%; }
         .cat-thumb { height: 68px; }
         #crashBanner { top: 48%; padding: 12px 14px; }
+      }
+      /* v136: landscape H501+ tepat di atas media short-landscape (max-height:500)
+         tray tanpa cap: 3-chip foot overlap 32px@568x501, 17px@640x501, 4px@741x501
+         (re-audit v135). Dasar stack chip tetap (1/2/3-chip 106/151/196, tray
+         bottom 12): cap tier tepi tray 112/157/202 = dasar chip+6, hanya
+         mengikat saat tray memang akan menimpa; H>600 tray alami < cap.
+         v137: cap diperluas 600->640 — tray konten panjang h417 3-chip masih
+         overlap foot 24px@601 s/d 5px@620 (re-audit v136); cap hanya mengikat
+         saat tray akan menimpa chip, tray normal H601-640 tak berubah. */
+      /* v138: cap diperluas 640->680 — tray konten panjang 650x641/645 3-chip
+         masih overlap foot ovH14/10 (re-audit v137); formula sama, hanya
+         mengikat saat tray akan menimpa chip, tray normal tak berubah. */
+      @media (orientation: landscape) and (min-height: 501px) and (max-height: 680px) {
+        body:not(.fake-landscape) #orderChoices { max-height: calc(100dvh - 124px); overflow-y: auto; }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 169px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 214px); }
+      }
+      /* v136: landscape sempit 568 dispatchHud (nav min 210) vs topBtns
+         (4x42+gap=180 > kolom samping 163) overlap 9x42 (re-audit v135).
+         Nav min 190 (badge span 160 tetap muat, inner 168) + iconBtn 38
+         (topBtns 164 <= kolom samping 173@568, 159+gap@540); >600 tak berubah. */
+      @media (max-width: 600px) and (orientation: landscape) {
+        body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, 1fr) minmax(190px, 34%) minmax(0, 1fr); }
+        body:not(.fake-landscape) .iconBtn { width: 38px; height: 38px; }
+      }
+      /* v137: landscape sangat sempit W<=537 (bersih mulai 538): kolom samping
+         <164 (topBtns 4x38+gap) dan <158 (cashPanel min-width) sehingga keduanya
+         menimpa dispatchHud (btn overlap 7px@520 s/d 38+5@440, cash 11-41px;
+         re-audit v136). Tier bertingkat nav+iconBtn mengecil agar topBtns muat
+         kolom sampingnya (440: nav162+4x27+gap=120<=123; 471: 172+132<=133;
+         511: 182+148<=148) tanpa wrap — wrap 2 baris menaikkan baris hudTop
+         31px dan mendorong chip alerts/sideBtns/minimap ke tray (terukur).
+         Cash menyusut ke kolomnya (min-width 0, padding/font kompak agar tetap
+         satu baris nominal+chip, sub ellipsis) supaya tinggi baris tak berubah. */
+      @media (max-width: 537px) and (orientation: landscape) {
+        body:not(.fake-landscape) #cashPanel { min-width: 0; padding: 5px 8px; }
+        body:not(.fake-landscape) #cashPanel .cash { font-size: 17px; }
+        body:not(.fake-landscape) #condChip { font-size: 9px; padding: 2px 4px; }
+        body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, 1fr) minmax(182px, 34%) minmax(0, 1fr); }
+        body:not(.fake-landscape) .iconBtn { width: 34px; height: 34px; }
+      }
+      @media (max-width: 510px) and (orientation: landscape) {
+        body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, 1fr) minmax(172px, 34%) minmax(0, 1fr); }
+        body:not(.fake-landscape) .iconBtn { width: 30px; height: 30px; }
+      }
+      @media (max-width: 470px) and (orientation: landscape) {
+        body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, 1fr) minmax(162px, 38%) minmax(0, 1fr); }
+        body:not(.fake-landscape) .iconBtn { width: 27px; height: 27px; }
+        body:not(.fake-landscape) #dispatchHud.badge-long .disp-badge { font-size: 9.5px; }
+      }
+      @media (max-width: 430px) and (orientation: landscape) {
+        body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, 1fr) minmax(154px, 40%) minmax(0, 1fr); }
+        body:not(.fake-landscape) .iconBtn { width: 23px; height: 23px; }
+        body:not(.fake-landscape) #cashPanel { padding: 5px 6px; }
+        body:not(.fake-landscape) #cashPanel .cash { font-size: 15px; }
+        body:not(.fake-landscape) #dispatchHud.badge-long .disp-badge { font-size: 9px; }
+      }
+      /* v138: W360-390 landscape kolom samping tier <=430 hanya ~87-102px:
+         cashPanel wrap (cashH 72->90) menaikkan baris hudTop +18, stack chip
+         turun menimpa tray ovH12; topBtns 104px juga menimpa dispatch 9px@360
+         (re-audit v137, cand-only). Tier <=399: gap kolom 4, kolom asimetris
+         cash .9fr/btns 1.1fr + nav148, icon21 (topBtns 93 <= btns 103@360),
+         font kompak + sub sembunyi: chip bonus wrap ke baris
+         kedua di dalam panel tanpa menaikkan baris hudTop melewati dispatch. Tier <=359 menyusut lagi (nav140/icon19)
+         agar W340 tetap muat. qW dispatch makin sempit = trade-off split
+         ekstrem, badge tetap utuh (diukur probe). */
+      @media (max-width: 399px) and (orientation: landscape) {
+        body:not(.fake-landscape) #hudTop { gap: 5px 4px; grid-template-columns: minmax(0, .9fr) minmax(152px, 40%) minmax(0, 1.1fr); }
+        body:not(.fake-landscape) .iconBtn { width: 21px; height: 21px; }
+        body:not(.fake-landscape) #topBtns { gap: 3px; }
+        body:not(.fake-landscape) #cashPanel { padding: 5px; }
+        body:not(.fake-landscape) #cashPanel .cash { font-size: 12.5px; }
+        body:not(.fake-landscape) .cash-top { gap: 3px 4px; }
+        body:not(.fake-landscape) #cashPanel .sub { display: none; }
+        body:not(.fake-landscape) #condChip { font-size: 8px; padding: 1px 2px; }
+        body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 8px; padding: 1px 3px; }
+      }
+      @media (max-width: 359px) and (orientation: landscape) {
+        body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, .9fr) minmax(144px, 42%) minmax(0, 1.1fr); }
+        body:not(.fake-landscape) .iconBtn { width: 19px; height: 19px; }
+        body:not(.fake-landscape) #topBtns { gap: 2px; }
+        body:not(.fake-landscape) #cashPanel { padding: 4px; }
+        body:not(.fake-landscape) #cashPanel .cash { font-size: 11.5px; }
+        body:not(.fake-landscape) #condChip { font-size: 8px; padding: 1px 2px; }
+      }
+      /* v139: landscape W<=479 dock #sideBtns (8..185, t60..104) menimpa chip
+         tengah terpusat (footCta ovW52@360/380, 41@400, 31@420, 21@440,
+         11@460, ovH36; btnMissions x footCta 13@360/4@380; shop/bk chip
+         keluarga sama; bersih mulai 480 ovW1). Chip pertama yang tampil
+         turun 48px ke bawah dock (t108, gap4 dari dasar dock 104), chip
+         berikutnya tetap stack normal + geser kiri 64px (stack 2/3-chip
+         di H<=340 menimpa pedal horn/rev/brake dan bk menimpa minimap;
+         kiri bebas: dock di atas, tray di bawah cap, pedal di kanan);
+         geser kanan tak bisa (minimap),
+         dock menyusut tak cukup tanpa label hilang. Cap tray ikut:
+         1-chip dasar chip 144 -> tepi tray >=150 (dvh-160), 3-chip dasar
+         226 -> tepi tray >=238 (dvh-248); 2-chip dasar 185 < tepi tray
+         190 cap dvh-200 lama tetap. Cap hanya mengikat saat tray memang
+         akan menimpa; W>=480/portrait/fake tak berubah. */
+      @media (max-width: 479px) and (orientation: landscape) {
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
+        /* 2/3-chip: stack tengah-bawah menimpa horn/boost (l~104-116@360)
+           di H<=340; pindah kolom kiri x~8-112 di bawah dock (tray cap
+           menjaga tepi tray di bawah dasar stack), lebar cap 104 ellipsis */
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { transform: translateX(calc(69px - 50vw)); max-width: 104px; }
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(69px - 50vw)) scale(.96); }
+        #centerAlerts > button.show > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        body:not(.fake-landscape).foot-ready:not(.bengkel-ready):not(.shop-ready) #orderChoices, body:not(.fake-landscape).shop-ready:not(.bengkel-ready):not(.foot-ready) #orderChoices, body:not(.fake-landscape).bengkel-ready:not(.foot-ready):not(.shop-ready) #orderChoices { max-height: calc(100dvh - 160px); overflow-y: auto; }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 248px); overflow-y: auto; }
+      }
+      /* v139: W<=359 horn l86-97, kolom chip 2/3-chip menyusut 104->72 */
+      @media (max-width: 359px) and (orientation: landscape) {
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { max-width: 72px; font-size: 10px; padding: 5px 6px; transform: translateX(calc(53px - 50vw)); }
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(53px - 50vw)) scale(.96); }
+      }
+      /* v140: perluas perlakuan chip v139 ke W480-567 — btnGarage x bengkelCta
+         (ovW35@480 -> 6@538, bersih >=568) dan footCta x btnHorn 3-chip H280
+         W480-568 (re-audit v139, pre-existing). Aturan sama persis v139:
+         chip pertama turun 48px + geser kiri 64, 2/3-chip kolom kiri cap104,
+         cap tray 1-chip dvh-160 / 3-chip dvh-248. */
+      @media (min-width: 480px) and (max-width: 567px) and (orientation: landscape) {
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { transform: translateX(calc(69px - 50vw)); max-width: 104px; }
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(69px - 50vw)) scale(.96); }
+        #centerAlerts > button.show > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        body:not(.fake-landscape).foot-ready:not(.bengkel-ready):not(.shop-ready) #orderChoices, body:not(.fake-landscape).shop-ready:not(.bengkel-ready):not(.foot-ready) #orderChoices, body:not(.fake-landscape).bengkel-ready:not(.foot-ready):not(.shop-ready) #orderChoices { max-height: calc(100dvh - 160px); overflow-y: auto; }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 248px); overflow-y: auto; }
+      }
+      /* v140: btag bk ("-50%") jangan ikut ellipsis kolom cap104/72 — label
+         utama yang menyusut, tag diskon tetap utuh terbaca (re-audit v139). */
+      @media (max-width: 567px) and (orientation: landscape) {
+        body:not(.fake-landscape) #bengkelCta .btag { flex: none; overflow: visible; text-overflow: clip; }
+      }
+      /* v140: 3-chip kolom kiri dasar foot 226 menimpa #speedo (t=H-85) di
+         H280-310 W330-479 (65x31@460x280, cand-only v139). Speedo kompak
+         sebaris hanya saat 3-chip + H<=320 (atau chip+tetangga stack):
+         tinggi ~28, t>=242 di H280, lebar <=74 agar tak masuk tray (l86);
+         boostIco sembunyi sesaat (status boost tetap di pedal BOOST). */
+      @media (max-width: 567px) and (max-height: 320px) and (orientation: landscape) {
+        body:not(.fake-landscape).foot-ready.shop-ready.bengkel-ready #speedo,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo,
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo { display: flex; align-items: baseline; gap: 2px; min-width: 0; max-width: 68px; padding: 4px 5px; }
+        body:not(.fake-landscape).foot-ready.shop-ready.bengkel-ready #speedo .v,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo .v,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo .v,
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo .v { font-size: 17px; }
+        body:not(.fake-landscape).foot-ready.shop-ready.bengkel-ready #speedo .u,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo .u,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo .u,
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #speedo .u { margin-top: 0; font-size: 8.5px; }
+        body:not(.fake-landscape).foot-ready.shop-ready.bengkel-ready #boostIco,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #boostIco,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #boostIco,
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #boostIco { display: none; }
+      }
+      /* v140: tetangga stack (awas/safe +34px, checkpoint +60px di atas chip)
+         menggeser chip ke tray/pedal (re-audit v139, transien). CSS saja via
+         :has — chip pindah kolom kiri cap96 dan cap tray ikut tier chip
+         (1/2/3-chip dasar 160/200/248 + tinggi tetangga). Kombinasi dua
+         tetangga sekaligus tetap deklarasi gap. */
+      @media (max-width: 567px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show { transform: translateX(calc(65px - 50vw)); max-width: 96px; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show:active { transform: translateX(calc(65px - 50vw)) scale(.96); }
+        body:not(.fake-landscape):has(#checkpointCallout.show) #orderChoices { max-height: calc(100dvh - 128px); overflow-y: auto; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices { max-height: calc(100dvh - 194px); }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready.shop-ready, .foot-ready.bengkel-ready, .shop-ready.bengkel-ready) #orderChoices,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready.shop-ready, .foot-ready.bengkel-ready, .shop-ready.bengkel-ready) #orderChoices { max-height: calc(100dvh - 234px); }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]).foot-ready.shop-ready.bengkel-ready #orderChoices,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]).foot-ready.shop-ready.bengkel-ready #orderChoices { max-height: calc(100dvh - 282px); }
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices { max-height: calc(100dvh - 220px); }
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready.shop-ready, .foot-ready.bengkel-ready, .shop-ready.bengkel-ready) #orderChoices { max-height: calc(100dvh - 260px); }
+        body:not(.fake-landscape):has(#checkpointCallout.show).foot-ready.shop-ready.bengkel-ready #orderChoices { max-height: calc(100dvh - 308px); }
+      }
+      /* v140 iterasi probe: margin 48 + tetangga membuat foot 3-chip menimpa
+         speedo kompak (cand-only W480-567); tetangga sendiri sudah menggeser
+         chip melewati dasar dock 104, margin cukup 14 (awas t108, checkpoint
+         t134) dan chip min-height 30 di H<=320 agar dasar stack <=230. */
+      @media (max-width: 567px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show:first-of-type,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show:first-of-type,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show:first-of-type { margin-top: 14px; }
+      }
+      @media (max-width: 567px) and (max-height: 320px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show { min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
+      }
+      @media (max-width: 359px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show { transform: translateX(calc(53px - 50vw)); max-width: 72px; }
+      }
+      /* v141 (1)+(3): dual-tetangga 3-chip H<=280 foot/shop x speedo +
+         H240-260 2/3-chip (re-audit v140 cand-only 62). Chip tetangga
+         (H<=320, utk lantai tray) dan 3-chip H<=260 menyusut min-height
+         30/36->24, gap stack 5->3, margin chip pertama tetangga 14->4
+         (tetangga sudah melewati dock): dasar dual awas+checkpoint
+         268->232. Speedo kompak v140 diperluas ke 2-chip H<=280
+         (foot dasar 185 vs speedo penuh t155@H240) dan ekstra-kompak
+         tetangga+3-chip H<=280 (bottom 4, font 14, t=H-24) agar dasar
+         chip 232 bersih di H260 (t236) maupun H280. bk tunggal
+         W480-567 H<=280 geser -64->-110 agar tak menimpa horn
+         (r266->220 < horn l236@480), label utuh. */
+      @media (max-width: 567px) and (max-height: 320px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts { gap: 3px; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show { min-height: 24px; padding-top: 2px; padding-bottom: 2px; font-size: 10px; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show:first-of-type,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show:first-of-type,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show:first-of-type { margin-top: 4px; }
+      }
+      @media (max-width: 567px) and (max-height: 260px) and (orientation: landscape) {
+        body:not(.fake-landscape).foot-ready.shop-ready.bengkel-ready #centerAlerts { gap: 3px; }
+        body:not(.fake-landscape).foot-ready.shop-ready.bengkel-ready #centerAlerts > button.show { min-height: 24px; padding-top: 2px; padding-bottom: 2px; font-size: 10px; }
+      }
+      @media (max-width: 567px) and (max-height: 280px) and (orientation: landscape) {
+        body:not(.fake-landscape).foot-ready.shop-ready #speedo, body:not(.fake-landscape).foot-ready.bengkel-ready #speedo, body:not(.fake-landscape).shop-ready.bengkel-ready #speedo { display: flex; align-items: baseline; gap: 2px; min-width: 0; max-width: 68px; padding: 4px 5px; }
+        body:not(.fake-landscape).foot-ready.shop-ready #speedo .v, body:not(.fake-landscape).foot-ready.bengkel-ready #speedo .v, body:not(.fake-landscape).shop-ready.bengkel-ready #speedo .v { font-size: 17px; }
+        body:not(.fake-landscape).foot-ready.shop-ready #speedo .u, body:not(.fake-landscape).foot-ready.bengkel-ready #speedo .u, body:not(.fake-landscape).shop-ready.bengkel-ready #speedo .u { margin-top: 0; font-size: 8.5px; }
+        body:not(.fake-landscape).foot-ready.shop-ready #boostIco, body:not(.fake-landscape).foot-ready.bengkel-ready #boostIco, body:not(.fake-landscape).shop-ready.bengkel-ready #boostIco { display: none; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]).foot-ready.shop-ready.bengkel-ready #speedo,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]).foot-ready.shop-ready.bengkel-ready #speedo,
+        body:not(.fake-landscape):has(#checkpointCallout.show).foot-ready.shop-ready.bengkel-ready #speedo { bottom: 4px; padding: 2px 5px; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]).foot-ready.shop-ready.bengkel-ready #speedo .v,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]).foot-ready.shop-ready.bengkel-ready #speedo .v,
+        body:not(.fake-landscape):has(#checkpointCallout.show).foot-ready.shop-ready.bengkel-ready #speedo .v { font-size: 14px; }
+      }
+      @media (min-width: 480px) and (max-width: 567px) and (max-height: 280px) and (orientation: landscape) {
+        body:not(.fake-landscape).bengkel-ready:not(.foot-ready):not(.shop-ready) #bengkelCta.show { transform: translateX(-110px); }
+        body:not(.fake-landscape).bengkel-ready:not(.foot-ready):not(.shop-ready) #bengkelCta.show:active { transform: translateX(-110px) scale(.96); }
+      }
+      /* v141 (2): lantai tray tetangga+chip — cap tier v140 negatif di
+         checkpoint/safe+3-chip H280 (clientH 0, tray tak terlihat) dan
+         tier dual tak konsisten (awas+checkpoint clientH 60 vs
+         checkpoint 0). Tier dual disamakan ke tier checkpoint
+         (dvh-220/260/308) dan min-height 56 menang atas cap negatif:
+         clientH >=56, tray tetap scroll. Tray geser kiri 86->118
+         W>=400 H<=320 agar lantai tray tak menimpa kolom chip (r113). */
+      @media (max-width: 567px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices { max-height: calc(100dvh - 220px); }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):has(#checkpointCallout.show):is(.foot-ready.shop-ready, .foot-ready.bengkel-ready, .shop-ready.bengkel-ready) #orderChoices,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):has(#checkpointCallout.show):is(.foot-ready.shop-ready, .foot-ready.bengkel-ready, .shop-ready.bengkel-ready) #orderChoices { max-height: calc(100dvh - 260px); }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):has(#checkpointCallout.show).foot-ready.shop-ready.bengkel-ready #orderChoices,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):has(#checkpointCallout.show).foot-ready.shop-ready.bengkel-ready #orderChoices { max-height: calc(100dvh - 308px); }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices.show,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices.show,
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices.show { min-height: 56px; }
+      }
+      @media (min-width: 400px) and (max-width: 567px) and (max-height: 320px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices,
+        body:not(.fake-landscape):has(#checkpointCallout.show):is(.foot-ready, .shop-ready, .bengkel-ready) #orderChoices { left: 118px; }
+      }
+      /* v141 (4): W<=330 kolom chip cap72 r81 menyentuh pedal horn l76/
+         boost l70 di dual/tray 320x260 (worsening v140). Cap 72->58,
+         pusat 45->40 (l11 r69): bersih horn/boost, label makin
+         ellipsis (ikon+btag tetap), trade-off split ekstrem. */
+      @media (max-width: 330px) and (orientation: landscape) {
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show { transform: translateX(calc(40px - 50vw)); max-width: 58px; font-size: 9.5px; }
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show:active { transform: translateX(calc(40px - 50vw)) scale(.96); }
+      }
+      /* v141 iterasi probe: margin 4 membuat bk safe-tunggal t92 masuk
+         dock (b104, cand-only bk x btnRoam/btnMissions); margin per
+         tetangga agar chip pertama t>=104 (safe 16, awas 12), dual
+         tetap 4 (stack tetangga sudah melewati dock). W<=310 horn
+         l~56: cap chip 58->44 (r54) agar 3-chip menyusut tak masuk
+         horn di 300x240/260. */
+      @media (max-width: 567px) and (max-height: 320px) and (orientation: landscape) {
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show:first-of-type { margin-top: 16px; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show:first-of-type { margin-top: 12px; }
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):has(#checkpointCallout.show) #centerAlerts > button.show:first-of-type,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]):has(#checkpointCallout.show) #centerAlerts > button.show:first-of-type,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show:first-of-type { margin-top: 4px; }
+      }
+      @media (max-width: 310px) and (orientation: landscape) {
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show { transform: translateX(calc(32px - 50vw)); max-width: 44px; }
+        body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#awas[style*="display: flex"]) #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#safeCheckBar[style*="inline-flex"]) #centerAlerts > button.show:active,
+        body:not(.fake-landscape):has(#checkpointCallout.show) #centerAlerts > button.show:active { transform: translateX(calc(32px - 50vw)) scale(.96); }
       }
       @media (max-width: 740px) and (orientation: landscape) {
         #hudTop { grid-template-columns: minmax(0, 1fr) minmax(210px, 34%) minmax(0, 1fr); }
@@ -1691,7 +2010,13 @@
       body.fake-landscape #orderChoices {
         left: 90px; right: 254px; bottom: calc(10px + env(safe-area-inset-left));
       }
-      body.fake-landscape.foot-ready.bengkel-ready #orderChoices, body.fake-landscape.foot-ready.shop-ready #orderChoices, body.fake-landscape.bengkel-ready.shop-ready #orderChoices { max-height: 160px; overflow-y: auto; } /* v127 dua chip, v134 +bengkel+shop */
+      /* v135: fake-landscape lebar 320 1-chip ovW35 + 3-chip foot ovW27 (re-audit v134);
+         tepi tray (10+maxH fisik) dijaga 5px sebelum chip: 1-chip chipL=dvw-95 ->
+         cap dvw-110 (360: 250 = tinggi alami, tak berubah), 3-chip footL=dvw-177 ->
+         cap min(160, dvw-192) agar 360+ tetap 160. */
+      body.fake-landscape #orderChoices { max-height: calc(100dvw - 110px); overflow-y: auto; }
+      body.fake-landscape.foot-ready.bengkel-ready #orderChoices, body.fake-landscape.foot-ready.shop-ready #orderChoices, body.fake-landscape.bengkel-ready.shop-ready #orderChoices { max-height: min(160px, calc(100dvw - 156px)); overflow-y: auto; } /* v127 dua chip, v134 +bengkel+shop, v135 min utk lebar <316 */
+      body.fake-landscape.foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: min(160px, calc(100dvw - 192px)); }
       body.fake-landscape .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
       body.fake-landscape .card { max-width: 680px; padding: 14px 18px; }
       body.fake-landscape .card h1 { font-size: 25px; }
@@ -2409,6 +2734,8 @@
         'curb.d2b': 'Spot on! Thanks so much!',
         'curb.d3a': 'Arrived — check your belongings!',
         'curb.d3b': 'Got everything. Hope orders stay busy!',
+        'curb.pRain': 'Heavy rain, driver. Take it slow, okay?', 'curb.pLate': 'That took a while. Let\'s get going.', 'curb.pVip': 'VIP here, driver. A bit quick, please.',
+        'curb.dRain': 'Thanks for riding through the rain, driver.', 'curb.dLate': 'Finally here. Thanks, driver.', 'curb.dVip': 'So fast, driver. Five stars!',
         'curb.who.merch': 'Merchant',
         'curb.who.send': 'Sender',
         'curb.who.buyer': 'Customer',
@@ -2423,7 +2750,17 @@
         'ho.fd2': 'Thanks! Five stars for you.',
         'ho.kd0': "Got it, thank you!",
         'ho.kd1': "Parcel's fine, thanks a lot!",
-        'ho.kd2': 'Thanks, driver. Ride safe!'
+        'ho.kd2': 'Thanks, driver. Ride safe!',
+        'ho.fpb': 'Got it, thanks! On my way.',
+        'ho.kpb': 'Got it, I will handle it with care.',
+        'ho.fdb': 'Enjoy your meal!',
+        'ho.kdb': 'You are welcome, thanks!',
+        'ho.fpRain': "Rain's pouring \u2014 keep it dry, sir!", 'ho.kpRain': "Careful, it's pouring out there.",
+        'ho.fdRain': 'You rode through the rain? Thanks!', 'ho.kdRain': 'Thanks for braving the rain!',
+        'ho.fpLate': 'Sorry for the wait \u2014 here it is!', 'ho.kpLate': 'Sorry it took a while, driver.',
+        'ho.fdLate': 'Took a while... but thanks.', 'ho.kdLate': 'Finally here. Thanks, driver.',
+        'ho.fpVip': 'VIP order \u2014 top priority, sir!', 'ho.kpVip': 'VIP parcel, please rush it.',
+        'ho.fdVip': 'Fast as promised. Five stars!', 'ho.kdVip': 'VIP service indeed. Thanks!'
       },
       id: {
         'boot.loading': 'Sedang memuat…', 'boot.text': 'Menyiapkan kota, jalan & motor. Di koneksi lambat ini bisa butuh beberapa detik — jangan ditutup dulu ya.',
@@ -2763,6 +3100,8 @@
         'curb.d2b': 'Pas banget, Bang. Makasih banyak!',
         'curb.d3a': 'Sudah tiba, Kak — cek barangnya ya.',
         'curb.d3b': 'Aman semua, Bang. Lancar terus orderannya!',
+        'curb.pRain': 'Hujan deras, Bang. Pelan-pelan aja ya.', 'curb.pLate': 'Lama juga ya, Bang. Yuk langsung jalan.', 'curb.pVip': 'VIP nih, Bang. Tolong agak cepat ya.',
+        'curb.dRain': 'Makasih ya, Bang, sudah antar pas hujan.', 'curb.dLate': 'Akhirnya sampai. Makasih, Bang.', 'curb.dVip': 'Cepat banget, Bang. Bintang lima!',
         'curb.who.merch': 'Penjual',
         'curb.who.send': 'Pengirim',
         'curb.who.buyer': 'Pelanggan',
@@ -2777,7 +3116,17 @@
         'ho.fd2': 'Mantap, Bang. Bintang lima!',
         'ho.kd0': 'Diterima ya, makasih Bang!',
         'ho.kd1': 'Paketnya aman, makasih Bang!',
-        'ho.kd2': 'Makasih, Bang. Hati-hati!'
+        'ho.kd2': 'Makasih, Bang. Hati-hati!',
+        'ho.fpb': 'Siap, makasih! Langsung meluncur.',
+        'ho.kpb': 'Siap, saya jaga baik-baik.',
+        'ho.fdb': 'Selamat makan ya!',
+        'ho.kdb': 'Sama-sama, makasih ya!',
+        'ho.fpRain': 'Hujan deras, Bang. Jaga jangan basah ya!', 'ho.kpRain': 'Hati-hati, Bang, lagi hujan deras.',
+        'ho.fdRain': 'Nekat hujan-hujanan, makasih Bang!', 'ho.kdRain': 'Makasih sudah antar pas hujan, Bang!',
+        'ho.fpLate': 'Maaf lama, Bang. Ini pesanannya!', 'ho.kpLate': 'Maaf nunggu lama ya, Bang.',
+        'ho.fdLate': 'Lama juga... tapi makasih, Bang.', 'ho.kdLate': 'Akhirnya sampai. Makasih, Bang.',
+        'ho.fpVip': 'Order VIP nih, Bang. Prioritas ya!', 'ho.kpVip': 'Paket VIP, tolong dipercepat ya, Bang.',
+        'ho.fdVip': 'Cepat sesuai janji. Bintang lima!', 'ho.kdVip': 'Layanan VIP memang beda. Makasih!'
       }
     };
     /* Consistent inline SVG icon helper (24x24 geometric stroke/fill set, zero OEM emoji drift) */
@@ -2845,13 +3194,14 @@
     const VALID_PHONE_MODES = { phone: true, classic: true }; // Stage 1B-1: 'phone' app frame | 'classic' v116 tray
     const VALID_TIME_MODES = { auto: true, day: true, sore: true, night: true };
     const VALID_WEATHER_MODES = { auto: true, clear: true, rain: true };
+    const VALID_TITLES = { rookie: null, first_trip: 'first_trip', clean_5: 'clean_5', clean_10: 'clean_10', nearmiss_15: 'nearmiss_15', explorer_6: 'explorer_6', vip_3: 'vip_3', rain_3: 'rain_3', hail_3: 'hail_3', streak_5: 'streak_5', collector_4: 'collector_4', collector_8: 'collector_8', safe_3: 'safe_3', coffee_3: 'coffee_3', pb_3: 'pb_3', odd_1: 'odd_1', gacor_1: 'gacor_1', legend_triple: 'legend_triple', legend_rank: 'legend_rank' }; // v162: cermin id->achId RIDER_TITLES (definisi di bawah, loadProgressIntoG jalan sebelum itu/TDZ); sinkronkan bila title berubah
     const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const save = { settings: { lang: null, curbMode: null, guidanceMode: null, phoneMode: null, guidanceHintSeen: null, muted: false, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
     /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
     const CURB_CFG = {
-      full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2 },
-      fast:    { pickupDur: 0.90, pickupCommit: 0.70, dropDur: 0.80, dropCommit: 0.38, lines: 1 },
-      compact: { pickupDur: 0.45, pickupCommit: 0.35, dropDur: 0.45, dropCommit: 0.22, lines: 0 }
+      full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2, hoDur: 1.90, hoCommit: 1.25 },
+      fast:    { pickupDur: 0.90, pickupCommit: 0.70, dropDur: 0.80, dropCommit: 0.38, lines: 1, hoDur: 0.85, hoCommit: 0.55 },
+      compact: { pickupDur: 0.45, pickupCommit: 0.35, dropDur: 0.45, dropCommit: 0.22, lines: 0, hoDur: 0.45, hoCommit: 0.22 }
     };
     const CURB = {
       active: false, kind: null, phase: 'idle',
@@ -2864,16 +3214,20 @@
       dlgVisible: false, dlgWho: 'cust', dlgKey: '',
       poseWeight: 0, handBlend: 0, camBlend: 0, camFocusX: 0, camFocusZ: 0,
       commitCount: 0, cancelCount: 0, lastEvent: 'init',
-      _bagP: [], _bagD: [], _bagH: [], _lastP: -1, _lastD: -1, _lastH: -1,
-      hoT: 0, hoKey: '', hoLastKey: '', hoCount: 0, hoBag: [[], [], [], []], hoLast: [-1, -1, -1, -1]
+      _bagP: [], _bagD: [], _bagH: [], _lastP: -1, _lastD: -1, _lastH: -1, pCtxLast: '', dCtxLast: '', // v149 anti-ulang konteks penumpang; v151 persisten via curbState
+      hoT: 0, hoKey: '', hoLastKey: '', hoCount: 0, hoBag: [[], [], [], []], hoLast: [-1, -1, -1, -1],
+      hoAnim: false, hoCat: 0, hoReplyT: 0, hoItemOut: false, custPalette: -1,
+      palMap: {}, palOrder: [], hailGen: 0 // v147 map kecil key->palet (LRU maks 8, tak disimpan ke save)
     };
     const CURB_WHO_KEY = { cust: 'curb.who.cust', driver: 'curb.who.driver', merch: 'curb.who.merch', send: 'curb.who.send', buyer: 'curb.who.buyer' };
     const HO_PFX = ['ho.fp', 'ho.kp', 'ho.fd', 'ho.kd'], HO_WHO = ['merch', 'send', 'buyer', 'buyer'];
     let _curbG = null;
     let curbCust = null, curbHelmet = null;
+    let curbItemFood = null, curbItemBox = null; // v142 Living Handover A: item pooled di tangan kanan
     let _curbSubEl = null, _curbSubWhoEl = null, _curbSubLineEl = null;
     let _curbSubShown = false, _curbSubKey = '', _curbSubWho = '', _curbSubLang = '';
     let _curbPickupZoneTrimmed = false;
+    let _curbDropZoneTrimmed = false; // v142: trim beam/beacon dropZone saat penerima menunggu
     function _getCurbSubEl() {
       if (!_curbSubEl) {
         _curbSubEl = document.getElementById('curbSub');
@@ -2957,6 +3311,11 @@
         gacor: G.gacor ? { foundDay: G.gacor.foundDay || '', totalFound: G.gacor.totalFound || 0, auraT: Math.max(0, Math.min(90, G.gacor.auraT || 0)) } : undefined,
         doubleDone: G.doubleDone || 0,
         mysteryDone: G.mysteryDone || 0,
+        /* v145: anti-ulang dialog serah-terima bertahan reload (bag 0-2 + last -1..5 per kategori; save lama tanpa field = default) */
+        hoState: { bag: CURB.hoBag.map(b => b.slice(0, 3)), last: CURB.hoLast.slice(0, 4) },
+        /* v151 Batch B2: anti-ulang penumpang/hail + konteks bertahan reload, meniru hoState (bag P/D 0-3, H 0-1; last -1..3/3/1; ctx Late/Rain/Vip/''); save lama tanpa field = default; mutasi disimpan eksplisit (curbPickPair/curbPassengerCtxKey). */
+        /* v153: reload/kill/hide mid-anim PRE-commit tak boleh mengonsumsi pair/ctx persisten (v152 hanya menutup cancel in-memory; save eager curbPickPair/ctx + pagehide menulis konsumsi live). Selama animasi aktif belum commit, serializer menulis snapshot pra-animasi _preSnap alih-alih state live — field lain tetap live. Post-commit state live tertulis (commit pickup/hail memaksa save di bawah; drop/ho sudah menyimpan). _preSnap sendiri tak pernah ikut save. */
+        curbState: (() => { const s = (CURB.active && !CURB.committed && CURB._preSnap) ? CURB._preSnap : null; return s ? { bag: [s.bagP.slice(0, 4), s.bagD.slice(0, 4), s.bagH.slice(0, 2)], last: [s.lastP, s.lastD, s.lastH], ctx: [s.pCtx, s.dCtx] } : { bag: [CURB._bagP.slice(0, 4), CURB._bagD.slice(0, 4), CURB._bagH.slice(0, 2)], last: [CURB._lastP, CURB._lastD, CURB._lastH], ctx: [CURB.pCtxLast, CURB.dCtxLast] }; })(),
         /* v109: special-order rarity budget counters (cd/since/skip persisted; sess written as marker & reset on load = per page load) */
         specialBudget: G.specialBudget ? {
           cd: {
@@ -3074,7 +3433,7 @@
       const dy = loadedGame.daily;
       if (dy && typeof dy === 'object' && typeof dy.day === 'string') {
         G.daily.day = dy.day; G.daily.orders = num(dy.orders, 0, 0, 1e6); G.daily.nearMiss = num(dy.nearMiss, 0, 0, 1e6); G.daily.clean = num(dy.clean, 0, 0, 1e6);
-        if (dy.claimed) for (const k in G.daily.claimed) G.daily.claimed[k] = !!dy.claimed[k];
+        if (dy.claimed) for (const k in G.daily.claimed) G.daily.claimed[k] = dy.claimed[k] === true; // v154 idem weekly
       }
       const st = loadedGame.streak;
       if (st && typeof st === 'object') { G.streak.count = num(st.count, 0, 0, 1e5); G.streak.lastDay = typeof st.lastDay === 'string' ? st.lastDay : ''; }
@@ -3082,6 +3441,27 @@
       if (ct && typeof ct === 'object') {
         if (save.settings.feesOn === null && typeof ct.fees === 'boolean') { G.feesOn = ct.fees; save.settings.feesOn = G.feesOn; }
         if (save.settings.assistOn === null && typeof ct.assist === 'boolean') { G.assistOn = ct.assist; save.settings.assistOn = G.assistOn; }
+      }
+      const hs = loadedGame.hoState; // v145: pulihkan anti-ulang ho; field rusak/absen = default aman
+      if (hs && typeof hs === 'object') {
+        if (Array.isArray(hs.bag)) for (let i = 0; i < 4; i++) {
+          const b = hs.bag[i];
+          if (Array.isArray(b)) { const seen = {}; CURB.hoBag[i] = b.filter(v => (v === 0 || v === 1 || v === 2) && !seen[v] && (seen[v] = 1)).slice(0, 3); }
+        }
+        if (Array.isArray(hs.last)) for (let i = 0; i < 4; i++) { const v = hs.last[i]; const n = typeof v === 'number' ? v : (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN); const t = Math.trunc(n); if (isFinite(n) && (n === -1 || (n >= 0 && !Object.is(n, -0) && t <= 5))) CURB.hoLast[i] = t; } // v148 negatif hanya tepat -1 (-0.5/-1.5/"-0" ditolak, tak mensupresi fp0); v147 normalisasi last tamper ("2"/2.5 -> 2) agar filter bag di bawah tetap anti-ulang; tipe lain dibuang
+        for (let i = 0; i < 4; i++) if (CURB.hoLast[i] >= 0 && CURB.hoLast[i] <= 2) CURB.hoBag[i] = CURB.hoBag[i].filter(v => v !== CURB.hoLast[i]); // v146 save inkonsisten: bag tak boleh memuat last (anti-ulang)
+      }
+      const cbs = loadedGame.curbState; // v151: pulihkan anti-ulang penumpang/hail+konteks; field rusak/absen = default aman (pola hoState v145-v148)
+      if (cbs && typeof cbs === 'object' && !Array.isArray(cbs)) {
+        const cBag = [CURB._bagP, CURB._bagD, CURB._bagH], cMax = [3, 3, 1];
+        if (Array.isArray(cbs.bag)) for (let i = 0; i < 3; i++) {
+          const b = cbs.bag[i];
+          if (Array.isArray(b)) { const seen = {}; cBag[i].length = 0; for (const v of b.slice(0, 64)) if (typeof v === 'number' && v >= 0 && v <= cMax[i] && Math.trunc(v) === v && !Object.is(v, -0) && !seen[v]) { seen[v] = 1; cBag[i].push(v); } }
+        }
+        if (Array.isArray(cbs.last)) for (let i = 0; i < 3; i++) { const v = cbs.last[i]; const n = typeof v === 'number' ? v : (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN); const t = Math.trunc(n); if (isFinite(n) && (n === -1 || (n >= 0 && !Object.is(n, -0) && t <= cMax[i]))) CURB[i === 0 ? '_lastP' : i === 1 ? '_lastD' : '_lastH'] = t; } // negatif hanya tepat -1; "2"/2.5 -> 2 seperti hoLast; tipe/rentang lain dibuang
+        const cLast = [CURB._lastP, CURB._lastD, CURB._lastH];
+        for (let i = 0; i < 3; i++) if (cLast[i] >= 0) { const f = cBag[i].filter(v => v !== cLast[i]); cBag[i].length = 0; for (const v of f) cBag[i].push(v); } // save inkonsisten: bag tak boleh memuat last
+        if (Array.isArray(cbs.ctx)) for (let i = 0; i < 2; i++) { const v = cbs.ctx[i]; if (v === 'Late' || v === 'Rain' || v === 'Vip' || v === '') CURB[i === 0 ? 'pCtxLast' : 'dCtxLast'] = v; } // konteks asing/tipe lain = '' default
       }
       const gr = loadedGame.garage;
       if (gr && typeof gr === 'object') {
@@ -3140,7 +3520,7 @@
       G.cleanStreak = num(loadedGame.cleanStreak, 0, 0, 1e6);
       G.bestCleanStreak = num(loadedGame.bestCleanStreak, 0, 0, 1e6);
       if (typeof loadedGame.rating === 'number' && isFinite(loadedGame.rating)) G.rating = clamp(loadedGame.rating, 3.5, 5.0);
-      if (typeof loadedGame.title === 'string') G.title = loadedGame.title;
+      if (typeof loadedGame.title === 'string' && _hasOwn.call(VALID_TITLES, loadedGame.title) && (!VALID_TITLES[loadedGame.title] || G.achievements[VALID_TITLES[loadedGame.title]])) G.title = loadedGame.title; // v162: bogus/XSS/terkunci -> default 'rookie', tak ter-serialize lagi
       if (save.settings.timeMode === null && _hasOwn.call(VALID_TIME_MODES, loadedGame.timeMode)) { G.timeMode = loadedGame.timeMode; save.settings.timeMode = G.timeMode; }
       if (save.settings.weatherMode === null && _hasOwn.call(VALID_WEATHER_MODES, loadedGame.weatherMode)) { G.weatherMode = loadedGame.weatherMode; save.settings.weatherMode = G.weatherMode; }
       const lc = loadedGame.loginCal;
@@ -3156,7 +3536,7 @@
         G.weekly.progress = num(wk.progress, 0, 0, 1e6);
         G.weekly.target = num(wk.target, 15, 1, 1e4);
         G.weekly.reward = num(wk.reward, 75, 10, 1000);
-        G.weekly.claimed = !!wk.claimed;
+        G.weekly.claimed = wk.claimed === true; // v154 string "false" tak lagi dianggap sudah klaim
       }
       const da = loadedGame.dailyAnomaly;
       if (da && typeof da === 'object') {
@@ -3237,6 +3617,25 @@
       const wk = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
       return d.getFullYear() + '-W' + wk;
     }
+    /* v154: kunci periode -> angka terbanding (dayStr tanpa zero-pad,
+       leksikografis tak aman: '2026-12-9' > '2026-12-13'). String
+       rusak/kosong = NaN. */
+    function _dayKeyNum(s) {
+      if (typeof s !== 'string') return NaN;
+      const p = s.split('-'); if (p.length !== 3) return NaN;
+      const y = +p[0], m = +p[1], d = +p[2];
+      if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return NaN;
+      if (y < 1970 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31) return NaN;
+      return y * 10000 + m * 100 + d;
+    }
+    function _weekKeyNum(s) {
+      if (typeof s !== 'string') return NaN;
+      const p = s.split('-W'); if (p.length !== 2) return NaN;
+      const y = +p[0], w = +p[1];
+      if (!Number.isInteger(y) || !Number.isInteger(w)) return NaN;
+      if (y < 1970 || y > 9999 || w < 1 || w > 53) return NaN;
+      return y * 100 + w;
+    }
     const WEEKLY_TEMPLATES = [
       { kind: 'clean', key: 'week.clean', target: 12, reward: 75 },
       { kind: 'nearmiss', key: 'week.nearmiss', target: 20, reward: 70 },
@@ -3270,20 +3669,34 @@
     function weeklySync() {
       const wk = weekStr();
       if (G.weekly.week !== wk) {
-        if (G.weekly.week && !G.weekly.claimed && G.weekly.progress >= G.weekly.target) grantRolloverBonus(G.weekly.reward);
+        /* v154: minggu masa depan (jam mundur/zona waktu) utuh —
+           tak cair & tak di-reset hari ini. Rollover hanya minggu
+           tersimpan yang benar-benar sebelum minggu kini. */
+        if (_weekKeyNum(G.weekly.week) > _weekKeyNum(wk)) return;
+        /* v155: ekuivalen non-kanonik minggu ini ('2026-W051') =
+           minggu ini — kanonikkan string, progres utuh (sebelumnya
+           ter-wipe tanpa grant). */
+        if (_weekKeyNum(G.weekly.week) === _weekKeyNum(wk)) { G.weekly.week = wk; saveProgress(true); return; }
+        if (_weekKeyNum(G.weekly.week) < _weekKeyNum(wk) && !G.weekly.claimed && G.weekly.progress >= G.weekly.target) grantRolloverBonus(G.weekly.reward);
         let h = 0; for (let i = 0; i < wk.length; i++) h = (h * 31 + wk.charCodeAt(i)) | 0;
         const tpl = WEEKLY_TEMPLATES[Math.abs(h) % WEEKLY_TEMPLATES.length];
         G.weekly = { week: wk, kind: tpl.kind, progress: 0, target: tpl.target, reward: tpl.reward, claimed: false };
+        saveProgress(true); // v154 reset persisten: kill sesudah boot-grant tak mencairkan ulang (grant menyimpan SEBELUM reset)
       }
     }
     function dailySync() {
       const today = dayStr(0);
-      if (G.daily.day !== today) {
+      /* v155: ekuivalen non-kanonik hari ini ('2026-12-013') = hari
+         ini — kanonikkan string, progres utuh (sebelumnya ter-wipe
+         tanpa grant). */
+      if (G.daily.day !== today && _dayKeyNum(G.daily.day) === _dayKeyNum(today)) { G.daily.day = today; saveProgress(true); }
+      else if (G.daily.day !== today && !(_dayKeyNum(G.daily.day) > _dayKeyNum(today))) { // v154 hari masa depan utuh: tak cair/tak reset hari ini
         let due = 0;
-        for (const dm of DAILY_MISSIONS) if (!G.daily.claimed[dm.id] && dm.val() >= dm.target) due += dm.reward;
+        if (_dayKeyNum(G.daily.day) < _dayKeyNum(today)) for (const dm of DAILY_MISSIONS) if (!G.daily.claimed[dm.id] && dm.val() >= dm.target) due += dm.reward;
         if (due > 0) grantRolloverBonus(due);
         G.daily.day = today; G.daily.orders = 0; G.daily.nearMiss = 0; G.daily.clean = 0;
         G.daily.claimed = { d_orders: false, d_nearmiss: false, d_clean: false };
+        saveProgress(true); // v154 reset persisten: kill sesudah boot-grant tak mencairkan ulang
       }
       if (G.specialBudget && G.specialBudget.oddSkipDay !== today) {
         G.specialBudget.oddSkipDay = today;
@@ -3532,10 +3945,7 @@
       camFlash: () => { beep(1480, 0, 0.045, 'square', 0.045); beep(980, 0.055, 0.06, 'triangle', 0.045); },
       coffee: () => { beep(440, 0, 0.08, 'sine', 0.075); beep(554, 0.08, 0.09, 'sine', 0.075); beep(659, 0.16, 0.14, 'triangle', 0.085); },
       pbRecord: () => { beep(784, 0, 0.07, 'triangle', 0.08); beep(1046, 0.07, 0.08, 'triangle', 0.08); beep(1319, 0.14, 0.09, 'triangle', 0.08); beep(1568, 0.22, 0.20, 'sine', 0.095); },
-      curbGreet: () => { beep(540, 0, 0.055, 'sine', 0.045); beep(680, 0.05, 0.065, 'sine', 0.045); },
-      curbHelmet: () => { beep(420, 0, 0.045, 'triangle', 0.04); beep(620, 0.045, 0.055, 'sine', 0.04); },
-      orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); }, // v105: ping "orderan masuk" dua nada (B5→E6)
-      curbThank: () => { beep(660, 0, 0.055, 'sine', 0.045); beep(880, 0.055, 0.08, 'sine', 0.05); }
+      orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); } // v105: ping "orderan masuk" dua nada (B5→E6)
     };
     function updateRainAudio(intensity) {
       const want = (!muted && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !G.portraitBlock && !document.hidden && intensity > 0.04) ? intensity * 0.028 : 0; // v119 dunia beku bisu; v121 +hidden/portraitBlock (cleanup ad saat hidden tak memulihkan rain di background)
@@ -11558,6 +11968,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         idx = hailCands[Math.floor(Math.random() * hailCands.length)];
       }
       const sp = PICKUPS[idx]; if (!sp) return false;
+      CURB.hailGen++; // v146 hail baru = orang baru (palet berikutnya), cancel/re-board hail sama = palet sama
       G.streetHail.active = true; G.streetHail.spotIdx = idx; G.streetHail.x = sp.x; G.streetHail.z = sp.z;
       G.streetHail.dur = 50; G.streetHail.wait = 0;
       hailGroup.position.set(sp.x, 0, sp.z);
@@ -12228,7 +12639,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        geometry & intersection arcs (R_left = 3.75 m, R_right = 11.25 m,
        roundabout CW R = 10.5 m) so the ribbon NEVER cuts across grass,
        sidewalks, or building corners — even when rerouting or off-road. */
-    let gpsPath = null, gpsKey = '', gpsBuiltAt = -99, gpsOffRoad = false, gpsLastProj = null;
+    let gpsPath = null, gpsKey = '', gpsBuiltAt = -99, gpsBuiltX = 0, gpsBuiltZ = 0, gpsOffRoad = false, gpsLastProj = null;
     function gpsSnapRoad(px, pz) {
       let best = { x: 0, z: 0, axis: 'v', road: 0, d: Infinity };
       const lim = HALF_WORLD - 8;
@@ -12489,16 +12900,41 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       let need = force || !gpsPath || gpsKey !== key;
       if (!need && gpsPath && gpsPath.pts.length >= 2) {
         gpsLastProj = projectAlong(gpsPath, 0, player.x, player.z, pathSegCount(gpsPath));
-        if (!gpsLastProj || gpsLastProj.d > 7.5 || (simNow - gpsBuiltAt > 0.65 && gpsLastProj.along > gpsPath.len - 2 && dist2(player.x, player.z, tgt.x, tgt.z) > 6)) need = true;
-        else if (simNow - gpsBuiltAt > 1.0 && Math.abs(player.speed) > 2) {
+        const gpsAge = simNow - gpsBuiltAt;
+        const gpsMoved = Math.hypot(player.x - gpsBuiltX, player.z - gpsBuiltZ);
+        /* v159: off-road rebuild digate waktu+gerak — diam di tengah blok tak
+           membangun ulang rute identik tiap panggilan; bergerak >2 m sejak build
+           (reroute sah) tetap rebuild sesudah 0,65 dtk. Target baru/force tetap seketika.
+           v160: overshoot ujung rute (along habis tapi target masih >6 m) digate
+           gerak yang sama dan eksklusif — diam sesudah ujung rute tak rebuild rute
+           identik periodik, dan tak jatuh ke cabang d/dot di bawah yang bisa
+           memicu ulang dari proyeksi segmen akhir yang jauh. Bergerak >2 m sejak
+           build (reroute sah) tetap rebuild sesudah 0,65 dtk. */
+        if (!gpsLastProj) need = true;
+        else if (gpsLastProj.along > gpsPath.len - 2 && dist2(player.x, player.z, tgt.x, tgt.z) > 6) {
+          if (gpsAge > 0.65 && gpsMoved > 2) need = true;
+        } else if (gpsLastProj.d > 7.5) {
+          if (gpsAge > 0.65 && gpsMoved > 2) need = true;
+        } else if (gpsAge > 1.0) {
+          /* v159: lawan-lajur/rejoin sesudah U-turn sembuh walau diam/merayap.
+             Proyeksi rejoin bisa jatuh di segmen sesudah belokan (d~6,25, tangent
+             tegak lurus heading), jadi cabang diam/merayap memakai d>=5,5 +
+             sudah bergerak >2 m sejak build + dot<0,35; di lajur sendiri (d kecil)
+             diam menghadap lawan/tegak lurus tidak memicu rebuild berulang, dan
+             sesudah rebuild d~0 sehingga tak flip-flop. */
           const tg = pathTangentAt(gpsPath, gpsLastProj.seg);
-          if (tg && (tg[0] * Math.sin(player.heading) + tg[1] * Math.cos(player.heading)) < -0.55) need = true;
+          if (tg) {
+            const dot = tg[0] * Math.sin(player.heading) + tg[1] * Math.cos(player.heading);
+            if (dot < -0.55 && (Math.abs(player.speed) > 2 || gpsLastProj.d >= 6.5)) need = true;
+            else if (gpsLastProj.d >= 5.5 && dot < 0.35 && gpsMoved > 2) need = true;
+          }
         }
       }
       if (need) {
         gpsPath = buildGpsRoute(player.x, player.z, player.heading, tgt, isFirst);
         gpsKey = key;
         gpsBuiltAt = simNow;
+        gpsBuiltX = player.x; gpsBuiltZ = player.z;
         gpsLastProj = gpsPath && gpsPath.pts.length >= 2 ? projectAlong(gpsPath, 0, player.x, player.z, pathSegCount(gpsPath)) : null;
       }
       return gpsPath;
@@ -14191,11 +14627,73 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [PB(0.16, 0.10, 0.24), shoe, 0.11, -0.66, 0.04]
       ]));
       bodyPivot.add(legs);
-      root.userData = { bodyPivot, armR, legs };
+      /* v145 variasi palet customer pooled: recolor vertex-color mesh
+         existing saja (material TOON_VC bersama, tanpa mesh/DC baru).
+         Peran dikenali dari warna asal persis; sepatu/kacamata tetap. */
+      const _palMeshes = [torsoHead, armR.children[0], legs.children[0]];
+      const _palOrig = _palMeshes.map(m => Float32Array.from(m.geometry.getAttribute('color').array));
+      const _palRoles = [0xef8354, 0xf6c499, 0xf2c79b, 0x202630, 0x3a4654]; // shirt, trim, skin, hair, pants
+      const _palRoleRGB = _palRoles.map(h => { const c = new THREE.Color(); c.setHex(h); return [c.r, c.g, c.b]; });
+      const _palettes = [
+        [0xef8354, 0xf6c499, 0xf2c79b, 0x202630, 0x3a4654],
+        [0x2e86ab, 0xd9f2ff, 0xc68642, 0x111111, 0x5b4a3f],
+        [0x3fa34d, 0xfff3b0, 0x8d5524, 0x3b2f2f, 0x2f3e46]
+      ];
+      function applyPalette(idx) {
+        const pal = _palettes[((idx % 3) + 3) % 3];
+        const palRGB = pal.map(h => { const c = new THREE.Color(); c.setHex(h); return [c.r, c.g, c.b]; });
+        _palMeshes.forEach((m, mi) => {
+          const attr = m.geometry.getAttribute('color'), arr = attr.array, orig = _palOrig[mi];
+          for (let i = 0; i < arr.length; i += 3) {
+            for (let r = 0; r < 5; r++) {
+              const o = _palRoleRGB[r];
+              if (Math.abs(orig[i] - o[0]) < 1e-4 && Math.abs(orig[i + 1] - o[1]) < 1e-4 && Math.abs(orig[i + 2] - o[2]) < 1e-4) {
+                arr[i] = palRGB[r][0]; arr[i + 1] = palRGB[r][1]; arr[i + 2] = palRGB[r][2]; break;
+              }
+            }
+          }
+          attr.needsUpdate = true;
+        });
+      }
+      root.userData = { bodyPivot, armR, legs, applyPalette };
       root.visible = false;
       scene.add(root);
       return root;
     })();
+    function nextCurbPalette() { // v145: siklus deterministik 0->1->2 per customer baru tampil
+      if (!curbCust || !curbCust.userData.applyPalette) return;
+      CURB.custPalette = (CURB.custPalette + 1) % 3;
+      curbCust.userData.applyPalette(CURB.custPalette);
+    }
+    /* v146 palet per identitas encounter: kunci = order-objek+peran+spot.
+       Orang sama (cancel lalu re-board/re-approach, pergi lalu kembali)
+       memakai palet sama; ganti order/spot/peran (pengirim->penerima,
+       identity switch saat menunggu visible) = palet berikutnya.
+       Penumpang pickup->drop orang sama: peran 'pax' tanpa spot. */
+    let _palSeq = 0;
+    function curbOrderPalKey(o, kind, spot) {
+      if (!o) return null;
+      if (o._palId == null) o._palId = ++_palSeq;
+      if (o.type === 'penumpang') return 'o' + o._palId + ':pax';
+      const sp = spot || (kind === 'pickup' ? o.from : o.to); // spot eksplisit: stop double berbeda = orang berbeda
+      return 'o' + o._palId + ':' + kind + ':' + (sp ? sp.x + ',' + sp.z : '?');
+    }
+    function curbHailPalKey() {
+      const sh = G.streetHail;
+      return 'hail:' + CURB.hailGen + ':' + (sh ? sh.spotIdx + ':' + sh.x + ',' + sh.z : '?');
+    }
+    function curbPaletteFor(key, adopt) { // adopt=true (drop penumpang): orang sama dgn boarding, jangan majukan siklus
+      if (!curbCust || !curbCust.userData.applyPalette || !key) return;
+      const hit = CURB.palMap[key];
+      if (hit != null && hit >= 0) { // v147 ABA: identitas lama di map = palet lamanya, bukan siklus baru
+        const oi = CURB.palOrder.indexOf(key); if (oi >= 0) { CURB.palOrder.splice(oi, 1); CURB.palOrder.push(key); } // LRU refresh
+        if (CURB.custPalette !== hit) { CURB.custPalette = hit; curbCust.userData.applyPalette(CURB.custPalette); }
+        return;
+      }
+      if (!(adopt && CURB.custPalette >= 0)) nextCurbPalette();
+      CURB.palMap[key] = CURB.custPalette; CURB.palOrder.push(key);
+      while (CURB.palOrder.length > 8) delete CURB.palMap[CURB.palOrder.shift()]; // evict tertua: map terbatas, tak bocor memori
+    }
     curbHelmet = (() => {
       // 1 DC: spare passenger helmet matching seated passenger amber helmet (0xffb020)
       const m = mergeParts([
@@ -14207,6 +14705,27 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       m.visible = false;
       scene.add(m);
       return m;
+    })();
+    /* v142 Living Handover ronde A: item pooled 1 DC tampil (kantong makanan /
+       kardus paket, toggle visible, hanya satu) menempel di armR curbCust
+       sehingga ikut lambai/pose lengan; tersembunyi = 0 DC, ikut root saat
+       curbCust disembunyikan jalur animasi penumpang. Warna baju tetap. */
+    (() => {
+      const armR = curbCust.userData.armR;
+      curbItemFood = mergeParts([
+        [PB(0.30, 0.34, 0.20), 0xc98a4b, 0, -0.66, 0.03],
+        [PB(0.32, 0.07, 0.22), 0xa96f38, 0, -0.47, 0.03],
+        [PB(0.30, 0.09, 0.21), 0x1f7a43, 0, -0.62, 0.03],
+        [PB(0.16, 0.05, 0.05), 0x8a5a2b, 0, -0.42, 0.03]
+      ]);
+      curbItemBox = mergeParts([
+        [PB(0.36, 0.30, 0.30), 0xb07a45, 0, -0.64, 0.03],
+        [PB(0.37, 0.05, 0.10), 0xd8b083, 0, -0.48, 0.03],
+        [PB(0.10, 0.05, 0.31), 0xd8b083, 0, -0.48, 0.03],
+        [PB(0.14, 0.10, 0.02), 0xf5f0e6, 0, -0.62, 0.19]
+      ]);
+      curbItemFood.visible = false; curbItemBox.visible = false;
+      armR.add(curbItemFood); armR.add(curbItemBox);
     })();
     const _curbWait = { x: 0, z: 0, ry: 0 };
     const _curbV1 = new THREE.Vector3();
@@ -14222,6 +14741,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
 
+    function setDropZoneCurbTrim(trim) {
+      const want = !!trim;
+      if (want === _curbDropZoneTrimmed) return;
+      _curbDropZoneTrimmed = want;
+      if (dropZone && dropZone.userData) {
+        if (dropZone.userData.beam) dropZone.userData.beam.visible = !want;
+        if (dropZone.userData.beacon) dropZone.userData.beacon.visible = !want;
+      }
+    }
     function curbLerpAngle(a, b, k) {
       let d = b - a;
       while (d > Math.PI) d -= Math.PI * 2;
@@ -14275,7 +14803,28 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       const chosen = bag.pop();
       CURB[lastKey] = chosen;
+      saveProgress(true); // v151 bag/last terbaru langsung persisten (pola ho v145; commit pickup tak menyimpan, pagehide saja tak cukup bila tab dibunuh)
       return chosen;
+    }
+    /* v149 Batch A konteks penumpang: pola v144 persis — prioritas
+       Late > Rain > Vip; konteks tampil pasti kecuali konteks sama pada
+       momen sama terakhir -> fallback pasang bag biasa (slot dikosongkan
+       agar konteks yang sama boleh tampil lagi sesudahnya, seperti
+       hoLast yang tertimpa idx bag). Hail tanpa order = tanpa konteks.
+       Hanya dipanggil saat baris customer benar-benar tampil (Full/Fast
+       pickup, Full drop), jadi Compact/Fast-drop tak mengonsumsi
+       anti-ulang. v151: slot persisten via curbState. Nol timing/ekonomi/rarity/ping. */
+    function curbPassengerCtxKey(kind) {
+      const o = CURB.orderRef;
+      if (!o || (kind !== 'pickup' && kind !== 'drop')) return '';
+      const ctx = (typeof o.left === 'number' && o.left <= 0) ? 'Late'
+        : ((G.weather && G.weather.active) || o.rained) ? 'Rain'
+        : o.vip ? 'Vip' : '';
+      const lastKey = kind === 'pickup' ? 'pCtxLast' : 'dCtxLast';
+      if (!ctx || CURB[lastKey] === ctx) { CURB[lastKey] = ''; saveProgress(true); return ''; } // v151 slot kosong ikut persisten agar konteks lama tak bangkit sesudah reload
+      CURB[lastKey] = ctx;
+      saveProgress(true); // v151 anti-ulang konteks langsung persisten
+      return 'curb.' + (kind === 'pickup' ? 'p' : 'd') + ctx;
     }
     function refreshCurbSubtitle(force) {
       const el = _getCurbSubEl();
@@ -14299,6 +14848,41 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (_curbSubLineEl) _curbSubLineEl.textContent = t(CURB.dlgKey);
       el.classList.add('show');
     }
+    /* v150 Batch B1: blip persona per who (pengganti 2 nada generik dialog).
+       Pitch-dasar+kontur beda per pembicara, 3-5 blip suku-kata mengikuti
+       panjang baris, total <=0,45 dtk, vol 0,04, oscillator sesaat via
+       beep() existing (mute/master-gain/drop AC-tak-running tetap berlaku).
+       Mood dari sufiks kunci konteks yang sudah diketahui: Late lebih
+       rendah/lambat+menurun, Vip lebih terang, Rain sedikit lebih rendah.
+       Compact senyap, Fast lebih pendek, pause/hidden/sheet/photo/receipt/
+       portrait-block tak bunyi baru. Nol teks/timing/ekonomi/save baru. */
+    const CURB_BLIP = {
+      cust:   { f: 620, type: 'sine',     c: [1, 1.12, 1.05, 1.18, 1.10] },
+      driver: { f: 440, type: 'triangle', c: [1, 0.95, 1.02, 0.98, 1.05] },
+      merch:  { f: 540, type: 'triangle', c: [1, 1.08, 1.00, 1.12, 1.04] },
+      send:   { f: 500, type: 'sine',     c: [1, 0.94, 1.00, 0.96, 1.02] },
+      buyer:  { f: 700, type: 'sine',     c: [1, 1.15, 1.08, 1.20, 1.12] }
+    };
+    function curbBlip(who, key) {
+      const mode = getCurbMode();
+      if (mode === 'compact' || document.hidden) return 0;
+      const g = _curbG;
+      if (!g || !g.started || g.paused || g.sheetOpen || g.photoMode || receiptOpen || g.portraitBlock) return 0;
+      const P = CURB_BLIP[who] || CURB_BLIP.cust;
+      const len = String(t(key) || '').length;
+      let n = len <= 18 ? 3 : len <= 30 ? 4 : 5;
+      let fMul = 1, step = 0.085, dur = 0.06;
+      if (/Late$/.test(key)) { fMul = 0.85; step = 0.105; }
+      else if (/Vip$/.test(key)) { fMul = 1.15; step = 0.075; }
+      else if (/Rain$/.test(key)) { fMul = 0.95; }
+      if (mode === 'fast') { n = Math.min(n, 3); step *= 0.65; dur = 0.04; }
+      if (n > 1) step = Math.min(step, (0.45 - dur) / (n - 1)); // total (n-1)*step+dur <= 0,45
+      for (let i = 0; i < n; i++) {
+        const fall = /Late$/.test(key) ? 1 - 0.04 * i : 1;
+        beep(Math.round(P.f * fMul * P.c[i] * fall), i * step, dur, P.type, 0.04);
+      }
+      return n;
+    }
     function showCurbDialogue(who, key, chirpFn) {
       CURB.hoT = 0; CURB.hoKey = '';
       CURB.dlgWho = who;
@@ -14321,6 +14905,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       ud.armR.rotation.set(0, 0, 0);
       ud.legs.rotation.set(0, 0, 0);
       curbCust.scale.setScalar(1);
+      if (curbItemFood) curbItemFood.visible = false; // v142
+      if (curbItemBox) curbItemBox.visible = false;
+    }
+    /* v143 Living Handover B: item pooled yang sama; saat lerp tangan<->box
+       item di-detach ke scene (posisi dunia), sesudahnya kembali ke armR
+       dengan transform lokal nol persis seperti v142. */
+    function curbHoItem() { return (CURB.hoCat % 2 === 0) ? curbItemFood : curbItemBox; }
+    function reattachHoItem() {
+      [curbItemFood, curbItemBox].forEach(it => {
+        if (it && curbCust && it.parent !== curbCust.userData.armR) {
+          curbCust.userData.armR.add(it);
+          it.position.set(0, 0, 0); it.rotation.set(0, 0, 0); it.scale.setScalar(1);
+        }
+      });
+      CURB.hoItemOut = false;
     }
     function syncCurbAfterBikeRebuild() {
       if (!player || !player.bike || !player.bike.passenger) return;
@@ -14331,7 +14930,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function cancelCurbAnim(reason) {
       setPickupZoneCurbTrim(false);
+      setDropZoneCurbTrim(false); // v142
       if (!CURB.active) {
+        resetCurbCustPose(); // v143 fix re-audit: trim/item bersih sinkron di cancel non-aktif
+        CURB.hoAnim = false; CURB.hoReplyT = 0; reattachHoItem();
         if (reason === 'crash' || reason === 'new_order') {
           if (curbCust) curbCust.visible = false;
           if (curbHelmet) curbHelmet.visible = false;
@@ -14341,7 +14943,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         return;
       }
       const wasCommitted = CURB.committed;
+      /* v152: cancel pre-commit = dialog batal sebelum transaksi terjadi,
+         jadi konsumsi pair/ctx dikembalikan persis seperti sebelum animasi
+         mulai (+ persisten), bukan hanya di sesi ini. Cancel post-commit
+         tak menyentuh anti-ulang (konsumsi sah). */
+      if (!wasCommitted && CURB._preSnap) {
+        const s = CURB._preSnap;
+        CURB._bagP = s.bagP.slice(); CURB._bagD = s.bagD.slice(); CURB._bagH = s.bagH.slice();
+        CURB._lastP = s.lastP; CURB._lastD = s.lastD; CURB._lastH = s.lastH;
+        CURB.pCtxLast = s.pCtx; CURB.dCtxLast = s.dCtx;
+        saveProgress(true);
+      }
+      CURB._preSnap = null;
       const prevKind = CURB.kind;
+      const wasHo = CURB.hoAnim;
+      CURB.hoAnim = false; CURB.hoReplyT = 0; reattachHoItem();
       CURB.active = false;
       CURB.phase = 'idle';
       CURB.kind = null;
@@ -14350,7 +14966,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       CURB.lastEvent = reason || 'cancel';
       if (!wasCommitted) {
         CURB.cancelCount++;
-        if (prevKind === 'pickup') {
+        if (wasHo) {
+          // v144 fix re-audit v143: wasHo DIDAHULUKAN (prevKind ho selalu
+          // pickup/drop sehingga cabang penumpang menelan cabang ini dan
+          // marker zona tak pernah kembali). GAS-away pre-commit
+          // serah-terima -> zona kembali, order utuh, bisa diulang.
+          if (G.order && G.order.phase === 'pickup') pickupZone.visible = true;
+          if (G.order && G.order.phase === 'drop') dropZone.visible = true;
+        } else if (prevKind === 'pickup') {
           if (G.order && G.order.phase === 'pickup' && G.order.type === 'penumpang') pickupZone.visible = true;
           if (player.bike && player.bike.passenger) player.bike.passenger.visible = false;
         } else if (prevKind === 'drop') {
@@ -14374,18 +14997,26 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function startCurbAnim(kind, orderObj, spot, mouthStart) {
       if (CURB.active) return false;
       setPickupZoneCurbTrim(false);
+      setDropZoneCurbTrim(false); // v142
       const mode = getCurbMode();
       const cfg = CURB_CFG[mode] || CURB_CFG.full;
       const isPickup = (kind === 'pickup' || kind === 'hail');
+      /* v143 Living Handover B: makanan/paket non-double non-odd/mystery
+         mode non-compact memakai animasi serah-terima; compact/double/odd/
+         mystery tak pernah masuk sini (jalur zoneCommit lama). */
+      const ho = !!(orderObj && (orderObj.type === 'makanan' || orderObj.type === 'paket') && !orderObj.isDouble && !orderObj.isOdd && !orderObj.isMystery && mode !== 'compact');
+      CURB.hoAnim = ho; CURB.hoReplyT = 0; CURB.hoItemOut = false;
+      CURB.hoCat = ho ? ((orderObj.type === 'makanan' ? 0 : 1) + (kind === 'pickup' ? 0 : 2)) : 0;
+      curbPaletteFor(kind === 'hail' ? curbHailPalKey() : curbOrderPalKey(orderObj, kind, spot), kind === 'drop' && !ho); // v146 identitas sama = palet sama (cancel/re-board); drop penumpang adopt palet boarding; ganti identitas = berikutnya
       CURB.active = true;
       // v129: tray yang SUDAH terbuka saat curb mulai (hail tanpa order aktif) di-stash+pending+disembunyikan agar dialog boarding terlihat (body.choices-open menyembunyikan #curbSub) & kartu tray tak bisa diklik selama boarding; flush cancel/done existing mengembalikan stash persis tanpa ping/reroll, commit hail -> makeOrder pending=false+current=null sehingga tray tak kembali saat order aktif.
       if ($('orderChoices').classList.contains('show')) { stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices(); }
       CURB.kind = kind;
       CURB.mode = mode;
-      CURB.phase = isPickup ? 'approach' : 'dismount';
+      CURB.phase = (isPickup || ho) ? 'approach' : 'dismount';
       CURB.t = 0;
-      CURB.dur = isPickup ? cfg.pickupDur : cfg.dropDur;
-      CURB.commitAt = isPickup ? cfg.pickupCommit : cfg.dropCommit;
+      CURB.dur = ho ? cfg.hoDur : (isPickup ? cfg.pickupDur : cfg.dropDur);
+      CURB.commitAt = ho ? cfg.hoCommit : (isPickup ? cfg.pickupCommit : cfg.dropCommit);
       CURB.committed = false;
       CURB.hurried = false;
       CURB.spot = spot;
@@ -14395,6 +15026,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       CURB.bikeX = player.x;
       CURB.bikeZ = player.z;
       CURB.bikeYaw = player.heading;
+      /* v152: snapshot anti-ulang sebelum konsumsi pair/ctx; cancel
+         pre-commit memulihkannya (lihat cancelCurbAnim) agar dialog yang
+         batal sebelum commit tak mengonsumsi pair/ctx secara persisten
+         (v151 membuat konsumsi itu bertahan reload -> Late tersupresi). */
+      CURB._preSnap = { bagP: CURB._bagP.slice(), bagD: CURB._bagD.slice(), bagH: CURB._bagH.slice(), lastP: CURB._lastP, lastD: CURB._lastD, lastH: CURB._lastH, pCtx: CURB.pCtxLast, dCtx: CURB.dCtxLast };
       CURB.pairIdx = curbPickPair(kind);
       CURB.lineStage = 0;
       CURB.lastEvent = 'start:' + kind + ':' + mode;
@@ -14409,11 +15045,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       CURB.side = Math.abs(dotLeft) > 0.25 ? (dotLeft >= 0 ? 1 : -1) : 1;
 
       // Beside-bike standing spot (rear-side next to pillion seat, clear of bike chassis)
-      curbBikeToWorld(CURB.side * 0.94, 0, -0.42, player.x, player.z, player.heading, _curbV1);
+      curbBikeToWorld(CURB.side * 0.94, 0, ho ? -0.55 : -0.42, player.x, player.z, player.heading, _curbV1);
       CURB.sideX = _curbV1.x;
       CURB.sideZ = _curbV1.z;
 
-      if (isPickup) {
+      if (isPickup || ho) {
         // Clamp start distance <= 3.8m so customer always reaches bike cleanly within approach phase
         const startDist = Math.hypot(refX - CURB.sideX, refZ - CURB.sideZ);
         if (startDist > 3.8) {
@@ -14434,8 +15070,19 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         resetCurbCustPose();
         curbCust.visible = true;
         curbHelmet.visible = false;
-        if (player.bike && player.bike.passenger) player.bike.passenger.visible = false;
-        if (kind === 'pickup') pickupZone.visible = false;
+        if (ho) {
+          CURB.awayX = _curbWait.x; CURB.awayZ = _curbWait.z;
+          if (Math.hypot(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ) < 1.4) {
+            curbBikeToWorld(CURB.side * 2.6, 0, -0.55, player.x, player.z, player.heading, _curbV2);
+            CURB.awayX = _curbV2.x; CURB.awayZ = _curbV2.z;
+          }
+          reattachHoItem();
+          // pickup: item di tangan pemberi; drop: item masih di box sampai fase handover
+          curbItemFood.visible = kind === 'pickup' && orderObj.type === 'makanan';
+          curbItemBox.visible = kind === 'pickup' && orderObj.type === 'paket';
+          if (kind === 'pickup') pickupZone.visible = false; else dropZone.visible = false;
+        } else if (player.bike && player.bike.passenger) player.bike.passenger.visible = false;
+        if (!ho && kind === 'pickup') pickupZone.visible = false;
         else if (kind === 'hail') hailGroup.visible = false;
       } else {
         // Drop: start on pillion seat, step down to sideX/sideZ, then walk to curb awayX/awayZ
@@ -14462,17 +15109,27 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function updateCurbWaitingCustomer(dt) {
       if (CURB.active) return;
       const o = G.order;
-      if (o && o.type === 'penumpang' && !o.isDouble && o.phase === 'pickup' && o.from) {
-        const d = dist2(player.x, player.z, o.from.x, o.from.z);
+      /* v142 Living Handover A (visual saja): makanan/paket non-double
+         non-odd/mystery, mode non-compact, fase pickup (from, penjual/
+         pengirim) DAN drop (to, penerima) memakai orang menunggu yang sama
+         + item di tangan kanan. Compact/double/odd/mystery = jalur lama.
+         Nol ubah commit/ekonomi/timer/rarity/ping/subtitle. */
+      const hoSpot = (o && (o.type === 'makanan' || o.type === 'paket') && !o.isDouble && !o.isOdd && !o.isMystery && getCurbMode() !== 'compact')
+        ? (o.phase === 'pickup' ? o.from : (o.phase === 'drop' ? o.to : null)) : null;
+      const waitSpot = (o && o.type === 'penumpang' && !o.isDouble && o.phase === 'pickup' && o.from) ? o.from : hoSpot;
+      if (waitSpot) {
+        const d = dist2(player.x, player.z, waitSpot.x, waitSpot.z);
         if (d < 46) {
-          curbWaitPos(o.from, _curbWait);
+          curbWaitPos(waitSpot, _curbWait);
           curbCust.position.set(_curbWait.x, 0, _curbWait.z);
           curbCust.scale.setScalar(1);
           const wantYaw = d < 26 ? Math.atan2(player.x - _curbWait.x, player.z - _curbWait.z) : _curbWait.ry;
           if (!curbCust.visible) {
             resetCurbCustPose();
+            curbPaletteFor(curbOrderPalKey(o, o.phase, waitSpot)); // v146 orang sama kembali = palet sama, customer baru = berikut
             curbCust.rotation.y = wantYaw;
           } else {
+            curbPaletteFor(curbOrderPalKey(o, o.phase, waitSpot)); // v146 identity switch saat visible (spot/order ganti) = palet berikut; sama = no-op
             curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, wantYaw, 1 - Math.exp(-6 * dt));
           }
           const ud = curbCust.userData;
@@ -14488,14 +15145,25 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           ud.bodyPivot.rotation.z = 0;
           curbCust.visible = true;
           curbHelmet.visible = false;
-          setPickupZoneCurbTrim(true);
+          if (hoSpot) {
+            curbItemFood.visible = o.type === 'makanan';
+            curbItemBox.visible = o.type === 'paket';
+            if (o.phase === 'pickup') { setPickupZoneCurbTrim(true); setDropZoneCurbTrim(false); }
+            else { setDropZoneCurbTrim(true); setPickupZoneCurbTrim(false); }
+          } else {
+            curbItemFood.visible = false; curbItemBox.visible = false;
+            setPickupZoneCurbTrim(true); setDropZoneCurbTrim(false);
+          }
           CURB.phase = 'waiting';
           return;
         }
       }
       setPickupZoneCurbTrim(false);
+      setDropZoneCurbTrim(false); // v142
       if (curbCust.visible) curbCust.visible = false;
       if (curbHelmet.visible) curbHelmet.visible = false;
+      if (curbItemFood.visible) curbItemFood.visible = false; // v142
+      if (curbItemBox.visible) curbItemBox.visible = false;
       if (CURB.phase === 'waiting') CURB.phase = 'idle';
     }
     function updateCurbOrderZone(dt, o, zt, zd) {
@@ -14517,24 +15185,43 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     /* v104: baris serah-terima makanan/paket (pakai plat #curbSub; tanpa timing/ekonomi) */
-    function showHandoverLine(o, phase) {
+    function showHandoverLine(o, phase, force) {
       if (!o || o.isOdd || o.isMystery) return; // odd/misteri: callout pengungkapan tidak diganggu
       if (o.type !== 'makanan' && o.type !== 'paket') return;
-      if (CURB.active || getCurbMode() === 'compact') return;
+      if ((!force && CURB.active) || getCurbMode() === 'compact') return; // v143 force: baris tepat saat commit animasi
       const cat = (o.type === 'makanan' ? 0 : 1) + (phase === 'pickup' ? 0 : 2);
-      let bag = CURB.hoBag[cat];
-      if (!bag.length) {
-        bag.push(0, 1, 2);
-        for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp; }
-        if (bag[2] === CURB.hoLast[cat]) { const tmp = bag[0]; bag[0] = bag[2]; bag[2] = tmp; }
+      /* v144 dialog kontekstual serah-terima: prioritas telat > hujan >
+         VIP (emosi customer soal keterlambatan paling kuat, lalu kondisi
+         fisik hujan saat ini, lalu status VIP). 1 baris per kategori ho
+         per konteks = slot 3/4/5 pada hoBag/hoLast existing: konteks
+         tampil pasti KECUALI baris sama baru saja tampil (anti-ulang ->
+         fallback bag lama 0-2). Tanpa konteks (atau double): jalur bag
+         lama persis. Ekonomi/timer/rarity/ping/commit tak disentuh. */
+      const ctx = o.isDouble ? ''
+        : (typeof o.left === 'number' && o.left <= 0) ? 'Late'
+        : ((G.weather && G.weather.active) || o.rained) ? 'Rain' // v145 o.rained = kehujanan selama order ini (init cuaca saat order dibuat + diset loop intensity>0,35)
+        : o.vip ? 'Vip' : '';
+      const ctxIdx = ctx === 'Rain' ? 3 : ctx === 'Late' ? 4 : ctx === 'Vip' ? 5 : -1;
+      let idx, key;
+      if (ctxIdx >= 0 && CURB.hoLast[cat] !== ctxIdx) {
+        idx = ctxIdx;
+        key = HO_PFX[cat] + ctx;
+      } else {
+        let bag = CURB.hoBag[cat];
+        if (!bag.length) {
+          bag.push(0, 1, 2);
+          for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp; }
+          if (bag[2] === CURB.hoLast[cat]) { const tmp = bag[0]; bag[0] = bag[2]; bag[2] = tmp; }
+        }
+        idx = bag.pop();
+        key = HO_PFX[cat] + idx;
       }
-      const idx = bag.pop();
       CURB.hoLast[cat] = idx;
-      const key = HO_PFX[cat] + idx;
       CURB.dlgWho = HO_WHO[cat]; CURB.dlgKey = key; CURB.dlgVisible = true;
-      CURB.hoT = 1.6; CURB.hoKey = key; CURB.hoLastKey = key; CURB.hoCount++;
+      CURB.hoT = force ? (getCurbMode() === 'fast' ? 1.1 : 1.5) : 1.6; CURB.hoKey = key; CURB.hoLastKey = key; CURB.hoCount++;
       refreshCurbSubtitle(false);
-      sfx.chirp();
+      curbBlip(HO_WHO[cat], key); // v150 timbre who serah-terima + mood konteks
+      saveProgress(true); // v145 hoBag/hoLast terbaru langsung persisten (commit drop menyimpan SEBELUM baris ini dipilih)
     }
     function zoneCommit(o) {
       const ph = o.phase;
@@ -14570,7 +15257,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           return;
         }
         // Keep sideX/sideZ subtly tracking bike if bike rolled slightly (<1.35 m/s) while braking to 0
-        curbBikeToWorld(CURB.side * 0.94, 0, -0.42, player.x, player.z, player.heading, _curbV1);
+        curbBikeToWorld(CURB.side * 0.94, 0, CURB.hoAnim ? -0.55 : -0.42, player.x, player.z, player.heading, _curbV1);
         CURB.sideX = _curbV1.x; CURB.sideZ = _curbV1.z;
       }
 
@@ -14588,16 +15275,103 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
       CURB.poseWeight = damp(CURB.poseWeight, CURB.committed ? 0 : 1, 10, dt);
 
-      if (isPickup) {
+      if (CURB.hoAnim) {
+        /* v143 Living Handover B: approach -> armR extend + item lerp
+           tangan<->box -> commit tepat item tiba (commit-once) -> baris
+           customer + balasan driver (Full) -> walk-away/fade. GAS-away
+           pre-commit & validasi order memakai guard bersama di atas. */
+        const hoPickup = CURB.kind === 'pickup';
+        if (CURB.committed && cfg.lines >= 2 && CURB.lineStage === 1) {
+          CURB.hoReplyT -= dtCurb;
+          if (CURB.hoReplyT <= 0) {
+            CURB.lineStage = 2;
+            showCurbDialogue('driver', HO_PFX[CURB.hoCat] + 'b', () => curbBlip('driver', HO_PFX[CURB.hoCat] + 'b'));
+            CURB.hoT = 1.4; CURB.hoKey = HO_PFX[CURB.hoCat] + 'b';
+          }
+        }
+        if (u < 0.34) {
+          CURB.phase = 'approach';
+          CURB.handBlend = damp(CURB.handBlend, 0, 10, dt);
+          const k = u / 0.34;
+          const ek = k * k * (3 - 2 * k);
+          curbCust.position.set(CURB.startX + (CURB.sideX - CURB.startX) * ek, 0, CURB.startZ + (CURB.sideZ - CURB.startZ) * ek);
+          const walkYaw = Math.atan2(CURB.sideX - CURB.startX, CURB.sideZ - CURB.startZ);
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, walkYaw, 1 - Math.exp(-12 * dt));
+          const stride = REDUCED_MOTION ? 0 : Math.sin(k * Math.PI * 3.0);
+          ud.legs.rotation.x = stride * 0.18;
+          ud.armR.rotation.x = hoPickup ? -0.55 : -stride * 0.42;
+          ud.armR.rotation.z = 0;
+          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
+          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
+          curbHelmet.visible = false;
+        } else if (!CURB.committed) {
+          CURB.phase = 'handover';
+          const hk = clamp((CURB.t - 0.34 * CURB.dur) / Math.max(0.05, CURB.commitAt - 0.34 * CURB.dur), 0, 1);
+          const ehk = hk * hk * (3 - 2 * hk);
+          curbCust.position.set(CURB.sideX, 0, CURB.sideZ);
+          const faceYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, faceYaw, 1 - Math.exp(-14 * dt));
+          ud.legs.rotation.x = damp(ud.legs.rotation.x, 0, 12, dt);
+          ud.bodyPivot.position.y = 0;
+          ud.bodyPivot.rotation.z = damp(ud.bodyPivot.rotation.z, 0, 12, dt);
+          CURB.handBlend = damp(CURB.handBlend, 1, 14, dt);
+          ud.armR.rotation.x = damp(ud.armR.rotation.x, -1.25, 14, dt);
+          ud.armR.rotation.z = damp(ud.armR.rotation.z, -0.18, 14, dt);
+          const item = curbHoItem();
+          if (!CURB.hoItemOut) { scene.attach(item); CURB.hoItemOut = true; item.visible = true; }
+          // titik tangan pemberi/penerima <-> titik box belakang motor
+          curbBikeToWorld(CURB.side * 0.80, 1.02, -0.55, player.x, player.z, player.heading, _curbV1);
+          curbBikeToWorld(0, 1.30, -0.92, player.x, player.z, player.heading, _curbV2);
+          if (hoPickup) item.position.lerpVectors(_curbV1, _curbV2, ehk);
+          else item.position.lerpVectors(_curbV2, _curbV1, ehk);
+          item.position.y += Math.sin(ehk * Math.PI) * 0.14;
+          item.rotation.y = faceYaw;
+          curbHelmet.visible = false;
+          if (CURB.t >= CURB.commitAt) {
+            CURB.committed = true;
+            CURB.commitCount++;
+            CURB.phase = 'walk_away';
+            CURB.lastEvent = 'commit:ho_' + CURB.kind;
+            CURB.handBlend = 0;
+            reattachHoItem();
+            // pickup: item masuk box (cargo stack tampil via completePickup);
+            // drop: penerima memegang item selama walk-away
+            curbItemFood.visible = !hoPickup && CURB.hoCat === 2;
+            curbItemBox.visible = !hoPickup && CURB.hoCat === 3;
+            const oRef = CURB.orderRef, phRef = CURB.kind;
+            if (hoPickup) completePickup(); else completeDrop();
+            CURB.lineStage = 1;
+            showHandoverLine(oRef, phRef, true);
+            CURB.hoReplyT = 0.45;
+          }
+        } else {
+          CURB.phase = 'walk_away';
+          CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
+          curbHelmet.visible = false;
+          const wk = clamp((CURB.t - CURB.commitAt) / Math.max(0.05, CURB.dur - CURB.commitAt), 0, 1);
+          curbCust.position.set(CURB.sideX + (CURB.awayX - CURB.sideX) * wk, 0, CURB.sideZ + (CURB.awayZ - CURB.sideZ) * wk);
+          const awayYaw = Math.atan2(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ);
+          curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, awayYaw, 1 - Math.exp(-12 * dt));
+          const stride = REDUCED_MOTION ? 0 : Math.sin(wk * Math.PI * 3.5);
+          ud.legs.rotation.x = stride * 0.18;
+          ud.armR.rotation.x = hoPickup ? -stride * 0.38 : -0.55;
+          ud.armR.rotation.z = 0;
+          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
+          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
+          if (wk > 0.78) curbCust.scale.setScalar(Math.max(0.01, 1 - (wk - 0.78) / 0.22));
+          else curbCust.scale.setScalar(1);
+        }
+      } else if (isPickup) {
         const pfx = CURB.kind === 'hail' ? 'curb.h' : 'curb.p';
         // Dialogue triggers (Full: 2 lines, Fast: 1 line, Compact: 0 lines)
         if (cfg.lines >= 1 && CURB.lineStage === 0 && u >= 0.02) {
           CURB.lineStage = 1;
-          showCurbDialogue('cust', pfx + CURB.pairIdx + 'a', sfx.curbGreet);
+          const _pk = (CURB.kind === 'pickup' ? curbPassengerCtxKey('pickup') : '') || pfx + CURB.pairIdx + 'a'; // v149 hail tanpa konteks
+          showCurbDialogue('cust', _pk, () => curbBlip('cust', _pk));
         }
         if (cfg.lines >= 2 && CURB.lineStage === 1 && u >= 0.38) {
           CURB.lineStage = 2;
-          showCurbDialogue('driver', pfx + CURB.pairIdx + 'b', sfx.curbHelmet);
+          showCurbDialogue('driver', pfx + CURB.pairIdx + 'b', () => curbBlip('driver', pfx + CURB.pairIdx + 'b'));
         }
 
         if (u < 0.36) {
@@ -14684,6 +15458,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             curbHelmet.visible = false;
             if (CURB.kind === 'hail') acceptStreetHail();
             else completePickup();
+            saveProgress(true); // v153 konsumsi pair/ctx kini sah (post-commit): paksa persisten state live — completePickup tak menyimpan & save makeOrder hail ter-throttle, tanpa ini kill post-commit sebelum pagehide/periodik kehilangan konsumsi (serializer pre-commit menulis snapshot)
           }
         } else {
           // Phase 4: Settle on bike (passenger already seated, player free to hit GAS!)
@@ -14696,11 +15471,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         // DROP sequence: dismount -> helmet return -> commit -> walk away & fade
         if (cfg.lines >= 1 && CURB.lineStage === 0 && u >= 0.04) {
           CURB.lineStage = 1;
-          showCurbDialogue('driver', 'curb.d' + CURB.pairIdx + 'a', sfx.curbGreet);
+          showCurbDialogue('driver', 'curb.d' + CURB.pairIdx + 'a', () => curbBlip('driver', 'curb.d' + CURB.pairIdx + 'a'));
         }
         if (cfg.lines >= 2 && CURB.lineStage === 1 && u >= 0.34) {
           CURB.lineStage = 2;
-          showCurbDialogue('cust', 'curb.d' + CURB.pairIdx + 'b', sfx.curbThank);
+          const _dk = curbPassengerCtxKey('drop') || 'curb.d' + CURB.pairIdx + 'b'; // v149 konteks menggantikan d{pair}b, baris driver tetap
+          showCurbDialogue('cust', _dk, () => curbBlip('cust', _dk));
         }
 
         if (u < 0.24) {
@@ -14788,11 +15564,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         CURB.handBlend = 0;
         CURB.orderRef = null;
         CURB.lastEvent = 'done';
+        CURB.hoAnim = false; CURB.hoReplyT = 0; reattachHoItem();
         setPickupZoneCurbTrim(false);
+        setDropZoneCurbTrim(false); // v143
         curbCust.visible = false;
         curbHelmet.visible = false;
         resetCurbCustPose();
-        hideCurbDialogue();
+        if (CURB.hoT <= 0) hideCurbDialogue(); // v143: baris serah-terima/balasan boleh outlive animasi
         if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices(); // v128: tray pending selama walk_away tampil sesudah customer selesai
       } else {
         refreshCurbSubtitle(false);
@@ -14845,6 +15623,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         customerVisible: !!(curbCust && curbCust.visible),
         helmetVisible: !!(curbHelmet && curbHelmet.visible),
         pickupZoneTrimmed: _curbPickupZoneTrimmed,
+        dropZoneTrimmed: _curbDropZoneTrimmed,
+        pickupZoneVisible: !!(pickupZone && pickupZone.visible), // v144 hook QC restore marker zona
+        dropZoneVisible: !!(dropZone && dropZone.visible),
+        itemVisible: (curbItemFood && curbItemFood.visible) ? 'food' : ((curbItemBox && curbItemBox.visible) ? 'box' : null),
+        hoAnim: CURB.hoAnim, hoCat: CURB.hoCat, hoItemOut: CURB.hoItemOut, custPalette: CURB.custPalette, dlgKey: CURB.dlgKey, dlgWho: CURB.dlgWho, pCtxLast: CURB.pCtxLast, dCtxLast: CURB.dCtxLast,
+        custX: curbCust ? Math.round(curbCust.position.x * 100) / 100 : 0, custZ: curbCust ? Math.round(curbCust.position.z * 100) / 100 : 0,
+        custYaw: curbCust ? Math.round(curbCust.rotation.y * 1000) / 1000 : 0,
+        custArmRX: curbCust ? Math.round(curbCust.userData.armR.rotation.x * 1000) / 1000 : 0,
         subtitleVisible: !!(subEl && subEl.classList.contains('show')),
         subtitleText: _curbSubLineEl ? _curbSubLineEl.textContent : '',
         handoverKey: CURB.hoKey, handoverLastKey: CURB.hoLastKey, handoverCount: CURB.hoCount, handoverT: Math.round(CURB.hoT * 1000) / 1000, subtitleWho: _curbSubWhoEl ? _curbSubWhoEl.textContent : '', muted: muted, savedMuted: !!save.settings.muted,
@@ -23338,7 +24124,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             '<div class="oitem">' + t('dbl.routeSum') + ' · ' + t('dbl.batchTag') + '</div>' +
             '<div class="or2">' + pname(ds.p1) + ' + ' + pname(ds.p2) + ' → ' + pname(ds.d1) + ' + ' + pname(ds.d2) + '</div>' +
             '<div class="om">' + t('phone.pickupDist', { d: Math.round(dist2(player.x, player.z, ds.p1.x, ds.p1.z)) }) + ' · ' + t('oc.time', { t: est, dist: dd }) + '</div>';
-          b.addEventListener('click', () => { recordTrayPick(c); hideOrderChoices(); makeDoubleOrder(ds); sfx.click(); });
+          b.addEventListener('click', () => { if (G.order || !$('orderChoices').classList.contains('show') || b.parentNode !== $('ocRow')) return; /* v158: kartu stale (tray hide/detached/multitouch) tak boleh mengganti order aktif */ recordTrayPick(c); hideOrderChoices(); makeDoubleOrder(ds); sfx.click(); });
           row.appendChild(b);
           continue;
         }
@@ -23365,6 +24151,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           '<div class="or2">' + pname(c.from) + ' → ' + pname(c.to) + '</div>' +
           '<div class="om">' + t('phone.pickupDist', { d: Math.round(dist2(player.x, player.z, c.from.x, c.from.z)) }) + ' · ' + t('oc.time', { t: est, dist: dd }) + pbMeta + '</div>';
         b.addEventListener('click', () => {
+          if (G.order || !$('orderChoices').classList.contains('show') || b.parentNode !== $('ocRow')) return; // v158: kartu stale (tray hide/detached/multitouch) tak boleh mengganti order aktif/reset timer
           recordTrayPick(c);
           hideOrderChoices();
           const hotNow = !!(G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from); // v130: nilai ulang saat accept
@@ -23422,7 +24209,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       checkOrientation(); // v106: izinkan banner saran rotasi yang ditunda tampil setelah tray ditutup
     }
     function completePickup() {
-      const o = G.order; if (!o) return;
+      const o = G.order; if (!o || o.phase !== 'pickup') return; // v158: guard fase — panggilan ekstra sesudah jemput/antar tak boleh memundurkan stopIdx Double
+      if (o.isDouble && o.stops) { const cur0 = o.stops[o.stopIdx]; if (!cur0 || cur0.kind !== 'pickup' || cur0.done) return; }
       // Double Order sequential pickups: Stop 0 (Pickup 1) -> Stop 1 (Pickup 2) -> Stop 2 (Drop 1)
       if (o.isDouble && o.stops) {
         const cur = o.stops[o.stopIdx];
@@ -23509,6 +24297,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function completeDrop() {
       const o = G.order; if (!o) return;
+      setDropZoneCurbTrim(false); // v143 fix re-audit v142: sinkron, tak menunggu frame idle
+      if (!CURB.active) resetCurbCustPose(); // animasi aktif (penumpang/ho) membersihkan pose sendiri di akhir/cancel
+      if (o.phase !== 'drop') return; // v158: guard fase — antar sebelum jemput/panggilan ekstra tak membayar
+      if (o.isDouble && o.stops && o.stops[o.stopIdx] && o.stops[o.stopIdx].paid) return; // v158: leg yang sudah terbayar tak dibayar dua kali
       // Double Order Leg 1 Drop (Stop 2 -> immediately pay Leg 1, keep payout safe against later crashes, advance to Drop 2)
       if (o.isDouble && o.stops && o.stopIdx === 2) {
         const st1 = o.stops[2];
@@ -24204,7 +24996,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function missionState(m) { return { done: m.val() >= m.target, claimed: !!G.missionsClaimed[m.id] }; }
     /* ---------------- 7-Day Login Check-In, Weekly Challenge & Local City Board ---------------- */
     const LOGIN_REWARDS = [10, 15, 20, 25, 30, 40, 65];
-    function canClaimLogin() { return (G.loginCal && G.loginCal.lastClaimDay) !== dayStr(0); }
+    function canClaimLogin() { return !(_dayKeyNum(G.loginCal && G.loginCal.lastClaimDay) >= _dayKeyNum(dayStr(0))); } // v154 klaim besok (masa depan) tak bisa klaim lagi hari ini; kosong/rusak tetap bisa
     function claimLoginBonus() {
       if (!canClaimLogin()) return false;
       const idx = (G.loginCal.dayIdx || 0) % LOGIN_REWARDS.length;
@@ -24224,6 +25016,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       weeklySync();
       const w = G.weekly;
       if (!w || w.claimed || w.progress < w.target) return false;
+      if (_weekKeyNum(w.week) > _weekKeyNum(weekStr())) return false; // v154 minggu masa depan tak diklaim hari ini
       w.claimed = true; addCash(w.reward); sfx.buy();
       toastT('week.toast', { fare: fmtMoney(w.reward) }, 'money');
       saveProgress(true); checkMissions();
@@ -24259,9 +25052,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function checkMissions() {
       dailySync();
-      const wkDone = G.weekly && !G.weekly.claimed && G.weekly.progress >= G.weekly.target;
+      /* v155: periode masa depan tak menawarkan klaim (badge) —
+         klaimnya sendiri sudah diblokir v154. */
+      const wkDone = G.weekly && !G.weekly.claimed && G.weekly.progress >= G.weekly.target
+        && !(_weekKeyNum(G.weekly.week) > _weekKeyNum(weekStr()));
+      const dyFuture = _dayKeyNum(G.daily.day) > _dayKeyNum(dayStr(0));
       const any = MISSIONS.some(m => { const s = missionState(m); return s.done && !s.claimed; })
-        || DAILY_MISSIONS.some(dm => dm.val() >= dm.target && !G.daily.claimed[dm.id])
+        || (!dyFuture && DAILY_MISSIONS.some(dm => dm.val() >= dm.target && !G.daily.claimed[dm.id]))
         || wkDone
         || (G.deliveries >= 1 && canClaimLogin());
       document.getElementById('missionBadge').style.display = any ? 'inline-flex' : 'none';
@@ -24275,6 +25072,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function claimDaily(id) {
       dailySync();
       const dm = DAILY_MISSIONS.find(x => x.id === id); if (!dm) return;
+      if (_dayKeyNum(G.daily.day) > _dayKeyNum(dayStr(0))) return; // v154 hari masa depan tak diklaim hari ini
       if (G.daily.claimed[id] || dm.val() < dm.target) return;
       G.daily.claimed[id] = true; addCash(dm.reward); sfx.buy();
       toastT('toast.missionDone', { fare: fmtMoney(dm.reward) }, 'money'); saveProgress(true); checkMissions(); refreshSheet(); updateHUD(true);
@@ -24899,6 +25697,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
     /* ---------------- Sheet (garasi / gaya / misi / profil) + Photo Showcase ---------------- */
     let sheetTab = 'motor', motorSubTab = 'upgrades';
+    const _upgLockUntil = {}; // v156: kunci double-tap upgrade per tombol (~350ms sesudah beli sukses, label/harga berubah di antara tap)
+    const _upgLocked = act => performance.now() < (_upgLockUntil[act] || 0); // v157: visual disabled konsisten handler di semua re-render
+    function _scheduleUpgUnlock(act, btn) { // v157: node hasil re-render aktif lagi tepat sesudah kunci berakhir, hanya bila mampu & belum MAX
+      const wait = (_upgLockUntil[act] || 0) - performance.now();
+      if (!btn || wait <= 0) return;
+      setTimeout(() => {
+        if (!btn.isConnected) return;
+        if (_upgLocked(act)) { _scheduleUpgUnlock(act, btn); return; }
+        const ok = act === 'speed' ? (G.speedLvl < 8 && G.cash >= speedCost())
+          : act === 'box' ? (G.boxLvl < 5 && G.cash >= boxCost())
+          : (hornCost() !== null && G.cash >= hornCost());
+        if (ok) btn.disabled = false;
+      }, wait + 10);
+    }
     let shopSheetSpot = null; // v124 S1: non-null = sheet dibuka dari bay bengkel (mode toko)
     function openSheet(tab, shopBk) {
       if (G.photoMode) exitPhotoMode();
@@ -24937,7 +25749,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.sheetOpen = false; $('sheet').classList.remove('show');
       G.photoMode = true;
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat photo
-      G.riderPose = G.riderPose || 'wave';
+      G.riderPose = 'wave'; // v162: pose awal Photo Mode wave (default lama tak tercapai krn init/exit-reset 'ride'); keluar tetap reset ride, masuk lagi wave
       CAM_SWIPE.yaw = 0; CAM_SWIPE.pitch = 0.04; CAM_SWIPE.zoom = 1.0;
       clearTouchInput();
       document.body.classList.add('photo-mode');
@@ -25476,7 +26288,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           html += rowHTML(ICO.bike(20), loc(bDef, 'name'), t('sheet.bikeDesc'),
             dmg.damaged ? t('sheet.condBad') : t('sheet.condLine', { pct: dmg.condition }),
             dmg.damaged ? t('sheet.repairBtn', { fee: fmtMoney(G.pendingRepairFee || CRASH_FEE.parah) }) : t('sheet.repairedOk'),
-            dmg.damaged && G.cash < (G.pendingRepairFee || CRASH_FEE.parah), !dmg.damaged, 'repair', dmg.damaged ? 'danger' : '');
+            !dmg.damaged || G.cash < (G.pendingRepairFee || CRASH_FEE.parah), !dmg.damaged, 'repair', dmg.damaged ? 'danger' : ''); // v156: 'Sehat ✓' disabled kosmetik (pola MAX: disabled+owned)
           if (dmg.damaged && !G.order && !footOn()) { // v127
             const bkN = nearestBengkel(), bkFee = bengkelRepairFee();
             html += rowHTML(ICO.wrench(19), t('bengkel.cta'), loc(bkN, 'name') + ' · ' + (bkFee > 0 ? t('bengkel.ctaOff', { fee: fmtMoney(bkFee) }) : t('bengkel.ctaFree')),
@@ -25485,11 +26297,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           const ri = rankIdx();
           html += rowHTML(ICO.star(19), rankLabel(), t('sheet.rankDesc'), rankProgText(), '—', true, true, 'rank', 'amber');
           html += rowHTML(ICO.bolt(19), t('sheet.speedName'), t('sheet.speedDesc'), t('sheet.levelSpeed', { lv: G.speedLvl, kmh: Math.round(topSpeed() * 3.6), unit: t('hud.kmh') }),
-            G.speedLvl >= 8 ? 'MAX' : fmtMoney(speedCost()), G.speedLvl >= 8 || G.cash < speedCost(), G.speedLvl >= 8, 'speed', 'amber');
+            G.speedLvl >= 8 ? 'MAX' : fmtMoney(speedCost()), G.speedLvl >= 8 || G.cash < speedCost() || _upgLocked('speed'), G.speedLvl >= 8, 'speed', 'amber');
           html += rowHTML(ICO.parcel(19), t('sheet.boxName'), t('sheet.boxDesc'), tp('sheet.boxCarry', G.boxLvl, { lv: G.boxLvl }),
-            G.boxLvl >= 5 ? 'MAX' : fmtMoney(boxCost()), G.boxLvl >= 5 || G.cash < boxCost(), G.boxLvl >= 5, 'box', '');
+            G.boxLvl >= 5 ? 'MAX' : fmtMoney(boxCost()), G.boxLvl >= 5 || G.cash < boxCost() || _upgLocked('box'), G.boxLvl >= 5, 'box', '');
           html += rowHTML(ICO.horn(19), t('sheet.hornName'), t('sheet.hornDesc'), t('sheet.hornLevel', { lv: G.hornLvl, pct: Math.round(hornCompliance() * 100), range: hornRange() }),
-            hornCost() === null ? 'MAX' : fmtMoney(hornCost()), hornCost() === null || G.cash < hornCost(), hornCost() === null, 'horn', '');
+            hornCost() === null ? 'MAX' : fmtMoney(hornCost()), hornCost() === null || G.cash < hornCost() || _upgLocked('horn'), hornCost() === null, 'horn', '');
           html += '<p style="color:var(--ink-muted);font-size:12px;line-height:1.45;padding:8px 6px 2px;margin:0">' + t('sheet.tipMotor') + '</p>';
         } else if (motorSubTab === 'bikes') {
           html += '<p style="color:var(--ink-dim);font-size:12px;line-height:1.4;padding:2px 4px 6px;margin:0">' + t('gar.balancedNote') + '</p>';
@@ -25540,22 +26352,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const wk = G.weekly;
         const wkTpl = WEEKLY_TEMPLATES.find(x => x.kind === wk.kind) || WEEKLY_TEMPLATES[0];
         const wkCur = Math.min(wk.progress, wk.target), wkDone = wk.progress >= wk.target;
+        const wkFuture = _weekKeyNum(wk.week) > _weekKeyNum(weekStr()); // v155 tombol klaim minggu masa depan disabled
         const wkPct = clamp(wk.progress / wk.target * 100, 0, 100);
         html += '<div class="sheet-sec-head"><span>' + ICO.trophy(13) + ' ' + t('week.head') + '</span><span>' + wk.week + '</span></div>';
         html += '<div class="week-card"><div class="ic amber">' + ICO.gift(19) + '</div><div class="tx">' +
           '<div class="nm">' + t(wkTpl.key, { n: wk.target }) + '</div>' +
           '<div class="ds">' + t('mission.rewardLine', { reward: fmtMoney(wk.reward), cur: wkCur, target: wk.target }) + '</div>' +
           '<div class="progWrap"><div class="progFill" style="width:' + wkPct + '%"></div></div></div>' +
-          '<button class="buyBtn' + (wk.claimed ? ' owned' : '') + '" id="btnClaimWeekly" ' + (!wkDone || wk.claimed ? 'disabled' : '') + '>' +
+          '<button class="buyBtn' + (wk.claimed ? ' owned' : '') + '" id="btnClaimWeekly" ' + (!wkDone || wk.claimed || wkFuture ? 'disabled' : '') + '>' +
           (wk.claimed ? t('mission.claimed') : t('mission.claim', { reward: fmtMoney(wk.reward) })) + '</button></div>';
         html += '<div class="sheet-sec-head"><span>' + t('daily.head') + '</span></div>';
+        const dyFuture = _dayKeyNum(G.daily.day) > _dayKeyNum(dayStr(0)); // v155 tombol klaim hari masa depan disabled
         DAILY_MISSIONS.forEach(dm => {
           const cur = Math.min(dailyVal(dm), dm.target), done = dailyVal(dm) >= dm.target, claimed = !!G.daily.claimed[dm.id];
           const pct = clamp(dailyVal(dm) / dm.target * 100, 0, 100);
           const prog = '<div class="progWrap"><div class="progFill" style="width:' + pct + '%"></div></div>';
           html += '<div class="row"><div class="ic amber">' + missionIco(dm.id) + '</div><div class="tx"><div class="nm">' + t(dm.key, { n: dm.target }) + '</div>' +
             '<div class="ds">' + t('mission.rewardLine', { reward: fmtMoney(dm.reward), cur: cur, target: dm.target }) + '</div>' + prog + '</div>' +
-            '<button class="buyBtn' + (claimed ? ' owned' : '') + '" ' + (!done || claimed ? 'disabled' : '') + ' data-daily="' + dm.id + '">' + (claimed ? t('mission.claimed') : t('mission.claim', { reward: fmtMoney(dm.reward) })) + '</button></div>';
+            '<button class="buyBtn' + (claimed ? ' owned' : '') + '" ' + (!done || claimed || dyFuture ? 'disabled' : '') + ' data-daily="' + dm.id + '">' + (claimed ? t('mission.claimed') : t('mission.claim', { reward: fmtMoney(dm.reward) })) + '</button></div>';
         });
         html += '<div class="sheet-sec-head"><span>' + t('sheet.lifeHead') + '</span></div>';
         MISSIONS.forEach(m => {
@@ -25650,6 +26464,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         html += '</div>';
       }
       body.innerHTML = html;
+      ['speed', 'box', 'horn'].forEach(act => { if (_upgLocked(act)) _scheduleUpgUnlock(act, body.querySelector('[data-act="' + act + '"]')); }); // v157
       body.querySelectorAll('[data-sub]').forEach(b => b.addEventListener('click', () => { motorSubTab = b.dataset.sub; refreshSheet(); sfx.click(); }));
       body.querySelectorAll('[data-pin-bike]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); togglePinBike(b.dataset.pinBike); }));
       body.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => buyOrEquipItem(b.dataset.slot, b.dataset.item)));
@@ -25670,13 +26485,17 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       body.querySelectorAll('[data-daily]').forEach(b => b.addEventListener('click', () => claimDaily(b.dataset.daily)));
       body.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
         const act = b.dataset.act;
-        if (act === 'speed' && G.cash >= speedCost() && G.speedLvl < 8) { G.cash -= speedCost(); G.speedLvl++; sfx.buy(); toastT('toast.speedUp', { lv: G.speedLvl }, 'money'); }
-        else if (act === 'box' && G.cash >= boxCost() && G.boxLvl < 5) { G.cash -= boxCost(); G.boxLvl++; sfx.buy(); toastT('toast.boxUp', { lv: G.boxLvl }, 'money'); }
-        else if (act === 'horn' && hornCost() !== null && G.cash >= hornCost()) { G.cash -= hornCost(); G.hornLvl++; sfx.buy(); toastT('toast.hornUp', { lv: G.hornLvl }, 'money'); }
+        const isUpg = act === 'speed' || act === 'box' || act === 'horn'; // v156
+        if (isUpg && performance.now() < (_upgLockUntil[act] || 0)) return; // v156: tap kedua tak sengaja diabaikan
+        let boughtUpg = false;
+        if (act === 'speed' && G.cash >= speedCost() && G.speedLvl < 8) { G.cash -= speedCost(); G.speedLvl++; boughtUpg = true; sfx.buy(); toastT('toast.speedUp', { lv: G.speedLvl }, 'money'); }
+        else if (act === 'box' && G.cash >= boxCost() && G.boxLvl < 5) { G.cash -= boxCost(); G.boxLvl++; boughtUpg = true; sfx.buy(); toastT('toast.boxUp', { lv: G.boxLvl }, 'money'); }
+        else if (act === 'horn' && hornCost() !== null && G.cash >= hornCost()) { G.cash -= hornCost(); G.hornLvl++; boughtUpg = true; sfx.buy(); toastT('toast.hornUp', { lv: G.hornLvl }, 'money'); }
         else if (act === 'repair') { repairBike(); }
         else if (act === 'route_bengkel') { startBengkelRoute(); return; }
         else if (act === 'route_shop') { startBengkelRoute(null, 'shop'); return; } // v125: menutup sheet + rute GPS ke bengkel terdekat
         else if (act === 'enter_shop') { closeSheet(); openShopSheet(); return; } // v125: sudah di bay -> langsung mode toko
+        if (boughtUpg) _upgLockUntil[act] = performance.now() + 350; // v157: kunci sebelum re-render agar refreshSheet menampilkan disabled + menjadwalkan re-enable
         saveProgress(true); // P0-1: pembelian = simpan paksa
         refreshSheet(); updateHUD(true);
       }));
@@ -26183,7 +27002,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
            dan tumpang-tindih; zoneWait tidak menumpuk sampai
            terpisah, di kedua cabang (inti zona & mulut kantong).
            v103 Stage 1A: penumpang memakai momen curb hidup; makanan/paket/ganda tetap 0,45 dtk persis. */
-        if (o.type === 'penumpang' && !o.isDouble) {
+        if ((o.type === 'penumpang' && !o.isDouble) || ((o.type === 'makanan' || o.type === 'paket') && !o.isDouble && !o.isOdd && !o.isMystery && getCurbMode() !== 'compact')) { // v143 ho anim; compact/double/odd/mystery jalur lama persis
           updateCurbOrderZone(dt, o, zt, zd);
         } else if (zd < 3.4 && Math.abs(player.speed) < 1.1 && sepClear(player, PROX_HARD_M)) {
           player.zoneWait += dt;
@@ -27128,7 +27947,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (e.pointerId !== joyId) return;
       joyId = null; IN.steer = 0; IN.joyX = 0; IN.joyY = 0; joyBase.style.display = 'none'; // v126 S2
     }
+    const pedalPointerSets = []; // v161: Set pointerId per pedal (bindPedal mendaftarkan); clearTouchInput mengosongkan agar tak ada pointer basi
     function clearTouchInput() {
+      pedalPointerSets.forEach(set => set.clear()); // v161
       joyId = null; IN.steer = 0; IN.joyX = 0; IN.joyY = 0; // v126 S2
       if (joyBase) joyBase.style.display = 'none';
       IN.gasBtn = false; IN.brakeBtn = false; IN.boostBtn = false; IN.revBtn = false;
@@ -27143,12 +27964,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        GAS + setir + REM bisa bersamaan dari pointer berbeda). */
     function bindPedal(id, on, off) {
       const el = $(id);
-      const press = e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ } el.classList.add('on'); on(); };
-      const release = e => { el.classList.remove('on'); off(); };
+      const ptrs = new Set(); pedalPointerSets.push(ptrs); // v161: dua pointer pedal sama, lepas satu pedal tetap aktif selama satu ditahan
+      const press = e => { e.preventDefault(); ptrs.add(e.pointerId); try { el.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ } el.classList.add('on'); on(); };
+      const release = e => { ptrs.delete(e.pointerId); if (ptrs.size) return; el.classList.remove('on'); off(); };
       el.addEventListener('pointerdown', press);
       el.addEventListener('pointerup', release);
       el.addEventListener('pointercancel', release);
       el.addEventListener('lostpointercapture', release);
+      el.addEventListener('pointerleave', release); // v161: konsisten; selama capture aktif leave tertahan browser, pelepasan nyata via up/cancel/lostcapture
       el.addEventListener('contextmenu', e => e.preventDefault());
     }
     bindPedal('btnGas', () => { IN.gasBtn = true; }, () => { IN.gasBtn = false; });
@@ -27360,7 +28183,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     dailySync();
     /* P0-1: simpan saat tab disembunyikan / halaman ditutup */
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { clearTouchInput(); updateRainAudio(0); saveProgress(true); if (AC && AC.state === 'running') { const r = AC.suspend(); if (r && r.catch) r.catch(() => {}); } } // v121: AC tak jalan di background
+      if (document.hidden) { for (const k in keysDown) keysDown[k] = false; clearTouchInput(); updateRainAudio(0); /* v161: keysDown dibersihkan seperti blur, tak ada gas+steer hantu sesudah visible */ saveProgress(true); if (AC && AC.state === 'running') { const r = AC.suspend(); if (r && r.catch) r.catch(() => {}); } } // v121: AC tak jalan di background
       else {
         if (window.__lastFrameAt) window.__lastFrameAt = performance.now();
         ac(); // v121: resume context sesudah suspend hidden/interupsi
@@ -27556,7 +28379,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       HARBOUR_GATE: HARBOUR_GATE, refreshHarbourSign: refreshHarbourSign, fareTier: fareTier,
       syncVisibilityForCamera: syncVisibilityForCamera,
       // v103 Stage 1A Living-Curb read-only QC hooks (no gameplay cheats)
-      getCurbState: getCurbState, getCurbMode: getCurbMode, setCurbMode: setCurbMode,
+      getCurbState: getCurbState, getCurbMode: getCurbMode, setCurbMode: setCurbMode, curbBlip: curbBlip, // v150 hook QC blip persona
       CURB_CFG: CURB_CFG,
       // v109 verification hooks: special-order rarity budget + GPS ribbon Turns-only guidance
       SPECIAL_BUDGET_CFG: SPECIAL_BUDGET_CFG,
