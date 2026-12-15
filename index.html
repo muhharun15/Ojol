@@ -1971,6 +1971,32 @@
         #hint, #orderChoices, #curbSub { left: 86px; right: 248px; }
       }
 
+      /* v164 batch layout landscape pendek (spec 2026-12-14): tray terbuka di band
+         sempit menyembunyikan dock+chip CTA (overlap/tap terblokir -> 0, kartu tak
+         digeser), dispatchHud rapat, minimap menyusut calc per tier lebar. */
+      @media (orientation: landscape) and (max-height: 321px),
+             (orientation: landscape) and (max-width: 741px) and (min-height: 322px) and (max-height: 360px),
+             (orientation: portrait) and (max-width: 700px) and (max-height: 650px) {
+        body.choices-open #sideBtns { display: none; }
+        body.choices-open #footCta.show, body.choices-open #shopCta.show,
+        body.choices-open #bengkelCta.show { display: none; }
+      }
+      @media (orientation: landscape) and (max-height: 321px),
+             (orientation: landscape) and (max-width: 600px) and (max-height: 360px) {
+        #dispatchHud { padding: 3px 10px 4px; }
+        #waypoint { margin-top: 2px; padding-top: 2px; }
+        #dispatchHud.has-hail .qsub, #dispatchHud.has-bengkel .qsub { display: none; }
+      }
+      @media (orientation: landscape) and (max-width: 600px) and (max-height: 321px) {
+        #minimap { width: min(88px, calc(100dvh - 223px)); height: min(88px, calc(100dvh - 223px)); }
+      }
+      @media (orientation: landscape) and (min-width: 601px) and (max-width: 900px) and (max-height: 321px) {
+        #minimap { width: min(88px, calc(100dvh - 210px)); height: min(88px, calc(100dvh - 210px)); }
+      }
+      @media (orientation: landscape) and (min-width: 901px) and (max-height: 321px) {
+        #minimap { width: min(88px, calc(100dvh - 193px)); height: min(88px, calc(100dvh - 193px)); }
+      }
+
       /* ---------- FAKE LANDSCAPE (90 deg CW rotated #gameRoot) ----------
          Uses the exact short-landscape geometry and remaps physical safe-area
          insets 90 deg CW: top=right, right=bottom, bottom=left, left=top. */
@@ -11940,6 +11966,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return g;
     })();
     let hailLabel = null;
+    let _trayShownAt = -1e9, _hailTrayBatchUsed = false, _hailFromTray = false; // v163 hail antar-order: arm 12dtk + maks 1 spawn/batch tray + kadens expiry mode tray
     function refreshHailLabel() {
       if (hailLabel) { hailGroup.remove(hailLabel); hailLabel.material.map.dispose(); hailLabel.material.dispose(); hailLabel = null; }
       if (!G.streetHail.active) return;
@@ -11948,21 +11975,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       hailGroup.add(hailLabel);
     }
     function clearStreetHail() {
-      G.streetHail.active = false; G.streetHail.spotIdx = -1; G.streetHail.wait = 0;
+      G.streetHail.active = false; G.streetHail.spotIdx = -1; G.streetHail.wait = 0; _hailFromTray = false; // v163: semua jalur clear (accept/bengkel/order) reset mode kadens
       hailGroup.visible = false;
       refreshHailLabel();
       if (typeof updateHUD === 'function') updateHUD(true);
     }
-    function spawnStreetHail(forcedIdx) {
+    function spawnStreetHail(forcedIdx, band) { // v163: band opsional [min,max] (tray 45-95m, roam default 35-110m); forcedIdx probe tak berubah
       if (G.order || (typeof footOn === 'function' && footOn())) return false; // v126 S2
       if (G.bengkelRoute && G.bengkelRoute.active) return false; // v130: hail jangan menyela rute bengkel/toko
       let idx = (typeof forcedIdx === 'number' && forcedIdx >= 1 && forcedIdx < PICKUPS.length) ? forcedIdx : -1;
       if (idx < 0) {
         // v130: kandidat acak 35-110 m (bukan nearest deterministik berulang); tak ada kandidat = gagal, retry 3-5 dtk
+        const hailLo = band ? band[0] : 35, hailHi = band ? band[1] : 110; // v163 band tray 45-95m
         const hailCands = [];
         for (let i = 1; i < PICKUPS.length; i++) {
           const d = dist2(player.x, player.z, PICKUPS[i].x, PICKUPS[i].z);
-          if (d >= 35 && d <= 110) hailCands.push(i);
+          if (d >= hailLo && d <= hailHi) hailCands.push(i);
         }
         if (!hailCands.length) return false;
         idx = hailCands[Math.floor(Math.random() * hailCands.length)];
@@ -12071,11 +12099,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
               startCurbAnim('hail', null, PICKUPS[sh.spotIdx] || PICKUPS[1], false);
             }
           } else sh.wait = 0;
-          if (sh.active && sh.dur <= 0) { clearStreetHail(); sh.t = 28 + Math.random() * 20; }
+          if (sh.active && sh.dur <= 0) { const hailWasTray = _hailFromTray; clearStreetHail(); sh.t = hailWasTray ? 45 + Math.random() * 25 : 28 + Math.random() * 20; } // v163: expiry hail tray kadens 45-70dtk, roam tetap 28-48
         }
-      } else if (G.roam && G.deliveries >= 1 && !(G.bengkelRoute && G.bengkelRoute.active)) {
-        sh.t -= dt;
-        if (sh.t <= 0 && !spawnStreetHail()) sh.t = 3 + Math.random() * 2; // v130: spawn gagal (ON_FOOT/tanpa kandidat) retry 3-5 dtk, bukan tiap frame
+      } else if (G.deliveries >= 1 && !(G.bengkelRoute && G.bengkelRoute.active) && (G.roam || ($('orderChoices').classList.contains('show') && currentOrderChoices && currentOrderChoices.length))) {
+        // v163: hail antar-order saat tray terbuka (loop utama) selain roam; tray non-modal tak ditutup/di-render ulang.
+        // Gate khusus tray: arm 12dtk sejak tray muncul, maks 1 spawn/batch, bukan saat curb/banner/ON_FOOT.
+        const hailTrayMode = !G.roam;
+        if (!(hailTrayMode && _hailTrayBatchUsed)) {
+          sh.t -= dt;
+          const hailTrayGate = !hailTrayMode || (G.elapsed - _trayShownAt >= 12 && !CURB.active && CURB.hoT <= 0 && !$('crashBanner').classList.contains('show') && !(typeof footOn === 'function' && footOn()));
+          if (sh.t <= 0 && hailTrayGate) {
+            if (spawnStreetHail(null, hailTrayMode ? [45, 95] : null)) { _hailFromTray = hailTrayMode; if (hailTrayMode) _hailTrayBatchUsed = true; }
+            else sh.t = 3 + Math.random() * 2; // v130: spawn gagal (ON_FOOT/tanpa kandidat) retry 3-5 dtk, bukan tiap frame; v163 flag batch belum terpakai
+          }
+        }
       }
       // 3. Pos Tertib / Safety Checkpoint (positive Ojol-fair framing, zero fines, +$4 Safe Rider Bonus)
       updateSafeCheck(dt);
@@ -23711,7 +23748,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const legFare2 = fareFor(p2, d2);
       const totalDist = dist2(player.x, player.z, p1.x, p1.z) + dist2(p1.x, p1.z, p2.x, p2.z) + dist2(p2.x, p2.z, d1.x, d1.z) + dist2(d1.x, d1.z, d2.x, d2.z);
       const total = Math.round(totalDist / 5.2 + 85); // fair generous timer across all 4 sequential stops
-      if (G.streetHail && G.streetHail.active) clearStreetHail();
+      if (G.streetHail && G.streetHail.active) { clearStreetHail(); G.streetHail.t = 45 + Math.random() * 25; _hailFromTray = false; } // v163: accept tray/Double reset kadens 45-70, tutup spawn-instan tray berikut
       if (G.bengkelRoute && G.bengkelRoute.active) cancelBengkelRoute(true);
       const stops = [
         { kind: 'pickup', spot: p1, leg: 1, item: item1, done: false },
@@ -23754,7 +23791,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const item = opts.item || pick(ORDER_ITEMS[tp] || ORDER_ITEMS.paket);
       setPickupZoneCurbTrim(false);
       if (!(opts.hail && CURB.active && CURB.kind === 'hail' && CURB.committed)) cancelCurbAnim('new_order');
-      if (!opts.hail && G.streetHail && G.streetHail.active) clearStreetHail();
+      if (!opts.hail && G.streetHail && G.streetHail.active) { clearStreetHail(); G.streetHail.t = 45 + Math.random() * 25; _hailFromTray = false; } // v163: accept tray reset kadens 45-70, tutup spawn-instan tray berikut
       if (G.bengkelRoute && G.bengkelRoute.active) cancelBengkelRoute(true); // accepting any order cancels optional Bengkel route
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
@@ -24179,6 +24216,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         return;
       }
       if (!wasOpen && trayStashValid()) { // v111: restore stashed tray as-is: no re-roll, no budget advance, no ping
+        _trayShownAt = G.elapsed; // v163: arm hail tray mulai lagi saat restore (flag batch TIDAK reset)
         trayStash = null;
         renderOrderChoices();
         ocEl.classList.add('show');
@@ -24187,6 +24225,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         return;
       }
       trayStash = null;
+      _hailTrayBatchUsed = false; _trayShownAt = G.elapsed; // v163: batch tray fresh = jatah 1 hail tray + arm 12dtk (re-render/restore tak lewat sini)
       currentOrderChoices = orderCandidates();
       renderOrderChoices();
       ocEl.classList.add('show');
