@@ -1191,6 +1191,20 @@
       .wel-row:last-child { border-bottom: 0; }
       .wel-row .wr-l { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
       .wel-row .wr-r { font-weight: 800; color: var(--ojol-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      /* P1-1 audit skill: kartu Welcome jadi kolom flex — isi (#welcomeBody) yang
+         menggulir, tombol lanjut selalu terlihat di kaki kartu (landscape pendek
+         tombol dulu di y~527 di luar viewport 390 dan menutupi Start). */
+      #welcomeScreen .card { display: flex; flex-direction: column; max-height: 96%; }
+      #welcomeBody { overflow-y: auto; min-height: 0; padding-right: 8px; scrollbar-gutter: stable; }
+      #btnWelcomeGo { flex: none; align-self: center; }
+      @media (max-height: 500px) {
+        #welcomeScreen .card { padding: 10px 16px; }
+        #welcomeScreen .brand-kicker { margin-bottom: 4px; }
+        #welcomeScreen .brand-stripe { margin: 4px auto 6px; }
+        #welcomeBody { margin-bottom: 8px !important; }
+        #welcomeScreen .wel-pill { padding: 5px 9px; }
+        #welcomeScreen .wel-row { padding: 4px 0; }
+      }
 
       /* ---------- GARAGE & MISSIONS SHEET ---------- */
       #sheet {
@@ -1596,6 +1610,11 @@
           left: 8px; right: 8px; bottom: calc(146px + env(safe-area-inset-bottom));
           max-width: 360px; text-align: center;
         }
+        /* P1-6 audit skill: banner rotasi (bottom 146, tinggi ~64) menutupi hint
+           tutorial portrait di koridor yang sama — saat banner tampil hint naik
+           ke atasnya supaya "Hold GAS" tetap terbaca di menit pertama. */
+        body:not(.fake-landscape).rotate-on #hint { bottom: calc(218px + env(safe-area-inset-bottom)); }
+        body:not(.fake-landscape).rotate-on #curbSub { bottom: calc(208px + env(safe-area-inset-bottom)); }
         body:not(.fake-landscape) #curbSub {
           left: 10px; right: 10px; bottom: calc(136px + env(safe-area-inset-bottom));
           max-width: 344px; padding: 6px 11px;
@@ -2061,6 +2080,33 @@
       body.fake-landscape #sheetBody { padding-bottom: calc(16px + env(safe-area-inset-left)); }
       body.fake-landscape #rotateOverlay { bottom: calc(12px + env(safe-area-inset-left)); }
       body.fake-landscape #crashBanner { top: 48%; padding: 12px 14px; }
+
+      /* P1-8 audit skill: viewport landscape sangat kecil (mis. iframe portal
+         360x240) — iconBtn tier lama menyusut ke 19-30px dan tray order terjepit
+         w~26px di antara speedo/pedal. Lantai target sentuh 32px: tombol
+         fullscreen HUD disembunyikan di lebar ini (tetap ada di layar Mulai &
+         Jeda; di build portal memang sudah tersembunyi) supaya 3 tombol sisa
+         muat kolomnya tanpa menimpa dispatch. Tray jadi panel overlay lebar
+         penuh di band sangat pendek — menutupi pedal sesaat selama memilih
+         order (tombol Roam di tray untuk batal), jauh lebih bisa dipakai
+         daripada kartu 26px. Ukuran normal (>510 lebar / >340 tinggi) utuh. */
+      @media (max-width: 510px) and (orientation: landscape) {
+        body:not(.fake-landscape) .iconBtn { width: 32px; height: 32px; }
+        body:not(.fake-landscape) #btnFullscreenHud { display: none; }
+        body:not(.fake-landscape) #topBtns { gap: 2px; }
+      }
+      @media (max-width: 359px) and (orientation: landscape) {
+        body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, .9fr) minmax(128px, 42%) minmax(0, 1.1fr); }
+      }
+      @media (max-width: 479px) and (max-height: 340px) and (orientation: landscape) {
+        body:not(.fake-landscape) #orderChoices {
+          left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+          max-width: none; overflow-y: auto;
+        }
+        /* cap tray chip v139 (dvh-160 = 80px di H240) tidak berlaku di panel
+           overlay ini; id ganda sengaja untuk menang specificity-nya */
+        body:not(.fake-landscape) #orderChoices#orderChoices { max-height: calc(100dvh - 16px); }
+      }
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#072e20" />
@@ -2278,8 +2324,7 @@
             <button class="ghostBtn" id="btnPhoneMode" aria-pressed="true">Phone: App</button>
             <button class="ghostBtn" id="btnFeesToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
-            <!-- TEMPORARY test reset button (Hazen testing) — relabelled existing btnRestart; revert/remove after testing -->
-            <button class="ghostBtn" id="btnRestart">Reset Progress (Test)</button>
+            <button class="ghostBtn" id="btnRestart">Reset Progress</button>
           </div>
         </div>
         <div class="pause-sec">
@@ -2516,7 +2561,7 @@
         'start.f5': '<b>Crashes cost money</b> — brake early, score near misses (+$) & use the horn',
         'start.note': 'First ride teaches gas → turn → brake in under a minute. Drag empty screen to look around.',
         'pause.title': 'Taking a Break', 'pause.tag': 'The city waits for you. Resume anytime.',
-        'pause.resume': 'Resume Deliveries', 'pause.restart': 'Reset Progress (Test)', // TEMPORARY test reset label (Hazen testing)
+        'pause.resume': 'Resume Deliveries', 'pause.restart': 'Reset Progress',
         'pause.secRide': 'Ride & Assists', 'pause.secView': 'Display',
         'cam.btnHigh': 'Camera: High', 'cam.btnLow': 'Camera: Low',
         'rotate.text': '<b>Portrait is fully playable.</b> Rotate sideways anytime for a wider view.',
@@ -2548,12 +2593,12 @@
         'mission.claim': 'Claim {reward}', 'mission.claimed': 'Claimed ✓',
         'mission.m1': 'Deliver {n} orders', 'mission.m2': 'Earn {amt} from deliveries',
         'mission.m3': 'Deliver {n} orders', 'mission.m4': 'Complete {n} orders without a crash', 'mission.m5': 'Deliver {n} orders',
-        'toast.restored': 'Progress restored — welcome back, Rider!',
+        'toast.restored': 'Progress restored — welcome back, Rider!', 'toast.syncTab': 'Progress synced from another tab',
         'sheet.fleetName': 'Fleet Bike', 'sheet.fleetDesc': 'A better bike for one driver: cruise speed up, fares +15% for that driver. First bike $100, second $250.',
         'sheet.fleetOwned': 'Owned: {n} · Upgraded drivers: {u}',
         'sheet.districtName': 'New District', 'sheet.districtDesc': 'Expand Kilat Express into a new district: ALL fares (yours & drivers) +15% per district. First district $300.',
         'sheet.districtOwned': 'Districts opened: {lv} · Fare bonus: +{pct}%',
-        'pause.restartConfirm': 'Tap again to WIPE progress (Test)', // TEMPORARY test reset confirm label (Hazen testing)
+        'pause.restartConfirm': 'Tap again to WIPE progress',
         'tab.style': 'Style', 'tab.profile': 'Profile',
         'cam.reset': 'Camera reset to chase view',
         'time.auto': 'Time: Auto', 'time.day': 'Time: Day', 'time.sore': 'Time: Sunset', 'time.night': 'Time: Night',
@@ -2883,7 +2928,7 @@
         'start.f5': '<b>Kecelakaan kena biaya</b> — ngerem lebih awal, raih near-miss (+$) & pakai klakson',
         'start.note': 'Perjalanan pertama mengajarimu gas → belok → rem kurang dari semenit. Geser area kosong layar untuk lihat sekitar.',
         'pause.title': 'Istirahat Dulu', 'pause.tag': 'Kotanya menunggumu. Lanjut kapan saja.',
-        'pause.resume': 'Lanjut Antar', 'pause.restart': 'Reset Progres (Tes)', // TEMPORARY test reset label (Hazen testing)
+        'pause.resume': 'Lanjut Antar', 'pause.restart': 'Reset Progres',
         'pause.secRide': 'Berkendara & Bantuan', 'pause.secView': 'Tampilan',
         'cam.btnHigh': 'Kamera: Tinggi', 'cam.btnLow': 'Kamera: Rendah',
         'rotate.text': '<b>Portrait tetap bisa dimainkan.</b> Putar HP menyamping kapan saja untuk pandangan lebih lega.',
@@ -2915,12 +2960,12 @@
         'mission.claim': 'Klaim {reward}', 'mission.claimed': 'Diklaim ✓',
         'mission.m1': 'Antar {n} order', 'mission.m2': 'Kumpulkan {amt} dari pengantaran',
         'mission.m3': 'Antar {n} order', 'mission.m4': 'Selesaikan {n} order tanpa kecelakaan', 'mission.m5': 'Antar {n} order',
-        'toast.restored': 'Progres dipulihkan — selamat datang kembali, Rider!',
+        'toast.restored': 'Progres dipulihkan — selamat datang kembali, Rider!', 'toast.syncTab': 'Progres disinkronkan dari tab lain',
         'sheet.fleetName': 'Motor Armada', 'sheet.fleetDesc': 'Motor lebih bagus untuk satu driver: kecepatan jelajah naik, tarif driver itu +15%. Motor pertama $100, kedua $250.',
         'sheet.fleetOwned': 'Dimiliki: {n} · Driver ter-upgrade: {u}',
         'sheet.districtName': 'Distrik Baru', 'sheet.districtDesc': 'Perluas Kilat Express ke distrik baru: SEMUA tarif (kamu & driver) +15% per distrik. Distrik pertama $300.',
         'sheet.districtOwned': 'Distrik terbuka: {lv} · Bonus tarif: +{pct}%',
-        'pause.restartConfirm': 'Ketuk lagi: HAPUS progres (Tes)', // TEMPORARY test reset confirm label (Hazen testing)
+        'pause.restartConfirm': 'Ketuk lagi: HAPUS progres',
         'tab.style': 'Gaya', 'tab.profile': 'Profil',
         'cam.reset': 'Kamera kembali ke belakang',
         'time.auto': 'Waktu: Otomatis', 'time.day': 'Waktu: Siang', 'time.sore': 'Waktu: Sore', 'time.night': 'Waktu: Malam',
@@ -3239,15 +3284,21 @@
        boot berikut dari cur), firstSessOrders (antar sesi pertama,
        live), D1 terpecah cohortNew (fdDeliv/fdMission/fdLogin hari
        pertama vs d1 0=belum/1=balik/2=lewat), tut/rank hari-offset,
-       ring 14 hari {d,o,s,ord,play}, adShown. Baca: save JSON /
+       ring 14 hari {d,o,s,ord,play}, adShown. Tahap-0.5: finalisasi
+       sesi saat hide (cur.fin anti-dobel, resume membuka lagi),
+       sessDur[5] bucket dtk (<60/60-179/180-299/300-599/600+),
+       fAccept/fPickup sekali-seumur, tutMaxFirst (kohort baru,
+       -1=tak tercatat), d1Start/d7 enum pola d1. Baca: save JSON /
        __OJOL.diag(). Angka pacing/economy tidak disentuh.
        ================================================================ */
     let loadedDiagRaw = null;
     let _diagStartedThisBoot = false, _diagStartElapsed = 0, _diagPlayCredited = 0, _diagPlay60Done = false;
+    let _diagFinSnap = null; // tahap-0.5: snapshot finalisasi hide boot ini, untuk dibuka lagi bila visible resume
     function diagDefault() {
       return { v: 1, firstDay: '', lastDay: '', cohortNew: 0, opens: 0, starts: 0, play60: 0,
         tFirst: [0, 0, 0, 0], firstDrop: [0, 0, 0, 0], sessOrders: [0, 0, 0, 0, 0, 0],
         firstSessOrders: -1, fdDeliv: 0, fdMission: 0, fdLogin: 0, d1: 0,
+        sessDur: [0, 0, 0, 0, 0], fAccept: 0, fPickup: 0, tutMaxFirst: -1, d1Start: 0, d7: 0,
         tutDayOff: -1, rankDayOff: [-1, -1, -1, -1, -1], adShown: 0, days: [], cur: null };
     }
     function _diagInt(v, def, lo, hi) { return (typeof v === 'number' && isFinite(v)) ? clamp(Math.floor(v), lo, hi) : def; }
@@ -3287,6 +3338,12 @@
       d.fdMission = raw.fdMission === 1 ? 1 : 0;
       d.fdLogin = raw.fdLogin === 1 ? 1 : 0;
       d.d1 = (raw.d1 === 1 || raw.d1 === 2) ? raw.d1 : 0; // enum ketat: nilai korup = belum, bukan di-clamp jadi 'lewat'
+      d.sessDur = _diagArr(raw.sessDur, 5, 0, 0, 1e6);
+      d.fAccept = raw.fAccept === 1 ? 1 : 0;
+      d.fPickup = raw.fPickup === 1 ? 1 : 0;
+      d.tutMaxFirst = _diagInt(raw.tutMaxFirst, -1, -1, 3);
+      d.d1Start = (raw.d1Start === 1 || raw.d1Start === 2) ? raw.d1Start : 0;
+      d.d7 = (raw.d7 === 1 || raw.d7 === 2) ? raw.d7 : 0;
       d.tutDayOff = _diagInt(raw.tutDayOff, -1, -1, 3650);
       d.rankDayOff = _diagArr(raw.rankDayOff, 5, -1, -1, 3650);
       d.adShown = _diagInt(raw.adShown, 0, 0, 1e6);
@@ -3302,7 +3359,7 @@
       const c = raw.cur;
       if (c && typeof c === 'object' && !Array.isArray(c) && _diagDayOk(c.d)) {
         d.cur = { d: c.d, started: c.started === 1 ? 1 : 0, first: c.first === 1 ? 1 : 0,
-          orders: _diagInt(c.orders, 0, 0, 999), play: _diagInt(c.play, 0, 0, 1e9) };
+          orders: _diagInt(c.orders, 0, 0, 999), play: _diagInt(c.play, 0, 0, 1e9), fin: c.fin === 1 ? 1 : 0 };
       }
       return d;
     }
@@ -3314,8 +3371,20 @@
         let p = null;
         if (raw) { try { p = JSON.parse(raw); } catch (e) { return; } }
         if (p !== null && (typeof p !== 'object' || Array.isArray(p))) return;
-        if (!p) p = { v: SAVE_VER, settings: save.settings };
-        p.v = SAVE_VER; p.settings = save.settings;
+        if (!p) { // blob baru: cap identitas rev agar tab lain bisa adopsi settings/diag
+          p = { v: SAVE_VER, settings: save.settings, rev: _mtBaseRev + 1, tabId: _mtTabId, savedAt: Date.now(), diag: diagSnapshot() };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+          _mtBaseRev = p.rev; _mtBaseTab = _mtTabId; _mtBaseAt = p.savedAt; return;
+        }
+        if (p.wiped) { if (_mtForeignNewer(p)) progressWiped = true; return; } // F1/F5: diag tak membangkitkan wipe
+        if (_mtForeignNewer(p)) { // item 12: jangan timpa settings/game/rev asing; gabung diag (max) saja, anti-dobel fin utuh
+          _mtMergeDiag((p.game && typeof p.game === 'object' && !Array.isArray(p.game)) ? p.game.diag : p.diag);
+          if (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { p.game.diag = diagSnapshot(); delete p.diag; }
+          else p.diag = diagSnapshot();
+          p.v = SAVE_VER;
+          localStorage.setItem(SAVE_KEY, JSON.stringify(p)); return;
+        }
+        p.v = SAVE_VER; // F5: diagPersist tak pernah menulis settings (jalur settings = persistSettingsOnly/saveProgress ber-rev)
         if (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { p.game.diag = diagSnapshot(); delete p.diag; }
         else p.diag = diagSnapshot();
         localStorage.setItem(SAVE_KEY, JSON.stringify(p));
@@ -3341,23 +3410,65 @@
       const ri = rankIdx();
       for (let i = 0; i <= ri && i < d.rankDayOff.length; i++) if (d.rankDayOff[i] < 0) d.rankDayOff[i] = off;
     }
+    function _diagDurBucket(playSec) { return playSec < 60 ? 0 : playSec < 180 ? 1 : playSec < 300 ? 2 : playSec < 600 ? 3 : 4; }
+    function _diagSyncTutMax() { // langkah tutorial tertinggi sesi pertama (kohort baru saja; pemain lama tetap -1)
+      const d = G.diag;
+      if (d.cohortNew && d.cur && d.cur.first) d.tutMaxFirst = Math.max(d.tutMaxFirst, clamp(Math.floor(G.tutStep) || 0, 0, 3));
+    }
+    function _diagFinalizeCur(fromHide) { // A+B: cur -> sessOrders+sessDur sekali saja (cur.fin anti-dobel boot berikut)
+      const d = G.diag, c = d.cur;
+      if (!c || !c.started || c.fin) return false;
+      _diagSyncTutMax();
+      d.sessOrders[c.orders >= 5 ? 5 : c.orders]++;
+      d.sessDur[_diagDurBucket(c.play)]++;
+      if (fromHide) _diagFinSnap = { orders: c.orders, play: c.play, prevFirst: d.firstSessOrders };
+      if (c.first && d.firstSessOrders < c.orders) d.firstSessOrders = c.orders;
+      c.fin = 1;
+      return true;
+    }
+    function diagOnHide() { // pagehide/hidden/beforeunload, sebelum saveProgress: sesi churn ikut histogram
+      try { if (_diagFinalizeCur(true)) diagPersist(); } catch (e) { /* abaikan */ }
+    }
+    function diagOnShow() { // visible resume boot yang sama: buka lagi finalisasi hide agar sisa sesi tak hilang/dobel
+      try {
+        const d = G.diag, c = d.cur, sn = _diagFinSnap;
+        if (!sn || !c || !c.fin) return;
+        d.sessOrders[sn.orders >= 5 ? 5 : sn.orders] = Math.max(0, d.sessOrders[sn.orders >= 5 ? 5 : sn.orders] - 1);
+        d.sessDur[_diagDurBucket(sn.play)] = Math.max(0, d.sessDur[_diagDurBucket(sn.play)] - 1);
+        d.firstSessOrders = sn.prevFirst;
+        c.fin = 0; _diagFinSnap = null;
+      } catch (e) { /* abaikan */ }
+    }
+    function _diagEvalRetention(today, startedNow) { // D: d1Start (Mulai hari+1) + d7 (buka hari+7), enum pola d1, kohort baru
+      const d = G.diag;
+      if (!d.cohortNew || !d.firstDay) return;
+      const df = _diagDayDiff(d.firstDay, today);
+      if (isNaN(df)) return;
+      if (d.d1Start === 0) { if (startedNow && df === 1) d.d1Start = 1; else if (df > 1) d.d1Start = 2; }
+      if (d.d7 === 0) { if (df === 7) d.d7 = 1; else if (df > 7) d.d7 = 2; }
+    }
+    function diagOnAccept() { // C: pernah menerima order pilihan (tray/double/hail); order pertama otomatis tak dihitung
+      try { if (!G.diag.fAccept) { G.diag.fAccept = 1; diagPersist(); } } catch (e) { /* abaikan */ }
+    }
+    function diagOnPickup() { // C: jemput pertama tercapai, sekali-seumur
+      try { if (!G.diag.fPickup) { G.diag.fPickup = 1; diagPersist(); } } catch (e) { /* abaikan */ }
+    }
+    function diagOnTutStep() { try { _diagSyncTutMax(); } catch (e) { /* abaikan */ } }
     function diagInit() { // sekali di boot sesudah loadProgressIntoG: finalisasi sesi lalu + app_open
       try {
         G.diag = normalizeDiag(loadedDiagRaw);
         const d = G.diag, today = dayStr(0);
-        if (d.cur && d.cur.started) { // sesi lalu yang menekan Mulai masuk histogram antar/sesi
-          d.sessOrders[d.cur.orders >= 5 ? 5 : d.cur.orders]++;
-          if (d.cur.first && d.firstSessOrders < d.cur.orders) d.firstSessOrders = d.cur.orders;
-        }
+        _diagFinalizeCur(false); // sesi lalu masuk histogram (dilewati bila sudah difinalisasi saat hide: anti-dobel)
         if (!d.firstDay) { d.firstDay = today; d.cohortNew = hadSave ? 0 : 1; }
         if (d.cohortNew && d.d1 === 0) {
           const df = _diagDayDiff(d.firstDay, today);
           if (df === 1) d.d1 = 1; else if (df > 1) d.d1 = 2;
         }
+        _diagEvalRetention(today, false);
         d.opens++;
         if (!d.lastDay || _diagDayDiff(d.lastDay, today) > 0) d.lastDay = today;
         _diagRingDay(today).o++;
-        d.cur = { d: today, started: 0, first: 0, orders: 0, play: 0 };
+        d.cur = { d: today, started: 0, first: 0, orders: 0, play: 0, fin: 0 };
         diagPersist();
       } catch (e) { /* abaikan */ }
     }
@@ -3367,10 +3478,13 @@
         _diagStartedThisBoot = true;
         const d = G.diag, today = dayStr(0);
         d.starts++;
-        if (!d.cur || d.cur.d !== today) d.cur = { d: today, started: 0, first: 0, orders: 0, play: 0 };
+        if (d.cur && d.cur.d !== today) _diagFinalizeCur(false); // sesi hari lalu belum terfinalisasi tak hilang tertimpa
+        if (!d.cur || d.cur.d !== today) d.cur = { d: today, started: 0, first: 0, orders: 0, play: 0, fin: 0 };
         d.cur.started = 1;
         d.cur.first = d.starts === 1 ? 1 : 0;
         if (d.cur.first && d.firstSessOrders < 0) d.firstSessOrders = 0;
+        _diagSyncTutMax();
+        _diagEvalRetention(today, true);
         _diagStartElapsed = G.elapsed; _diagPlayCredited = 0; _diagPlay60Done = false;
         _diagRingDay(today).s++;
         diagPersist();
@@ -3499,6 +3613,120 @@
       }
     } catch (e) { /* abaikan */ }
     let lastSaveAt = 0, progressWiped = false;
+    /* Item 12 multi-tab guard: save whole-state LWW -> rev monoton +
+       tabId + savedAt. Tab idle adopsi whole-state rev asing terbaru
+       (settings selalu); tab berorder aktif hanya dirty-foreign +
+       flag klaim OR, delta lokal (fare/belanja, BUKAN max cash)
+       di-merge ke state asing pada save sesudah order selesai.
+       Save lama tanpa rev = basis 0, boot identik. */
+    const _mtTabId = (() => { try { const a = new Uint32Array(3); crypto.getRandomValues(a); return a[0].toString(36) + a[1].toString(36) + a[2].toString(36); } catch (e) { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); } })();
+    let _mtBaseRev = 0, _mtBaseTab = '', _mtBaseAt = 0, _mtDirtyForeign = false, _mtBase = null, _mtBaseSettings = '', _mtLastToastAt = 0;
+    function _mtRevOf(p) { const r = p && +p.rev; return (isFinite(r) && r > 0) ? Math.floor(r) : 0; }
+    function _mtRead() { try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const p = JSON.parse(raw); return (p && typeof p === 'object' && !Array.isArray(p)) ? p : null; } catch (e) { return null; } }
+    function _mtForeignNewer(p) { if (!p) return false; const r = _mtRevOf(p); if (r > _mtBaseRev) return true; return r === _mtBaseRev && r > 0 && !!p.tabId && p.tabId !== _mtBaseTab && p.tabId > _mtBaseTab; } // rev sama = tulis konkuren: pemenang deterministik tabId, kalah adopsi/merge
+    function _mtSnap() { return { cash: Math.round(G.cash), deliveries: G.deliveries, totalEarned: Math.round(G.totalEarned), rankScore: G.rankScore, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal || 0, dOrders: G.daily.orders, dNear: G.daily.nearMiss, dClean: G.daily.clean, dDay: G.daily.day, dClaimed: Object.assign({}, G.daily.claimed), wProg: G.weekly ? G.weekly.progress : 0, wWeek: G.weekly ? G.weekly.week : '', wClaimed: !!(G.weekly && G.weekly.claimed), speedLvl: G.speedLvl, boxLvl: G.boxLvl, hornLvl: G.hornLvl, mClaimed: Object.assign({}, G.missionsClaimed), loginDay: (G.loginCal && G.loginCal.lastClaimDay) || '', loginIdx: (G.loginCal && G.loginCal.dayIdx) || 0, loginTotal: (G.loginCal && G.loginCal.totalClaims) || 0, owned: Object.assign({}, (G.garage && G.garage.owned) || {}), damaged: !!(G.bikeDamage && G.bikeDamage.damaged), repairFee: G.pendingRepairFee || 0 }; }
+    function _mtBaseFromGame(g) { g = g || {}; const n = (v, d) => { v = +v; return isFinite(v) ? v : d; }; return { cash: Math.round(n(g.cash, 25)), deliveries: n(g.deliveries, 0), totalEarned: Math.round(n(g.totalEarned, 0)), rankScore: n(g.rankScore, 0), cleanDeliveries: n(g.cleanDeliveries, 0), nearMissTotal: n(g.nearMissTotal, 0), dOrders: g.daily ? n(g.daily.orders, 0) : 0, dNear: g.daily ? n(g.daily.nearMiss, 0) : 0, dClean: g.daily ? n(g.daily.clean, 0) : 0, dDay: (g.daily && typeof g.daily.day === 'string') ? g.daily.day : '', dClaimed: (g.daily && g.daily.claimed) ? Object.assign({}, g.daily.claimed) : {}, wProg: g.weekly ? n(g.weekly.progress, 0) : 0, wWeek: (g.weekly && typeof g.weekly.week === 'string') ? g.weekly.week : '', wClaimed: !!(g.weekly && g.weekly.claimed), speedLvl: n(g.speedLvl, 1), boxLvl: n(g.boxLvl, 1), hornLvl: n(g.hornLvl, 0), mClaimed: (g.missionsClaimed && typeof g.missionsClaimed === 'object') ? Object.assign({}, g.missionsClaimed) : {}, loginDay: (g.loginCal && typeof g.loginCal.lastClaimDay === 'string') ? g.loginCal.lastClaimDay : '', loginIdx: g.loginCal ? n(g.loginCal.dayIdx, 0) : 0, loginTotal: g.loginCal ? n(g.loginCal.totalClaims, 0) : 0, owned: (g.garage && g.garage.owned && typeof g.garage.owned === 'object') ? Object.assign({}, g.garage.owned) : {}, damaged: !!(g.bikeDamage && g.bikeDamage.damaged), repairFee: n(g.pendingRepairFee, 0) }; }
+    try { const _p0 = _mtRead(); if (_p0) { _mtBaseRev = _mtRevOf(_p0); _mtBaseTab = typeof _p0.tabId === 'string' ? _p0.tabId : ''; _mtBaseAt = +_p0.savedAt || 0; } } catch (e) { /* abaikan */ }
+    _mtBase = _mtBaseFromGame(loadedGame); _mtBaseSettings = JSON.stringify(save.settings);
+    function _mtMergeDiag(foreignRaw) { try { const f = normalizeDiag(foreignRaw); if (!G.diag) { G.diag = f; return; } const l = G.diag;
+      for (const k of ['opens', 'starts', 'play60', 'adShown', 'fAccept', 'fPickup', 'fdDeliv', 'fdMission', 'fdLogin', 'cohortNew', 'd1', 'd7', 'd1Start', 'tutMaxFirst']) l[k] = Math.max(l[k] || 0, f[k] || 0);
+      for (const k of ['tFirst', 'firstDrop', 'sessOrders', 'sessDur', 'rankDayOff']) for (let i = 0; i < l[k].length; i++) l[k][i] = Math.max(l[k][i] || 0, f[k][i] || 0);
+      const byDay = {}; for (const e of l.days) byDay[e.d] = e;
+      for (const e of f.days) { const m = byDay[e.d]; if (m) { m.o = Math.max(m.o, e.o); m.s = Math.max(m.s, e.s); m.ord = Math.max(m.ord, e.ord); m.play = Math.max(m.play, e.play); } else { byDay[e.d] = e; l.days.push(e); } }
+      if (f.firstDay && (!l.firstDay || f.firstDay < l.firstDay)) l.firstDay = f.firstDay;
+      if (f.lastDay > l.lastDay) l.lastDay = f.lastDay;
+      if (l.firstSessOrders < 0) l.firstSessOrders = f.firstSessOrders;
+      if (!l.cur && f.cur) l.cur = f.cur; // cur sesi sendiri dipertahankan (fin anti-dobel tak dibuka tab lain)
+      G.diag = normalizeDiag(l);
+    } catch (e) { /* abaikan */ } }
+    function _mtAdoptSettings(p) { if (!p.settings || typeof p.settings !== 'object') return; const s = p.settings; let changed = false;
+      const set = (k, v) => { if (save.settings[k] !== v) { save.settings[k] = v; changed = true; } };
+      if (_hasOwn.call(STRINGS, s.lang)) set('lang', s.lang);
+      if (_hasOwn.call(VALID_CURB_MODES, s.curbMode)) set('curbMode', s.curbMode);
+      if (_hasOwn.call(VALID_GUIDANCE_MODES, s.guidanceMode)) set('guidanceMode', s.guidanceMode);
+      if (_hasOwn.call(VALID_PHONE_MODES, s.phoneMode)) set('phoneMode', s.phoneMode);
+      if (typeof s.guidanceHintSeen === 'boolean') set('guidanceHintSeen', s.guidanceHintSeen);
+      if (typeof s.muted === 'boolean') set('muted', s.muted);
+      if (typeof s.feesOn === 'boolean') set('feesOn', s.feesOn);
+      if (typeof s.assistOn === 'boolean') set('assistOn', s.assistOn);
+      if (_hasOwn.call(VALID_TIME_MODES, s.timeMode)) set('timeMode', s.timeMode);
+      if (_hasOwn.call(VALID_WEATHER_MODES, s.weatherMode)) set('weatherMode', s.weatherMode);
+      if (typeof s.camHigh === 'boolean') set('camHigh', s.camHigh);
+      _mtBaseSettings = JSON.stringify(save.settings);
+      if (!changed) return;
+      try { if (save.settings.curbMode) G.curbMode = save.settings.curbMode; if (save.settings.guidanceMode) G.guidanceMode = save.settings.guidanceMode; if (save.settings.phoneMode) G.phoneMode = save.settings.phoneMode; if (save.settings.timeMode) G.timeMode = save.settings.timeMode; if (save.settings.weatherMode) G.weatherMode = save.settings.weatherMode; if (typeof save.settings.camHigh === 'boolean') G.camHigh = save.settings.camHigh; if (typeof save.settings.feesOn === 'boolean') G.feesOn = save.settings.feesOn; if (typeof save.settings.assistOn === 'boolean') G.assistOn = save.settings.assistOn; } catch (e) { /* abaikan */ }
+      try { muted = !!save.settings.muted; } catch (e) { /* abaikan */ }
+      try { if (save.settings.lang && lang !== save.settings.lang) lang = save.settings.lang; applyLanguage(); } catch (e) { try { updateHUD(true); } catch (e2) { /* abaikan */ } }
+      try { syncSoundBtn(); applyMasterMute(); } catch (e) { /* abaikan */ }
+    }
+    function _mtClaimOr(fg) { try {
+      if (fg.daily && fg.daily.claimed && fg.daily.day === G.daily.day) for (const k in G.daily.claimed) if (fg.daily.claimed[k] === true) G.daily.claimed[k] = true;
+      if (fg.weekly && fg.weekly.claimed === true && G.weekly && fg.weekly.week === G.weekly.week) G.weekly.claimed = true;
+      if (fg.missionsClaimed) for (const k in fg.missionsClaimed) if (fg.missionsClaimed[k]) G.missionsClaimed[k] = true;
+      if (fg.achievements) for (const k in fg.achievements) if (fg.achievements[k]) G.achievements[k] = true;
+      if (fg.discovered) for (const k in fg.discovered) if (fg.discovered[k]) G.discovered[k] = true;
+      if (fg.garage && fg.garage.owned) for (const k in fg.garage.owned) if (fg.garage.owned[k]) G.garage.owned[k] = true;
+    } catch (e) { /* abaikan */ } }
+    /* true = jangan tulis whole-state lokal (sudah adopsi / order aktif
+       ditunda / wipe asing); false = boleh tulis (merge delta sudah
+       diterapkan ke G, basis = rev asing, caller menulis rev+1). */
+    function _mtSyncForeign(p) {
+      if (!_mtForeignNewer(p)) return false;
+      const fg = (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) ? p.game : null;
+      if (JSON.stringify(save.settings) === _mtBaseSettings) _mtAdoptSettings(p); // perubahan setting lokal belum tersimpan menang
+      if (p.wiped) { progressWiped = true; _mtDirtyForeign = false; return true; }
+      if (G.order) { _mtDirtyForeign = true; if (fg) _mtClaimOr(fg); return true; }
+      _mtBaseRev = _mtRevOf(p); _mtBaseTab = typeof p.tabId === 'string' ? p.tabId : ''; _mtBaseAt = +p.savedAt || 0; _mtDirtyForeign = false;
+      if (!fg) return false; // asing settings/diag saja: game lokal sah ditulis di atasnya
+      const cur = _mtSnap(), b = _mtBase || cur;
+      const dCash = cur.cash - b.cash, dDel = cur.deliveries - b.deliveries;
+      const newTrue = (a, bb) => { for (const k in a) if (a[k] && !(bb && bb[k])) return true; return false; };
+      const hasDelta = dCash !== 0 || dDel !== 0 || cur.totalEarned !== b.totalEarned || cur.speedLvl !== b.speedLvl || cur.boxLvl !== b.boxLvl || cur.hornLvl !== b.hornLvl || cur.loginDay !== b.loginDay || newTrue(cur.mClaimed, b.mClaimed) || newTrue(cur.owned, b.owned) || cur.damaged !== b.damaged;
+      const localClaimed = Object.assign({}, G.daily.claimed), localWeekly = !!(G.weekly && G.weekly.claimed), localMissions = Object.assign({}, G.missionsClaimed);
+      const localDay = G.daily.day, localWeek = G.weekly ? G.weekly.week : '', localOwned = Object.assign({}, cur.owned), localAch = Object.assign({}, G.achievements), localDisc = Object.assign({}, G.discovered);
+      loadedGame = fg; hadSave = true; loadProgressIntoG(); _mtMergeDiag(fg.diag || p.diag); _mtClaimOr(fg);
+      if (G.daily.day === localDay) for (const k in G.daily.claimed) if (localClaimed[k]) G.daily.claimed[k] = true; // F4: klaim periode lama tak menandai periode baru
+      if (localWeekly && G.weekly && G.weekly.week === localWeek) G.weekly.claimed = true;
+      for (const k in localMissions) if (localMissions[k]) G.missionsClaimed[k] = true;
+      for (const k in localOwned) if (localOwned[k]) G.garage.owned[k] = true;
+      for (const k in localAch) if (localAch[k]) G.achievements[k] = true;
+      for (const k in localDisc) if (localDisc[k]) G.discovered[k] = true;
+      if (cur.loginDay && cur.loginDay > ((fg.loginCal && fg.loginCal.lastClaimDay) || '')) G.loginCal = { dayIdx: cur.loginIdx, lastClaimDay: cur.loginDay, totalClaims: cur.loginTotal }; // klaim login lokal lebih baru tak mundur
+      if (hasDelta) { // merge delta paralel; reward klaim yang sudah dibayar asing tak dibayar dua kali
+        let adj = dCash;
+        try { if (fg.daily && fg.daily.claimed && fg.daily.day === b.dDay && localDay === b.dDay) for (const dm of DAILY_MISSIONS) if (fg.daily.claimed[dm.id] === true && localClaimed[dm.id] && !b.dClaimed[dm.id]) adj -= dm.reward; } catch (e) { /* abaikan */ }
+        try { if (fg.weekly && fg.weekly.claimed === true && fg.weekly.week === b.wWeek && localWeek === b.wWeek && localWeekly && !b.wClaimed) adj -= (+fg.weekly.reward || 0); } catch (e) { /* abaikan */ }
+        try { if (fg.missionsClaimed) for (const m of MISSIONS) if (fg.missionsClaimed[m.id] && localMissions[m.id] && !(b.mClaimed && b.mClaimed[m.id])) adj -= m.reward; } catch (e) { /* F2: reward misi tak dobel */ }
+        try { if (fg.loginCal && cur.loginDay && fg.loginCal.lastClaimDay === cur.loginDay && b.loginDay !== cur.loginDay) adj -= LOGIN_REWARDS[((b.loginIdx % LOGIN_REWARDS.length) + LOGIN_REWARDS.length) % LOGIN_REWARDS.length]; } catch (e) { /* F2: reward login tak dobel */ }
+        try { // F3: refund charge duplikat upgrade/garage/repair yang sama; belanja beda item tetap delta penuh
+          const dupLvl = (base, loc, forLvl, cost) => { for (let L = base + 1; L <= Math.min(loc, forLvl); L++) adj += cost(L); };
+          dupLvl(b.speedLvl, cur.speedLvl, +fg.speedLvl || 1, L => Math.round(15 * Math.pow(1.55, L - 2)));
+          dupLvl(b.boxLvl, cur.boxLvl, +fg.boxLvl || 1, L => Math.round(18 * Math.pow(1.55, L - 2)));
+          dupLvl(b.hornLvl, cur.hornLvl, +fg.hornLvl || 0, L => HORN_COSTS[L - 1] || 0);
+          if (fg.garage && fg.garage.owned) for (const k in cur.owned) if (cur.owned[k] && fg.garage.owned[k] && !(b.owned && b.owned[k])) { const i = k.indexOf(':'); const it = i > 0 ? findCatExact(k.slice(0, i), k.slice(i + 1)) : null; if (it && it.price > 0) adj += it.price; }
+          if (b.damaged && !cur.damaged && fg.bikeDamage && !fg.bikeDamage.damaged && b.repairFee > 0) { adj += b.repairFee; if (G.crashStats) G.crashStats.totalFees = Math.max(0, (G.crashStats.totalFees || 0) - b.repairFee); }
+        } catch (e) { /* abaikan */ }
+        G.cash = Math.max(0, Math.round(G.cash + adj)); G.deliveries += dDel;
+        G.totalEarned = Math.max(0, G.totalEarned + (cur.totalEarned - b.totalEarned));
+        G.rankScore += cur.rankScore - b.rankScore; G.cleanDeliveries += cur.cleanDeliveries - b.cleanDeliveries; G.nearMissTotal = (G.nearMissTotal || 0) + (cur.nearMissTotal - b.nearMissTotal);
+        if (G.daily.day === b.dDay) { G.daily.orders += cur.dOrders - b.dOrders; G.daily.nearMiss += cur.dNear - b.dNear; G.daily.clean += cur.dClean - b.dClean; }
+        if (G.weekly && G.weekly.week === b.wWeek) G.weekly.progress += cur.wProg - b.wProg;
+        G.speedLvl = Math.max(G.speedLvl, cur.speedLvl); G.boxLvl = Math.max(G.boxLvl, cur.boxLvl); G.hornLvl = Math.max(G.hornLvl, cur.hornLvl);
+      }
+      _mtBase = _mtSnap();
+      try { updateHUD(true); if (G.sheetOpen) refreshSheet(); } catch (e) { /* abaikan */ }
+      return !hasDelta;
+    }
+    try { window.addEventListener('storage', e => { try {
+      if (e.key !== SAVE_KEY || !e.newValue || progressWiped) return;
+      const p = JSON.parse(e.newValue);
+      if (!p || typeof p !== 'object' || Array.isArray(p) || p.tabId === _mtTabId || !_mtForeignNewer(p)) return;
+      const wasOrder = !!G.order;
+      const meaningful = !!(p.wiped || (p.game && _mtBase && (Math.round(+p.game.cash || 0) !== _mtBase.cash || (+p.game.deliveries || 0) !== _mtBase.deliveries)) || JSON.stringify(p.settings || {}) !== _mtBaseSettings);
+      const noWrite = _mtSyncForeign(p);
+      if (!noWrite && !wasOrder && !progressWiped) saveProgress(true); // hasil merge delta ditulis rev+1
+      if (meaningful && !wasOrder && G.started && !document.hidden && Date.now() - _mtLastToastAt > 20000) { _mtLastToastAt = Date.now(); try { toastT('toast.syncTab', null, ''); } catch (err) { /* abaikan */ } }
+    } catch (err) { /* abaikan: sinkronisasi tak boleh memecahkan game */ } }); } catch (e) { /* abaikan */ }
     function saveGame() { persistSettingsOnly(); } // v106: gabungkan settings ke save yang ada (menjaga p.game) tanpa serialisasi G kosong sebelum Mulai
     function serializeGame() {
       return {
@@ -3582,13 +3810,21 @@
         } : undefined
       };
     }
-    function saveProgress(force) {
+    function saveProgress(force, hide) {
       if (progressWiped) return; // jangan timpa ulang setelah wipeProgress() saat pagehide/beforeunload reload
       if (!G.started && !hadSave) return; // v106: cegah ghost-save G kosong sebelum pemain menekan Mulai
       const now = performance.now();
       if (!force && now - lastSaveAt < 1500) return; // throttle: addCash near-miss tidak membanjiri storage
       lastSaveAt = now;
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VER, settings: save.settings, game: serializeGame() })); } catch (e) { /* abaikan */ }
+      try {
+        const stored = _mtRead();
+        if (stored && _mtSyncForeign(stored)) return; // item 12: rev asing lebih baru -> adopsi/dirty, jangan timpa (termasuk pagehide/hidden)
+        if (hide && stored && _mtRevOf(stored) === _mtBaseRev && stored.tabId === _mtBaseTab && _mtBase) { const c = _mtSnap(); if (c.cash === _mtBase.cash && c.deliveries === _mtBase.deliveries && c.totalEarned === _mtBase.totalEarned && c.speedLvl === _mtBase.speedLvl && c.boxLvl === _mtBase.boxLvl && c.hornLvl === _mtBase.hornLvl && JSON.stringify(save.settings) === _mtBaseSettings) return; } // hide tanpa perubahan: jangan churn rev (diag fin sudah via diagPersist)
+        const rev = Math.max(_mtBaseRev, _mtRevOf(stored)) + 1;
+        const payload = { v: SAVE_VER, rev: rev, tabId: _mtTabId, savedAt: Date.now(), settings: save.settings, game: serializeGame() };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        _mtBaseRev = rev; _mtBaseTab = _mtTabId; _mtBaseAt = payload.savedAt; _mtBase = _mtSnap(); _mtBaseSettings = JSON.stringify(save.settings); _mtDirtyForeign = false;
+      } catch (e) { /* abaikan */ }
     }
     function persistSettingsOnly() {
       if (G.started) { saveProgress(true); return; }
@@ -3598,14 +3834,25 @@
         let p = null;
         try { p = raw ? JSON.parse(raw) : null; } catch (e) { p = null; }
         if (!p || typeof p !== 'object' || Array.isArray(p)) p = { v: SAVE_VER };
+        const foreign = _mtForeignNewer(p);
+        if (p.wiped) { if (foreign) { progressWiped = true; _mtDirtyForeign = false; } return; } // F1: wipe asing tak dibatalkan settings pre-start; wipe basis sendiri = game baru via saveProgress
         p.v = SAVE_VER;
-        p.settings = save.settings;
+        if (foreign) { // F1: adopsi settings asing, terapkan hanya field lokal yang berubah dari basis
+          let baseS = {}; try { baseS = JSON.parse(_mtBaseSettings || '{}') || {}; } catch (e) { baseS = {}; }
+          const changed = {}; for (const k in save.settings) if (JSON.stringify(save.settings[k]) !== JSON.stringify(baseS[k])) changed[k] = save.settings[k];
+          _mtAdoptSettings(p); Object.assign(save.settings, changed);
+          p.settings = Object.assign({}, (p.settings && typeof p.settings === 'object') ? p.settings : {}, changed);
+          try { if (changed.lang && lang !== changed.lang) { lang = changed.lang; applyLanguage(); } if (typeof changed.muted === 'boolean') { muted = changed.muted; syncSoundBtn(); applyMasterMute(); } } catch (e) { /* abaikan */ }
+        } else p.settings = save.settings;
+        p.rev = Math.max(_mtBaseRev, _mtRevOf(p)) + 1; p.tabId = _mtTabId; p.savedAt = Date.now();
         localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+        _mtBaseRev = p.rev; _mtBaseTab = _mtTabId; _mtBaseAt = p.savedAt; _mtBaseSettings = JSON.stringify(save.settings);
+        if (foreign && p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { loadedGame = p.game; hadSave = true; try { loadProgressIntoG(); _mtMergeDiag(p.game.diag || p.diag); _mtBase = _mtSnap(); } catch (e) { /* abaikan */ } }
       } catch (e) { /* abaikan */ }
     }
     function wipeProgress() {
       progressWiped = true;
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VER, settings: save.settings })); } catch (e) { /* abaikan */ }
+      try { const rev = Math.max(_mtBaseRev, _mtRevOf(_mtRead())) + 1; localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VER, rev: rev, tabId: _mtTabId, savedAt: Date.now(), wiped: 1, settings: save.settings })); _mtBaseRev = rev; _mtBaseTab = _mtTabId; } catch (e) { /* abaikan */ }
     }
     let welcomeOpen = false, receiptOpen = false;
     let tutResume = false;
@@ -4397,6 +4644,7 @@
     const hornSlowCap = () => [4, 4, 3.5, 3][G.hornLvl];            // plafon kecepatan target selama mengalah, m/s
     const driverUp = d => G.drivers.indexOf(d) < G.fleetBikes; // driver ini memakai motor armada?
     loadProgressIntoG(); // P0-1: pulihkan progres tersimpan ke G (driver & modul dipulihkan di akhir boot)
+    _mtBase = _mtSnap(); _mtBaseSettings = JSON.stringify(save.settings); // item 12: basis delta = state boot ternormalisasi
     diagInit(); // A6: finalisasi sesi lalu + catat app_open lokal (sebelum dailySync/save mana pun menimpa diag)
     /* BOOST tahan layar (khusus motor pemain): selama layar ditahan
        boost ×2 terus aktif; lepas = berhenti + cooldown 4 dtk.
@@ -4490,6 +4738,46 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
     container.appendChild(renderer.domElement);
+
+    /* P1-3 audit skill: dynamic resolution. Cap atas tetap 1,75 (visual saat
+       headroom cukup tidak diturunkan); bila frame berat berkelanjutan saat
+       mengemudi, pixelRatio turun bertahap 1,75→1,5→1,25→1,0 (lantai 1,0),
+       naik lagi hanya sesudah frame ringan berkelanjutan. Hysteresis:
+       turun bila EMA frame >22ms, naik bila EMA <18ms selama upWait
+       (awal 4dtk, berlipat tiap turun s.d. 20dtk — anti-osilasi), cooldown
+       1,5dtk sesudah tiap perubahan + EMA di-reset agar diukur ulang di
+       resolusi baru. Sampel hanya saat running (menu/jeda/sheet tidak
+       menggerakkan resolusi); sampel >5dtk (tab lama tersembunyi) dibuang, sampel
+       di-clamp 100ms agar satu hitch tidak menjatuhkan resolusi. */
+    const DYNRES = (() => {
+      const cap = Math.min(window.devicePixelRatio || 1, 1.75);
+      const steps = [cap].concat([1.5, 1.25, 1.0].filter(v => v < cap - 0.01));
+      let idx = 0, ema = null, lastChange = performance.now(), lightSince = null, upWait = 4000, changes = 0, pending = false;
+      /* setSize mengosongkan drawing buffer: terapkan tepat sebelum render
+         berikutnya (applyPending dari animate), bukan sesudah render, agar
+         tidak ada frame kosong terpresentasi. */
+      function applyPending() {
+        if (!pending) return;
+        pending = false;
+        renderer.setPixelRatio(steps[idx]);
+        const vs = viewSize(); renderer.setSize(vs.w, vs.h);
+      }
+      function tick(frameMs, now) {
+        if (!(frameMs > 0) || frameMs > 5000 || steps.length < 2) return;
+        const ms = Math.min(frameMs, 100);
+        ema = (ema === null) ? ms : ema + (ms - ema) * 0.05;
+        if (ema >= 18) lightSince = null;
+        else if (lightSince === null) lightSince = now;
+        if (now - lastChange < 1500) return;
+        if (ema > 22 && idx < steps.length - 1) {
+          idx++; changes++; lastChange = now; ema = null; lightSince = null;
+          upWait = Math.min(upWait * 2, 20000); pending = true;
+        } else if (idx > 0 && lightSince !== null && now - lightSince >= upWait) {
+          idx--; changes++; lastChange = now; ema = null; lightSince = null; pending = true;
+        }
+      }
+      return { tick: tick, applyPending: applyPending, state: () => ({ cap: cap, steps: steps.slice(), idx: idx, ratio: steps[idx], ema: ema, upWait: upWait, changes: changes }) };
+    })();
 
     /* ---------- Pemulihan kegagalan runtime ----------
        Layar biru polos setelah tombol Mulai (laporan Hazen) = kanvas WebGL
@@ -12241,6 +12529,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         to = best;
       }
       clearStreetHail();
+      diagOnAccept(); // tahap-0.5 C: accept hail pertama
       makeOrder(from, to, 'penumpang', false, { hail: true });
       const o = G.order;
       if (o) {
@@ -16167,6 +16456,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       camLook.x = damp(camLook.x, lookX, 10, dt); camLook.y = damp(camLook.y, lookY, 10, dt); camLook.z = damp(camLook.z, lookZ, 10, dt);
       camera.lookAt(camLook);
       if (!REDUCED_MOTION) camera.rotateZ((player.steer || 0) * spFrac * 0.055 * (1 - orbitBlend)); // MVP §1: kamera miring mengikuti setir (hormati prefers-reduced-motion)
+      /* P1-5 audit skill: FOV vertikal boost portrait mencapai ~95° (base
+         58+pBoost*26 + spFrac*12, spFrac s.d. ~1,93) — distorsi tepi +
+         frustum melebar tepat saat tercepat. Cap portrait 86°: kecepatan
+         normal portrait (~84°) dan landscape (~81° boost) tidak berubah,
+         rasa kecepatan boost tetap dari garis boost + FOV naik ke cap. */
+      if (pBoost > 0 && targetFov > 86) targetFov = 86;
       const nextFov = damp(camera.fov, targetFov, 3, dt);
       if (Math.abs(nextFov - camera.fov) > 0.005) { camera.fov = nextFov; camera.updateProjectionMatrix(); }
     }
@@ -24195,6 +24490,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function recordTrayPick(pickedCard, trayCards, todayOverride) {
       const tray = trayCards || currentOrderChoices;
       if (!tray || !tray.length || !pickedCard) return false;
+      diagOnAccept(); // tahap-0.5 C: accept tray/double pertama
       const hadOdd = tray.some(c => !!c.isOdd);
       if (hadOdd && !pickedCard.isOdd) {
         const today = (typeof todayOverride === 'string' && todayOverride) ? todayOverride : dayStr(0);
@@ -24471,6 +24767,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function completePickup() {
       const o = G.order; if (!o || o.phase !== 'pickup') return; // v158: guard fase — panggilan ekstra sesudah jemput/antar tak boleh memundurkan stopIdx Double
       if (o.isDouble && o.stops) { const cur0 = o.stops[o.stopIdx]; if (!cur0 || cur0.kind !== 'pickup' || cur0.done) return; }
+      diagOnPickup(); // tahap-0.5 C: jemput pertama tercapai (sesudah guard fase)
       // Double Order sequential pickups: Stop 0 (Pickup 1) -> Stop 1 (Pickup 2) -> Stop 2 (Drop 1)
       if (o.isDouble && o.stops) {
         const cur = o.stops[o.stopIdx];
@@ -26854,6 +27151,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        sudah aktif sejak Start; langkah rem selesai saat pemain
        berhenti di zona jemput (completePickup menutup tutorial). */
     function tutTick(dt, steerIn, brakeIn) {
+      diagOnTutStep(); // tahap-0.5 C: tutMaxFirst (sebelum early-return agar langkah 3 tercatat)
       if (G.tutStep >= 3) return;
       if (G.tutStep === 0) {
         if (player.speed > 3) { G.tutStep = 1; G._tutHead = player.heading; G._tutTurn = 0; showHintT('tut.steer'); }
@@ -27870,8 +28168,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     $('btnPause').addEventListener('click', () => setPaused(true));
     $('btnResume').addEventListener('click', () => { setPaused(false); sfx.click(); });
-    /* TEMPORARY TEST RESET (Hazen testing, v100 TASK3 — relabelled existing
-       btnRestart; revert/remove label after testing):
+    /* RESET PROGRES pemain (v100 TASK3 btnRestart; label pemain sejak
+       P1-7 audit skill — dulu "(Test)"):
        Dua ketuk dalam 4 dtk: ketuk pertama mengubah label jadi peringatan
        (batal otomatis saat tutup Pause atau timeout 4 dtk), ketuk kedua
        menghapus save game lewat wipeProgress() + progressWiped guard
@@ -28267,7 +28565,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        portraitBlock dipertahankan selalu false supaya sisa kode yang
        membacanya (kondisi running di animate) tidak berubah perilaku. */
     let portraitDismissed = false, portraitTimerOn = false;
-    $('btnKeepPortrait').addEventListener('click', () => { portraitDismissed = true; G.portraitBlock = false; $('rotateOverlay').classList.remove('show'); });
+    $('btnKeepPortrait').addEventListener('click', () => { portraitDismissed = true; G.portraitBlock = false; $('rotateOverlay').classList.remove('show'); document.body.classList.remove('rotate-on'); });
     function checkOrientation() {
       const portrait = window.innerHeight > window.innerWidth;
       G.portraitBlock = false;
@@ -28277,6 +28575,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const choicesOpen = document.body.classList.contains('choices-open');
       const show = portrait && !fakeLandscapeActive() && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !choicesOpen && !portraitDismissed;
       $('rotateOverlay').classList.toggle('show', show);
+      document.body.classList.toggle('rotate-on', show); // P1-6: hint portrait naik di atas banner (CSS)
       /* Banner ini cuma saran, tapi bentangannya menutupi speedometer,
          tepi bawah kartu order, dan tombol samping. Di video playtest
          72 detik ia tidak pernah diketuk dan menutupi UI selama itu —
@@ -28395,9 +28694,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     let _lampsDimmed = false;
+    let _lastRenderAt = 0, _lastFrameMsAt = 0, _renderedW = 0, _renderedH = 0, _wasFrozen = false;
     function animate() {
       requestAnimationFrame(animate);
-      window.__lastFrameAt = performance.now(); // detak untuk watchdog frame macet
+      const _nowMs = performance.now();
+      window.__lastFrameAt = _nowMs; // detak untuk watchdog frame macet
+      const _frameMs = _lastFrameMsAt ? _nowMs - _lastFrameMsAt : 0;
+      _lastFrameMsAt = _nowMs;
       const dt = Math.min(clock.getDelta(), 0.05);
       /* slow-mo tabrakan Parah (§3.5): dunia melambat ke 35% selama
          0,3 dtk real; dimatikan oleh reduced-motion (G.slowT tidak
@@ -28439,9 +28742,29 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           updateCamera(0.0001); // kamera diam saat jeda
         }
       }
-      renderer.render(scene, camera);
+      /* P1-4 audit skill: dunia beku (jeda/sheet non-showcase/struk) tidak
+         perlu render 60fps — throttle ke ~10Hz. Menu (orbit), photo, dan
+         sheet showcase (motor/style/profile) tetap render penuh; animasi
+         DOM/CSS tetap jalan karena rAF + updateCamera tidak dihentikan,
+         hanya renderer.render yang diskip. Render dipaksa pada frame beku
+         pertama, saat ukuran viewport berubah (kanvas habis di-setSize),
+         saat ada capture kartu tertunda, dan sebelum bootDone. Resume
+         mulus: clock.getDelta jalan terus, dt tetap ter-clamp 0,05. */
+      const _showcaseSheet = G.sheetOpen && (sheetTab === 'motor' || sheetTab === 'style' || sheetTab === 'profile');
+      const _frozen = G.started && !running && !G.photoMode && !_showcaseSheet;
+      const _vsNow = viewSize();
+      const _mustRender = !_frozen || !_wasFrozen || !!pendingCardCapture || !window.__bootDone ||
+        _vsNow.w !== _renderedW || _vsNow.h !== _renderedH || (_nowMs - _lastRenderAt) >= 100;
+      _wasFrozen = _frozen;
+      if (_mustRender) {
+        DYNRES.applyPending(); // P1-3: ganti pixelRatio tepat sebelum render
+        renderer.render(scene, camera);
+        window.__renderCount = (window.__renderCount || 0) + 1; // instrumentasi P1-4 (pola __dc)
+        _lastRenderAt = _nowMs; _renderedW = _vsNow.w; _renderedH = _vsNow.h;
+        window.__dc = renderer.info.render.calls; window.__tris = renderer.info.render.triangles; // instrumentasi ukur draw call (v37, pola sama dgn window.__OJOL)
+        if (running) DYNRES.tick(_frameMs, _nowMs); // P1-3: sampel beban hanya saat mengemudi
+      }
       if (pendingCardCapture) { const cb = pendingCardCapture; pendingCardCapture = null; cb(); }
-      window.__dc = renderer.info.render.calls; window.__tris = renderer.info.render.triangles; // instrumentasi ukur draw call (v37, pola sama dgn window.__OJOL)
       if (!window.__bootDone) {
         window.__bootDone = true;
         const bs = document.getElementById('bootScreen');
@@ -28463,8 +28786,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     dailySync();
     /* P0-1: simpan saat tab disembunyikan / halaman ditutup */
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { for (const k in keysDown) keysDown[k] = false; clearTouchInput(); updateRainAudio(0); /* v161: keysDown dibersihkan seperti blur, tak ada gas+steer hantu sesudah visible */ saveProgress(true); if (AC && AC.state === 'running') { const r = AC.suspend(); if (r && r.catch) r.catch(() => {}); } } // v121: AC tak jalan di background
+      if (document.hidden) { diagOnHide(); for (const k in keysDown) keysDown[k] = false; clearTouchInput(); updateRainAudio(0); /* v161: keysDown dibersihkan seperti blur, tak ada gas+steer hantu sesudah visible */ saveProgress(true, true); if (AC && AC.state === 'running') { const r = AC.suspend(); if (r && r.catch) r.catch(() => {}); } } // v121: AC tak jalan di background
       else {
+        diagOnShow(); // tahap-0.5: resume membuka lagi finalisasi hide boot ini
         if (window.__lastFrameAt) window.__lastFrameAt = performance.now();
         ac(); // v121: resume context sesudah suspend hidden/interupsi
         if (!G.started || G.paused) syncNightSky();
@@ -28472,8 +28796,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices(); // v128: tray yang ditahan saat hidden tampil saat visible (guard lain tetap di showOrderChoices)
       }
     });
-    window.addEventListener('pagehide', () => saveProgress(true));
-    window.addEventListener('beforeunload', () => saveProgress(true));
+    window.addEventListener('pagehide', () => { diagOnHide(); saveProgress(true, true); }); // tahap-0.5: finalisasi sesi sebelum save
+    window.addEventListener('beforeunload', () => { diagOnHide(); saveProgress(true, true); });
     /* ---------------- Hidden Rewarded-Ad-Ready Adapter (Zero Fake/Dead UI) ----------------
        Decoupled SDK adapter supporting future web/mobile ad SDKs (CrazyGames, Poki,
        Google H5 Games Ads, or an injected provider via window.__OJOL_AD_PROVIDER).
@@ -28608,7 +28932,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       spawnCoffeeStop: spawnCoffeeStop, claimCoffeeStop: claimCoffeeStop, clearCoffeeStop: clearCoffeeStop, getCoffeeStop: () => G.coffeeStop,
       getRouteRecords: () => G.routeRecords, routeKeyOf: routeKeyOf,
       adBridge: AdBridge,
-      PORTAL_BUILD: PORTAL_BUILD, diag: () => diagSnapshot(), // A2 flag + A6 counter lokal (salinan; tester/QC)
+      PORTAL_BUILD: PORTAL_BUILD, diag: () => diagSnapshot(), mtState: () => ({ rev: _mtBaseRev, tabId: _mtTabId, dirtyForeign: _mtDirtyForeign }), // A2 flag + A6 counter lokal (salinan; tester/QC)
       // Hazen additions verification hooks: bespoke 3D order places & cached 3D catalogue object thumbnails
       getPlaceInventory: () => PLACE_LOTS.slice(),
       refreshPlaceSignAtlas: refreshPlaceSignAtlas,
@@ -28687,6 +29011,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         return (p && pr) ? findNextPathTurn(p, pr, maxDist || 160, o) : o;
       },
       routeMesh: routeMesh, routeMat: routeMat,
+      // P1-3/P1-4 hooks (QC): state dynamic resolution + suntik sampel beban sintetis
+      getDynRes: () => DYNRES.state(), feedDynRes: (ms, now) => DYNRES.tick(ms, now),
       scene: scene, camera: camera
     };
     Object.defineProperty(window, '__curb', { get: getCurbState, configurable: true });
