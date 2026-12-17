@@ -291,7 +291,7 @@
         border-top: 1px solid rgba(255,255,255,.08);
         min-width: 0;
       }
-      #dispatchHud.no-order:not(.has-hail):not(.has-bengkel) #waypoint { display: none; }
+      #dispatchHud.no-order:not(.has-hail):not(.has-bengkel):not(.has-foot) #waypoint { display: none; }
       #wpArrow { line-height: 0; display: inline-flex; color: var(--amber); flex: none; }
       #wpArrow svg { display: block; }
       #wpMain {
@@ -2573,7 +2573,7 @@
         'settings.langHint': 'Applies instantly. Progress is kept.',
         'sheet.speedName': 'Bike Speed', 'sheet.speedDesc': 'Higher top speed — deliver faster, finish more orders.',
         'sheet.levelSpeed': 'Level {lv} · {kmh} {unit}',
-        'sheet.boxName': 'Delivery Box', 'sheet.boxDesc': 'Bigger box: carry more packages per trip, fare +35% per level.',
+        'sheet.boxName': 'Delivery Box', 'sheet.boxDesc': 'Bigger box: carry more packages per trip, fare +35% per level (Lv 6-8 +15%).',
         'sheet.boxCarry_one': 'Level {lv} · carries {n} package', 'sheet.boxCarry_other': 'Level {lv} · carries {n} packages',
         'sheet.hornName': 'Ojol Horn', 'sheet.hornDesc': 'Press HORN (or H): slow cars ahead pull left & slow so you slip past. Higher level = higher compliance & range.',
         'sheet.hornLevel': 'Level {lv} · {pct}% obey · {range} m range',
@@ -2738,6 +2738,7 @@
         'gar.earnedOnly': 'Earned Trophy',
         'gar.unlockOdd1': 'Finish 3 Daily Odd Orders',
         'gar.unlockGacor1': 'Find 3 Spot Gacors',
+        'gar.unlockTrips100': 'Complete 100 deliveries',
         'gar.unlockLegend3': '5 Double Orders + 3 Stamps',
         'gar.unlockClean10': '15 clean deliveries',
         'gar.unlockNearmiss15': '25 near misses',
@@ -2758,7 +2759,7 @@
         'gar.progNaked': 'Trips {d}/{reqD} · Clean {c}/{reqC}',
         'gar.progNakedOk': '25 trips · 5 clean ✓',
         'gar.progGaruda': 'Trips {d}/{reqD} · Bikes {b}/{reqB}',
-        'gar.progGarudaOk': '100 trips · 3 bikes ✓',
+        'gar.progGarudaOk': '110 trips · 3 bikes ✓',
         'gar.lockDeliv': '🔒 {req} trips · {price}',
         'gar.lockVip': '🔒 {req} VIP · {price}',
         'gar.lockWeather': '🔒 3 Rain or Hail · {price}',
@@ -2766,7 +2767,7 @@
         'gar.lockClean': '🔒 {req} clean · {price}',
         'gar.lockNearmiss': '🔒 {req} near-miss · {price}',
         'gar.lockLandmarks': '🔒 {req} landmarks · {price}',
-        'gar.lockGaruda': '🔒 100 trips + 3 bikes · {price}',
+        'gar.lockGaruda': '🔒 110 trips + 3 bikes · {price}',
         'gar.lockBikes': '🔒 Own {req} bikes · {price}',
         'gar.needCash': '{price} · Need {short}',
         'gar.pin': 'Pin',
@@ -2940,7 +2941,7 @@
         'settings.langHint': 'Langsung berlaku. Progres tetap tersimpan.',
         'sheet.speedName': 'Kecepatan Motor', 'sheet.speedDesc': 'Top speed naik — antar lebih cepat, order lebih banyak selesai.',
         'sheet.levelSpeed': 'Level {lv} · {kmh} {unit}',
-        'sheet.boxName': 'Box Antar', 'sheet.boxDesc': 'Box lebih besar: bawa lebih banyak paket per trip, bayaran +35% per level.',
+        'sheet.boxName': 'Box Antar', 'sheet.boxDesc': 'Box lebih besar: bawa lebih banyak paket per trip, bayaran +35% per level (Lv 6-8 +15%).',
         'sheet.boxCarry_one': 'Level {lv} · muat {n} paket', 'sheet.boxCarry_other': 'Level {lv} · muat {n} paket',
         'sheet.hornName': 'Klakson Ojol', 'sheet.hornDesc': 'Tekan KLAKSON (atau H): mobil lambat di depan menyingkir ke kiri & melambat. Level lebih tinggi = lebih patuh & jauh.',
         'sheet.hornLevel': 'Level {lv} · {pct}% patuh · jarak {range} m',
@@ -3105,6 +3106,7 @@
         'gar.earnedOnly': 'Trofi Pencapaian',
         'gar.unlockOdd1': 'Selesaikan 3 Orderan Aneh',
         'gar.unlockGacor1': 'Temukan 3 Spot Gacor',
+        'gar.unlockTrips100': 'Selesaikan 100 pengantaran',
         'gar.unlockLegend3': '5 Double Order + 3 Stempel',
         'gar.unlockClean10': '15 antar bersih',
         'gar.unlockNearmiss15': '25 near-miss',
@@ -3125,7 +3127,7 @@
         'gar.progNaked': 'Antar {d}/{reqD} · Bersih {c}/{reqC}',
         'gar.progNakedOk': '25 antar · 5 bersih ✓',
         'gar.progGaruda': 'Antar {d}/{reqD} · Motor {b}/{reqB}',
-        'gar.progGarudaOk': '100 antar · 3 motor ✓',
+        'gar.progGarudaOk': '110 antar · 3 motor ✓',
         'gar.lockDeliv': '🔒 {req} antar · {price}',
         'gar.lockVip': '🔒 {req} VIP · {price}',
         'gar.lockWeather': '🔒 3 Hujan/Jalanan · {price}',
@@ -3133,7 +3135,7 @@
         'gar.lockClean': '🔒 {req} bersih · {price}',
         'gar.lockNearmiss': '🔒 {req} near-miss · {price}',
         'gar.lockLandmarks': '🔒 {req} landmark · {price}',
-        'gar.lockGaruda': '🔒 100 antar + 3 motor · {price}',
+        'gar.lockGaruda': '🔒 110 antar + 3 motor · {price}',
         'gar.lockBikes': '🔒 Miliki {req} motor · {price}',
         'gar.needCash': '{price} · Kurang {short}',
         'gar.pin': 'Pin',
@@ -3649,10 +3651,10 @@
       if (g.weekly && typeof g.weekly.week === 'string' && g.weekly.week) protect['w:' + g.weekly.week] = true;
       return _mtCapClaims(log, protect); }
     function _mtOwnedPaidFrom(owned, ownedPaid, achievements) { const out = {}, explicit = {};
-      // K4: eksplisit per-item menang (angka = harga tercatat K6 ter-clamp 1000, true = paid harga tak diketahui,
+      // K4: eksplisit per-item menang (angka = harga tercatat K6 ter-clamp 1200 = harga katalog termahal Garuda, true = paid harga tak diketahui,
       // false = eksplisit bukan paid); item owned lain tetap disintesis — parsial/korup tak mematikan sintesis.
       if (ownedPaid && typeof ownedPaid === 'object' && !Array.isArray(ownedPaid)) for (const k in ownedPaid) { explicit[k] = true;
-        const v = ownedPaid[k]; if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = Math.min(v, 1000); else if (v) out[k] = true; }
+        const v = ownedPaid[k]; if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = Math.min(v, 1200); else if (v) out[k] = true; }
       const ach = { 'bikeAcc:ketupat': 'rain_3', 'bikeAcc:flag_id': 'explorer_6' }; // item buy-or-earn berharga >0 (earn lain price 0/legendOnly)
       if (owned && typeof owned === 'object') for (const k in owned) if (owned[k] && !explicit[k] && !(ach[k] && achievements && achievements[ach[k]])) out[k] = true;
       return out; }
@@ -3853,7 +3855,7 @@
         timeMode: G.timeMode || 'auto', weatherMode: G.weatherMode || 'auto',
         loginCal: G.loginCal ? { dayIdx: G.loginCal.dayIdx, lastClaimDay: G.loginCal.lastClaimDay, totalClaims: G.loginCal.totalClaims } : undefined,
         weekly: G.weekly ? { week: G.weekly.week, kind: G.weekly.kind, progress: G.weekly.progress, target: G.weekly.target, reward: G.weekly.reward, claimed: !!G.weekly.claimed } : undefined,
-        rankScore: G.rankScore, rankLadderV2: !!G.rankLadderV2, rankProCount: G.rankProCount || 0, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal,
+        rankScore: G.rankScore, rankLadderV2: !!G.rankLadderV2, rankF3: !!G.rankF3, rankProCount: G.rankProCount || 0, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal,
         daily: { day: G.daily.day, orders: G.daily.orders, nearMiss: G.daily.nearMiss, clean: G.daily.clean, claimed: Object.assign({}, G.daily.claimed) },
         streak: { count: G.streak.count, lastDay: G.streak.lastDay },
         controls: { fees: G.feesOn, assist: G.assistOn },
@@ -3951,7 +3953,7 @@
       tutResume = loadedGame.tutStep === 0 && G.deliveries === 0 && G.totalEarned === 0 && // v123: kas BUKAN penjaga — near-miss leg jemput (+$1..$5) / klaim daily (+$8) menaikkan kas >25 sebelum antar pertama dan dulu membatalkan resume; tutStep tersimpan 0 + tanpa antaran/totalEarned/misi = belum lulus tutorial (selesai tersimpan 3, save lama tanpa field != 0)
          !(loadedGame.missionsClaimed && Object.keys(loadedGame.missionsClaimed).some(k => loadedGame.missionsClaimed[k]));
       G.speedLvl = num(loadedGame.speedLvl, 1, 1, 8);
-      G.boxLvl = num(loadedGame.boxLvl, 1, 1, 5);
+      G.boxLvl = num(loadedGame.boxLvl, 1, 1, 8); // v168 item 27: cap box 5→8
       if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
       G.hornLvl = num(loadedGame.hornLvl, 0, 0, 3);
       G.hintStep = num(loadedGame.hintStep, 0, 0, 3);
@@ -4004,6 +4006,32 @@
         G.rankScore = Math.max(mapped, G.deliveries);
         G.rankLadderV2 = true;
       }
+      /* v168 F3 ANTI-DEMOSI (sekali, idempoten): rank4 naik 120→155 dan band
+         bintang akhir [120,155,200]→[155,200,256]. Save lama (tanpa rankF3)
+         dipetakan dari skor lama supaya rank+bintang TIDAK turun:
+         ≥200 (Legenda ★★★ lama) → ≥256, ≥155 (★★ lama) → ≥200,
+         ≥120 (★ lama) → ≥155; skor <120 tak berubah. Flag disimpan di
+         serializeGame; reload tidak menaikkan lagi. Save baru rankF3=true
+         dari default G. Tidak ada perayaan di sini (hanya completeDrop).
+         v168-fix multitab: tab versi lama yang masih terbuka menulis save
+         TANPA rankF3 (serialize lama tak kenal field itu) sehingga hasil
+         peta 155/200 terpetakan lagi (ping-pong bintang). Penanda migrasi
+         karena itu ikut achievements.rank_f3 — load/serialize lama menyalin
+         semua kunci achievements dan _mtClaimOr meng-OR-nya, sedangkan
+         achCount/profil hanya menghitung daftar ACHIEVEMENTS (penanda tak
+         tampil/terhitung). Termigrasi bila flag ATAU penanda ada; keduanya
+         selalu ditulis (backfill save yang baru ber-flag). */
+      const achF3 = (loadedGame.achievements && typeof loadedGame.achievements === 'object') ? loadedGame.achievements : null;
+      G.rankF3 = loadedGame.rankF3 === true || !!(achF3 && achF3.rank_f3);
+      if (!G.rankF3) {
+        const scF3 = G.rankScore;
+        if (scF3 >= 200) G.rankScore = Math.max(scF3, 256);
+        else if (scF3 >= 155) G.rankScore = Math.max(scF3, 200);
+        else if (scF3 >= 120) G.rankScore = Math.max(scF3, 155);
+      }
+      G.rankF3 = true;
+      if (!G.achievements || typeof G.achievements !== 'object') G.achievements = {};
+      G.achievements.rank_f3 = true;
       G.cleanDeliveries = num(loadedGame.cleanDeliveries, 0, 0, 1e9);
       G.nearMissTotal = num(loadedGame.nearMissTotal, 0, 0, 1e9);
       const dy = loadedGame.daily;
@@ -4574,7 +4602,7 @@
     /* ---------------- State ---------------- */
     const G = {
       started: false, paused: false, sheetOpen: false, portraitBlock: false,
-      cash: 25, deliveries: 0, totalEarned: 0, nearMissCd: 0,
+      cash: 10, deliveries: 0, totalEarned: 0, nearMissCd: 0,
       speedLvl: 1, boxLvl: 1,
       /* Field idle v2 (modules/fleetBikes/districtLvl/drivers) tetap
          ada sebagai WADAH KOSONG demi kode dorman yang masih
@@ -4593,7 +4621,7 @@
       slowT: 0,                         // sisa slow-mo tabrakan Parah (detik real)
       crashStats: { total: 0, bySeverity: { ringan: 0, sedang: 0, parah: 0 }, totalFees: 0, graceUsedThisSession: false, crashesLast5Min: [], crashesWall: [], lastCrashTick: 0, coachShown: false },
       bikeDamage: { condition: 100, damaged: false }, pendingRepairFee: 0, repairPaid: null, mtClaims: {},
-      rankScore: 0, rankLadderV2: true, rankProCount: 0, cleanDeliveries: 0, nearMissTotal: 0, nmCombo: 0,
+      rankScore: 0, rankLadderV2: true, rankF3: true, rankProCount: 0, cleanDeliveries: 0, nearMissTotal: 0, nmCombo: 0,
       nmCashThisOrder: 0, // fix-MVP-4 §3: near-miss $ paid on the CURRENT order — capped at $5 (reset on makeOrder + completeDrop); session-only, not saved
       daily: { day: '', orders: 0, nearMiss: 0, clean: 0, claimed: { d_orders: false, d_nearmiss: false, d_clean: false } },
       streak: { count: 0, lastDay: '' },
@@ -4621,7 +4649,7 @@
           'riderGloves:black': true, 'riderShoes:sneaker_dark': true
         }
       },
-      achievements: {}, discovered: { pangkalan: true },
+      achievements: { rank_f3: true }, discovered: { pangkalan: true },
       vipDone: 0, rainDone: 0, hailDone: 0, hotDone: 0,
       cleanStreak: 0, bestCleanStreak: 0, rating: 4.85, title: 'rookie', choiceGen: 0,
       loginCal: { dayIdx: 0, lastClaimDay: '', totalClaims: 0 },
@@ -4654,10 +4682,13 @@
        +1 per delivery selesai (tiap leg Double), +1 order spesial
        selesai penuh (Odd/Mystery/Double), +1 tiap 5 order clean-atau-
        fast kumulatif (rankProCount). Tabrakan TIDAK mengurangi skor.
-       Ambang rank 0/8/25/60/120; tiap rank punya 3 bintang minor
-       (bintang 1 = ambang rank). Fare +$1/rank tetap (fareFor). */
-    const RANK_THRESH = [0, 8, 25, 60, 120];
-    const RANK_STARS = [[0, 2, 5], [8, 14, 20], [25, 36, 48], [60, 80, 100], [120, 155, 200]];
+       Ambang rank 0/8/25/60/155 (v168 F3: rank4 120→155, band bintang
+       akhir [155,200,256]; ladder penuh item 28 TIDAK ikut); tiap rank
+       punya 3 bintang minor (bintang 1 = ambang rank). Fare +$1/rank
+       tetap (fareFor). Save lama dipetakan anti-demosi via flag rankF3
+       di loadProgressIntoG (sekali, idempoten). */
+    const RANK_THRESH = [0, 8, 25, 60, 155];
+    const RANK_STARS = [[0, 2, 5], [8, 14, 20], [25, 36, 48], [60, 80, 100], [155, 200, 256]];
     const rankIdx = () => { let i = 0; for (let k = 0; k < RANK_THRESH.length; k++) if (G.rankScore >= RANK_THRESH[k]) i = k; return i; };
     const rankStarsAt = (score, ri) => { let n = 1; const st = RANK_STARS[ri]; for (let k = 1; k < 3; k++) if (score >= st[k]) n = k + 1; return n; };
     const rankStars = () => rankStarsAt(G.rankScore, rankIdx());
@@ -4697,7 +4728,9 @@
       }, at - now);
     }
     /* Harga dolar: tangga upgrade mempertahankan RASIO pacing lama
-       terhadap modal awal $25 (speed 15 = 0,6× modal, box 18 = 0,72×),
+       terhadap modal awal lama $25 (speed 15 = 0,6× modal, box 18 = 0,72×);
+       v168 item 25: modal awal save baru $10, tangga upgrade TIDAK berubah
+       (upgrade pertama earned sesudah ~2 antar),
        kurva level sama, dibulatkan ke dolar utuh. Rekrut driver memakai
        tangga re-tune riset: $50 / $100 / $250, lalu tumbuh ×1,15. */
     const speedCost = () => Math.round(15 * Math.pow(1.55, G.speedLvl - 1)); // MVP §4: diskon Bengkel hilang bersama modulnya
@@ -14063,26 +14096,26 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       bike: [
         { id: 'bebek110', name: 'Bebek 110', nameId: 'Bebek 110', cls: 'Starter Ride', clsId: 'Motor Perjuangan', color: 0x27ae60, accent: 0xf7c948, price: 0,
           desc: 'Classic Kilat Express underbone. Nimble, reliable, icon of the streets.', descId: 'Motor bebek klasik Kilat Express. Lincah, tangguh, ikon jalanan.' },
-        { id: 'matic150', name: 'Matic 150 Touring', nameId: 'Matic 150 Touring', cls: 'Daily Upgrade', clsId: 'Naik Kelas Harian', color: 0x168f78, accent: 0xf0b429, price: 90,
+        { id: 'matic150', name: 'Matic 150 Touring', nameId: 'Matic 150 Touring', cls: 'Daily Upgrade', clsId: 'Naik Kelas Harian', color: 0x168f78, accent: 0xf0b429, price: 150,
           gate: { kind: 'deliveries', req: 8 },
           desc: 'Wide maxi-scooter fairing, tall touring screen & gold twin shocks.', descId: 'Bodi maxi-skuter lebar, windshield tinggi & sokbreker ganda emas.' },
-        { id: 'vespa_retro', name: 'Skuter Retro 125', nameId: 'Skuter Retro 125', cls: 'Cafe Regular', clsId: 'Langganan Kafe', color: 0x67c7a5, accent: 0xf4ebd0, price: 160,
+        { id: 'vespa_retro', name: 'Skuter Retro 125', nameId: 'Skuter Retro 125', cls: 'Cafe Regular', clsId: 'Langganan Kafe', color: 0x67c7a5, accent: 0xf4ebd0, price: 280,
           gate: { kind: 'vip', req: 3 },
           desc: 'Vintage curved cowls, cream trim, brown leather saddle & whitewall rims.', descId: 'Bodi klasik membulat, aksen krem, jok kulit cokelat & pelek retro.' },
-        { id: 'trail150', name: 'Trail Supermoto 150', nameId: 'Trail Supermoto 150', cls: 'Rain & Street', clsId: 'Penakluk Hujan & Gang', color: 0x65d936, accent: 0x1a1e24, price: 200,
+        { id: 'trail150', name: 'Trail Supermoto 150', nameId: 'Trail Supermoto 150', cls: 'Rain & Street', clsId: 'Penakluk Hujan & Gang', color: 0x65d936, accent: 0x1a1e24, price: 360,
           gate: { kind: 'rain_or_hail', req: 3 },
           desc: 'High beak fender, tall dual-sport stance & wide supermoto bars.', descId: 'Spakbor depan tinggi, bodi jangkung tangguh & setang lebar supermoto.' },
-        { id: 'sport_naked', name: 'Street Naked 250', nameId: 'Street Naked 250', cls: 'Night Pro', clsId: 'Anak Malam Pro', color: 0xd63636, accent: 0x1e242b, price: 280,
+        { id: 'sport_naked', name: 'Street Naked 250', nameId: 'Street Naked 250', cls: 'Night Pro', clsId: 'Anak Malam Pro', color: 0xd63636, accent: 0x1e242b, price: 500,
           gate: { kind: 'deliv_and_clean', reqD: 25, reqC: 5 },
           desc: 'Sculpted fuel tank, gold USD forks, stepped sport seat & sharp tail.', descId: 'Tangki kekar, shock depan USD emas, jok bertingkat & buntut tajam.' },
-        { id: 'cafe200', name: 'Klasik Cafe 200', nameId: 'Klasik Cafe 200', cls: 'Workshop Project', clsId: 'Projek Bengkel', color: 0x223854, accent: 0xd99b26, price: 320,
-          gate: { kind: 'deliveries', req: 15 },
+        { id: 'cafe200', name: 'Klasik Cafe 200', nameId: 'Klasik Cafe 200', cls: 'Workshop Project', clsId: 'Projek Bengkel', color: 0x223854, accent: 0xd99b26, price: 580,
+          gate: { kind: 'deliveries', req: 60 },
           desc: 'Teardrop tank, low clip-on vibe, brass accents & vintage tail cowl.', descId: 'Tangki klasik, aksen kuningan & jok buntut tawon retro.' },
-        { id: 'ev_kilat', name: 'Kilat EV Cyber', nameId: 'Kilat EV Cyber', cls: 'Partner Program', clsId: 'Program Mitra', color: 0xeaf2f8, accent: 0x18e0b8, price: 380,
-          gate: { kind: 'deliveries', req: 15 },
+        { id: 'ev_kilat', name: 'Kilat EV Cyber', nameId: 'Kilat EV Cyber', cls: 'Partner Program', clsId: 'Program Mitra', color: 0xeaf2f8, accent: 0x18e0b8, price: 700,
+          gate: { kind: 'deliveries', req: 60 },
           desc: 'Zero-exhaust aero electric body, enclosed hub wheels & cyan power core.', descId: 'Motor listrik aero tanpa knalpot, pelek tertutup & inti baterai cyan.' },
-        { id: 'cyber_gt', name: 'Garuda GT 300', nameId: 'Garuda GT 300', cls: 'Asphalt Legend', clsId: 'Legenda Aspal', color: 0xb81d24, accent: 0xf7c948, price: 650,
-          gate: { kind: 'deliv_and_bikes', reqD: 100, reqB: 3 },
+        { id: 'cyber_gt', name: 'Garuda GT 300', nameId: 'Garuda GT 300', cls: 'Asphalt Legend', clsId: 'Legenda Aspal', color: 0xb81d24, accent: 0xf7c948, price: 1200,
+          gate: { kind: 'deliv_and_bikes', reqD: 110, reqB: 3 },
           desc: 'Flagship Nusantara sport-tourer with twin aero wings & gold rims.', descId: 'Sport-tourer Nusantara andalan dengan sayap aero & pelek emas.' }
       ],
       bikeBox: [
@@ -14112,7 +14145,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         { id: 'wind_guard', name: 'Rain Guard & Rack', nameId: 'Pelindung Hujan & Rak', color: 0x93c5fd, price: 130, desc: 'Handlebar hand-guards & chrome touring rear rails.', descId: 'Pelindung tangan di setang & rel rak belakang krom.' },
         { id: 'ketupat', name: 'Ketupat Lucky Charm', nameId: 'Gantungan Ketupat', color: 0x84cc16, price: 110, achId: 'rain_3', desc: 'Festive Indonesian ketupat charm on mirror & rack. Buy or finish 3 rain trips.', descId: 'Gantungan ketupat hoki di spion & rak. Beli atau 3 antar hujan.' },
         { id: 'exhaust_twin', name: 'Dual Racing Pipes', nameId: 'Knalpot Ganda Racing', color: 0xf59e0b, price: 160, gate: { kind: 'deliveries', req: 20 }, desc: 'Twin chrome-gold exhaust pipes on both sides.', descId: 'Sepasang knalpot racing krom-emas di kiri dan kanan.' },
-        { id: 'gacor_charm', name: 'Gacor Gold Bell', nameId: 'Lonceng Emas Gacor', color: 0xfacc15, price: 0, legendOnly: true, achId: 'gacor_1', reqKey: 'gar.unlockGacor1', desc: 'Earned cosmetic trophy: unlocked by finding 3 Spot Gacors.', descId: 'Trofi kosmetik: dibuka dengan menemukan 3 Spot Gacor.' }
+        { id: 'gacor_charm', name: 'Gacor Gold Bell', nameId: 'Lonceng Emas Gacor', color: 0xfacc15, price: 0, legendOnly: true, achId: 'gacor_1', reqKey: 'gar.unlockGacor1', desc: 'Earned cosmetic trophy: unlocked by finding 3 Spot Gacors.', descId: 'Trofi kosmetik: dibuka dengan menemukan 3 Spot Gacor.' },
+        { id: 'century_emblem', name: 'Century Emblem', nameId: 'Emblem Seratus Antar', color: 0xf7c948, price: 0, legendOnly: true, achId: 'trips_100', reqKey: 'gar.unlockTrips100', desc: 'Earned cosmetic trophy: unlocked by completing 100 deliveries.', descId: 'Trofi kosmetik: dibuka dengan menyelesaikan 100 pengantaran.' }
       ],
       bikeGlow: [
         { id: 'none', name: 'No Underglow', nameId: 'Tanpa Lampu Kolong', color: 0x26323d, glowHex: 0x000000, price: 0, desc: 'Clean stock underside.', descId: 'Kolong motor standar rapi.' },
@@ -14531,6 +14565,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         parts.push([PC(0.08, 0.14, 0.22, 8), 0xf59e0b, 0.32, 1.02, -1.16]);
         parts.push([PS(0.065, 8, 6), 0xfff0a0, 0.32, 0.90, -1.16]);
         parts.push([PB(0.04, 0.22, 0.08), 0x1fd164, 0.32, 0.78, -1.20, 0.25]);
+      } else if (bikeAcc === 'century_emblem') {
+        // Earned Legend Trophy (item 32): golden century emblem disc on rear rack + red-white ribbons
+        parts.push([PC(0.014, 0.014, 0.44, 6), 0xf7c948, -0.32, 1.26, -1.16]);
+        parts.push([PC(0.13, 0.13, 0.04, 16), 0xf7c948, -0.32, 1.10, -1.16, Math.PI / 2]);
+        parts.push([PC(0.085, 0.085, 0.05, 16), 0xb81d24, -0.32, 1.10, -1.16, Math.PI / 2]);
+        parts.push([PS(0.045, 8, 6), 0xfff0a0, -0.32, 1.10, -1.20]);
+        parts.push([PB(0.04, 0.20, 0.08), 0xef233c, -0.36, 0.86, -1.20, 0.2]);
+        parts.push([PB(0.04, 0.20, 0.08), 0xf8fafc, -0.28, 0.86, -1.20, -0.2]);
       }
       return parts;
     }
@@ -14966,6 +15008,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           addStudioBike(grp, 'bebek110', { bikeAcc: it.id, hasBox: false });
           if (it.id === 'flag_id') {
             camP = [-1.45, 1.54, -2.05]; lookP = [-0.22, 1.22, -1.05]; fov = 36;
+          } else if (it.id === 'century_emblem') {
+            // Showcase close-up: emblem sits on the LEFT rear rack (x=-0.32), mirror the charm camera
+            camP = [-0.86, 1.24, -1.78]; lookP = [-0.22, 0.98, -1.08]; fov = 34;
           } else if (it.id === 'ketupat' || it.id === 'gacor_charm') {
             // Showcase close-up of the rear-rack charm
             camP = [0.86, 1.24, -1.78]; lookP = [0.22, 0.98, -1.08]; fov = 34;
@@ -24416,7 +24461,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       /* MVP §2/§4/§9: tarif = (tingkat jarak $10/$12/$15 + $1 per rank)
          × pengali Box Antar × Rush Hour ×2. Pengali modul Pos Order
          (+20%) & distrik (+15%/level) HILANG bersama ekonomi idle. */
-      const f = (fareTier(dd) + rankIdx()) * (1 + 0.35 * (G.boxLvl - 1)) * (G.rush.active ? 2 : 1);
+      /* v168 item 27: pengali box +35%/level s.d. lvl5, lalu diminishing
+         +15%/level untuk lvl6-8 (cap box 8) agar fare tak meledak. */
+      const f = (fareTier(dd) + rankIdx()) * (1 + 0.35 * Math.min(G.boxLvl - 1, 4) + 0.15 * Math.max(0, G.boxLvl - 5)) * (G.rush.active ? 2 : 1);
       return Math.round(f);
     }
     const ORDER_TYPES = ['penumpang', 'makanan', 'paket'];
@@ -25905,7 +25952,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       { id: 'odd_1', name: 'Odd Order Pioneer', nameId: 'Perintis Orderan Aneh', desc: 'Finish 3 Daily Odd Orders. Unlocks ★ LEGEND Stampmaster Box!', descId: 'Selesaikan 3 Orderan Aneh. Buka ★ LEGENDA Box Misteri!', target: 3, val: () => (G.dailyAnomaly && G.dailyAnomaly.totalDone) || 0, unlockSlot: 'bikeBox', unlockId: 'mystery_chest' },
       { id: 'gacor_1', name: 'Spot Gacor Seeker', nameId: 'Pemburu Spot Gacor', desc: 'Find 3 daily Lucky Spot Forecasts. Unlocks ★ LEGEND Gacor Gold Bell!', descId: 'Temukan 3 Ramalan Spot Gacor. Buka ★ LEGENDA Lonceng Emas!', target: 3, val: () => (G.gacor && G.gacor.totalFound) || 0, unlockSlot: 'bikeAcc', unlockId: 'gacor_charm' },
       { id: 'legend_triple', name: 'Double & Mystery Master', nameId: 'Master Ganda & Misteri', desc: 'Complete 5 Double Orders and collect 3 Odd Order stamps. Unlocks ★ LEGEND Kilat Crest Helmet!', descId: 'Selesaikan 5 Double Order & kumpulkan 3 stempel. Buka ★ LEGENDA Helm Mahkota Kilat!', target: 8, val: () => Math.min(5, G.doubleDone || 0) + Math.min(3, stampCount()), unlockSlot: 'riderHelmet', unlockId: 'legend_halo' },
-      { id: 'legend_rank', name: 'Street Legend', nameId: 'Legenda Jalanan', desc: 'Reach Rank Raja Jalanan (or 35 trips). Unlocks Golden Helmet!', descId: 'Capai Rank Raja Jalanan (atau 35 antar). Buka Helm Emas!', target: 35, val: () => Math.max(G.deliveries, rankIdx() >= 3 ? 35 : 0), unlockSlot: 'riderHelmet', unlockId: 'crown_gold' }
+      { id: 'legend_rank', name: 'Street Legend', nameId: 'Legenda Jalanan', desc: 'Reach Rank Raja Jalanan (or 35 trips). Unlocks Golden Helmet!', descId: 'Capai Rank Raja Jalanan (atau 35 antar). Buka Helm Emas!', target: 35, val: () => Math.max(G.deliveries, rankIdx() >= 3 ? 35 : 0), unlockSlot: 'riderHelmet', unlockId: 'crown_gold' },
+      { id: 'trips_100', name: '100 Trips', nameId: '100 Antar', desc: 'Complete 100 deliveries. Unlocks ★ LEGEND Century Emblem!', descId: 'Selesaikan 100 pengantaran. Buka ★ LEGENDA Emblem Seratus Antar!', target: 100, val: () => G.deliveries, unlockSlot: 'bikeAcc', unlockId: 'century_emblem' }
     ];
     const achCount = () => ACHIEVEMENTS.filter(a => !!G.achievements[a.id]).length;
     function checkAchievements() {
@@ -26263,6 +26311,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
       syncShopChip(); syncFootChip(); // v124 S1 chip Masuk Toko / v126 S2 chip Turun-Naik
       const o = G.order, dh = _hudEl.dispatchHud, ordCard = _hudEl.orderCard, pbEl = _hudEl.orderPbSplit;
+      if (dh) dh.classList.toggle('has-foot', !o && footOn() && !FOOT.transDir && dist2(FOOT.x, FOOT.z, player.x, player.z) > 6); // wpfoot: baris waypoint ikut panah motor on-foot >6m, lepas otomatis di semua cabang lain
       const bkActive = !o && G.bengkelRoute && G.bengkelRoute.active && (damaged || G.bengkelRoute.kind === 'shop') ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null; // v125
       if (o) {
         const tgt = o.phase === 'pickup' ? o.from : o.to;
@@ -26445,17 +26494,17 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function updateNavPill() {
       const info = navInfo(); if (!info) return;
-      wpText.textContent = Math.round(info.dist) + ' m';
+      _setTxt(wpText, Math.round(info.dist) + ' m');
       const tn = info.turn;
       if (gpsOffRoad && info.dist > 14) {
-        wpTurn.textContent = t('nav.offroad');
+        _setTxt(wpTurn, t('nav.offroad'));
       } else if (tn && tn.dist < info.dist - 4) {
         const label = t(Math.abs(tn.d) > 2.4 ? 'nav.uturn' : (tn.d > 0 ? 'nav.left' : 'nav.right'));
-        wpTurn.textContent = tn.dist <= 12 ? t('nav.now', { label: label }) : t('nav.in', { label: label, d: Math.max(15, Math.round(tn.dist / 5) * 5) });
+        _setTxt(wpTurn, tn.dist <= 12 ? t('nav.now', { label: label }) : t('nav.in', { label: label, d: Math.max(15, Math.round(tn.dist / 5) * 5) }));
       } else if (info.dist <= 20) {
-        wpTurn.textContent = t('nav.ahead');
+        _setTxt(wpTurn, t('nav.ahead'));
       } else {
-        wpTurn.textContent = t('nav.straight');
+        _setTxt(wpTurn, t('nav.straight'));
       }
     }
     let _wpLastDeg = null, _wpLastCol = '', _wpHidden = false;
@@ -26463,7 +26512,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const act = activeGpsTarget();
       /* v109: hide duplicate waypoint arrow while on-road GPS ribbon is actually visible; nav pill text & minimap stay */
       const ribbonVis = !!(act && routeMesh.visible && routeMat.opacity > 0.02);
-      if (ribbonVis) {
+      if (ribbonVis && !(typeof footOn === 'function' && footOn())) { // crossbatch: on-foot panah motor menang atas ribbon rute
         if (!_wpHidden) { _wpHidden = true; wpArrow.style.display = 'none'; }
         return;
       }
@@ -26692,7 +26741,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!btn.isConnected) return;
         if (_upgLocked(act)) { _scheduleUpgUnlock(act, btn); return; }
         const ok = act === 'speed' ? (G.speedLvl < 8 && G.cash >= speedCost())
-          : act === 'box' ? (G.boxLvl < 5 && G.cash >= boxCost())
+          : act === 'box' ? (G.boxLvl < 8 && G.cash >= boxCost())
           : (hornCost() !== null && G.cash >= hornCost());
         if (ok) btn.disabled = false;
       }, wait + 10);
@@ -26767,8 +26816,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       document.body.classList.remove('photo-mode');
       resetCamOrbit(true);
       if (player.bike && player.bike.armL) {
-        player.bike.armL.rotation.set(0, 0, 0); player.bike.armR.rotation.set(0, 0, 0);
-        player.bike.legL.rotation.set(0, 0, 0); player.bike.legR.rotation.set(0, 0, 0);
+        if (typeof footOn === 'function' && footOn()) { // crossbatch: exit photo on-foot langsung pose foot updateFoot (0,72/0,62), nol kedip reset 0
+          player.bike.armL.rotation.set(0.72, 0, 0.08); player.bike.armR.rotation.set(0.72, 0, -0.08);
+          player.bike.legL.rotation.set(0.62, 0, 0); player.bike.legR.rotation.set(0.62, 0, 0);
+        } else {
+          player.bike.armL.rotation.set(0, 0, 0); player.bike.armR.rotation.set(0, 0, 0);
+          player.bike.legL.rotation.set(0, 0, 0); player.bike.legR.rotation.set(0, 0, 0);
+        }
       }
       if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !receiptOpen) showOrderChoices();
       syncShopChip(); syncFootChip(); // v124/v126
@@ -27307,7 +27361,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           html += rowHTML(ICO.bolt(19), t('sheet.speedName'), t('sheet.speedDesc'), t('sheet.levelSpeed', { lv: G.speedLvl, kmh: Math.round(topSpeed() * 3.6), unit: t('hud.kmh') }),
             G.speedLvl >= 8 ? 'MAX' : fmtMoney(speedCost()), G.speedLvl >= 8 || G.cash < speedCost() || _upgLocked('speed'), G.speedLvl >= 8, 'speed', 'amber');
           html += rowHTML(ICO.parcel(19), t('sheet.boxName'), t('sheet.boxDesc'), tp('sheet.boxCarry', G.boxLvl, { lv: G.boxLvl }),
-            G.boxLvl >= 5 ? 'MAX' : fmtMoney(boxCost()), G.boxLvl >= 5 || G.cash < boxCost() || _upgLocked('box'), G.boxLvl >= 5, 'box', '');
+            G.boxLvl >= 8 ? 'MAX' : fmtMoney(boxCost()), G.boxLvl >= 8 || G.cash < boxCost() || _upgLocked('box'), G.boxLvl >= 8, 'box', '');
           html += rowHTML(ICO.horn(19), t('sheet.hornName'), t('sheet.hornDesc'), t('sheet.hornLevel', { lv: G.hornLvl, pct: Math.round(hornCompliance() * 100), range: hornRange() }),
             hornCost() === null ? 'MAX' : fmtMoney(hornCost()), hornCost() === null || G.cash < hornCost() || _upgLocked('horn'), hornCost() === null, 'horn', '');
           html += '<p style="color:var(--ink-muted);font-size:12px;line-height:1.45;padding:8px 6px 2px;margin:0">' + t('sheet.tipMotor') + '</p>';
@@ -27497,7 +27551,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (isUpg && performance.now() < (_upgLockUntil[act] || 0)) return; // v156: tap kedua tak sengaja diabaikan
         let boughtUpg = false;
         if (act === 'speed' && G.cash >= speedCost() && G.speedLvl < 8) { G.cash -= speedCost(); G.speedLvl++; boughtUpg = true; sfx.buy(); toastT('toast.speedUp', { lv: G.speedLvl }, 'money'); }
-        else if (act === 'box' && G.cash >= boxCost() && G.boxLvl < 5) { G.cash -= boxCost(); G.boxLvl++; boughtUpg = true; sfx.buy(); toastT('toast.boxUp', { lv: G.boxLvl }, 'money'); }
+        else if (act === 'box' && G.cash >= boxCost() && G.boxLvl < 8) { G.cash -= boxCost(); G.boxLvl++; boughtUpg = true; sfx.buy(); toastT('toast.boxUp', { lv: G.boxLvl }, 'money'); }
         else if (act === 'horn' && hornCost() !== null && G.cash >= hornCost()) { G.cash -= hornCost(); G.hornLvl++; boughtUpg = true; sfx.buy(); toastT('toast.hornUp', { lv: G.hornLvl }, 'money'); }
         else if (act === 'repair') { repairBike(); }
         else if (act === 'route_bengkel') { startBengkelRoute(); return; }
