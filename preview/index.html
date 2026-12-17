@@ -3615,8 +3615,8 @@
     let lastSaveAt = 0, progressWiped = false;
     /* Item 12 multi-tab guard: save whole-state LWW -> rev monoton +
        tabId + savedAt. Tab idle adopsi whole-state rev asing terbaru
-       (settings selalu); tab berorder aktif hanya dirty-foreign +
-       flag klaim OR, delta lokal (fare/belanja, BUKAN max cash)
+       (settings selalu); tab berorder aktif hanya dirty-foreign
+       (Y1: TANPA merge state asing ke G), delta lokal (fare/belanja, BUKAN max cash)
        di-merge ke state asing pada save sesudah order selesai.
        Save lama tanpa rev = basis 0, boot identik. */
     const _mtTabId = (() => { try { const a = new Uint32Array(3); crypto.getRandomValues(a); return a[0].toString(36) + a[1].toString(36) + a[2].toString(36); } catch (e) { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); } })();
@@ -3624,8 +3624,42 @@
     function _mtRevOf(p) { const r = p && +p.rev; return (isFinite(r) && r > 0) ? Math.floor(r) : 0; }
     function _mtRead() { try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const p = JSON.parse(raw); return (p && typeof p === 'object' && !Array.isArray(p)) ? p : null; } catch (e) { return null; } }
     function _mtForeignNewer(p) { if (!p) return false; const r = _mtRevOf(p); if (r > _mtBaseRev) return true; return r === _mtBaseRev && r > 0 && !!p.tabId && p.tabId !== _mtBaseTab && p.tabId > _mtBaseTab; } // rev sama = tulis konkuren: pemenang deterministik tabId, kalah adopsi/merge
-    function _mtSnap() { return { cash: Math.round(G.cash), deliveries: G.deliveries, totalEarned: Math.round(G.totalEarned), rankScore: G.rankScore, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal || 0, dOrders: G.daily.orders, dNear: G.daily.nearMiss, dClean: G.daily.clean, dDay: G.daily.day, dClaimed: Object.assign({}, G.daily.claimed), wProg: G.weekly ? G.weekly.progress : 0, wWeek: G.weekly ? G.weekly.week : '', wClaimed: !!(G.weekly && G.weekly.claimed), speedLvl: G.speedLvl, boxLvl: G.boxLvl, hornLvl: G.hornLvl, mClaimed: Object.assign({}, G.missionsClaimed), loginDay: (G.loginCal && G.loginCal.lastClaimDay) || '', loginIdx: (G.loginCal && G.loginCal.dayIdx) || 0, loginTotal: (G.loginCal && G.loginCal.totalClaims) || 0, owned: Object.assign({}, (G.garage && G.garage.owned) || {}), damaged: !!(G.bikeDamage && G.bikeDamage.damaged), repairFee: G.pendingRepairFee || 0 }; }
-    function _mtBaseFromGame(g) { g = g || {}; const n = (v, d) => { v = +v; return isFinite(v) ? v : d; }; return { cash: Math.round(n(g.cash, 25)), deliveries: n(g.deliveries, 0), totalEarned: Math.round(n(g.totalEarned, 0)), rankScore: n(g.rankScore, 0), cleanDeliveries: n(g.cleanDeliveries, 0), nearMissTotal: n(g.nearMissTotal, 0), dOrders: g.daily ? n(g.daily.orders, 0) : 0, dNear: g.daily ? n(g.daily.nearMiss, 0) : 0, dClean: g.daily ? n(g.daily.clean, 0) : 0, dDay: (g.daily && typeof g.daily.day === 'string') ? g.daily.day : '', dClaimed: (g.daily && g.daily.claimed) ? Object.assign({}, g.daily.claimed) : {}, wProg: g.weekly ? n(g.weekly.progress, 0) : 0, wWeek: (g.weekly && typeof g.weekly.week === 'string') ? g.weekly.week : '', wClaimed: !!(g.weekly && g.weekly.claimed), speedLvl: n(g.speedLvl, 1), boxLvl: n(g.boxLvl, 1), hornLvl: n(g.hornLvl, 0), mClaimed: (g.missionsClaimed && typeof g.missionsClaimed === 'object') ? Object.assign({}, g.missionsClaimed) : {}, loginDay: (g.loginCal && typeof g.loginCal.lastClaimDay === 'string') ? g.loginCal.lastClaimDay : '', loginIdx: g.loginCal ? n(g.loginCal.dayIdx, 0) : 0, loginTotal: g.loginCal ? n(g.loginCal.totalClaims, 0) : 0, owned: (g.garage && g.garage.owned && typeof g.garage.owned === 'object') ? Object.assign({}, g.garage.owned) : {}, damaged: !!(g.bikeDamage && g.bikeDamage.damaged), repairFee: n(g.pendingRepairFee, 0) }; }
+    /* R1-R3 (batch save): state pembeda yang sebelumnya hilang saat
+       rollover/earn/repair-fee-0. mtClaims {kunciPeriode: reward}
+       (d:<hari>:<id>, l:<hari>, w:<minggu>), garage.ownedPaid
+       (beli vs earn achievement), repairPaid (charge aktual; null =
+       belum tercatat/legacy). Save lama tanpa field: disintesis dari
+       state periode kini + achievement; literal reward sinkron
+       DAILY_MISSIONS/LOGIN_REWARDS/CRASH_FEE.parah (const itu TDZ
+       saat basis boot dibaca). */
+    function _mtCapClaims(log, protect) { const ks = Object.keys(log); if (ks.length <= 60) return log; // K5: cap 60 di semua jalur (load/merge/record), bukan hanya record
+      const rank = k => k.slice(2, 12); // 'l:/d:YYYY-MM-DD', 'w:YYYY-Www' -> urutan periode deterministik
+      ks.sort((a, b) => rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : (a < b ? -1 : a > b ? 1 : 0));
+      let excess = ks.length - 60;
+      for (const k of ks) { if (excess <= 0) break; if (protect && protect[k]) continue; delete log[k]; excess--; }
+      return log; }
+    function _mtClaimLogFromGame(g) { const log = {}; g = g || {};
+      if (g.mtClaims && typeof g.mtClaims === 'object' && !Array.isArray(g.mtClaims)) for (const k in g.mtClaims) { const v = +g.mtClaims[k]; if (isFinite(v) && v > 0 && k.length <= 40) log[k] = Math.min(v, 1000); }
+      if (g.daily && g.daily.claimed && typeof g.daily.day === 'string' && g.daily.day) { const rw = { d_orders: 10, d_nearmiss: 8, d_clean: 12 }; for (const id in rw) if (g.daily.claimed[id] === true && !('d:' + g.daily.day + ':' + id in log)) log['d:' + g.daily.day + ':' + id] = rw[id]; }
+      if (g.loginCal && typeof g.loginCal.lastClaimDay === 'string' && g.loginCal.lastClaimDay && !('l:' + g.loginCal.lastClaimDay in log)) log['l:' + g.loginCal.lastClaimDay] = [10, 15, 20, 25, 30, 40, 65][(((+g.loginCal.dayIdx || 0) - 1) % 7 + 7) % 7];
+      if (g.weekly && g.weekly.claimed === true && typeof g.weekly.week === 'string' && g.weekly.week && !('w:' + g.weekly.week in log)) log['w:' + g.weekly.week] = Math.min(Math.max(+g.weekly.reward || 75, 0), 1000);
+      const protect = {}; // kunci periode kini tak terbuang cap (kelas a6b eviction), walau log korup berisi kunci masa depan
+      if (g.daily && typeof g.daily.day === 'string' && g.daily.day) for (const id of ['d_orders', 'd_nearmiss', 'd_clean']) protect['d:' + g.daily.day + ':' + id] = true;
+      if (g.loginCal && typeof g.loginCal.lastClaimDay === 'string' && g.loginCal.lastClaimDay) protect['l:' + g.loginCal.lastClaimDay] = true;
+      if (g.weekly && typeof g.weekly.week === 'string' && g.weekly.week) protect['w:' + g.weekly.week] = true;
+      return _mtCapClaims(log, protect); }
+    function _mtOwnedPaidFrom(owned, ownedPaid, achievements) { const out = {}, explicit = {};
+      // K4: eksplisit per-item menang (angka = harga tercatat K6 ter-clamp 1000, true = paid harga tak diketahui,
+      // false = eksplisit bukan paid); item owned lain tetap disintesis — parsial/korup tak mematikan sintesis.
+      if (ownedPaid && typeof ownedPaid === 'object' && !Array.isArray(ownedPaid)) for (const k in ownedPaid) { explicit[k] = true;
+        const v = ownedPaid[k]; if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = Math.min(v, 1000); else if (v) out[k] = true; }
+      const ach = { 'bikeAcc:ketupat': 'rain_3', 'bikeAcc:flag_id': 'explorer_6' }; // item buy-or-earn berharga >0 (earn lain price 0/legendOnly)
+      if (owned && typeof owned === 'object') for (const k in owned) if (owned[k] && !explicit[k] && !(ach[k] && achievements && achievements[ach[k]])) out[k] = true;
+      return out; }
+    function _mtRecordClaim(key, reward) { try { if (!G.mtClaims || typeof G.mtClaims !== 'object') G.mtClaims = {}; G.mtClaims[key] = reward;
+      const protect = {}; protect[key] = true; _mtCapClaims(G.mtClaims, protect); } catch (e) { /* abaikan */ } }
+    function _mtSnap() { return { cash: Math.round(G.cash), deliveries: G.deliveries, totalEarned: Math.round(G.totalEarned), rankScore: G.rankScore, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal || 0, dOrders: G.daily.orders, dNear: G.daily.nearMiss, dClean: G.daily.clean, dDay: G.daily.day, dClaimed: Object.assign({}, G.daily.claimed), wProg: G.weekly ? G.weekly.progress : 0, wTarget: G.weekly ? G.weekly.target : 12, wReward: G.weekly ? Math.min(Math.max(+G.weekly.reward || 0, 0), 1000) : 0, wWeek: G.weekly ? G.weekly.week : '', wClaimed: !!(G.weekly && G.weekly.claimed), speedLvl: G.speedLvl, boxLvl: G.boxLvl, hornLvl: G.hornLvl, mClaimed: Object.assign({}, G.missionsClaimed), loginDay: (G.loginCal && G.loginCal.lastClaimDay) || '', loginIdx: (G.loginCal && G.loginCal.dayIdx) || 0, loginTotal: (G.loginCal && G.loginCal.totalClaims) || 0, owned: Object.assign({}, (G.garage && G.garage.owned) || {}), ownedPaid: _mtOwnedPaidFrom((G.garage && G.garage.owned) || {}, G.garage && G.garage.ownedPaid, G.achievements), claims: _mtClaimLogFromGame({ mtClaims: G.mtClaims, daily: G.daily, loginCal: G.loginCal, weekly: G.weekly }), damaged: !!(G.bikeDamage && G.bikeDamage.damaged), repairFee: G.pendingRepairFee || 0, repairPaid: (typeof G.repairPaid === 'number' && isFinite(G.repairPaid)) ? G.repairPaid : null }; }
+    function _mtBaseFromGame(g) { g = g || {}; const n = (v, d) => { v = +v; return isFinite(v) ? v : d; }; return { cash: Math.round(n(g.cash, 25)), deliveries: n(g.deliveries, 0), totalEarned: Math.round(n(g.totalEarned, 0)), rankScore: n(g.rankScore, 0), cleanDeliveries: n(g.cleanDeliveries, 0), nearMissTotal: n(g.nearMissTotal, 0), dOrders: g.daily ? n(g.daily.orders, 0) : 0, dNear: g.daily ? n(g.daily.nearMiss, 0) : 0, dClean: g.daily ? n(g.daily.clean, 0) : 0, dDay: (g.daily && typeof g.daily.day === 'string') ? g.daily.day : '', dClaimed: (g.daily && g.daily.claimed) ? Object.assign({}, g.daily.claimed) : {}, wProg: g.weekly ? n(g.weekly.progress, 0) : 0, wTarget: g.weekly ? n(g.weekly.target, 12) : 12, wReward: g.weekly ? Math.min(Math.max(n(g.weekly.reward, 0), 0), 1000) : 0, wWeek: (g.weekly && typeof g.weekly.week === 'string') ? g.weekly.week : '', wClaimed: !!(g.weekly && g.weekly.claimed), speedLvl: n(g.speedLvl, 1), boxLvl: n(g.boxLvl, 1), hornLvl: n(g.hornLvl, 0), mClaimed: (g.missionsClaimed && typeof g.missionsClaimed === 'object') ? Object.assign({}, g.missionsClaimed) : {}, loginDay: (g.loginCal && typeof g.loginCal.lastClaimDay === 'string') ? g.loginCal.lastClaimDay : '', loginIdx: g.loginCal ? n(g.loginCal.dayIdx, 0) : 0, loginTotal: g.loginCal ? n(g.loginCal.totalClaims, 0) : 0, owned: (g.garage && g.garage.owned && typeof g.garage.owned === 'object') ? Object.assign({}, g.garage.owned) : {}, ownedPaid: _mtOwnedPaidFrom(g.garage && g.garage.owned, g.garage && g.garage.ownedPaid, g.achievements), claims: _mtClaimLogFromGame(g), damaged: !!(g.bikeDamage && g.bikeDamage.damaged), repairFee: n(g.pendingRepairFee, 0), repairPaid: (typeof g.repairPaid === 'number' && isFinite(g.repairPaid)) ? g.repairPaid : null }; }
     try { const _p0 = _mtRead(); if (_p0) { _mtBaseRev = _mtRevOf(_p0); _mtBaseTab = typeof _p0.tabId === 'string' ? _p0.tabId : ''; _mtBaseAt = +_p0.savedAt || 0; } } catch (e) { /* abaikan */ }
     _mtBase = _mtBaseFromGame(loadedGame); _mtBaseSettings = JSON.stringify(save.settings);
     function _mtMergeDiag(foreignRaw) { try { const f = normalizeDiag(foreignRaw); if (!G.diag) { G.diag = f; return; } const l = G.diag;
@@ -3666,6 +3700,13 @@
       if (fg.achievements) for (const k in fg.achievements) if (fg.achievements[k]) G.achievements[k] = true;
       if (fg.discovered) for (const k in fg.discovered) if (fg.discovered[k]) G.discovered[k] = true;
       if (fg.garage && fg.garage.owned) for (const k in fg.garage.owned) if (fg.garage.owned[k]) G.garage.owned[k] = true;
+      const fgPaid = _mtOwnedPaidFrom(fg.garage && fg.garage.owned, fg.garage && fg.garage.ownedPaid, fg.achievements);
+      if (!G.garage.ownedPaid || typeof G.garage.ownedPaid !== 'object') G.garage.ownedPaid = {};
+      for (const k in fgPaid) if (!(k in G.garage.ownedPaid) || G.garage.ownedPaid[k] === true) G.garage.ownedPaid[k] = fgPaid[k]; // K6: harga tercatat tak ditimpa true
+      const fgLog = _mtClaimLogFromGame(fg);
+      if (!G.mtClaims || typeof G.mtClaims !== 'object') G.mtClaims = {};
+      for (const k in fgLog) if (!(k in G.mtClaims)) G.mtClaims[k] = fgLog[k];
+      _mtCapClaims(G.mtClaims, null);
     } catch (e) { /* abaikan */ } }
     /* true = jangan tulis whole-state lokal (sudah adopsi / order aktif
        ditunda / wipe asing); false = boleh tulis (merge delta sudah
@@ -3675,13 +3716,13 @@
       const fg = (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) ? p.game : null;
       if (JSON.stringify(save.settings) === _mtBaseSettings) _mtAdoptSettings(p); // perubahan setting lokal belum tersimpan menang
       if (p.wiped) { progressWiped = true; _mtDirtyForeign = false; return true; }
-      if (G.order) { _mtDirtyForeign = true; if (fg) _mtClaimOr(fg); return true; }
+      if (G.order) { _mtDirtyForeign = true; return true; } // Y1: jangan _mtClaimOr di sini — state asing (mtClaims/flag claimed/missionsClaimed/owned/ownedPaid) masuk G tanpa menggeser _mtBase tampak sebagai delta lokal pada merge berikut (potong sah/mint via log/F2/F3/inferensi). Merge penuh saat order selesai (loadProgressIntoG+_mtClaimOr di bawah) + dedup log/X1/F2/F3 menangani klaim/beli/grant lokal selama order, termasuk lokal-dulu; catat-ke-_mtBase ditolak karena merusak dedup lokal-dulu (kunci/misi/owned lokal tampak sudah di basis)
       _mtBaseRev = _mtRevOf(p); _mtBaseTab = typeof p.tabId === 'string' ? p.tabId : ''; _mtBaseAt = +p.savedAt || 0; _mtDirtyForeign = false;
       if (!fg) return false; // asing settings/diag saja: game lokal sah ditulis di atasnya
       const cur = _mtSnap(), b = _mtBase || cur;
       const dCash = cur.cash - b.cash, dDel = cur.deliveries - b.deliveries;
       const newTrue = (a, bb) => { for (const k in a) if (a[k] && !(bb && bb[k])) return true; return false; };
-      const hasDelta = dCash !== 0 || dDel !== 0 || cur.totalEarned !== b.totalEarned || cur.speedLvl !== b.speedLvl || cur.boxLvl !== b.boxLvl || cur.hornLvl !== b.hornLvl || cur.loginDay !== b.loginDay || newTrue(cur.mClaimed, b.mClaimed) || newTrue(cur.owned, b.owned) || cur.damaged !== b.damaged;
+      const hasDelta = dCash !== 0 || dDel !== 0 || cur.totalEarned !== b.totalEarned || cur.speedLvl !== b.speedLvl || cur.boxLvl !== b.boxLvl || cur.hornLvl !== b.hornLvl || cur.loginDay !== b.loginDay || newTrue(cur.mClaimed, b.mClaimed) || newTrue(cur.owned, b.owned) || newTrue(cur.claims, b.claims) || cur.damaged !== b.damaged;
       const localClaimed = Object.assign({}, G.daily.claimed), localWeekly = !!(G.weekly && G.weekly.claimed), localMissions = Object.assign({}, G.missionsClaimed);
       const localDay = G.daily.day, localWeek = G.weekly ? G.weekly.week : '', localOwned = Object.assign({}, cur.owned), localAch = Object.assign({}, G.achievements), localDisc = Object.assign({}, G.discovered);
       loadedGame = fg; hadSave = true; loadProgressIntoG(); _mtMergeDiag(fg.diag || p.diag); _mtClaimOr(fg);
@@ -3689,22 +3730,66 @@
       if (localWeekly && G.weekly && G.weekly.week === localWeek) G.weekly.claimed = true;
       for (const k in localMissions) if (localMissions[k]) G.missionsClaimed[k] = true;
       for (const k in localOwned) if (localOwned[k]) G.garage.owned[k] = true;
+      if (!G.garage.ownedPaid || typeof G.garage.ownedPaid !== 'object') G.garage.ownedPaid = {};
+      for (const k in cur.ownedPaid) if (cur.ownedPaid[k] && (!(k in G.garage.ownedPaid) || G.garage.ownedPaid[k] === true)) G.garage.ownedPaid[k] = cur.ownedPaid[k];
+      if (!G.mtClaims || typeof G.mtClaims !== 'object') G.mtClaims = {};
+      for (const k in cur.claims) if (!(k in G.mtClaims)) G.mtClaims[k] = cur.claims[k];
+      _mtCapClaims(G.mtClaims, null);
       for (const k in localAch) if (localAch[k]) G.achievements[k] = true;
       for (const k in localDisc) if (localDisc[k]) G.discovered[k] = true;
       if (cur.loginDay && cur.loginDay > ((fg.loginCal && fg.loginCal.lastClaimDay) || '')) G.loginCal = { dayIdx: cur.loginIdx, lastClaimDay: cur.loginDay, totalClaims: cur.loginTotal }; // klaim login lokal lebih baru tak mundur
       if (hasDelta) { // merge delta paralel; reward klaim yang sudah dibayar asing tak dibayar dua kali
         let adj = dCash;
-        try { if (fg.daily && fg.daily.claimed && fg.daily.day === b.dDay && localDay === b.dDay) for (const dm of DAILY_MISSIONS) if (fg.daily.claimed[dm.id] === true && localClaimed[dm.id] && !b.dClaimed[dm.id]) adj -= dm.reward; } catch (e) { /* abaikan */ }
-        try { if (fg.weekly && fg.weekly.claimed === true && fg.weekly.week === b.wWeek && localWeek === b.wWeek && localWeekly && !b.wClaimed) adj -= (+fg.weekly.reward || 0); } catch (e) { /* abaikan */ }
+        try { /* R1: klaim periode yang sama di kedua tab (termasuk
+           asing sudah rollover ke periode berikut) tak dibayar dua
+           kali; kunci log membedakan dari klaim periode baru sah. */
+          const fgLog = _mtClaimLogFromGame(fg), deducted = {};
+          for (const k in cur.claims) if (!(k in b.claims) && (k in fgLog)) { adj -= Math.min(cur.claims[k], fgLog[k]); deducted[k] = true; }
+          /* Inferensi asing legacy (tanpa log): login totalClaims
+             asing naik >=2 sedang lokal 1 klaim & hari asing lebih
+             baru = asing ikut klaim hari lokal. Daily/weekly basis
+             sudah earned-belum-klaim + periode asing berganti =
+             asing pasti terbayar (klaim manual / bonus rollover). */
+          const fgHasLoginLog = !!(fg.mtClaims && typeof fg.mtClaims === 'object' && !Array.isArray(fg.mtClaims) && Object.keys(fg.mtClaims).some(k => { const v = +fg.mtClaims[k]; return k.length <= 40 && isFinite(v) && v > 0 && /^l:\d+-\d+-\d+$/.test(k); })); // r2+a6b: kepercayaan per-jenis — hanya kunci l: valid mematikan inferensi login; w:/d: saja/kosong/korup tidak
+          const dayAfter = (a, bb) => { const pa = String(a || '').split('-'), pb = String(bb || '').split('-'); if (pa.length !== 3 || pb.length !== 3) return false; const ta = Date.UTC(+pa[0], +pa[1] - 1, +pa[2]), tb = Date.UTC(+pb[0], +pb[1] - 1, +pb[2]); return isFinite(ta) && isFinite(tb) && ta - tb === 86400000; };
+          /* W1: log asing dipercaya (kunci absen = tak klaim hari lokal);
+             inferensi legacy hanya bila total +2 dalam jendela 2 hari
+             persis (basis->lokal->asing berurutan) = pasti ikut lokal. */
+          if (!fgHasLoginLog && fg.loginCal && cur.loginDay && cur.loginTotal === b.loginTotal + 1
+            && (+fg.loginCal.totalClaims || 0) >= b.loginTotal + 2 && dayAfter(cur.loginDay, b.loginDay) && dayAfter(fg.loginCal.lastClaimDay, cur.loginDay)
+            && !deducted['l:' + cur.loginDay]) adj -= LOGIN_REWARDS[((b.loginIdx % LOGIN_REWARDS.length) + LOGIN_REWARDS.length) % LOGIN_REWARDS.length];
+          /* X1: grant rollover lokal (weeklySync/dailySync) membayar
+             tanpa flag claimed + periode lokal sudah berganti; kunci
+             klaim baru cur utk periode basis = bukti bayar lokal,
+             inferensi tetap jalan vs asing legacy. Guard deducted
+             mencegah potong ganda vs jalur log asing. */
+          if (fg.daily && b.dDay && _dayKeyNum(fg.daily.day) > _dayKeyNum(b.dDay))
+            for (const dm of DAILY_MISSIONS) { const prog = dm.id === 'd_orders' ? b.dOrders : dm.id === 'd_nearmiss' ? b.dNear : b.dClean; const dk = 'd:' + b.dDay + ':' + dm.id;
+              if (!b.dClaimed[dm.id] && prog >= dm.target && !deducted[dk]
+                && ((localDay === b.dDay && localClaimed[dm.id]) || (dk in cur.claims && !(dk in b.claims)))) adj -= dm.reward; }
+          if (fg.weekly && b.wWeek && _weekKeyNum(fg.weekly.week) > _weekKeyNum(b.wWeek)
+            && !b.wClaimed && b.wProg >= (b.wTarget || 12) && !deducted['w:' + b.wWeek]) { const wk2 = 'w:' + b.wWeek;
+              if (localWeek === b.wWeek && localWeekly) adj -= Math.min(Math.max(+cur.wReward || 0, 0), 1000); // W2: reward minggu lama = klaim lokal aktual (cur), bukan template minggu baru asing; ter-clamp
+              else if (wk2 in cur.claims && !(wk2 in b.claims)) adj -= Math.min(Math.max(+cur.claims[wk2] || 0, 0), 1000); } // X1: nilai kunci rollover lokal
+        } catch (e) { /* abaikan */ }
         try { if (fg.missionsClaimed) for (const m of MISSIONS) if (fg.missionsClaimed[m.id] && localMissions[m.id] && !(b.mClaimed && b.mClaimed[m.id])) adj -= m.reward; } catch (e) { /* F2: reward misi tak dobel */ }
-        try { if (fg.loginCal && cur.loginDay && fg.loginCal.lastClaimDay === cur.loginDay && b.loginDay !== cur.loginDay) adj -= LOGIN_REWARDS[((b.loginIdx % LOGIN_REWARDS.length) + LOGIN_REWARDS.length) % LOGIN_REWARDS.length]; } catch (e) { /* F2: reward login tak dobel */ }
         try { // F3: refund charge duplikat upgrade/garage/repair yang sama; belanja beda item tetap delta penuh
           const dupLvl = (base, loc, forLvl, cost) => { for (let L = base + 1; L <= Math.min(loc, forLvl); L++) adj += cost(L); };
           dupLvl(b.speedLvl, cur.speedLvl, +fg.speedLvl || 1, L => Math.round(15 * Math.pow(1.55, L - 2)));
           dupLvl(b.boxLvl, cur.boxLvl, +fg.boxLvl || 1, L => Math.round(18 * Math.pow(1.55, L - 2)));
           dupLvl(b.hornLvl, cur.hornLvl, +fg.hornLvl || 0, L => HORN_COSTS[L - 1] || 0);
-          if (fg.garage && fg.garage.owned) for (const k in cur.owned) if (cur.owned[k] && fg.garage.owned[k] && !(b.owned && b.owned[k])) { const i = k.indexOf(':'); const it = i > 0 ? findCatExact(k.slice(0, i), k.slice(i + 1)) : null; if (it && it.price > 0) adj += it.price; }
-          if (b.damaged && !cur.damaged && fg.bikeDamage && !fg.bikeDamage.damaged && b.repairFee > 0) { adj += b.repairFee; if (G.crashStats) G.crashStats.totalFees = Math.max(0, (G.crashStats.totalFees || 0) - b.repairFee); }
+          const fgPaid = _mtOwnedPaidFrom(fg.garage && fg.garage.owned, fg.garage && fg.garage.ownedPaid, fg.achievements);
+          if (fg.garage && fg.garage.owned) for (const k in cur.owned) if (cur.owned[k] && fg.garage.owned[k] && cur.ownedPaid[k] && fgPaid[k] && !(b.owned && b.owned[k])) { const i = k.indexOf(':'); const it = i > 0 ? findCatExact(k.slice(0, i), k.slice(i + 1)) : null; const cat = (it && it.price > 0) ? it.price : 0; const cp = typeof cur.ownedPaid[k] === 'number' ? cur.ownedPaid[k] : cat; const fp = typeof fgPaid[k] === 'number' ? fgPaid[k] : cat; const refund = Math.max(cp, fp); if (refund > 0) adj += refund; } // R2 beli-vs-beli; K6 refund harga tercatat terbesar (net termurah), fallback katalog kini
+          if (b.damaged && !cur.damaged && fg.bikeDamage && !fg.bikeDamage.damaged) { /* R3: charge aktual
+             kedua sisi (fee basis 0 tetap ditagih CRASH_FEE.parah=20);
+             refund charge terbesar = net harga repair termurah. */
+            const eff = b.repairFee > 0 ? b.repairFee : 20;
+            const curCharge = typeof cur.repairPaid === 'number' ? cur.repairPaid : eff;
+            const fgCharge = Math.min((typeof fg.repairPaid === 'number' && isFinite(fg.repairPaid) && fg.repairPaid >= 0) ? fg.repairPaid : eff, 1000); // K1 clamp sama load; r4: negatif korup = tak valid -> eff, bukan 0
+            const refund = Math.min(Math.max(curCharge, fgCharge), eff); // K2b: tagihan membesar crash-kedua (bill20->40, repair40 vs20) refund cap eff, net tetap tagihan penuh; charge sah selalu <=eff
+            adj += refund;
+            G.repairPaid = Math.min(curCharge, fgCharge); // W3: tersimpan charge termurah, tab ketiga tak over-refund
+            if (G.crashStats) G.crashStats.totalFees = Math.max(0, (G.crashStats.totalFees || 0) - Math.max(0, refund - curCharge)); } // totalFees asing - (refund-charge lokal) = net charge
         } catch (e) { /* abaikan */ }
         G.cash = Math.max(0, Math.round(G.cash + adj)); G.deliveries += dDel;
         G.totalEarned = Math.max(0, G.totalEarned + (cur.totalEarned - b.totalEarned));
@@ -3747,14 +3832,14 @@
            reload = sesi baru — keputusan fix-MVP §7e). */
         crashStats: { total: G.crashStats.total, bySeverity: Object.assign({}, G.crashStats.bySeverity), totalFees: G.crashStats.totalFees, graceUsedThisSession: G.crashStats.graceUsedThisSession, lastCrashTick: G.crashStats.lastCrashTick, crashesWall: G.crashStats.crashesWall.slice(-10), coachShown: G.crashStats.coachShown },
         bikeDamage: { condition: G.bikeDamage.condition, damaged: G.bikeDamage.damaged, topSpeedPenalty: G.bikeDamage.damaged ? -20 : 0 }, // fix-MVP §7c: angka cermin dari boolean damaged (boolean tetap sumber kebenaran efek −20%)
-        pendingRepairFee: G.pendingRepairFee, selectedBike: (G.garage && G.garage.bike) || 'bebek110',
+        pendingRepairFee: G.pendingRepairFee, repairPaid: (typeof G.repairPaid === 'number' && isFinite(G.repairPaid)) ? G.repairPaid : null, mtClaims: Object.assign({}, G.mtClaims || {}), selectedBike: (G.garage && G.garage.bike) || 'bebek110',
         garage: G.garage ? {
           bike: G.garage.bike, bikeBox: G.garage.bikeBox, bikeLivery: G.garage.bikeLivery, bikeLight: G.garage.bikeLight, bikeAcc: G.garage.bikeAcc,
           bikeGlow: G.garage.bikeGlow,
           riderHelmet: G.garage.riderHelmet, riderJacket: G.garage.riderJacket, riderFace: G.garage.riderFace, riderBack: G.garage.riderBack,
           riderGloves: G.garage.riderGloves, riderShoes: G.garage.riderShoes,
           pinBike: G.garage.pinBike || '',
-          owned: Object.assign({}, G.garage.owned)
+          owned: Object.assign({}, G.garage.owned), ownedPaid: Object.assign({}, G.garage.ownedPaid || {})
         } : undefined,
         achievements: Object.assign({}, G.achievements),
         discovered: Object.assign({}, G.discovered),
@@ -3902,6 +3987,8 @@
       const bd = loadedGame.bikeDamage;
       if (bd && typeof bd === 'object') { G.bikeDamage.condition = num(bd.condition, 100, 0, 100); G.bikeDamage.damaged = !!bd.damaged && G.bikeDamage.condition < 100; }
       G.pendingRepairFee = num(loadedGame.pendingRepairFee, 0, 0, 1000);
+      G.repairPaid = (typeof loadedGame.repairPaid === 'number' && isFinite(loadedGame.repairPaid)) ? num(loadedGame.repairPaid, 0, 0, 1000) : null;
+      G.mtClaims = _mtClaimLogFromGame(loadedGame);
       G.rankScore = num(loadedGame.rankScore, 0, 0, 1e9);
       G.rankProCount = num(loadedGame.rankProCount, 0, 0, 1e9);
       /* v102 GRANDFATHER (sekali, idempoten): save lama (tanpa rankLadderV2) memakai
@@ -3955,6 +4042,7 @@
       const gr = loadedGame.garage;
       if (gr && typeof gr === 'object') {
         if (gr.owned && typeof gr.owned === 'object') for (const k in gr.owned) if (gr.owned[k]) G.garage.owned[k] = true;
+        G.garage.ownedPaid = _mtOwnedPaidFrom(gr.owned, gr.ownedPaid, loadedGame.achievements);
         if (typeof gr.bike === 'string') G.garage.bike = gr.bike;
         if (typeof gr.bikeBox === 'string') G.garage.bikeBox = gr.bikeBox;
         if (typeof gr.bikeLivery === 'string') G.garage.bikeLivery = gr.bikeLivery;
@@ -4166,7 +4254,7 @@
            minggu ini — kanonikkan string, progres utuh (sebelumnya
            ter-wipe tanpa grant). */
         if (_weekKeyNum(G.weekly.week) === _weekKeyNum(wk)) { G.weekly.week = wk; saveProgress(true); return; }
-        if (_weekKeyNum(G.weekly.week) < _weekKeyNum(wk) && !G.weekly.claimed && G.weekly.progress >= G.weekly.target) grantRolloverBonus(G.weekly.reward);
+        if (_weekKeyNum(G.weekly.week) < _weekKeyNum(wk) && !G.weekly.claimed && G.weekly.progress >= G.weekly.target && !(G.mtClaims && ('w:' + G.weekly.week in G.mtClaims))) { _mtRecordClaim('w:' + G.weekly.week, G.weekly.reward); grantRolloverBonus(G.weekly.reward); }
         let h = 0; for (let i = 0; i < wk.length; i++) h = (h * 31 + wk.charCodeAt(i)) | 0;
         const tpl = WEEKLY_TEMPLATES[Math.abs(h) % WEEKLY_TEMPLATES.length];
         G.weekly = { week: wk, kind: tpl.kind, progress: 0, target: tpl.target, reward: tpl.reward, claimed: false };
@@ -4181,7 +4269,7 @@
       if (G.daily.day !== today && _dayKeyNum(G.daily.day) === _dayKeyNum(today)) { G.daily.day = today; saveProgress(true); }
       else if (G.daily.day !== today && !(_dayKeyNum(G.daily.day) > _dayKeyNum(today))) { // v154 hari masa depan utuh: tak cair/tak reset hari ini
         let due = 0;
-        if (_dayKeyNum(G.daily.day) < _dayKeyNum(today)) for (const dm of DAILY_MISSIONS) if (!G.daily.claimed[dm.id] && dm.val() >= dm.target) due += dm.reward;
+        if (_dayKeyNum(G.daily.day) < _dayKeyNum(today)) for (const dm of DAILY_MISSIONS) if (!G.daily.claimed[dm.id] && dm.val() >= dm.target && !(G.mtClaims && ('d:' + G.daily.day + ':' + dm.id in G.mtClaims))) { due += dm.reward; _mtRecordClaim('d:' + G.daily.day + ':' + dm.id, dm.reward); }
         if (due > 0) grantRolloverBonus(due);
         G.daily.day = today; G.daily.orders = 0; G.daily.nearMiss = 0; G.daily.clean = 0;
         G.daily.claimed = { d_orders: false, d_nearmiss: false, d_clean: false };
@@ -4303,6 +4391,7 @@
       }
       if (G.coffeeStop && G.coffeeStop.active) refreshCoffeeLabel();
       if (typeof refreshPlaceSignAtlas === 'function') refreshPlaceSignAtlas();
+      if (typeof refreshBengkelSigns === 'function') refreshBengkelSigns(); // toko fisik item 2: papan nama ikut bahasa sheet
       if (typeof refreshHarbourSign === 'function') refreshHarbourSign();
       if (G.photoMode) updatePhotoCard();
       if ($('orderChoices').classList.contains('show') && currentOrderChoices) renderOrderChoices();
@@ -4434,7 +4523,9 @@
       camFlash: () => { beep(1480, 0, 0.045, 'square', 0.045); beep(980, 0.055, 0.06, 'triangle', 0.045); },
       coffee: () => { beep(440, 0, 0.08, 'sine', 0.075); beep(554, 0.08, 0.09, 'sine', 0.075); beep(659, 0.16, 0.14, 'triangle', 0.085); },
       pbRecord: () => { beep(784, 0, 0.07, 'triangle', 0.08); beep(1046, 0.07, 0.08, 'triangle', 0.08); beep(1319, 0.14, 0.09, 'triangle', 0.08); beep(1568, 0.22, 0.20, 'sine', 0.095); },
-      orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); } // v105: ping "orderan masuk" dua nada (B5→E6)
+      orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); }, // v105: ping "orderan masuk" dua nada (B5→E6)
+      kickstand: () => { beep(210, 0, 0.045, 'square', 0.045); beep(130, 0.07, 0.07, 'square', 0.055); }, // tahap1a: klik standar samping turun (2 ketukan logam pelan)
+      footstep: (alt) => beep(alt ? 96 : 84, 0, 0.055, 'sine', 0.02) // tahap1a: langkah kaki pelan, throttle per walkPhase di updateFoot
     };
     function updateRainAudio(intensity) {
       const want = (!muted && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !G.portraitBlock && !document.hidden && intensity > 0.04) ? intensity * 0.028 : 0; // v119 dunia beku bisu; v121 +hidden/portraitBlock (cleanup ad saat hidden tak memulihkan rain di background)
@@ -4501,7 +4592,7 @@
       roam: false,                      // Mode Jalan-Jalan (free roam tanpa order)
       slowT: 0,                         // sisa slow-mo tabrakan Parah (detik real)
       crashStats: { total: 0, bySeverity: { ringan: 0, sedang: 0, parah: 0 }, totalFees: 0, graceUsedThisSession: false, crashesLast5Min: [], crashesWall: [], lastCrashTick: 0, coachShown: false },
-      bikeDamage: { condition: 100, damaged: false }, pendingRepairFee: 0,
+      bikeDamage: { condition: 100, damaged: false }, pendingRepairFee: 0, repairPaid: null, mtClaims: {},
       rankScore: 0, rankLadderV2: true, rankProCount: 0, cleanDeliveries: 0, nearMissTotal: 0, nmCombo: 0,
       nmCashThisOrder: 0, // fix-MVP-4 §3: near-miss $ paid on the CURRENT order — capped at $5 (reset on makeOrder + completeDrop); session-only, not saved
       daily: { day: '', orders: 0, nearMiss: 0, clean: 0, claimed: { d_orders: false, d_nearmiss: false, d_clean: false } },
@@ -4523,7 +4614,7 @@
         bike: 'bebek110', bikeBox: 'classic', bikeLivery: 'stock', bikeLight: 'halogen', bikeAcc: 'none', bikeGlow: 'none',
         riderHelmet: 'ojol_orange', riderJacket: 'ojol_orange', riderFace: 'visor', riderBack: 'pack_green',
         riderGloves: 'black', riderShoes: 'sneaker_dark',
-        pinBike: '',
+        pinBike: '', ownedPaid: {},
         owned: {
           'bike:bebek110': true, 'bikeBox:classic': true, 'bikeLivery:stock': true, 'bikeLight:halogen': true, 'bikeAcc:none': true, 'bikeGlow:none': true,
           'riderHelmet:ojol_orange': true, 'riderJacket:ojol_orange': true, 'riderFace:visor': true, 'riderBack:pack_green': true,
@@ -10634,6 +10725,50 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       { id: 'bengkel_ne', name: 'Old Town Bengkel Motor', nameId: 'Bengkel Motor Kota Tua', x: 129.5, z: -35, axis: 'v', access: [140, -35], bldg: { x0: 119.6, x1: 125.0, z0: -39.0, z1: -31.0 }, anchorX: 125.9, anchorZ: -35, ry: Math.PI / 2, hasPad: true },
       { id: 'bengkel_harbour', name: 'Harbour Bengkel Motor', nameId: 'Bengkel Motor Pelabuhan', x: -105, z: 150.5, axis: 'h', access: [-105, 140], bldg: { x0: -109.0, x1: -101.0, z0: 155.0, z1: 160.4 }, anchorX: -105, anchorZ: 154.1, ry: Math.PI, hasPad: true }
     ];
+    /* Toko fisik tahap 1 item 2-3: identitas per bengkel + etalase katalog.
+       Papan: 1 tekstur canvas 512x128 per spot dari generator yang sama, teks =
+       pname(spot) persis nama sheet/toast/rute, digambar ulang saat bahasa
+       berganti (pola refreshPlaceSignAtlas), emissive malam via NIGHT_MATS.
+       Aksen fascia/kanopi per kawasan via warna baked existing.
+       Etalase: motor pajangan tier TETAP per bengkel (warna katalog existing)
+       + rak gear, baked pushCityToonBaked di apron samping — koridor bay/
+       prompt on-foot/zona Naik bebas, nol collider/harga melayang. Tier
+       berikutnya dinamis tidak dipakai: kota di-bake sebelum CATALOGUE dan
+       save garage termuat, dan state garage berubah sesudah bake. */
+    const BENGKEL_IDENTITY = {
+      bengkel_base:    { fascia: 0xc2410c, canopy: 0xea580c, signBg: '#7c2d12', signTrim: '#ff9447', display: 'matic150',    dispColor: 0x168f78, dispAccent: 0xf0b429 },
+      bengkel_nw:      { fascia: 0x0f766e, canopy: 0x14b8a6, signBg: '#134e4a', signTrim: '#2dd4bf', display: 'vespa_retro', dispColor: 0x67c7a5, dispAccent: 0xf4ebd0 },
+      bengkel_sw:      { fascia: 0x15803d, canopy: 0x22c55e, signBg: '#14532d', signTrim: '#4ade80', display: 'trail150',    dispColor: 0x65d936, dispAccent: 0x1a1e24 },
+      bengkel_ne:      { fascia: 0x92400e, canopy: 0xb45309, signBg: '#451a03', signTrim: '#f59e0b', display: 'cafe200',     dispColor: 0x223854, dispAccent: 0xd99b26 },
+      bengkel_harbour: { fascia: 0x0369a1, canopy: 0x0284c7, signBg: '#082f49', signTrim: '#38bdf8', display: 'ev_kilat',    dispColor: 0xeaf2f8, dispAccent: 0x18e0b8 }
+    };
+    const bengkelSignState = BENGKEL_SPOTS.map(() => {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+      const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
+      return { cv, tex, text: '' };
+    });
+    function refreshBengkelSigns() {
+      BENGKEL_SPOTS.forEach((bk, i) => {
+        const idn = BENGKEL_IDENTITY[bk.id], st = bengkelSignState[i];
+        const cx = st.cv.getContext('2d');
+        cx.fillStyle = idn.signBg; cx.fillRect(0, 0, 512, 128);
+        cx.strokeStyle = idn.signTrim; cx.lineWidth = 8; cx.strokeRect(6, 6, 500, 116);
+        cx.fillStyle = idn.signTrim; cx.fillRect(10, 10, 492, 18);
+        cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        st.text = pname(bk).toUpperCase();
+        let fs = 44;
+        cx.font = '900 ' + fs + 'px "Segoe UI", system-ui, sans-serif';
+        while (fs > 24 && cx.measureText(st.text).width > 472) {
+          fs -= 2; cx.font = '900 ' + fs + 'px "Segoe UI", system-ui, sans-serif';
+        }
+        cx.fillStyle = '#fff7ed'; cx.fillText(st.text, 256, 62);
+        cx.fillStyle = '#fde68a'; cx.font = '800 22px "Segoe UI", system-ui, sans-serif';
+        cx.fillText('SERVICE · BAN · REPAIR −50%', 256, 102);
+        st.tex.needsUpdate = true;
+      });
+    }
+    refreshBengkelSigns();
+    const BENGKEL_DISPLAY_INFO = [];
     // Inset local building-body AABBs keyed by arch (leaves stop pockets & small props non-solid)
     const PLACE_BODY_BOXES = {
       warung_tenda:     [[-4.2, 4.2, -6.4, -1.6]],
@@ -11452,21 +11587,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       refreshPlaceSignAtlas();
       // Roadside & Pangkalan Bengkel Motor workshops (3 bays merged into 1 solid mesh + 1 sign mesh = +2 draw calls total)
       {
-        const bParts = [];
-        const bSignGeos = [];
-        const bSignCv = document.createElement('canvas'); bSignCv.width = 512; bSignCv.height = 128;
-        const bcx = bSignCv.getContext('2d');
-        bcx.fillStyle = '#7c2d12'; bcx.fillRect(0, 0, 512, 128);
-        bcx.strokeStyle = '#ff9447'; bcx.lineWidth = 8; bcx.strokeRect(6, 6, 500, 116);
-        bcx.fillStyle = '#ff9447'; bcx.fillRect(10, 10, 492, 18);
-        bcx.fillStyle = '#fff7ed'; bcx.font = '900 44px "Segoe UI", system-ui, sans-serif';
-        bcx.textAlign = 'center'; bcx.textBaseline = 'middle';
-        bcx.fillText('BENGKEL MOTOR', 256, 62);
-        bcx.fillStyle = '#fde68a'; bcx.font = '800 22px "Segoe UI", system-ui, sans-serif';
-        bcx.fillText('SERVICE · BAN · REPAIR −50%', 256, 102);
-        const bSignTex = new THREE.CanvasTexture(bSignCv); bSignTex.anisotropy = 4;
         const _bM = new THREE.Matrix4(), _bQ = new THREE.Quaternion(), _bE = new THREE.Euler(), _bP = new THREE.Vector3(), _bS = new THREE.Vector3(1, 1, 1);
-        for (const bk of BENGKEL_SPOTS) {
+        BENGKEL_SPOTS.forEach((bk, bkIdx) => {
+          const idn = BENGKEL_IDENTITY[bk.id];
           if (bk.hasPad) padGeos.push([new THREE.PlaneGeometry(9.5, 5.5), bk.x, 0.02, bk.z, -Math.PI / 2, 0, bk.axis === 'v' ? Math.PI / 2 : 0]);
           const bm = new THREE.Matrix4().compose(
             new THREE.Vector3(bk.anchorX, 0, bk.anchorZ),
@@ -11483,24 +11606,83 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           const bw = bk.id === 'bengkel_base' ? 6.8 : 7.6;
           addBP(new THREE.BoxGeometry(bw + 1.2, 0.14, 6.2), 0x64748b, 0, 0.07, -3.5); // concrete apron
           addBP(new THREE.BoxGeometry(bw, 3.5, 5.0), 0xe2ddd2, 0, 1.80, -3.5);          // workshop body
-          addBP(new THREE.BoxGeometry(bw + 0.4, 0.45, 5.2), 0xc2410c, 0, 3.45, -3.5); // orange-red fascia
+          addBP(new THREE.BoxGeometry(bw + 0.4, 0.45, 5.2), idn.fascia, 0, 3.45, -3.5); // fascia aksen per kawasan (item 2)
           addBP(new THREE.BoxGeometry(bw + 0.8, 0.24, 5.8), 0x7c2d12, 0, 3.78, -3.5, 0.08); // corrugated roof
           addBP(new THREE.BoxGeometry(3.4, 2.35, 0.18), 0x1e293b, -0.4, 1.22, -0.96); // open roll-up bay
           addBP(new THREE.BoxGeometry(3.5, 0.28, 0.24), 0xf59e0b, -0.4, 2.42, -0.94); // shutter header
           addBP(new THREE.BoxGeometry(1.1, 0.85, 0.65), 0xdc2626, 2.1, 0.50, -1.25);  // red tool chest
           // Stacked spare tires beside bay (iconic Indo bengkel silhouette!)
           for (let ti = 0; ti < 3; ti++) addBP(new THREE.CylinderGeometry(0.46, 0.46, 0.26, 10), 0x181c22, -2.55, 0.22 + ti * 0.26, -1.25);
-          // Canopy overhang + sign
-          addBP(new THREE.BoxGeometry(bw - 0.2, 0.16, 1.5), 0xea580c, 0, 3.05, -0.35, 0.14);
+          // Canopy overhang (aksen kawasan) + papan nama tempat per spot (item 2)
+          addBP(new THREE.BoxGeometry(bw - 0.2, 0.16, 1.5), idn.canopy, 0, 3.05, -0.35, 0.14);
           addBP(new THREE.BoxGeometry(4.8, 1.25, 0.18), 0x431407, 0, 4.15, -0.88);
           const sg = new THREE.PlaneGeometry(4.6, 1.15);
           sg.translate(0, 4.15, -0.77);
           sg.applyMatrix4(bm);
-          bSignGeos.push([sg, 0, 0, 0, 0, 0, 0]);
-        }
-        const bSignMat = toonMat({ map: bSignTex, emissive: 0xffffff, emissiveMap: bSignTex, emissiveIntensity: 0.30 });
-        NIGHT_MATS.push({ mat: bSignMat, day: 0.30, night: 1.15 });
-        scene.add(new THREE.Mesh(mergeFlatGeos(bSignGeos), bSignMat));
+          const sMat = toonMat({ map: bengkelSignState[bkIdx].tex, emissive: 0xffffff, emissiveMap: bengkelSignState[bkIdx].tex, emissiveIntensity: 0.30 });
+          NIGHT_MATS.push({ mat: sMat, day: 0.30, night: 1.15 });
+          const sMesh = new THREE.Mesh(sg, sMat);
+          sMesh.name = 'bengkelSign:' + bk.id;
+          scene.add(sMesh);
+          /* Etalase katalog (item 3): 1 motor pajangan tier tetap + rak gear di
+             apron samping, baked ke sel kota sama (0 mesh/DC baru), tanpa rider,
+             tanpa collider, tanpa harga melayang. Posisi lokal: pajangan kanan
+             (lx>1,9), rak kiri (lx<-1,9) — bay lx -2,1..1,3, titik prompt
+             (0,1,2) dan koridor masuk lx=0 tetap bebas. */
+          const dispX = bw / 2 - 0.95, dispZ = 0.25, dispYaw = 0.55;
+          const rackX = -(bw / 2 - 0.8), rackZ = -0.45;
+          BENGKEL_DISPLAY_INFO.push({ id: bk.id, display: idn.display, bw, local: [dispX, dispZ], rackLocal: [rackX, rackZ] });
+          addBP(new THREE.BoxGeometry(1.15, 0.10, 2.5), 0x334155, dispX, 0.19, dispZ, 0, dispYaw, 0); // plinth etalase
+          addBP(new THREE.BoxGeometry(1.15, 0.05, 0.10), idn.dispAccent, dispX + Math.sin(dispYaw) * 1.2, 0.25, dispZ + Math.cos(dispYaw) * 1.2, 0, dispYaw, 0);
+          const dispM = new THREE.Matrix4().compose(
+            new THREE.Vector3(dispX, 0.24, dispZ),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, dispYaw, 0)),
+            new THREE.Vector3(1, 1, 1));
+          const addDisp = (geo, col, lx, ly, lz, rx, lry, rz) => {
+            _bQ.setFromEuler(_bE.set(rx || 0, lry || 0, rz || 0));
+            _bM.compose(_bP.set(lx || 0, ly || 0, lz || 0), _bQ, _bS);
+            geo.applyMatrix4(_bM); geo.applyMatrix4(dispM); geo.applyMatrix4(bm);
+            pushCityToonBaked(bkCi, geo, col);
+          };
+          const dDark = 0x23272c;
+          addDisp(new THREE.TorusGeometry(0.30, 0.085, 6, 10), dDark, 0, 0.385, 0.82, 0, Math.PI / 2, 0);  // roda depan
+          addDisp(new THREE.TorusGeometry(0.30, 0.085, 6, 10), dDark, 0, 0.385, -0.72, 0, Math.PI / 2, 0); // roda belakang
+          addDisp(new THREE.CylinderGeometry(0.13, 0.13, 0.10, 10), idn.dispAccent, 0, 0.385, 0.82, 0, 0, Math.PI / 2);
+          addDisp(new THREE.CylinderGeometry(0.13, 0.13, 0.10, 10), idn.dispAccent, 0, 0.385, -0.72, 0, 0, Math.PI / 2);
+          addDisp(new THREE.BoxGeometry(0.46, 0.09, 0.85), dDark, 0, 0.32, 0.05);                            // dek kaki
+          addDisp(new THREE.BoxGeometry(0.54, 0.72, 0.20), idn.dispColor, 0, 0.72, 0.68, -0.22);             // tameng depan
+          addDisp(new THREE.BoxGeometry(0.14, 0.55, 0.06), idn.dispAccent, 0, 0.72, 0.80, -0.22);            // strip aksen
+          addDisp(new THREE.BoxGeometry(0.52, 0.42, 0.95), idn.dispColor, 0, 0.62, -0.35);                   // bodi belakang
+          addDisp(new THREE.BoxGeometry(0.54, 0.10, 0.70), idn.dispAccent, 0, 0.52, -0.35);                  // strip samping
+          addDisp(new THREE.BoxGeometry(0.38, 0.34, 0.55), dDark, 0, 0.42, -0.15);                           // mesin
+          addDisp(new THREE.BoxGeometry(0.46, 0.16, 1.00), 0x1c1e22, 0, 0.92, -0.30);                        // jok
+          addDisp(new THREE.BoxGeometry(0.38, 0.20, 0.24), idn.dispColor, 0, 0.78, -0.88);                   // buntut
+          addDisp(new THREE.BoxGeometry(0.34, 0.07, 0.62), idn.dispColor, 0, 0.80, 0.82, 0.15);              // spakbor depan
+          addDisp(new THREE.BoxGeometry(0.30, 0.18, 0.08), 0xfff6c9, 0, 1.08, 0.82, -0.15);                 // lampu depan
+          addDisp(new THREE.BoxGeometry(0.09, 0.42, 0.09), dDark, 0, 1.02, 0.70, 0.25);                      // tiang setang
+          addDisp(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 7), dDark, 0, 1.22, 0.62, 0, 0, Math.PI / 2); // setang
+          addDisp(new THREE.BoxGeometry(0.16, 0.11, 0.04), dDark, -0.34, 1.38, 0.60);                       // spion kiri
+          addDisp(new THREE.BoxGeometry(0.16, 0.11, 0.04), dDark, 0.34, 1.38, 0.60);                        // spion kanan
+          addDisp(new THREE.CylinderGeometry(0.07, 0.08, 0.75, 8), 0xb8c0c8, 0.24, 0.34, -0.45, Math.PI / 2); // knalpot
+          addDisp(new THREE.BoxGeometry(0.05, 0.55, 0.05), dDark, -0.28, 0.26, -0.10, 0, 0, 0.5);            // standar samping
+          // Rak gear: rangka + 3 helm + 3 jaket + 3 box (warna katalog gear existing)
+          for (const px of [-0.66, 0.66]) for (const pz of [-0.17, 0.17])
+            addBP(new THREE.BoxGeometry(0.08, 1.55, 0.08), 0x475569, rackX + px, 0.92, rackZ + pz);
+          addBP(new THREE.BoxGeometry(1.4, 1.55, 0.05), 0x1e293b, rackX, 0.92, rackZ - 0.20); // panel belakang
+          for (const sy of [0.35, 0.85, 1.35])
+            addBP(new THREE.BoxGeometry(1.4, 0.07, 0.42), 0x334155, rackX, sy, rackZ);
+          addBP(new THREE.BoxGeometry(1.4, 0.16, 0.05), idn.fascia, rackX, 1.72, rackZ + 0.18); // strip atas rak
+          const helmCols = [0xef7d1a, 0x1fd164, 0x1f252c];
+          const jaketCols = [0xef7d1a, 0x1c9b48, 0x2c5282];
+          const boxCols = [0xe85d2a, 0xaeb8c2, 0x1d8a3e];
+          for (let gi = 0; gi < 3; gi++) {
+            const gx = rackX + (gi - 1) * 0.42;
+            addBP(new THREE.SphereGeometry(0.17, 8, 6), helmCols[gi], gx, 1.56, rackZ);
+            addBP(new THREE.BoxGeometry(0.24, 0.09, 0.05), 0x1b2a33, gx, 1.56, rackZ + 0.15); // visor helm
+            addBP(new THREE.BoxGeometry(0.36, 0.52, 0.09), jaketCols[gi], gx, 1.10, rackZ + 0.05);
+            addBP(new THREE.BoxGeometry(0.34, 0.30, 0.30), boxCols[gi], gx, 0.54, rackZ);
+          }
+        });
       }
       scene.add(new THREE.Mesh(mergeFlatGeos(padGeos), toonMat({ map: padTex })));
       const placeWinMat = toonMat({ vertexColors: true, emissive: 0xffd27a, emissiveIntensity: 0.14 });
@@ -15407,23 +15589,72 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       send:   { f: 500, type: 'sine',     c: [1, 0.94, 1.00, 0.96, 1.02] },
       buyer:  { f: 700, type: 'sine',     c: [1, 1.15, 1.08, 1.20, 1.12] }
     };
+    /* Item 29 tahap 0: blip prosodi. Ritme mengikuti kata teks t(key)
+       (rapat di dalam kata, jeda lebih lebar antar kata), kontur kalimat
+       dari tanda tanya/Late/terima kasih, variasi mikro pitch +-5%
+       deterministik dari who+key (sufiks mood dibuang agar arah mood
+       utuh), harmonik kedua pelan. Gerbang/mood/Fast/vol dasar sama;
+       total <=0,52 dtk (cap per mood), nol setting/teks/timing baru. */
     function curbBlip(who, key) {
       const mode = getCurbMode();
       if (mode === 'compact' || document.hidden) return 0;
       const g = _curbG;
       if (!g || !g.started || g.paused || g.sheetOpen || g.photoMode || receiptOpen || g.portraitBlock) return 0;
       const P = CURB_BLIP[who] || CURB_BLIP.cust;
-      const len = String(t(key) || '').length;
-      let n = len <= 18 ? 3 : len <= 30 ? 4 : 5;
-      let fMul = 1, step = 0.085, dur = 0.06;
-      if (/Late$/.test(key)) { fMul = 0.85; step = 0.105; }
-      else if (/Vip$/.test(key)) { fMul = 1.15; step = 0.075; }
+      const text = String(t(key) || '');
+      const isLate = /Late$/.test(key);
+      let fMul = 1, step = 0.085, dur = 0.06, cap = 0.48;
+      if (isLate) { fMul = 0.85; step = 0.105; cap = 0.52; }
+      else if (/Vip$/.test(key)) { fMul = 1.15; step = 0.075; cap = 0.42; }
       else if (/Rain$/.test(key)) { fMul = 0.95; }
-      if (mode === 'fast') { n = Math.min(n, 3); step *= 0.65; dur = 0.04; }
-      if (n > 1) step = Math.min(step, (0.45 - dur) / (n - 1)); // total (n-1)*step+dur <= 0,45
+      if (mode === 'fast') { step *= 0.65; dur = 0.04; cap *= 0.55; }
+      // variasi mikro deterministik: panggilan sama = pitch sama persis
+      const seed = String(who) + '|' + String(key).replace(/(Late|Vip|Rain)$/, '');
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+      const micro = 0.95 + ((h >>> 0) % 1000) / 999 * 0.10;
+      // kelompok blip per kata: 1 per kata + blip kedua di kata terpanjang
+      const words = text.split(/\s+/).map(w => w.replace(/[^A-Za-z\u00C0-\u00FF0-9'-]/g, '')).filter(w => w.length);
+      let counts;
+      if (words.length <= 1) {
+        let n0 = text.length <= 18 ? 3 : text.length <= 30 ? 4 : 5;
+        if (mode === 'fast') n0 = Math.min(n0, 3);
+        counts = [n0];
+      } else {
+        const shown = words.slice(0, mode === 'fast' ? 2 : 5);
+        counts = shown.map(() => 1);
+        const target = mode === 'fast' ? 3 : Math.min(6, Math.max(3, shown.length + 1));
+        const order = shown.map((w, i) => i).sort((a, b) => shown[b].length - shown[a].length);
+        for (const idx of order) {
+          if (counts.reduce((a, b) => a + b, 0) >= target) break;
+          counts[idx]++;
+        }
+      }
+      // jadwal: jeda antar kata 1,55x step, di dalam kata 0,62x step
+      const times = [];
+      let at = 0;
+      counts.forEach(cnt => {
+        for (let j = 0; j < cnt; j++) {
+          times.push(at);
+          at += (j < cnt - 1) ? step * 0.62 : step * 1.55;
+        }
+      });
+      const n = times.length, last = times[n - 1];
+      if (last + dur > cap && last > 0) {
+        const k = (cap - dur) / last; // skala seragam: rasio jeda tetap
+        for (let i = 0; i < n; i++) times[i] *= k;
+      }
+      const isQ = /\?\s*$/.test(text);
+      const isThanks = /makasih|terima kasih|thank/i.test(text);
       for (let i = 0; i < n; i++) {
-        const fall = /Late$/.test(key) ? 1 - 0.04 * i : 1;
-        beep(Math.round(P.f * fMul * P.c[i] * fall), i * step, dur, P.type, 0.04);
+        const u = n > 1 ? i / (n - 1) : 0;
+        let c = P.c[i < P.c.length ? i : (i % 2 ? 3 : 4)], contour = 1;
+        if (isLate) contour = 1.04 - 0.24 * u; // keluhan: turun tegas
+        else if (isQ) contour = (i === n - 1) ? 1.22 : 0.97 + 0.05 * u; // tanya: naik di akhir
+        else if (isThanks) { c = 1 + (c - 1) * 0.25; contour = 0.99 + 0.02 * u; } // datar hangat
+        const freq = Math.round(P.f * fMul * micro * c * contour);
+        beep(freq, times[i], dur, P.type, 0.04);
+        beep(freq * 2, times[i], dur * 0.9, P.type, 0.012); // harmonik kedua <=0,015
       }
       return n;
     }
@@ -25143,7 +25374,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!G.bikeDamage || !G.bikeDamage.damaged) return false;
       const fee = bengkelRepairFee();
       G.cash = Math.max(0, G.cash - fee);
-      G.crashStats.totalFees += fee;
+      G.crashStats.totalFees += fee; G.repairPaid = fee;
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
       cancelBengkelRoute(true);
       closeCrashDecisionOnRepair(); // v110
@@ -25194,13 +25425,74 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        Repair bay existing tidak disentuh: rusak+berhenti = repair jalan seperti
        sekarang, chip toko tetap bisa dipakai sesudahnya (atau sheet dibuka dulu,
        repair lanjut sesudah sheet ditutup — dunia beku selama sheet). */
-    let shopBay = { spotId: '', wait: 0, ready: false };
-    function shopBayReset() { shopBay.spotId = ''; shopBay.wait = 0; shopBay.ready = false; }
+    /* Toko fisik tahap 1 item 1: prompt on-foot di depan roll-up bay.
+       Zona = titik anchor + 1,2 m searah hadap bangunan (sin/cos ry; anchor
+       ~1 m di depan muka bay), radius 2,2 m pola FOOT_MOUNT_M, yang diuji
+       avatar FOOT.x/z — motor parkir di mana pun tidak memicu prompt.
+       Chip #shopCta + teks shop.chip existing dipakai ulang (0 kunci i18n
+       baru); via membedakan jalur mounted (dwell 0,45 dtk, perilaku lama
+       persis) vs foot (dwell 0,25 dtk). State sesi saja, nol save/economy. */
+    const SHOP_FOOT_R_M = 2.2, SHOP_FOOT_DWELL_S = 0.25;
+    let shopBay = { spotId: '', wait: 0, ready: false, via: '' };
+    /* Latch anti-jebakan (re-audit toko-foot): sheet dibuka via foot ->
+       prompt foot spot itu tertekan selama avatar tetap di zonanya, supaya
+       sesudah sheet tutup Naik Motor persisten (disk zona = disk Naik).
+       Lepas saat avatar keluar zona / pindah spot / naik motor. Runtime
+       saja, tidak masuk save; jalur mounted tidak pernah menyetelnya. */
+    let shopFootLatch = '';
+    function shopBayReset() { shopBay.spotId = ''; shopBay.wait = 0; shopBay.ready = false; shopBay.via = ''; }
+    function shopFootPromptPt(bk) { return [bk.anchorX + Math.sin(bk.ry) * 1.2, bk.anchorZ + Math.cos(bk.ry) * 1.2]; }
+    /* Latch jalur dock (re-audit latch): sheet motor dibuka TANPA lewat chip
+       Masuk Toko (dock Garage / ganti tab ke motor) saat on-foot di zona
+       prompt suatu spot = kunjungan toko yang sama, jadi latch disetel
+       simetris openShopSheet viaFoot. Mounted / on-foot jauh: tidak
+       menyetel apa pun. shopBk terisi (jalur chip) tidak lewat sini. */
+    function latchShopFootIfInZone() {
+      if (!footOn()) return;
+      let bk = null, bestD = Infinity;
+      for (const b of BENGKEL_SPOTS) {
+        const pt = shopFootPromptPt(b);
+        const d = dist2(FOOT.x, FOOT.z, pt[0], pt[1]);
+        if (d < bestD) { bestD = d; bk = b; }
+      }
+      if (bk && bestD <= SHOP_FOOT_R_M) { shopFootLatch = bk.id; shopBayReset(); }
+    }
     function updateShopBay(dt) {
-      if (!G.started || G.order || G.tutStep < 3 || crashDecisionOpen() || footOn()) { shopBayReset(); return; } // v126 S2: tanpa interaksi toko saat jalan kaki (S4 nanti)
+      if (!G.started || G.order || G.tutStep < 3 || crashDecisionOpen()) { shopBayReset(); return; }
+      if (footOn()) {
+        /* gate prompt foot: sheet/pause/photo/receipt/hidden = reset penuh,
+           jadi sesudah sheet tutup chip Naik Motor tampil; latch di bawah
+           menekan prompt toko sampai avatar keluar zona sekali. */
+        if (G.sheetOpen || G.paused || G.photoMode || receiptOpen || document.hidden || FOOT.transDir) { shopBayReset(); return; } // tahap1a: dwell prompt mulai sesudah transisi selesai
+        let bk = null, bestD = Infinity;
+        for (const b of BENGKEL_SPOTS) {
+          const pt = shopFootPromptPt(b);
+          const d = dist2(FOOT.x, FOOT.z, pt[0], pt[1]);
+          if (d < bestD) { bestD = d; bk = b; }
+        }
+        if (!bk || bestD > SHOP_FOOT_R_M) { shopFootLatch = ''; shopBayReset(); return; } // keluar zona = latch lepas + reset
+        if (shopFootLatch && shopFootLatch !== bk.id) shopFootLatch = ''; // spot lain = kunjungan baru
+        if (shopFootLatch === bk.id) { shopBayReset(); return; } // tertekan: Naik Motor persisten
+        if (shopBay.spotId !== bk.id || shopBay.via !== 'foot') { shopBay.spotId = bk.id; shopBay.via = 'foot'; shopBay.wait = 0; shopBay.ready = false; }
+        if (!shopBay.ready) {
+          shopBay.wait += dt;
+          if (shopBay.wait >= SHOP_FOOT_DWELL_S) {
+            shopBay.ready = true;
+            /* rute shop yang masih aktif selesai di prompt foot juga, tapi
+               tray TIDAK dijadwalkan kembali selama jalan kaki: pending
+               tetap ditahan showOrderChoices sampai naik motor. */
+            if (G.bengkelRoute && G.bengkelRoute.active && G.bengkelRoute.kind === 'shop') {
+              cancelBengkelRoute(true);
+              G.roam = false; pendingOrderChoices = true;
+              updateHUD(true);
+            }
+          }
+        }
+        return;
+      }
       const bk = nearestBengkel();
       if (!bk || dist2(player.x, player.z, bk.x, bk.z) >= 4.8 || Math.abs(player.speed) >= 1.5) { shopBayReset(); return; }
-      if (shopBay.spotId !== bk.id) { shopBay.spotId = bk.id; shopBay.wait = 0; shopBay.ready = false; }
+      if (shopBay.spotId !== bk.id || shopBay.via !== 'mounted') { shopBay.spotId = bk.id; shopBay.via = 'mounted'; shopBay.wait = 0; shopBay.ready = false; }
       if (!shopBay.ready) {
         shopBay.wait += dt;
         if (shopBay.wait >= 0.45) {
@@ -25219,8 +25511,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     function shopChipVisible() {
-      return !!(shopBay.ready && G.started && !G.order && G.tutStep >= 3 && !footOn() &&
-        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen()); // v126 S2
+      /* via harus cocok mode saat ini: ready mounted tidak bocor jadi prompt
+         foot sesudah turun (dan sebaliknya) sebelum updateShopBay berikutnya. */
+      return !!(shopBay.ready && G.started && !G.order && G.tutStep >= 3 &&
+        ((shopBay.via === 'foot') === footOn()) &&
+        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen() && !document.hidden &&
+        (typeof FOOT === 'undefined' || !FOOT.transDir)); // tahap1a: chip toko sembunyi selama transisi turun/naik
     }
     function syncShopChip() {
       const el = $('shopCta'); if (!el) return;
@@ -25236,17 +25532,106 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        parkir selama ON_FOOT — traffic/minimap/GPS/zona membaca motor
        seperti semula; avatar punya FOOT.x/z sendiri, kamera + chip
        membaca avatar. riderRoot existing (v103) di-detach ke scene.
-       Batas slice: tanpa interaksi order/toko saat ON_FOOT (S3/S4),
+       Batas slice: tanpa interaksi order saat ON_FOOT (toko foot tahap 1 item 1 di updateShopBay),
        tanpa gerbang pembelian (Q1 Hazen), dock btnGarage tetap.
        ================================================================ */
-    const FOOT = { mode: 'mounted', x: 0, z: 0, heading: 0, bikeX: 0, bikeZ: 0, bikeHeading: 0, walkPhase: 0, moving: 0, leashToastAt: -9 };
+    const FOOT = { mode: 'mounted', x: 0, z: 0, heading: 0, bikeX: 0, bikeZ: 0, bikeHeading: 0, walkPhase: 0, moving: 0, leashToastAt: -9,
+      /* tahap1a: transisi turun/naik di state sesi FOOT existing (bukan state
+         machine baru, nol field save): transDir 'off'|'on'|'' + sisa waktu +
+         titik lerp riderRoot duduk<->samping; stepIdx throttle langkah. */
+      transT: 0, transDur: 0, transDir: '', transFromX: 0, transFromY: 0, transFromZ: 0, transToX: 0, transToY: 0, transToZ: 0, stepIdx: 0 };
     const FOOT_LEASH_M = 14, FOOT_WALK_MS = 2.6, FOOT_MOUNT_M = 2.2;
     function footOn() { return FOOT.mode === 'onfoot'; }
     function footUiBlocked() {
       return !G.started || G.paused || G.sheetOpen || G.photoMode || receiptOpen || crashDecisionOpen() || document.hidden;
     }
+    function footTransDur() { // tahap1a: Full 0,45 / Fast 0,25 / Compact+REDUCED_MOTION instan (ikut getCurbMode)
+      if (REDUCED_MOTION) return 0;
+      const m = getCurbMode();
+      return m === 'compact' ? 0 : m === 'fast' ? 0.25 : 0.45;
+    }
+    function startFootTrans(dir, fx, fy, fz, tx, ty, tz) {
+      FOOT.transDir = dir; FOOT.transDur = footTransDur(); FOOT.transT = FOOT.transDur;
+      FOOT.transFromX = fx; FOOT.transFromY = fy; FOOT.transFromZ = fz;
+      FOOT.transToX = tx; FOOT.transToY = ty; FOOT.transToZ = tz;
+      FOOT.moving = 0;
+      if (!FOOT.transDur) finishFootTrans(); // Compact: snap persis perilaku lama
+    }
+    function finishFootTrans() { // selalu selesai ke tujuan, batal tidak ada (nol soft-lock)
+      if (!FOOT.transDir) return;
+      const dir = FOOT.transDir;
+      FOOT.transDir = ''; FOOT.transT = 0; FOOT.transDur = 0; FOOT.moving = 0;
+      const b = player.bike;
+      if (dir === 'on') {
+        if (b && b.riderRoot) {
+          b.leanG.add(b.riderRoot);
+          b.riderRoot.position.set(0, 0, 0); b.riderRoot.rotation.set(0, 0, 0);
+          if (b.armL) {
+            b.armL.rotation.set(0, 0, 0); b.armR.rotation.set(0, 0, 0);
+            b.legL.rotation.set(0, 0, 0); b.legR.rotation.set(0, 0, 0);
+          }
+        }
+        /* motor parkir tidak pernah digeser selama ON_FOOT (separation +
+           crashLogic di-gate), jadi posisi/heading kembali persis. */
+        player.x = FOOT.bikeX; player.z = FOOT.bikeZ; player.heading = FOOT.bikeHeading; player.speed = 0;
+        if (b) {
+          b.root.position.set(player.x, 0, player.z); b.root.rotation.y = player.heading;
+          b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
+        }
+        FOOT.mode = 'mounted'; shopFootLatch = ''; // naik motor = latch lepas
+        clearTouchInput();
+        syncFootChip(); syncShopChip(); updateHUD(true);
+        if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
+        sfx.click(); toastT('foot.toastOn', null, '');
+        return;
+      }
+      if (b && b.riderRoot) { // turun selesai: avatar persis di titik samping
+        b.riderRoot.position.set(FOOT.x, -0.24, FOOT.z);
+        b.riderRoot.rotation.set(0, FOOT.heading, 0);
+      }
+      syncFootChip(); syncShopChip(); updateHUD(true);
+    }
+    function stepFootTrans(dt) { // input jalan terkunci; pause/hidden/photo/receipt membekukan, sheet snap-selesai
+      FOOT.moving = 0;
+      if (G.sheetOpen) { finishFootTrans(); return; }
+      if (G.paused || G.photoMode || receiptOpen || crashDecisionOpen() || document.hidden) return;
+      FOOT.transT -= dt;
+      const k = FOOT.transDur > 0 ? Math.max(0, Math.min(1, 1 - FOOT.transT / FOOT.transDur)) : 1;
+      const e = k * k * (3 - 2 * k); // smoothstep
+      FOOT.walkPhase += dt * 9; // ayun kaki melangkah: pola swing updateFoot
+      const b = player.bike;
+      if (b && b.riderRoot) {
+        if (FOOT.transDir === 'on') { // heading avatar mengejar heading motor (busur terpendek)
+          let dh = FOOT.bikeHeading - FOOT.heading;
+          while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
+          FOOT.heading += dh * Math.min(1, dt * 8);
+        }
+        b.riderRoot.position.set(
+          FOOT.transFromX + (FOOT.transToX - FOOT.transFromX) * e,
+          FOOT.transFromY + (FOOT.transToY - FOOT.transFromY) * e + Math.sin(e * Math.PI) * 0.04,
+          FOOT.transFromZ + (FOOT.transToZ - FOOT.transFromZ) * e);
+        b.riderRoot.rotation.set(0, FOOT.heading, 0);
+        if (b.armL) {
+          const sw = Math.sin(FOOT.walkPhase) * 0.5;
+          b.armL.rotation.x = damp(b.armL.rotation.x, 0.72 + sw, 14, dt);
+          b.armR.rotation.x = damp(b.armR.rotation.x, 0.72 - sw, 14, dt);
+          b.armL.rotation.y = 0; b.armR.rotation.y = 0;
+          b.armL.rotation.z = damp(b.armL.rotation.z, 0.08, 14, dt);
+          b.armR.rotation.z = damp(b.armR.rotation.z, -0.08, 14, dt);
+          b.legL.rotation.x = damp(b.legL.rotation.x, 0.62 - sw, 14, dt);
+          b.legR.rotation.x = damp(b.legR.rotation.x, 0.62 + sw, 14, dt);
+          b.legL.rotation.z = 0; b.legR.rotation.z = 0;
+        }
+      }
+      if (FOOT.transT <= 0) finishFootTrans();
+    }
     function footChipState() {
+      if (FOOT.transDir) return ''; // tahap1a: chip sembunyi selama transisi
       if (footUiBlocked() || G.order || G.tutStep < 3) return '';
+      /* prioritas chip tunggal: prompt Masuk Toko (foot) menang atas Naik
+         Motor bila zona tumpang tindih; Naik persisten sesudah sheet tutup
+         (latch menekan prompt foot) atau avatar keluar zona toko. */
+      if (footOn() && shopChipVisible()) return '';
       if (footOn()) return dist2(FOOT.x, FOOT.z, player.x, player.z) <= FOOT_MOUNT_M ? 'on' : '';
       if (Math.abs(player.speed) >= 0.3 || CURB.active) return '';
       if (player.bike && player.bike.passenger && player.bike.passenger.visible) return '';
@@ -25276,11 +25661,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         ax = player.x - lx * 0.95; az = player.z - lz * 0.95;
         cc = collide(ax, az, 0.35);
       }
-      FOOT.x = cc[0]; FOOT.z = cc[1]; FOOT.heading = player.heading; FOOT.walkPhase = 0; FOOT.moving = 0;
+      FOOT.x = cc[0]; FOOT.z = cc[1]; FOOT.heading = player.heading; FOOT.walkPhase = 0; FOOT.moving = 0; FOOT.stepIdx = 0;
       scene.attach(player.bike.riderRoot);
-      player.bike.riderRoot.position.set(FOOT.x, -0.24, FOOT.z);
+      player.bike.riderRoot.position.set(player.x, 0, player.z); // tahap1a: mulai dari posisi duduk, lerp ke samping (lean standar via updatePlayer foot)
       player.bike.riderRoot.rotation.set(0, FOOT.heading, 0);
       FOOT.mode = 'onfoot';
+      startFootTrans('off', player.x, 0, player.z, FOOT.x, -0.24, FOOT.z);
       /* tray order di-stash + ditahan (pending) selama jalan kaki: order
          tidak bisa diterima/mulai, tidak soft-lock — tray yang sama kembali
          persis sesudah naik motor (pola stash v111). */
@@ -25289,33 +25675,23 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       clearTouchInput();
       syncFootChip(); syncShopChip(); updateHUD(true);
-      sfx.click(); toastT('foot.toastOff', null, '');
+      sfx.click(); sfx.kickstand(); toastT('foot.toastOff', null, ''); // tahap1a: klik standar samping
       return true;
     }
     function mountBike() {
-      if (!footOn() || footUiBlocked()) return false;
+      if (!footOn() || FOOT.transDir || footUiBlocked()) return false; // tahap1a: transisi berjalan tidak bisa ditumpuk/dibatalkan
       if (dist2(FOOT.x, FOOT.z, player.x, player.z) > FOOT_MOUNT_M) return false;
       const b = player.bike;
       if (!b || !b.riderRoot) return false;
-      b.leanG.add(b.riderRoot);
-      b.riderRoot.position.set(0, 0, 0); b.riderRoot.rotation.set(0, 0, 0);
-      if (b.armL) {
-        b.armL.rotation.set(0, 0, 0); b.armR.rotation.set(0, 0, 0);
-        b.legL.rotation.set(0, 0, 0); b.legR.rotation.set(0, 0, 0);
-      }
-      /* motor parkir tidak pernah digeser selama ON_FOOT (separation +
-         crashLogic di-gate), jadi posisi/heading kembali persis. */
-      player.x = FOOT.bikeX; player.z = FOOT.bikeZ; player.heading = FOOT.bikeHeading; player.speed = 0;
-      b.root.position.set(player.x, 0, player.z); b.root.rotation.y = player.heading;
-      b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
-      FOOT.mode = 'mounted'; FOOT.moving = 0;
-      clearTouchInput();
-      syncFootChip(); updateHUD(true);
-      if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
-      sfx.click(); toastT('foot.toastOn', null, '');
+      /* tahap1a: lerp avatar samping->duduk; mode tetap onfoot (motor beku,
+         input terkunci, chip sembunyi) sampai finishFootTrans memasang
+         riderRoot ke leanG + tray kembali + toast. Compact = instan. */
+      startFootTrans('on', FOOT.x, -0.24, FOOT.z, player.x, 0, player.z);
+      syncFootChip(); syncShopChip(); updateHUD(true); // prompt foot lama sembunyi seketika
       return true;
     }
     function updateFoot(dt) {
+      if (FOOT.transDir) { stepFootTrans(dt); return; } // tahap1a: input jalan terkunci selama transisi
       /* vektor joystick kiri (IN.joyX kanan+, IN.joyY bawah+) atau WASD/panah;
          arah relatif kamera (camYaw + orbit), bukan heading motor/avatar. */
       let jx = IN.joyX || 0, jy = IN.joyY || 0;
@@ -25338,6 +25714,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         FOOT.x += vx * FOOT_WALK_MS * mag * dt;
         FOOT.z += vz * FOOT_WALK_MS * mag * dt;
         FOOT.walkPhase += dt * 9 * mag;
+        const stepI = Math.floor(FOOT.walkPhase / Math.PI); // tahap1a: 2 ketukan langkah per siklus ayun, bukan per frame
+        if (stepI !== FOOT.stepIdx) { FOOT.stepIdx = stepI; sfx.footstep(stepI & 1); }
       }
       const cc = collide(FOOT.x, FOOT.z, 0.35);
       FOOT.x = cc[0]; FOOT.z = cc[1];
@@ -25372,15 +25750,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
 
-    function openShopSheet() {
+    function openShopSheet(via) {
       if (!shopChipVisible()) return false;
+      if (via && via !== shopBay.via) return false; // pemanggil lama tanpa argumen = perilaku lama
       const bk = BENGKEL_SPOTS.find(b => b.id === shopBay.spotId);
       if (!bk) return false;
+      const viaFoot = shopBay.via === 'foot';
       if ($('orderChoices').classList.contains('show')) {
         stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices();
       }
       motorSubTab = 'upgrades';
       openSheet('motor', bk);
+      /* sheet terbuka = reset prompt foot + latch spot ini (avatar/motor/
+         tray tidak digeser: tutup sheet avatar persis di depan toko, Naik
+         Motor persisten sampai keluar zona/naik, tray tetap ter-stash
+         sampai naik motor). Jalur mounted ready tetap seperti lama. */
+      if (viaFoot) { shopFootLatch = bk.id; shopBayReset(); }
       return true;
     }
 
@@ -25563,6 +25948,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.loginCal.lastClaimDay = dayStr(0);
       G.loginCal.dayIdx = (idx + 1) % LOGIN_REWARDS.length;
       G.loginCal.totalClaims = (G.loginCal.totalClaims || 0) + 1;
+      _mtRecordClaim('l:' + G.loginCal.lastClaimDay, reward);
       addCash(reward); sfx.buy();
       toastT('cal.toast', { d: idx + 1, fare: fmtMoney(reward) }, 'money');
       diagOnLoginClaim(); // A6 D1-split: klaim login di hari pertama
@@ -25577,7 +25963,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const w = G.weekly;
       if (!w || w.claimed || w.progress < w.target) return false;
       if (_weekKeyNum(w.week) > _weekKeyNum(weekStr())) return false; // v154 minggu masa depan tak diklaim hari ini
-      w.claimed = true; addCash(w.reward); sfx.buy();
+      w.claimed = true; _mtRecordClaim('w:' + w.week, w.reward); addCash(w.reward); sfx.buy();
       toastT('week.toast', { fare: fmtMoney(w.reward) }, 'money');
       saveProgress(true); checkMissions();
       if (G.sheetOpen) refreshSheet();
@@ -25634,7 +26020,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const dm = DAILY_MISSIONS.find(x => x.id === id); if (!dm) return;
       if (_dayKeyNum(G.daily.day) > _dayKeyNum(dayStr(0))) return; // v154 hari masa depan tak diklaim hari ini
       if (G.daily.claimed[id] || dm.val() < dm.target) return;
-      G.daily.claimed[id] = true; addCash(dm.reward); sfx.buy();
+      G.daily.claimed[id] = true; _mtRecordClaim('d:' + G.daily.day + ':' + id, dm.reward); addCash(dm.reward); sfx.buy();
       toastT('toast.missionDone', { fare: fmtMoney(dm.reward) }, 'money'); saveProgress(true); checkMissions(); refreshSheet(); updateHUD(true);
     }
     /* Perbaikan motor (MVP §3.5/§4): aksi di Garasi — bayar biaya
@@ -25644,7 +26030,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!G.bikeDamage.damaged) return;
       const fee = G.pendingRepairFee || CRASH_FEE.parah;
       if (G.cash < fee) { sfx.fail(); return; }
-      G.cash -= fee; G.crashStats.totalFees += fee;
+      G.cash -= fee; G.crashStats.totalFees += fee; G.repairPaid = fee;
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
       if (!G.bengkelRoute || G.bengkelRoute.kind !== 'shop') cancelBengkelRoute(true); // v125: rute shop tetap hidup sesudah repair sheet
       closeCrashDecisionOnRepair(); // v110: banner Parah yang masih terbuka ditutup — tidak bisa menagih lagi
@@ -26081,6 +26467,21 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!_wpHidden) { _wpHidden = true; wpArrow.style.display = 'none'; }
         return;
       }
+      if (typeof footOn === 'function' && footOn()) { // tahap1a: panah arah motor parkir (wpArrow existing, label jarak HUD foot existing)
+        const dBike = dist2(FOOT.x, FOOT.z, player.x, player.z);
+        if (dBike <= 6 || FOOT.transDir) { // dekat/transisi/naik: panah hilang, nol HUD permanen baru
+          if (!_wpHidden) { _wpHidden = true; wpArrow.style.display = 'none'; }
+          return;
+        }
+        if (_wpHidden) { _wpHidden = false; wpArrow.style.display = ''; }
+        const bearingB = Math.atan2(player.x - FOOT.x, player.z - FOOT.z);
+        const viewYawB = Math.atan2(camLook.x - camPos.x, camLook.z - camPos.z);
+        const degBRaw = Math.round(((viewYawB - bearingB) * 180 / Math.PI) * 4) / 4;
+        const degB = 180 - (((180 - degBRaw) % 360 + 360) % 360); // normalisasi (-180,180]
+        if (_wpLastDeg !== degB) { _wpLastDeg = degB; wpArrow.style.transform = 'rotate(' + degB + 'deg)'; }
+        if (_wpLastCol !== '#ffb526') { _wpLastCol = '#ffb526'; wpArrow.style.color = '#ffb526'; }
+        return;
+      }
       if (_wpHidden) { _wpHidden = false; wpArrow.style.display = ''; }
       if (!act) {
         if (G.streetHail && G.streetHail.active) {
@@ -26092,6 +26493,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           return;
         }
         if (_wpLastDeg !== 0) { _wpLastDeg = 0; wpArrow.style.transform = 'rotate(0deg)'; }
+        if (_wpLastCol !== '') { _wpLastCol = ''; wpArrow.style.color = ''; } // idle mounted: warna kembali cascade CSS default
         return;
       }
       const tgt = act.tgt;
@@ -26124,6 +26526,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         '|' + (G.coffeeStop && G.coffeeStop.active ? G.coffeeStop.spotIdx : -1) +
         '|' + (G.gacor && G.gacor.auraT > 0 ? 1 : 0) +
         '|' + (G.drivers.length) +
+        '|' + (G.tutStep >= 3 && !G.order ? 1 : 0) + // toko item5: marker bengkel sehat
         '|' + discoveredCount();
       if (!force && sig === _mmLastSig) return;
       _mmLastSig = sig;
@@ -26179,6 +26582,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           mm.fillStyle = '#ff9447';
           mm.beginPath(); mm.arc(bk.x * sc, bk.z * sc, isTgt ? 4.4 : 3.0, 0, 7); mm.fill();
           if (isTgt) { mm.strokeStyle = '#ffffff'; mm.lineWidth = 1.5; mm.stroke(); }
+        }
+      } else if (G.tutStep >= 3 && !G.order) {
+        // Toko fisik item5: titik oranye kecil 5 bengkel saat sehat & tanpa
+        // order (discoverability; rute tetap opt-in sheet/chip, tanpa panah
+        // paksa). Digambar sebelum order/panah pemain agar tak menutupinya.
+        for (const bk of BENGKEL_SPOTS) {
+          mm.fillStyle = 'rgba(255,148,71,0.22)';
+          mm.beginPath(); mm.arc(bk.x * sc, bk.z * sc, 5, 0, 7); mm.fill();
+          mm.fillStyle = '#ff9447'; mm.strokeStyle = '#09150e'; mm.lineWidth = 1;
+          mm.beginPath(); mm.arc(bk.x * sc, bk.z * sc, 2.6, 0, 7); mm.fill(); mm.stroke();
         }
       }
       // Discovered Spot Gacor marker
@@ -26285,9 +26698,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }, wait + 10);
     }
     let shopSheetSpot = null; // v124 S1: non-null = sheet dibuka dari bay bengkel (mode toko)
+    // Toko fisik item4: mode toko = tempat, bukan menu penuh — tab Misi/Profil
+    // disembunyikan di sheet (tetap di dock), Motor+Style tetap. Nol isi/harga.
+    function syncShopSheetTabs() {
+      if (shopSheetSpot && (sheetTab === 'misi' || sheetTab === 'profile')) sheetTab = 'motor';
+      document.querySelectorAll('#sheetTabs .tabBtn').forEach(b => {
+        const hide = !!shopSheetSpot && (b.dataset.tab === 'misi' || b.dataset.tab === 'profile');
+        b.style.display = hide ? 'none' : '';
+        b.setAttribute('aria-hidden', hide ? 'true' : 'false');
+        b.tabIndex = hide ? -1 : 0;
+      });
+    }
     function openSheet(tab, shopBk) {
+      if (FOOT.transDir) finishFootTrans(); // tahap1a: sheet terbuka = snap-selesai aman sebelum riderRoot diganti beli/equip (rider tak dobel)
       if (G.photoMode) exitPhotoMode();
       shopSheetSpot = shopBk || null;
+      if (tab === 'motor' && !shopBk) latchShopFootIfInZone(); // dock Garage di zona toko on-foot = latch (anti-jebakan)
       sheetTab = tab || sheetTab; G.sheetOpen = true;
       if (tab === 'misi') diagOnMissionOpen(); // A6 D1-split: buka Misi di hari pertama
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat sheet
@@ -26298,6 +26724,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function closeSheet() {
       shopSheetSpot = null; // v124 S1
+      syncShopSheetTabs(); // item4: tab Misi/Profil kembali begitu keluar mode toko
       G.sheetOpen = false; $('sheet').classList.remove('show');
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan (gate receipt/photo tetap menahan bila terbuka)
       resetCamOrbit(true);
@@ -26320,6 +26747,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function enterPhotoMode() {
       shopSheetSpot = null; // v124 S1
+      syncShopSheetTabs(); // item4: jangan bocor tab tersembunyi ke mode lain
       G.sheetOpen = false; $('sheet').classList.remove('show');
       G.photoMode = true;
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat photo
@@ -26745,6 +27173,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (G.cash < it.price) { sfx.fail(); return false; }
         G.cash -= it.price;
         G.garage.owned[slot + ':' + id] = true;
+        if (!G.garage.ownedPaid || typeof G.garage.ownedPaid !== 'object') G.garage.ownedPaid = {};
+        G.garage.ownedPaid[slot + ':' + id] = it.price; // K6: harga saat beli
         G.garage[slot] = id;
         if (slot === 'bike' && G.garage.pinBike === id) G.garage.pinBike = '';
         rebuildPlayerBike();
@@ -26763,7 +27193,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     $('sheetClose').addEventListener('click', closeSheet);
     $('sheetTabs').addEventListener('click', e => {
       const b = e.target.closest('.tabBtn'); if (!b) return;
-      sheetTab = b.dataset.tab; refreshSheet(); sfx.click();
+      if (shopSheetSpot && (b.dataset.tab === 'misi' || b.dataset.tab === 'profile')) return; // item4
+      sheetTab = b.dataset.tab;
+      if (sheetTab === 'motor' && !shopSheetSpot) latchShopFootIfInZone(); // ganti tab ke motor = kunjungan toko yang sama
+      refreshSheet(); sfx.click();
     });
     function rowHTML(icon, name, desc, lv, btnText, disabled, owned, actId, icCls) {
       return '<div class="row"><div class="ic' + (icCls ? ' ' + icCls : '') + '">' + icon + '</div><div class="tx"><div class="nm">' + name + '</div>' +
@@ -26827,6 +27260,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return ICO.parcel(19);
     }
     function refreshSheet() {
+      syncShopSheetTabs(); // item4: sempitkan tab mode toko / pulihkan mode dock
       document.querySelectorAll('#sheetTabs .tabBtn').forEach(b => {
         const on = b.dataset.tab === sheetTab;
         b.classList.toggle('on', on);
@@ -27936,7 +28370,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const prev = G.bikeDamage.damaged ? (G.pendingRepairFee || CRASH_FEE.parah) : 0;
       let bill = fee;
       if (prev > 0) bill = Math.min(prev + fee, Math.max(prev, fee, Math.min(CRASH_FEE.parah * 2, Math.floor(G.cash * 0.5))));
-      G.bikeDamage.damaged = true; G.bikeDamage.condition = 60; G.pendingRepairFee = bill;
+      G.bikeDamage.damaged = true; G.bikeDamage.condition = 60; G.pendingRepairFee = bill; G.repairPaid = null;
       ev._billBefore = prev; ev._billAfter = bill;
     }
     function crashRepairBill(ev) { return G.bikeDamage.damaged ? (G.pendingRepairFee || ev._feeDue || 0) : (ev._feeDue || 0); }
@@ -27954,7 +28388,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function settleRepairNow(ev) {
       if (!G.bikeDamage.damaged) { hideCrashBanner(); return; } // sudah diperbaiki (Garasi/Bengkel/klik ganda) → tidak menagih lagi
       const fee = Math.min(crashRepairBill(ev), Math.max(0, Math.floor(G.cash)));
-      G.cash -= fee; G.crashStats.totalFees += fee;
+      G.cash -= fee; G.crashStats.totalFees += fee; G.repairPaid = fee;
       ev.fee = fee; ev.repaired = true; ev.repairedAtTick = Math.round(simNow / TRAFFIC_DT);
       G.bikeDamage.damaged = false; G.bikeDamage.condition = 100; G.pendingRepairFee = 0;
       if (!G.bengkelRoute || G.bengkelRoute.kind !== 'shop') cancelBengkelRoute(true); // v125: rute shop tetap hidup sesudah settle repair
@@ -28943,6 +29377,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       RB_CURB_R: RB_CURB_R,
       PLACE_COLLIDER_SPECS: PLACE_COLLIDER_SPECS,
       BENGKEL_SPOTS: BENGKEL_SPOTS,
+      // toko fisik item 2-3 hooks (QC): papan nama per spot + etalase baked
+      getBengkelSigns: () => BENGKEL_SPOTS.map((bk, i) => ({ id: bk.id, signText: bengkelSignState[i].text, sheetName: pname(bk), texW: bengkelSignState[i].cv.width, texH: bengkelSignState[i].cv.height })),
+      getBengkelDisplay: () => BENGKEL_DISPLAY_INFO.slice(),
       collide: collide,
       showCheckpointCallout: showCheckpointCallout,
       DAILY_ANOMALIES: DAILY_ANOMALIES,
@@ -28965,10 +29402,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       cancelBengkelRoute: cancelBengkelRoute,
       completeBengkelRepair: completeBengkelRepair,
       // v124 hooks (QC): state chip toko + buka sheet toko
-      getShopState: () => ({ spotId: shopBay.spotId, wait: shopBay.wait, ready: shopBay.ready, chipVisible: shopChipVisible(), sheetSpot: shopSheetSpot ? shopSheetSpot.id : null, routeKind: G.bengkelRoute ? G.bengkelRoute.kind : null, routeSpot: G.bengkelRoute && G.bengkelRoute.active ? G.bengkelRoute.spotId : null }),
+      getShopState: () => ({ spotId: shopBay.spotId, wait: shopBay.wait, ready: shopBay.ready, via: shopBay.via, latch: shopFootLatch, chipVisible: shopChipVisible(), sheetSpot: shopSheetSpot ? shopSheetSpot.id : null, routeKind: G.bengkelRoute ? G.bengkelRoute.kind : null, routeSpot: G.bengkelRoute && G.bengkelRoute.active ? G.bengkelRoute.spotId : null }),
       openShopSheet: openShopSheet,
       // v126 hooks (QC): state dismount sandbox
-      getFootState: () => ({ mode: FOOT.mode, x: FOOT.x, z: FOOT.z, heading: FOOT.heading, bikeX: FOOT.bikeX, bikeZ: FOOT.bikeZ, bikeHeading: FOOT.bikeHeading, moving: FOOT.moving, chip: footChipState(), chipShown: !!($('footCta') && $('footCta').classList.contains('show')), riderParent: player.bike.riderRoot ? (player.bike.riderRoot.parent === scene ? 'scene' : player.bike.riderRoot.parent === player.bike.leanG ? 'leanG' : 'other') : null, leash: FOOT_LEASH_M, distBike: dist2(FOOT.x, FOOT.z, player.x, player.z), camYaw: camYaw, yawCur: CAM_SWIPE.yawCur }),
+      getFootState: () => ({ mode: FOOT.mode, x: FOOT.x, z: FOOT.z, heading: FOOT.heading, bikeX: FOOT.bikeX, bikeZ: FOOT.bikeZ, bikeHeading: FOOT.bikeHeading, moving: FOOT.moving, chip: footChipState(), chipShown: !!($('footCta') && $('footCta').classList.contains('show')), riderParent: player.bike.riderRoot ? (player.bike.riderRoot.parent === scene ? 'scene' : player.bike.riderRoot.parent === player.bike.leanG ? 'leanG' : 'other') : null, leash: FOOT_LEASH_M, distBike: dist2(FOOT.x, FOOT.z, player.x, player.z), camYaw: camYaw, yawCur: CAM_SWIPE.yawCur, transDir: FOOT.transDir, transT: FOOT.transT, transDur: FOOT.transDur }),
       dismountBike: dismountBike, mountBike: mountBike,
       startShopRoute: () => startBengkelRoute(null, 'shop'), // v125 hook QC
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
