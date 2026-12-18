@@ -2573,7 +2573,7 @@
         'settings.langHint': 'Applies instantly. Progress is kept.',
         'sheet.speedName': 'Bike Speed', 'sheet.speedDesc': 'Higher top speed — deliver faster, finish more orders.',
         'sheet.levelSpeed': 'Level {lv} · {kmh} {unit}',
-        'sheet.boxName': 'Delivery Box', 'sheet.boxDesc': 'Bigger box: carry more packages per trip, fare +35% per level (Lv 6-8 +15%).',
+        'sheet.boxName': 'Delivery Box', 'sheet.boxDesc': 'Bigger box: carry more packages per trip, fare +15% per level (Lv 6-8 +7.5%).',
         'sheet.boxCarry_one': 'Level {lv} · carries {n} package', 'sheet.boxCarry_other': 'Level {lv} · carries {n} packages',
         'sheet.hornName': 'Ojol Horn', 'sheet.hornDesc': 'Press HORN (or H): slow cars ahead pull left & slow so you slip past. Higher level = higher compliance & range.',
         'sheet.hornLevel': 'Level {lv} · {pct}% obey · {range} m range',
@@ -2621,11 +2621,11 @@
         'streak.clean': '{n} Clean Streak!', 'nav.offroad': 'Head to road',
         'weather.auto': 'Weather: Auto', 'weather.clear': 'Weather: Clear', 'weather.rain': 'Weather: Rain',
         'weather.rainChip': 'RAIN +$2', 'weather.rainStart': 'Tropical rain! Wet roads — clean trips earn +$2 Rain Bonus',
-        'weather.rainEnd': 'Rain cleared — dry grip restored', 'weather.rainBonus': ' + rain $2',
-        'vip.tipBonus': ' + VIP $3',
-        'hot.chip': 'HOT +$3 CLEAN·ON-TIME', 'hot.chipMini': '+$3 CLEAN·ON-TIME', 'hot.badge': 'HOT', 'hot.start': 'Hotspot active at {place}! Clean, on-time orders here pay +$3', 'hot.bonus': ' + hotspot $3',
+        'weather.rainEnd': 'Rain cleared — dry grip restored', 'weather.rainBonus': ' + rain {amt}',
+        'vip.tipBonus': ' + VIP {amt}',
+        'hot.chip': 'HOT +$3 CLEAN·ON-TIME', 'hot.chipMini': '+$3 CLEAN·ON-TIME', 'hot.badge': 'HOT', 'hot.start': 'Hotspot active at {place}! Clean, on-time orders here pay +$3', 'hot.bonus': ' + hotspot {amt}',
         'hail.label': '👋 OJOL! +$4 CLEAN·ON-TIME', 'hail.badge': 'HAIL +$4 CLEAN·ON-TIME', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Stop beside waving passenger', 'hail.toast': 'Spontaneous passenger waving at {place}! Stop beside them — clean, on-time drop pays +$4',
-        'hail.bonus': ' + hail $4', // v131: string pickup hail mati dihapus (tanpa pemanggil; callout pickup existing yang tampil)
+        'hail.bonus': ' + hail {amt}', // v131: string pickup hail mati dihapus (tanpa pemanggil; callout pickup existing yang tampil)
         'gar.secGlow': 'Underglow & Rim Accent', 'gar.secGloves': 'Rider Gloves', 'gar.secShoes': 'Shoes & Boots',
         'photo.exportBtn': 'Save Card', 'photo.exported': 'Rider Card PNG saved!', 'photo.shared': 'Rider Card shared!', 'photo.exportFail': 'Could not export image on this browser',
         'prof.exportBtn': 'Save Rider Card (PNG)', 'prof.rivalsHead': 'Kilat City Board (Style & Career)', 'prof.you': 'YOU', 'prof.scorePts': 'pts',
@@ -2642,9 +2642,9 @@
         'coffee.label': '☕ KOPI · +$3', 'coffee.chip': 'KOPI +$3', 'coffee.chipTime': 'KOPI {s}s',
         'coffee.spawn': 'Warung Kopi break open at {place}! Stop by for +$1 tip & +$3 next trip',
         'coffee.claimed': 'Ngopi Break! +$1 tip · Snappy takeoff 45s · Next clean trip +$3',
-        'coffee.float': '☕ NGOPI! +$3 NEXT', 'coffee.bonus': ' + kopi $3',
+        'coffee.float': '☕ COFFEE! +$3 NEXT', 'coffee.bonus': ' + coffee {amt}',
         'pb.cardTag': 'PB {t}s', 'pb.newRoute': 'NEW', 'pb.firstSet': ' · PB {t}s',
-        'pb.newFloat': '🏆 NEW PB −{diff}s! +$3', 'pb.bonus': ' + PB $3',
+        'pb.newFloat': '🏆 NEW PB −{diff}s! +{amt}', 'pb.bonus': ' + PB {amt}',
         'pb.splitAhead': 'PB −{d}s', 'pb.splitBehind': 'PB +{d}s',
         'pb.head': 'Route Time Records', 'pb.summary': '{n}/{total} routes · {broken} PBs beaten',
         'pb.empty': 'Finish clean deliveries to set personal-best route times & earn +$3 PB bonuses!',
@@ -2669,7 +2669,7 @@
         'odd.doneToday': 'Completed today ✓',
         'odd.readyHint': 'Look for the purple (?) ticket in your next order tray!',
         'odd.twistHint': 'Bonus twist (+$5): {twist}',
-        'odd.twistOk': ' + twist $5',
+        'odd.twistOk': ' + twist {amt}',
         'odd.twistNoHorn': 'No HORN until drop',
         'odd.twistSmooth': 'Smooth ride (no boost/crash)',
         'odd.twistFast': 'Arrive with ≥35% timer left',
@@ -2687,20 +2687,20 @@
         'odd.stampNote': 'Same daily odd order for everyone by date — missed days never reset your stamps!',
         'myst.badge': 'MYSTERY (?)',
         'myst.teaser': 'Hidden item — reveal at pickup (+$3 clean)',
-        'myst.bonus': ' + mystery $3',
+        'myst.bonus': ' + mystery {amt}',
         'gacor.head': 'Lucky Spot Forecast',
         'gacor.chip': 'GACOR +$3',
         'gacor.chipTime': 'GACOR {s}s',
         'gacor.clueLbl': 'Today\'s clue:',
         'gacor.foundState': 'Found today: {place} ✓',
         'gacor.toast': 'Spot Gacor found at {place}! +$4 & +$3 bonus per clean trip for 90s!',
-        'gacor.bonus': ' + gacor $3',
+        'gacor.bonus': ' + gacor {amt}',
         'dbl.badge': '2× DOUBLE',
         'dbl.hudPick': '2× PICK {n}/2',
         'dbl.hudDrop': '2× DROP {n}/2',
         'dbl.routeSum': '2 pickups → 2 drops',
         'dbl.batchTag': '+$5 clean batch',
-        'dbl.batchBonus': ' + batch $5',
+        'dbl.batchBonus': ' + batch {amt}',
         'dbl.leg1Kept': 'Stop 1 payout kept — remaining stop cancelled.',
         'dbl.toastLeg1': 'Stop 1/2 delivered! +{fare} — head to {place}',
         'bengkel.cta': 'Route to Bengkel',
@@ -2941,7 +2941,7 @@
         'settings.langHint': 'Langsung berlaku. Progres tetap tersimpan.',
         'sheet.speedName': 'Kecepatan Motor', 'sheet.speedDesc': 'Top speed naik — antar lebih cepat, order lebih banyak selesai.',
         'sheet.levelSpeed': 'Level {lv} · {kmh} {unit}',
-        'sheet.boxName': 'Box Antar', 'sheet.boxDesc': 'Box lebih besar: bawa lebih banyak paket per trip, bayaran +35% per level (Lv 6-8 +15%).',
+        'sheet.boxName': 'Box Antar', 'sheet.boxDesc': 'Box lebih besar: bawa lebih banyak paket per trip, bayaran +15% per level (Lv 6-8 +7,5%).',
         'sheet.boxCarry_one': 'Level {lv} · muat {n} paket', 'sheet.boxCarry_other': 'Level {lv} · muat {n} paket',
         'sheet.hornName': 'Klakson Ojol', 'sheet.hornDesc': 'Tekan KLAKSON (atau H): mobil lambat di depan menyingkir ke kiri & melambat. Level lebih tinggi = lebih patuh & jauh.',
         'sheet.hornLevel': 'Level {lv} · {pct}% patuh · jarak {range} m',
@@ -2989,11 +2989,11 @@
         'streak.clean': '{n} Antar Bersih Beruntun!', 'nav.offroad': 'Kembali ke jalan',
         'weather.auto': 'Cuaca: Otomatis', 'weather.clear': 'Cuaca: Cerah', 'weather.rain': 'Cuaca: Hujan',
         'weather.rainChip': 'HUJAN +$2', 'weather.rainStart': 'Hujan tropis! Jalan agak licin — antar bersih dapat +$2 Bonus Hujan',
-        'weather.rainEnd': 'Hujan reda — aspal kembali kering', 'weather.rainBonus': ' + hujan $2',
-        'vip.tipBonus': ' + VIP $3',
-        'hot.chip': 'RAMAI +$3 BERSIH·TEPAT', 'hot.chipMini': '+$3 BERSIH·TEPAT', 'hot.badge': 'RAMAI', 'hot.start': 'Zona ramai di {place}! Order bersih & tepat waktu dari sini dapat +$3', 'hot.bonus': ' + ramai $3',
+        'weather.rainEnd': 'Hujan reda — aspal kembali kering', 'weather.rainBonus': ' + hujan {amt}',
+        'vip.tipBonus': ' + VIP {amt}',
+        'hot.chip': 'RAMAI +$3 BERSIH·TEPAT', 'hot.chipMini': '+$3 BERSIH·TEPAT', 'hot.badge': 'RAMAI', 'hot.start': 'Zona ramai di {place}! Order bersih & tepat waktu dari sini dapat +$3', 'hot.bonus': ' + ramai {amt}',
         'hail.label': '👋 OJOL! +$4 BERSIH·TEPAT', 'hail.badge': 'JALANAN +$4 BERSIH·TEPAT', 'hail.hudTitle': '{place}', 'hail.stopHint': 'Berhenti di samping penumpang', 'hail.toast': 'Penumpang melambai di {place}! Berhenti di sampingnya — antar bersih & tepat waktu dapat +$4',
-        'hail.bonus': ' + jalanan $4', // v131: string pickup hail mati dihapus (tanpa pemanggil)
+        'hail.bonus': ' + jalanan {amt}', // v131: string pickup hail mati dihapus (tanpa pemanggil)
         'gar.secGlow': 'Lampu Kolong (Underglow)', 'gar.secGloves': 'Sarung Tangan', 'gar.secShoes': 'Sepatu & Sandal',
         'photo.exportBtn': 'Simpan Kartu', 'photo.exported': 'Kartu Rider PNG tersimpan!', 'photo.shared': 'Kartu Rider dibagikan!', 'photo.exportFail': 'Browser ini tidak mendukung ekspor gambar',
         'prof.exportBtn': 'Simpan Kartu Rider (PNG)', 'prof.rivalsHead': 'Papan Peringkat Kilat (Gaya & Karier)', 'prof.you': 'KAMU', 'prof.scorePts': 'poin',
@@ -3010,9 +3010,9 @@
         'coffee.label': '☕ KOPI · +$3', 'coffee.chip': 'KOPI +$3', 'coffee.chipTime': 'KOPI {s}d',
         'coffee.spawn': 'Ngopi bareng di {place}! Mampir sebentar untuk +$1 & +$3 trip berikutnya',
         'coffee.claimed': 'Ngopi mantap! +$1 · Tarikan enteng 45 dtk · Trip bersih berikutnya +$3',
-        'coffee.float': '☕ NGOPI! +$3 NEXT', 'coffee.bonus': ' + kopi $3',
+        'coffee.float': '☕ NGOPI! +$3 NEXT', 'coffee.bonus': ' + kopi {amt}',
         'pb.cardTag': 'PB {t}d', 'pb.newRoute': 'BARU', 'pb.firstSet': ' · PB {t}d',
-        'pb.newFloat': '🏆 REKOR −{diff}d! +$3', 'pb.bonus': ' + rekor $3',
+        'pb.newFloat': '🏆 REKOR −{diff}d! +{amt}', 'pb.bonus': ' + rekor {amt}',
         'pb.splitAhead': 'PB −{d}d', 'pb.splitBehind': 'PB +{d}d',
         'pb.head': 'Rekor Waktu Rute', 'pb.summary': '{n}/{total} rute · {broken} rekor pecah',
         'pb.empty': 'Selesaikan antar bersih untuk cetak rekor rute & raih bonus +$3 tiap pecah rekor!',
@@ -3037,7 +3037,7 @@
         'odd.doneToday': 'Selesai hari ini ✓',
         'odd.readyHint': 'Cari kartu ungu (?) di pilihan order berikutnya!',
         'odd.twistHint': 'Bonus twist (+$5): {twist}',
-        'odd.twistOk': ' + twist $5',
+        'odd.twistOk': ' + twist {amt}',
         'odd.twistNoHorn': 'Tanpa KLAKSON sampai antar',
         'odd.twistSmooth': 'Nyetir halus (tanpa boost/nabrak)',
         'odd.twistFast': 'Tiba sisa waktu ≥35%',
@@ -3055,20 +3055,20 @@
         'odd.stampNote': 'Orderan aneh harian sama untuk semua per tanggal — libur tidak pernah menghapus stempelmu!',
         'myst.badge': 'MISTERI (?)',
         'myst.teaser': 'Isi rahasia — terbuka saat jemput (+$3 bersih)',
-        'myst.bonus': ' + misteri $3',
+        'myst.bonus': ' + misteri {amt}',
         'gacor.head': 'Ramalan Spot Gacor',
         'gacor.chip': 'GACOR +$3',
         'gacor.chipTime': 'GACOR {s}d',
         'gacor.clueLbl': 'Petunjuk hari ini:',
         'gacor.foundState': 'Ketemu hari ini: {place} ✓',
         'gacor.toast': 'Spot Gacor ketemu di {place}! +$4 & bonus +$3 tiap antar bersih 90 dtk!',
-        'gacor.bonus': ' + gacor $3',
+        'gacor.bonus': ' + gacor {amt}',
         'dbl.badge': '2× GANDA',
         'dbl.hudPick': '2× JEMPUT {n}/2',
         'dbl.hudDrop': '2× ANTAR {n}/2',
         'dbl.routeSum': '2 jemput → 2 antar',
         'dbl.batchTag': '+$5 batch bersih',
-        'dbl.batchBonus': ' + batch $5',
+        'dbl.batchBonus': ' + batch {amt}',
         'dbl.leg1Kept': 'Bayaran stop 1 tetap aman — sisa stop dibatalkan.',
         'dbl.toastLeg1': 'Stop 1/2 terkirim! +{fare} — lanjut ke {place}',
         'bengkel.cta': 'Rute ke Bengkel',
@@ -3641,17 +3641,17 @@
       for (const k of ks) { if (excess <= 0) break; if (protect && protect[k]) continue; delete log[k]; excess--; }
       return log; }
     function _mtClaimLogFromGame(g) { const log = {}; g = g || {};
-      if (g.mtClaims && typeof g.mtClaims === 'object' && !Array.isArray(g.mtClaims)) for (const k in g.mtClaims) { const v = +g.mtClaims[k]; if (isFinite(v) && v > 0 && k.length <= 40) log[k] = Math.min(v, 1000); }
+      if (g.mtClaims && typeof g.mtClaims === 'object' && !Array.isArray(g.mtClaims)) for (const k in g.mtClaims) { const v = +g.mtClaims[k]; if (k === 'e:mig1') { if (isFinite(v) && v >= 0) log[k] = Math.min(v, 622); } else if (isFinite(v) && v > 0 && k.length <= 40) log[k] = Math.min(v, 1000); } // v169: kunci migrasi ekonomi nominal 0 (save baru/miskin) tetap tercatat agar dedup multitab + backfill utuh; clamp 622 = refund maks
       if (g.daily && g.daily.claimed && typeof g.daily.day === 'string' && g.daily.day) { const rw = { d_orders: 10, d_nearmiss: 8, d_clean: 12 }; for (const id in rw) if (g.daily.claimed[id] === true && !('d:' + g.daily.day + ':' + id in log)) log['d:' + g.daily.day + ':' + id] = rw[id]; }
       if (g.loginCal && typeof g.loginCal.lastClaimDay === 'string' && g.loginCal.lastClaimDay && !('l:' + g.loginCal.lastClaimDay in log)) log['l:' + g.loginCal.lastClaimDay] = [10, 15, 20, 25, 30, 40, 65][(((+g.loginCal.dayIdx || 0) - 1) % 7 + 7) % 7];
       if (g.weekly && g.weekly.claimed === true && typeof g.weekly.week === 'string' && g.weekly.week && !('w:' + g.weekly.week in log)) log['w:' + g.weekly.week] = Math.min(Math.max(+g.weekly.reward || 75, 0), 1000);
-      const protect = {}; // kunci periode kini tak terbuang cap (kelas a6b eviction), walau log korup berisi kunci masa depan
+      const protect = { 'e:mig1': true }; // kunci periode kini + migrasi ekonomi tak terbuang cap (kelas a6b eviction), walau log korup berisi kunci masa depan
       if (g.daily && typeof g.daily.day === 'string' && g.daily.day) for (const id of ['d_orders', 'd_nearmiss', 'd_clean']) protect['d:' + g.daily.day + ':' + id] = true;
       if (g.loginCal && typeof g.loginCal.lastClaimDay === 'string' && g.loginCal.lastClaimDay) protect['l:' + g.loginCal.lastClaimDay] = true;
       if (g.weekly && typeof g.weekly.week === 'string' && g.weekly.week) protect['w:' + g.weekly.week] = true;
       return _mtCapClaims(log, protect); }
     function _mtOwnedPaidFrom(owned, ownedPaid, achievements) { const out = {}, explicit = {};
-      // K4: eksplisit per-item menang (angka = harga tercatat K6 ter-clamp 1200 = harga katalog termahal Garuda, true = paid harga tak diketahui,
+      // K4: eksplisit per-item menang (angka = harga tercatat K6 ter-clamp 1200 = harga LAMA Garuda sebelum v169 $950 — clamp JANGAN diturunkan, refund migrasi butuh 1200; true = paid harga tak diketahui,
       // false = eksplisit bukan paid); item owned lain tetap disintesis — parsial/korup tak mematikan sintesis.
       if (ownedPaid && typeof ownedPaid === 'object' && !Array.isArray(ownedPaid)) for (const k in ownedPaid) { explicit[k] = true;
         const v = ownedPaid[k]; if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = Math.min(v, 1200); else if (v) out[k] = true; }
@@ -3716,7 +3716,8 @@
     function _mtSyncForeign(p) {
       if (!_mtForeignNewer(p)) return false;
       const fg = (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) ? p.game : null;
-      if (JSON.stringify(save.settings) === _mtBaseSettings) _mtAdoptSettings(p); // perubahan setting lokal belum tersimpan menang
+      const _mtSettingsClean = JSON.stringify(save.settings) === _mtBaseSettings; // antre-kecil2: tak ada delta setting lokal belum tersimpan
+      if (_mtSettingsClean) _mtAdoptSettings(p); // perubahan setting lokal belum tersimpan menang
       if (p.wiped) { progressWiped = true; _mtDirtyForeign = false; return true; }
       if (G.order) { _mtDirtyForeign = true; return true; } // Y1: jangan _mtClaimOr di sini — state asing (mtClaims/flag claimed/missionsClaimed/owned/ownedPaid) masuk G tanpa menggeser _mtBase tampak sebagai delta lokal pada merge berikut (potong sah/mint via log/F2/F3/inferensi). Merge penuh saat order selesai (loadProgressIntoG+_mtClaimOr di bawah) + dedup log/X1/F2/F3 menangani klaim/beli/grant lokal selama order, termasuk lokal-dulu; catat-ke-_mtBase ditolak karena merusak dedup lokal-dulu (kunci/misi/owned lokal tampak sudah di basis)
       _mtBaseRev = _mtRevOf(p); _mtBaseTab = typeof p.tabId === 'string' ? p.tabId : ''; _mtBaseAt = +p.savedAt || 0; _mtDirtyForeign = false;
@@ -3727,7 +3728,10 @@
       const hasDelta = dCash !== 0 || dDel !== 0 || cur.totalEarned !== b.totalEarned || cur.speedLvl !== b.speedLvl || cur.boxLvl !== b.boxLvl || cur.hornLvl !== b.hornLvl || cur.loginDay !== b.loginDay || newTrue(cur.mClaimed, b.mClaimed) || newTrue(cur.owned, b.owned) || newTrue(cur.claims, b.claims) || cur.damaged !== b.damaged;
       const localClaimed = Object.assign({}, G.daily.claimed), localWeekly = !!(G.weekly && G.weekly.claimed), localMissions = Object.assign({}, G.missionsClaimed);
       const localDay = G.daily.day, localWeek = G.weekly ? G.weekly.week : '', localOwned = Object.assign({}, cur.owned), localAch = Object.assign({}, G.achievements), localDisc = Object.assign({}, G.discovered);
-      loadedGame = fg; hadSave = true; loadProgressIntoG(); _mtMergeDiag(fg.diag || p.diag); _mtClaimOr(fg);
+      const localTut = (G.tutStep === 0 || G.tutStep === 1 || G.tutStep === 2 || G.tutStep === 3) ? G.tutStep : -1, foreignTut = (fg.tutStep === 0 || fg.tutStep === 1 || fg.tutStep === 2 || fg.tutStep === 3) ? fg.tutStep : -1; // v169-cand2: langkah tutorial valid integer ketat 0..3 saja; nilai asing liar (string/1.5/-1/99/null/tanpa field) = -1, diabaikan
+      loadedGame = fg; hadSave = true; loadProgressIntoG();
+      if (Math.max(localTut, foreignTut) >= 0 && G.tutStep !== Math.max(localTut, foreignTut)) { G.tutStep = Math.max(localTut, foreignTut); G._tutHead = undefined; G._tutTurn = 0; G._tutFast = false; } // max-merge monoton: sinkron multitab tak pernah memundurkan tutorial dua arah (tab started-basi tak menimpa langkah asing lebih tinggi; load pre-start tak menarik turun lokal lebih tinggi); berubah = reset akumulator belok/rem sesi
+      _mtMergeDiag(fg.diag || p.diag); _mtClaimOr(fg);
       if (G.daily.day === localDay) for (const k in G.daily.claimed) if (localClaimed[k]) G.daily.claimed[k] = true; // F4: klaim periode lama tak menandai periode baru
       if (localWeekly && G.weekly && G.weekly.week === localWeek) G.weekly.claimed = true;
       for (const k in localMissions) if (localMissions[k]) G.missionsClaimed[k] = true;
@@ -3801,6 +3805,7 @@
         G.speedLvl = Math.max(G.speedLvl, cur.speedLvl); G.boxLvl = Math.max(G.boxLvl, cur.boxLvl); G.hornLvl = Math.max(G.hornLvl, cur.hornLvl);
       }
       _mtBase = _mtSnap();
+      if (_mtSettingsClean) _mtBaseSettings = JSON.stringify(save.settings); // antre-kecil2: loadProgressIntoG fill-null settings sesudah snapshot _mtAdoptSettings; tanpa segar ini adopsi asing berikut dilewati s.d. save periodik
       try { updateHUD(true); if (G.sheetOpen) refreshSheet(); } catch (e) { /* abaikan */ }
       return !hasDelta;
     }
@@ -3821,7 +3826,7 @@
         speedLvl: G.speedLvl, boxLvl: G.boxLvl, hornLvl: G.hornLvl, hintStep: G.hintStep,
         missionsClaimed: Object.assign({}, G.missionsClaimed),
         camHigh: G.camHigh, lastSeen: Date.now(),
-        tutStep: G.tutStep >= 3 ? 3 : 0, // v107: tutorial selesai/belum (field baru; save lama tanpa field = dianggap selesai)
+        tutStep: clamp(Math.floor(G.tutStep) || 0, 0, 3), // v107+v169-cand: langkah tutorial apa adanya 0..3 agar reload tengah tutorial resume di langkah yang sama (dulu 1/2 diruntuhkan ke 0); save lama tanpa field = dianggap selesai
         diag: diagSnapshot(), // A6 analytics tahap-0 lokal (field baru; save lama tanpa field = default)
         /* v3 (MVP §5) + fix-MVP §7: statistik kecelakaan + kondisi
            motor + rank + misi harian (tanggal REAL) + streak +
@@ -3855,7 +3860,7 @@
         timeMode: G.timeMode || 'auto', weatherMode: G.weatherMode || 'auto',
         loginCal: G.loginCal ? { dayIdx: G.loginCal.dayIdx, lastClaimDay: G.loginCal.lastClaimDay, totalClaims: G.loginCal.totalClaims } : undefined,
         weekly: G.weekly ? { week: G.weekly.week, kind: G.weekly.kind, progress: G.weekly.progress, target: G.weekly.target, reward: G.weekly.reward, claimed: !!G.weekly.claimed } : undefined,
-        rankScore: G.rankScore, rankLadderV2: !!G.rankLadderV2, rankF3: !!G.rankF3, rankProCount: G.rankProCount || 0, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal,
+        rankScore: G.rankScore, rankLadderV2: !!G.rankLadderV2, rankF3: !!G.rankF3, econMigV1: !!G.econMigV1, evGateLegacy: !!G.evGateLegacy, rankProCount: G.rankProCount || 0, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal, // v169 paket ekonomi: flag migrasi sekali + grandfather gate EV kohort 60-84
         daily: { day: G.daily.day, orders: G.daily.orders, nearMiss: G.daily.nearMiss, clean: G.daily.clean, claimed: Object.assign({}, G.daily.claimed) },
         streak: { count: G.streak.count, lastDay: G.streak.lastDay },
         controls: { fees: G.feesOn, assist: G.assistOn },
@@ -3931,10 +3936,14 @@
           p.settings = Object.assign({}, (p.settings && typeof p.settings === 'object') ? p.settings : {}, changed);
           try { if (changed.lang && lang !== changed.lang) { lang = changed.lang; applyLanguage(); } if (typeof changed.muted === 'boolean') { muted = changed.muted; syncSoundBtn(); applyMasterMute(); } } catch (e) { /* abaikan */ }
         } else p.settings = save.settings;
+        if (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { // v169-cand3: max-merge tutStep pola _mtSyncForeign — klik settings pre-start (storage-event terlewat) tak menarik mundur tutorial; hasil merge ditulis ke p.game agar tutup tab pre-start tak kehilangan langkah lokal lebih tinggi; tanpa p.game tak membuat ghost-save; wipe sudah return di atas
+          const localTut = (G.tutStep === 0 || G.tutStep === 1 || G.tutStep === 2 || G.tutStep === 3) ? G.tutStep : -1, storedTut = (p.game.tutStep === 0 || p.game.tutStep === 1 || p.game.tutStep === 2 || p.game.tutStep === 3) ? p.game.tutStep : -1;
+          if (Math.max(localTut, storedTut) >= 0) { p.game.tutStep = Math.max(localTut, storedTut); if (G.tutStep !== p.game.tutStep) { G.tutStep = p.game.tutStep; G._tutHead = undefined; G._tutTurn = 0; G._tutFast = false; } }
+        }
         p.rev = Math.max(_mtBaseRev, _mtRevOf(p)) + 1; p.tabId = _mtTabId; p.savedAt = Date.now();
         localStorage.setItem(SAVE_KEY, JSON.stringify(p));
         _mtBaseRev = p.rev; _mtBaseTab = _mtTabId; _mtBaseAt = p.savedAt; _mtBaseSettings = JSON.stringify(save.settings);
-        if (foreign && p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { loadedGame = p.game; hadSave = true; try { loadProgressIntoG(); _mtMergeDiag(p.game.diag || p.diag); _mtBase = _mtSnap(); } catch (e) { /* abaikan */ } }
+        if (foreign && p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { loadedGame = p.game; hadSave = true; try { loadProgressIntoG(); _mtMergeDiag(p.game.diag || p.diag); _mtBase = _mtSnap(); _mtBaseSettings = JSON.stringify(save.settings); } catch (e) { /* abaikan */ } } // v169 fix-tip: segarkan _mtBaseSettings sesudah load fill-null settings, pola antre-kecil2 _mtSyncForeign; tanpa ini unmute asing berikut diabaikan
       } catch (e) { /* abaikan */ }
     }
     function wipeProgress() {
@@ -3950,8 +3959,9 @@
       G.deliveries = num(loadedGame.deliveries, 0, 0, 1e9);
       G.totalEarned = num(loadedGame.totalEarned, 0, 0, 1e12);
       /* v107: reload di tengah tutorial (belum ada antaran, belum ada progres nyata) mengulang tutorial & tidak menampilkan Welcome Back. Save lama tanpa tutStep = perilaku lama. */
-      tutResume = loadedGame.tutStep === 0 && G.deliveries === 0 && G.totalEarned === 0 && // v123: kas BUKAN penjaga — near-miss leg jemput (+$1..$5) / klaim daily (+$8) menaikkan kas >25 sebelum antar pertama dan dulu membatalkan resume; tutStep tersimpan 0 + tanpa antaran/totalEarned/misi = belum lulus tutorial (selesai tersimpan 3, save lama tanpa field != 0)
+      tutResume = (loadedGame.tutStep === 0 || loadedGame.tutStep === 1 || loadedGame.tutStep === 2) && G.deliveries === 0 && G.totalEarned === 0 && // v123: kas BUKAN penjaga — near-miss leg jemput (+$1..$5) / klaim daily (+$8) menaikkan kas >25 sebelum antar pertama dan dulu membatalkan resume; tutStep tersimpan 0/1/2 (integer ketat — string/1.5/-1/99/null tidak resume) + tanpa antaran/totalEarned/misi = belum lulus tutorial (selesai tersimpan 3, save lama tanpa field != 0/1/2)
          !(loadedGame.missionsClaimed && Object.keys(loadedGame.missionsClaimed).some(k => loadedGame.missionsClaimed[k]));
+      if (tutResume && !G.started) { G.tutStep = loadedGame.tutStep; G._tutHead = undefined; G._tutTurn = 0; G._tutFast = false; } // v169-cand: pulihkan langkah persis + reset akumulator belok/rem sesi (tutTick menangani _tutHead undefined); hanya sebelum Start agar sinkron multitab tengah sesi tidak menarik mundur pemain yang sudah lulus di tab ini
       G.speedLvl = num(loadedGame.speedLvl, 1, 1, 8);
       G.boxLvl = num(loadedGame.boxLvl, 1, 1, 8); // v168 item 27: cap box 5→8
       if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
@@ -4198,6 +4208,62 @@
       G.specialBudget.sess.vip = 0;
       G.specialBudget.sess.double = 0;
       G.specialBudget.sess.mystery = 0;
+      /* v169 MIGRASI PAKET EKONOMI (sekali, idempoten, pola F3; DIAM-DIAM
+         tanpa banner/toast/UI): box +35%->+15%/lvl, EV gate 60->85,
+         Garuda $1.200->$950. Refund box proporsional nilai manfaat hilang
+         = kumulatif terbayar x (multLama-multBaru)/(multLama-1), tabel
+         lvl1..8 $0/10/26/51/89/147/235/372 (BUKAN flat 57,1% lvl6-8).
+         Refund Garuda = max(0, ownedPaid-950); owned tanpa catatan/true
+         = $250 (harga lama satu-satunya); eksplisit false = bukan paid
+         -> $0; tak owned -> $0. Total clamp 0-622. Grandfather EV:
+         migrasi saat 60<=deliveries<=84 & EV belum dimiliki ->
+         evGateLegacy + achievements.ev_gate_legacy (req 60 di
+         itemGateStatus); <60 gate 85, >=85 normal, save baru capai 60
+         tetap 85 (flag sudah true, blok refund tak jalan lagi).
+         Termigrasi bila SALAH SATU dari econMigV1===true /
+         achievements.econ_mig_v1 / mtClaims['e:mig1'] ada di save yang
+         dimuat; ketiganya selalu ditulis (backfill). Save baru
+         econMigV1=true dari default G, nominal 0. Atomik: kas+flag+
+         penanda+log dimutasi bersama di G di sini, lalu SATU
+         saveProgress/setItem berikutnya menulis semuanya sekaligus —
+         crash sebelum tulis = save lama utuh, migrasi ulang total sama;
+         crash sesudah = penanda ada, tak dibayar lagi. Dua tab migrasi
+         dari basis sama: delta kas + kunci e:mig1 sama -> dedup log
+         multitab memotong satu. Tab versi lama menulis tanpa flag:
+         penanda achievements + log tersalin/OR-merge, tak bayar ulang.
+         totalEarned TIDAK ditambah (refund bukan penghasilan). */
+      {
+        const achEcon = (loadedGame.achievements && typeof loadedGame.achievements === 'object' && !Array.isArray(loadedGame.achievements)) ? loadedGame.achievements : null;
+        const claimEcon = (loadedGame.mtClaims && typeof loadedGame.mtClaims === 'object' && !Array.isArray(loadedGame.mtClaims) && ('e:mig1' in loadedGame.mtClaims));
+        const migratedEcon = loadedGame.econMigV1 === true || !!(achEcon && achEcon.econ_mig_v1) || claimEcon;
+        if (!G.achievements || typeof G.achievements !== 'object') G.achievements = {};
+        if (!G.mtClaims || typeof G.mtClaims !== 'object') G.mtClaims = {};
+        let nominalEcon = (typeof G.mtClaims['e:mig1'] === 'number' && isFinite(G.mtClaims['e:mig1'])) ? Math.max(0, Math.min(622, G.mtClaims['e:mig1'])) : 0;
+        if (!migratedEcon) {
+          const refundBox = [0, 0, 10, 26, 51, 89, 147, 235, 372][G.boxLvl] || 0; // boxLvl sudah ter-clamp 1-8 di atas
+          let refundGaruda = 0;
+          if (G.garage && G.garage.owned && G.garage.owned['bike:cyber_gt']) {
+            const paidGaruda = G.garage.ownedPaid ? G.garage.ownedPaid['bike:cyber_gt'] : undefined; // ternormalisasi _mtOwnedPaidFrom (angka clamp 1200 / true / absen)
+            if (typeof paidGaruda === 'number' && isFinite(paidGaruda)) refundGaruda = Math.max(0, paidGaruda - 950);
+            else if (paidGaruda === true) refundGaruda = 250;
+            else if (!(loadedGame.garage && loadedGame.garage.ownedPaid && typeof loadedGame.garage.ownedPaid === 'object' && loadedGame.garage.ownedPaid['bike:cyber_gt'] === false)) refundGaruda = 250; // owned tanpa catatan; eksplisit false = bukan paid
+          }
+          nominalEcon = Math.max(0, Math.min(622, refundBox + refundGaruda));
+          G.cash += nominalEcon;
+          if (G.deliveries >= 60 && G.deliveries <= 84 && !(G.garage && G.garage.owned && G.garage.owned['bike:ev_kilat'])) {
+            G.evGateLegacy = true;
+            G.achievements.ev_gate_legacy = true;
+          }
+        }
+        G.econMigV1 = true;
+        G.achievements.econ_mig_v1 = true;
+        G.mtClaims['e:mig1'] = nominalEcon;
+        _mtCapClaims(G.mtClaims, { 'e:mig1': true });
+        // evGateLegacy bertahan dari flag serialize / penanda achievements / state lokal merge (OR, pola achievements); backfill penanda
+        if (loadedGame.evGateLegacy === true || (achEcon && achEcon.ev_gate_legacy)) G.evGateLegacy = true;
+        if (G.evGateLegacy === true) G.achievements.ev_gate_legacy = true;
+        else G.evGateLegacy = false;
+      }
       return true;
     }
     /* Tanggal REAL (lokal) untuk misi harian & streak (brief MVP §7 —
@@ -4238,7 +4304,7 @@
       const p = s.split('-W'); if (p.length !== 2) return NaN;
       const y = +p[0], w = +p[1];
       if (!Number.isInteger(y) || !Number.isInteger(w)) return NaN;
-      if (y < 1970 || y > 9999 || w < 1 || w > 53) return NaN;
+      if (y < 1970 || y > 9999 || w < 1 || w > 54) return NaN; // antrean F2: weekStr non-ISO bisa menghasilkan W54 (2028-12-31); y*100+w tetap monoton < (y+1)*100+1
       return y * 100 + w;
     }
     const WEEKLY_TEMPLATES = [
@@ -4317,6 +4383,7 @@
     function streakOnDelivery() {
       const today = dayStr(0);
       if (G.streak.lastDay === today) return;
+      if (_dayKeyNum(G.streak.lastDay) > _dayKeyNum(today)) return; // antrean F3: lastDay masa depan (jam mundur/zona waktu) dibekukan seperti daily/weekly — streak tak di-reset, tak grant dobel saat tanggal menyusul
       G.streak.count = (G.streak.lastDay === dayStr(1)) ? G.streak.count + 1 : 1;
       G.streak.lastDay = today;
     }
@@ -4620,8 +4687,8 @@
       roam: false,                      // Mode Jalan-Jalan (free roam tanpa order)
       slowT: 0,                         // sisa slow-mo tabrakan Parah (detik real)
       crashStats: { total: 0, bySeverity: { ringan: 0, sedang: 0, parah: 0 }, totalFees: 0, graceUsedThisSession: false, crashesLast5Min: [], crashesWall: [], lastCrashTick: 0, coachShown: false },
-      bikeDamage: { condition: 100, damaged: false }, pendingRepairFee: 0, repairPaid: null, mtClaims: {},
-      rankScore: 0, rankLadderV2: true, rankF3: true, rankProCount: 0, cleanDeliveries: 0, nearMissTotal: 0, nmCombo: 0,
+      bikeDamage: { condition: 100, damaged: false }, pendingRepairFee: 0, repairPaid: null, mtClaims: { 'e:mig1': 0 },
+      rankScore: 0, rankLadderV2: true, rankF3: true, econMigV1: true, evGateLegacy: false, rankProCount: 0, cleanDeliveries: 0, nearMissTotal: 0, nmCombo: 0, // v169: save baru langsung angka paket, migrasi nominal 0 (pola rankF3)
       nmCashThisOrder: 0, // fix-MVP-4 §3: near-miss $ paid on the CURRENT order — capped at $5 (reset on makeOrder + completeDrop); session-only, not saved
       daily: { day: '', orders: 0, nearMiss: 0, clean: 0, claimed: { d_orders: false, d_nearmiss: false, d_clean: false } },
       streak: { count: 0, lastDay: '' },
@@ -4649,7 +4716,7 @@
           'riderGloves:black': true, 'riderShoes:sneaker_dark': true
         }
       },
-      achievements: { rank_f3: true }, discovered: { pangkalan: true },
+      achievements: { rank_f3: true, econ_mig_v1: true }, discovered: { pangkalan: true }, // v169 penanda migrasi ikut achievements (tab lama menyalin kunci ini)
       vipDone: 0, rainDone: 0, hailDone: 0, hotDone: 0,
       cleanStreak: 0, bestCleanStreak: 0, rating: 4.85, title: 'rookie', choiceGen: 0,
       loginCal: { dayIdx: 0, lastClaimDay: '', totalClaims: 0 },
@@ -12937,6 +13004,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         addCash(4); G.totalEarned += 4;
         G.safeCheckDone = (G.safeCheckDone || 0) + 1;
         G.rating = Math.min(5.0, Math.round(((G.rating || 4.85) + 0.02) * 100) / 100);
+        weeklySync(); // antrean F1: rollover dulu, progres masuk minggu kini (bukan hilang di batas minggu)
         if (G.weekly && G.weekly.kind === 'special') {
           const wasDone = G.weekly.progress >= G.weekly.target;
           G.weekly.progress++;
@@ -13071,6 +13139,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!G.bikeDamage.damaged && G.bikeDamage.condition < 100) {
         G.bikeDamage.condition = Math.min(100, G.bikeDamage.condition + 15);
       }
+      weeklySync(); // antrean F1: idem safe-check
       if (G.weekly && G.weekly.kind === 'special') {
         const wasDone = G.weekly.progress >= G.weekly.target;
         G.weekly.progress++;
@@ -14112,9 +14181,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           gate: { kind: 'deliveries', req: 60 },
           desc: 'Teardrop tank, low clip-on vibe, brass accents & vintage tail cowl.', descId: 'Tangki klasik, aksen kuningan & jok buntut tawon retro.' },
         { id: 'ev_kilat', name: 'Kilat EV Cyber', nameId: 'Kilat EV Cyber', cls: 'Partner Program', clsId: 'Program Mitra', color: 0xeaf2f8, accent: 0x18e0b8, price: 700,
-          gate: { kind: 'deliveries', req: 60 },
+          gate: { kind: 'deliveries', req: 85 },
           desc: 'Zero-exhaust aero electric body, enclosed hub wheels & cyan power core.', descId: 'Motor listrik aero tanpa knalpot, pelek tertutup & inti baterai cyan.' },
-        { id: 'cyber_gt', name: 'Garuda GT 300', nameId: 'Garuda GT 300', cls: 'Asphalt Legend', clsId: 'Legenda Aspal', color: 0xb81d24, accent: 0xf7c948, price: 1200,
+        { id: 'cyber_gt', name: 'Garuda GT 300', nameId: 'Garuda GT 300', cls: 'Asphalt Legend', clsId: 'Legenda Aspal', color: 0xb81d24, accent: 0xf7c948, price: 950, // v169 paket ekonomi: Garuda $1.200->$950, gate 110+3 motor tetap
           gate: { kind: 'deliv_and_bikes', reqD: 110, reqB: 3 },
           desc: 'Flagship Nusantara sport-tourer with twin aero wings & gold rims.', descId: 'Sport-tourer Nusantara andalan dengan sayap aero & pelek emas.' }
       ],
@@ -14230,12 +14299,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!it || !it.gate) return { hasGate: false, met: true, progressText: '', lockLabel: '', progressKey: 'free' };
       const g = it.gate, price = fmtMoney(it.price);
       if (g.kind === 'deliveries') {
-        const cur = Math.min(G.deliveries || 0, g.req);
-        const met = (G.deliveries || 0) >= g.req;
+        // v169 grandfather: kohort migrasi 60-84 belum punya EV tetap req 60 (flag serialize ATAU penanda achievements OR-merge); item lain req katalog apa adanya
+        const req = (it.id === 'ev_kilat' && (G.evGateLegacy === true || (G.achievements && G.achievements.ev_gate_legacy))) ? 60 : g.req;
+        const cur = Math.min(G.deliveries || 0, req);
+        const met = (G.deliveries || 0) >= req;
         return {
           hasGate: true, met,
-          progressText: t(met ? 'gar.progDelivOk' : 'gar.progDeliv', { cur, req: g.req }),
-          lockLabel: t('gar.lockDeliv', { req: g.req, price }),
+          progressText: t(met ? 'gar.progDelivOk' : 'gar.progDeliv', { cur, req }),
+          lockLabel: t('gar.lockDeliv', { req, price }),
           progressKey: 'd:' + cur
         };
       }
@@ -17095,6 +17166,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             const passingThisBike = ((player.overtaking && player.overtakeTarget === tb) || (player.filtering && player.filterTarget === tb)) && Math.abs(player.latOff || 0) > 1.0;
             if (!passingThisBike) {
               G.nearMissCd = 2.5; G.nearMissTotal++; dailySync(); G.daily.nearMiss++;
+              weeklySync(); // antrean F1: eksplisit (dailySync sudah memanggilnya; jaga bila urutan berubah)
               if (G.weekly && G.weekly.kind === 'nearmiss') {
                 const wasDone = G.weekly.progress >= G.weekly.target;
                 G.weekly.progress++;
@@ -17125,6 +17197,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
               || (c.yielding && c.yieldFor === player);
             if (!passingThisCar) {
               G.nearMissCd = 2.5; G.nearMissTotal++; dailySync(); G.daily.nearMiss++;
+              weeklySync(); // antrean F1: eksplisit (dailySync sudah memanggilnya; jaga bila urutan berubah)
               if (G.weekly && G.weekly.kind === 'nearmiss') {
                 const wasDone = G.weekly.progress >= G.weekly.target;
                 G.weekly.progress++;
@@ -24461,9 +24534,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       /* MVP §2/§4/§9: tarif = (tingkat jarak $10/$12/$15 + $1 per rank)
          × pengali Box Antar × Rush Hour ×2. Pengali modul Pos Order
          (+20%) & distrik (+15%/level) HILANG bersama ekonomi idle. */
-      /* v168 item 27: pengali box +35%/level s.d. lvl5, lalu diminishing
-         +15%/level untuk lvl6-8 (cap box 8) agar fare tak meledak. */
-      const f = (fareTier(dd) + rankIdx()) * (1 + 0.35 * Math.min(G.boxLvl - 1, 4) + 0.15 * Math.max(0, G.boxLvl - 5)) * (G.rush.active ? 2 : 1);
+      /* v169 paket ekonomi: pengali box +15%/level s.d. lvl5 (maks x1,60),
+         lalu diminishing +7,5%/level lvl6-8 (maks x1,825 lvl8). Harga
+         upgrade box TIDAK berubah; pemilik lama dapat refund proporsional
+         sekali via migrasi econMigV1 di loadProgressIntoG. */
+      const f = (fareTier(dd) + rankIdx()) * (1 + 0.15 * Math.min(G.boxLvl - 1, 4) + 0.075 * Math.max(0, G.boxLvl - 5)) * (G.rush.active ? 2 : 1);
       return Math.round(f);
     }
     const ORDER_TYPES = ['penumpang', 'makanan', 'paket'];
@@ -24548,7 +24623,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         { kind: 'drop',   spot: d2, leg: 2, from: p2, item: item2, fare: legFare2, done: false, paid: false }
       ];
       G.order = {
-        isDouble: true, stops, stopIdx: 0, paidSoFar: 0, legsDelivered: 0,
+        isDouble: true, stops, stopIdx: 0, paidSoFar: 0, bonusPaidSoFar: 0, legsDelivered: 0, // v169 akumulator plafon bonus $12/order lintas leg
         phase: 'pickup', from: p1, to: d1, fare: legFare1 + legFare2, total, left: total, elapsed: 0, pickupElapsed: 0,
         routeKey: null, prevPb: null, prevPickupPb: null,
         type: tp, item: item1, vip: false, hot: false, hail: false, isOdd: false, isMystery: false,
@@ -24589,7 +24664,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const rk = (opts.isOdd || opts.isMystery) ? null : routeKeyOf(from, to);
       const prevRec = (rk && G.routeRecords) ? G.routeRecords[rk] : null;
       G.order = {
-        isDouble: false,
+        isDouble: false, bonusPaidSoFar: 0, // v169 akumulator plafon bonus $12/order
         phase: 'pickup', from, to, fare, total, left: total, elapsed: 0, pickupElapsed: 0,
         routeKey: rk, prevPb: prevRec ? prevRec.bestSec : null, prevPickupPb: prevRec ? prevRec.bestPickupSec : null,
         type: tp, item: item, vip: !!opts.vip, hot: !!opts.hot, hail: !!opts.hail,
@@ -25136,19 +25211,45 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!CURB.active) resetCurbCustPose(); // animasi aktif (penumpang/ho) membersihkan pose sendiri di akhir/cancel
       if (o.phase !== 'drop') return; // v158: guard fase — antar sebelum jemput/panggilan ekstra tak membayar
       if (o.isDouble && o.stops && o.stops[o.stopIdx] && o.stops[o.stopIdx].paid) return; // v158: leg yang sudah terbayar tak dibayar dua kali
+      /* v169 PLAFON BONUS $12/ORDER (paket ekonomi): di tiap commit leg,
+         pay = fare termodulasi (tier+rank xbox x2 rush, penalti
+         telat/shaken — DI LUAR plafon) + min(bonusLeg, max(0, 12 -
+         o.bonusPaidSoFar)); akumulator lintas leg Double. Dihitung:
+         leg-1 bersih-cepat $2, leg-1 hujan $2, tip akhir $2-5, VIP $3,
+         hot $3, hail $4, hujan $2 (bila belum leg-1), coffee $3, gacor
+         $3, batch double $5, mystery $3, twist odd $5, PB $3.
+         Dikecualikan: fare, near-miss (cap sendiri $5/leg, tak diubah),
+         misi/login/daily/weekly. Alokasi display jujur: komponen
+         dialokasi URUTAN existing (tip -> VIP -> hot -> hail -> hujan ->
+         coffee -> gacor -> batch -> mystery -> twist -> PB), potong
+         dari komponen TERAKHIR; display hanya komponen paid>0 dengan
+         angka terbayar parsial apa adanya. coffeeNextBonus hanya
+         terkonsumsi bila coffee paid>0 (parsial >0 ikut terkonsumsi,
+         sisa hangus di order ini; paid 0 = tetap untuk order berikut). */
+      const capBonusLeg = comps => {
+        const bonusLeg = comps.reduce((a, c) => a + c.amt, 0);
+        const priorBonus = Math.max(0, Math.min(12, o.bonusPaidSoFar || 0));
+        const bonusTerbayar = Math.min(bonusLeg, Math.max(0, 12 - priorBonus));
+        let capLeft = bonusTerbayar;
+        for (const c of comps) { c.paid = Math.min(c.amt, capLeft); capLeft -= c.paid; }
+        o.bonusPaidSoFar = priorBonus + bonusTerbayar;
+        return bonusTerbayar;
+      };
       // Double Order Leg 1 Drop (Stop 2 -> immediately pay Leg 1, keep payout safe against later crashes, advance to Drop 2)
       if (o.isDouble && o.stops && o.stopIdx === 2) {
         const st1 = o.stops[2];
         st1.done = true; st1.paid = true;
-        let pay1 = st1.fare;
         const mul1 = o.left <= 0 ? 0.6 : (o.shaken ? 0.7 : 1);
-        if (mul1 < 1) pay1 = Math.round(pay1 * mul1);
-        else if (o.crashFree && o.left >= 0.2 * o.total) pay1 += 2;
+        const fare1 = mul1 < 1 ? Math.round(st1.fare * mul1) : st1.fare; // fare termodulasi di luar plafon bonus
+        const bonusComps1 = [];
+        if (mul1 >= 1 && o.crashFree && o.left >= 0.2 * o.total) bonusComps1.push({ key: null, amt: 2, paid: 0 }); // leg-1 bersih-cepat, tanpa label terpisah (masuk total callout)
         /* v119: bonus hujan dibayar di leg yang bersih+tepat waktu (prinsip per-leg v116) —
            leg-1 hujan bersih tak lagi hilang bila leg-2 telat/crash. o.rainBonusPaid menahan
            double-pay di leg akhir; hujan yang baru mulai di leg-2 tetap dibayar di leg akhir. */
         const rainBonus1 = !!(o.crashFree && o.left > 0 && ((G.weather && G.weather.active) || o.rained));
-        if (rainBonus1) { pay1 += 2; o.rainBonusPaid = true; G.rainDone = (G.rainDone || 0) + 1; }
+        let rainComp1 = null;
+        if (rainBonus1) { rainComp1 = { key: 'weather.rainBonus', amt: 2, paid: 0 }; bonusComps1.push(rainComp1); o.rainBonusPaid = true; G.rainDone = (G.rainDone || 0) + 1; }
+        const pay1 = fare1 + capBonusLeg(bonusComps1); // v169 plafon $12/order, akumulator o.bonusPaidSoFar untuk leg akhir
         const _pinBeforeLeg1 = pinBikeSnapshot();
         const _rkLeg1 = rankSnap();
         addCash(pay1); G.totalEarned += pay1; G.deliveries++;
@@ -25181,7 +25282,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         sfx.coin();
         dropZone.position.set(o.to.x, 0, o.to.z); dropZone.visible = true;
         dropLabel = setZoneLabel(dropZone, dropLabel, '🏠 2/2 ' + pname(o.to), 'rgba(6, 72, 42, 0.92)');
-        showCheckpointCallout(() => t('callout.dropLeg', { n: 1, fare: fmtMoney(pay1) }), () => t('callout.toPlace', { place: pname(o.to) }) + (rainBonus1 ? t('weather.rainBonus') : ''), ''); // v119: bonusKeys hujan sama seperti leg akhir
+        showCheckpointCallout(() => t('callout.dropLeg', { n: 1, fare: fmtMoney(pay1) }), () => t('callout.toPlace', { place: pname(o.to) }) + ((rainComp1 && rainComp1.paid > 0) ? t('weather.rainBonus', { amt: fmtMoney(rainComp1.paid) }) : ''), ''); // v119+v169: label hujan angka terbayar ter-cap, sama seperti leg akhir
         rankCelebrate(_rkLeg1);
         diagOnDelivery(); // A6 counter antar (sebelum save leg-1)
         checkAchievements(); checkMissions(); notifyPinnedProgress(_pinBeforeLeg1); saveProgress(true);
@@ -25196,24 +25297,26 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const _rkDrop = rankSnap();
       const baseFare = (o.isDouble && o.stops && o.stops[3]) ? o.stops[3].fare : o.fare;
       if (o.isDouble && o.stops && o.stops[3]) { o.stops[3].done = true; o.stops[3].paid = true; }
-      let pay = baseFare, noteKey = null, noteVars = null;
+      let noteKey = null, noteVars = null;
       const mul = o.left <= 0 ? 0.6 : (o.shaken ? 0.7 : 1);
-      if (mul < 1) { pay = Math.round(pay * mul); if (o.left <= 0) noteKey = 'toast.lateCut'; }
-      else if (o.crashFree && o.left >= (o.first ? 0.15 : 0.2) * o.total) { const tip = 2 + Math.floor(Math.random() * 4); pay += tip; noteKey = 'toast.tip'; noteVars = { tip: fmtMoney(tip) }; } // fix-MVP §5b
+      const farePay = mul < 1 ? Math.round(baseFare * mul) : baseFare; // fare termodulasi di luar plafon bonus v169
+      if (mul < 1 && o.left <= 0) noteKey = 'toast.lateCut';
+      const bonusComps = [];
+      let tipComp = null, coffeeComp = null, pbComp = null;
+      if (mul >= 1 && o.crashFree && o.left >= (o.first ? 0.15 : 0.2) * o.total) { tipComp = { key: 'toast.tip', amt: 2 + Math.floor(Math.random() * 4), paid: 0 }; bonusComps.push(tipComp); } // fix-MVP §5b tip $2-5, komponen pertama alokasi plafon
       const cleanOnTime = o.crashFree && o.left > 0;
       const inRain = !!(G.weather && G.weather.active) || !!o.rained;
-      const bonusKeys = [];
-      if (cleanOnTime && o.vip) { pay += 3; bonusKeys.push('vip.tipBonus'); }
-      if (cleanOnTime && o.hot) { pay += 3; bonusKeys.push('hot.bonus'); }
-      if (cleanOnTime && o.hail) { pay += 4; bonusKeys.push('hail.bonus'); }
+      if (cleanOnTime && o.vip) bonusComps.push({ key: 'vip.tipBonus', amt: 3, paid: 0 });
+      if (cleanOnTime && o.hot) bonusComps.push({ key: 'hot.bonus', amt: 3, paid: 0 });
+      if (cleanOnTime && o.hail) bonusComps.push({ key: 'hail.bonus', amt: 4, paid: 0 });
       if (o.hot) G.hotDone = (G.hotDone || 0) + 1; // v130: counter = selesai (selaras hailDone + weekly special), bonus tetap hanya bersih/tepat-waktu
       if (o.hail) G.hailDone = (G.hailDone || 0) + 1;
-      if (cleanOnTime && inRain && !o.rainBonusPaid) { pay += 2; bonusKeys.push('weather.rainBonus'); G.rainDone = (G.rainDone || 0) + 1; } // v119: tanpa double-pay bila sudah dibayar di leg-1 Double
-      if (cleanOnTime && G.coffeeNextBonus) { pay += 3; bonusKeys.push('coffee.bonus'); G.coffeeNextBonus = false; }
-      if (cleanOnTime && G.gacor && G.gacor.auraT > 0) { pay += 3; bonusKeys.push('gacor.bonus'); }
-      if (cleanOnTime && o.isDouble) { pay += 5; bonusKeys.push('dbl.batchBonus'); }
+      if (cleanOnTime && inRain && !o.rainBonusPaid) { bonusComps.push({ key: 'weather.rainBonus', amt: 2, paid: 0 }); G.rainDone = (G.rainDone || 0) + 1; } // v119: tanpa double-pay bila sudah dibayar di leg-1 Double
+      if (cleanOnTime && G.coffeeNextBonus) { coffeeComp = { key: 'coffee.bonus', amt: 3, paid: 0 }; bonusComps.push(coffeeComp); } // konsumsi sesudah alokasi plafon: hanya bila paid>0
+      if (cleanOnTime && G.gacor && G.gacor.auraT > 0) bonusComps.push({ key: 'gacor.bonus', amt: 3, paid: 0 });
+      if (cleanOnTime && o.isDouble) bonusComps.push({ key: 'dbl.batchBonus', amt: 5, paid: 0 });
       if (o.isDouble) G.doubleDone = (G.doubleDone || 0) + 1;
-      if (cleanOnTime && o.isMystery) { pay += 3; bonusKeys.push('myst.bonus'); G.mysteryDone = (G.mysteryDone || 0) + 1; }
+      if (cleanOnTime && o.isMystery) { bonusComps.push({ key: 'myst.bonus', amt: 3, paid: 0 }); G.mysteryDone = (G.mysteryDone || 0) + 1; }
       let oddReceiptMade = null;
       if (o.isOdd && o.oddDef) {
         // Optional light driving twist — BONUS ONLY, never fails or punishes normal completion
@@ -25223,7 +25326,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           : tw === 'fast' ? (o.left >= 0.35 * o.total)
           : o.crashFree;
         const twistPaid = !!(twistMet && o.left > 0);
-        if (twistPaid) { pay += 5; bonusKeys.push('odd.twistOk'); }
+        if (twistPaid) bonusComps.push({ key: 'odd.twistOk', amt: 5, paid: 0 }); // v169 twist masuk plafon, alokasi sesudah PB (PB tak pernah bareng odd)
         if (!G.dailyAnomaly) G.dailyAnomaly = { lastDoneDay: '', totalDone: 0, lastReceipt: null };
         if (!G.stampbook) G.stampbook = { stamps: {} };
         G.dailyAnomaly.lastDoneDay = o.oddDay || dayStr(0);
@@ -25235,7 +25338,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           day: G.dailyAnomaly.lastDoneDay,
           id: o.oddDef.id, en: o.oddDef.en, idTitle: o.oddDef.idTitle,
           from: o.from.name, to: o.to.name,
-          pay: pay, twist: tw, twistOk: twistPaid,
+          pay: farePay, twist: tw, twistOk: twistPaid, // pay final ter-cap ditulis ulang sesudah alokasi plafon di bawah
           sec: Math.max(1, Math.round((o.elapsed || 0) * 10) / 10),
           bike: (G.garage && G.garage.bike) || 'bebek110'
         };
@@ -25260,11 +25363,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             pbSavedSec = Math.round((rec.bestSec - tripSec) * 10) / 10;
             rec.bestSec = tripSec;
             G.pbBroken = (G.pbBroken || 0) + 1;
-            pay += 3;
-            bonusKeys.push('pb.bonus');
+            pbComp = { key: 'pb.bonus', amt: 3, paid: 0 }; bonusComps.push(pbComp); // komponen terakhir alokasi plafon v169
           }
         }
       }
+      const pay = farePay + capBonusLeg(bonusComps); // v169 commit plafon $12/order tepat sebelum addCash
+      if (tipComp && tipComp.paid > 0) { noteKey = 'toast.tip'; noteVars = { tip: fmtMoney(tipComp.paid) }; } // note tip angka terbayar ter-cap
+      if (coffeeComp && coffeeComp.paid > 0) G.coffeeNextBonus = false; // paid 0 (plafon habis) = bonus coffee TIDAK terkonsumsi
+      const bonusKeys = bonusComps.filter(c => c.key && c.key !== 'toast.tip' && c.paid > 0); // display hanya komponen terbayar, angka parsial apa adanya
+      if (oddReceiptMade) oddReceiptMade.pay = pay; // struk odd = total terbayar ter-cap
       addCash(pay); G.totalEarned += pay; G.deliveries++;
       /* v102 skor rank monoton: +1 delivery (leg akhir untuk Double; leg 1 sudah +1 sendiri),
          +1 spesial (Odd/Mystery/Double selesai penuh — sekali per order, hanya di leg akhir),
@@ -25304,7 +25411,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       triggerPulse(o.to.x, o.to.z, o.isOdd ? 0xc084fc : (isGoldDrop ? 0xffd24c : 0x2fbf5a));
       floatText('+' + fmtMoney(pay), player.x, 3, player.z, isGoldDrop ? '#ffe566' : '#8dffa9');
       if (pbSavedSec !== null || oddReceiptMade) {
-        if (pbSavedSec !== null) floatText(t('pb.newFloat', { diff: pbSavedSec.toFixed(1) }), player.x, 4.9, player.z, '#7bffae', 1.35);
+        if (pbSavedSec !== null) floatText(t('pb.newFloat', { diff: pbSavedSec.toFixed(1), amt: fmtMoney(pbComp ? pbComp.paid : 0) }), player.x, 4.9, player.z, '#7bffae', 1.35); // v169 float PB angka terbayar ter-cap (bisa $0 bila plafon habis, rekor tetap dirayakan)
         sfx.pbRecord();
       } else {
         sfx.coin();
@@ -25314,7 +25421,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const parts = [];
         if (oddReceiptMade) parts.push('KILAT ' + oddReceiptMade.issue + ' ✓');
         if (noteKey) parts.push(t(noteKey, noteVars).trim());
-        bonusKeys.forEach(k => parts.push(t(k).trim()));
+        bonusKeys.forEach(c => parts.push(t(c.key, { amt: fmtMoney(c.paid) }).trim())); // v169 callout komponen angka terbayar ter-cap
         if (pbSetSec !== null) parts.push(t('pb.firstSet', { t: pbSetSec.toFixed(1) }).replace(/^\s*·\s*/, ''));
         return parts.join(' · ');
       };
@@ -28637,7 +28744,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
            gas → belok → rem (brief §6). */
         sfx.coin();
         newOrder(true);
-        showHintT('tut.gas');
+        showHintT(G.tutStep === 1 ? 'tut.steer' : G.tutStep === 2 ? 'tut.brake' : 'tut.gas'); // v169-cand: hint sesuai langkah resume (kunci i18n EN+ID sudah ada)
       } else {
         showOrderChoices(); // pemain lama langsung memilih order (§2); orderPing menjadi bunyi pembuka
       }
