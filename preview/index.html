@@ -325,6 +325,15 @@
         background: rgba(255,181,38,.14); color: var(--amber-hi);
         border-color: rgba(255,181,38,.38);
       }
+      /* v170: chip hangat makanan di baris waypoint (pola pb-split; Adem netral, tanpa penalti) */
+      .warm-chip {
+        display: none; flex: none; align-items: center; gap: 3px; font-size: 10px; font-weight: 800;
+        padding: 1px 5px; border-radius: 5px; white-space: nowrap;
+        background: rgba(255,122,26,.20); color: #ffb37a; border: 1px solid rgba(255,122,26,.5);
+      }
+      .warm-chip.cool { background: rgba(148,163,184,.16); color: #b8c4d4; border-color: rgba(148,163,184,.42); }
+      #dispatchHud.phone-app:not(.no-order) .warm-chip { background: rgba(194,65,12,.12); color: #9a3412; border-color: rgba(194,65,12,.4); }
+      #dispatchHud.phone-app:not(.no-order) .warm-chip.cool { background: rgba(71,85,105,.12); color: #475569; border-color: rgba(71,85,105,.35); }
 
       /* Integrated bottom-edge progress timer bar (replaces standalone bottom-left #orderCard) */
       #orderCard.disp-timer-row {
@@ -460,6 +469,12 @@
         margin-top: 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       }
       #checkpointCallout .cc-sub:empty { display: none; }
+      /* v170 Gelombang A: baris bintang customer di callout antar (satu bahasa visual cc-sub, aksen amber rating existing) */
+      #checkpointCallout .cc-rate {
+        font-size: 12px; font-weight: 800; line-height: 1.25; color: var(--amber-hi);
+        margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      #checkpointCallout .cc-rate:empty { display: none; }
       #checkpointCallout.cc-pickup { border-color: var(--amber); background: rgba(34, 22, 5, .93); }
       #checkpointCallout.cc-pickup .cc-main { color: var(--amber-hi); }
       #checkpointCallout.cc-gold { border-color: #ffd24c; background: linear-gradient(180deg, rgba(56, 38, 8, .95), rgba(16, 28, 18, .95)); }
@@ -509,6 +524,17 @@
       }
       #footCta.show { display: inline-flex; }
       #footCta:active { transform: scale(.96); }
+      /* v170: chip berteduh hujan (pola #footCta, stack centerAlerts yang sama; biru hujan existing) */
+      #shelterCta {
+        display: none; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+        min-height: 40px; padding: 6px 13px; border-radius: var(--r-pill);
+        background: linear-gradient(180deg, rgba(10, 42, 78, .95), rgba(5, 22, 44, .96));
+        border: 1.5px solid #38bdf8; color: #d8f2ff;
+        font-size: 12px; font-weight: 800; line-height: 1.15;
+        box-shadow: 0 4px 16px rgba(0,0,0,.44); white-space: nowrap;
+      }
+      #shelterCta.show { display: inline-flex; }
+      #shelterCta:active { transform: scale(.96); }
       /* v126 S2: jalan kaki = pedal kanan sembunyi (joystick kiri jadi vektor jalan) */
       body.on-foot #pedals { display: none; }
       .shop-head {
@@ -1059,6 +1085,7 @@
         background: rgba(4, 11, 7, .68); padding: 14px;
       }
       .overlay.show { display: flex; }
+      #buildLabel { position: absolute; right: 10px; bottom: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--ink-muted); pointer-events: none; }
       .card {
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
@@ -1588,7 +1615,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -1643,7 +1670,7 @@
         #condChip, #rushChip, #rainChip, #coffeeChip, #gacorChip { font-size: 9.5px; padding: 2px 5px; }
         #checkpointCallout { padding: 5px 13px; }
         #checkpointCallout .cc-main { font-size: 22px; }
-        #bengkelCta, #shopCta, #footCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+        #bengkelCta, #shopCta, #footCta, #shelterCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
         #minimap { width: 88px; height: 88px; }
         #dispatchHud { padding: 5px 10px 7px; }
         #sideBtns { gap: 5px; }
@@ -1782,8 +1809,8 @@
          190 cap dvh-200 lama tetap. Cap hanya mengikat saat tray memang
          akan menimpa; W>=480/portrait/fake tak berubah. */
       @media (max-width: 479px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         /* 2/3-chip: stack tengah-bawah menimpa horn/boost (l~104-116@360)
            di H<=340; pindah kolom kiri x~8-112 di bawah dock (tray cap
@@ -1805,8 +1832,8 @@
          chip pertama turun 48px + geser kiri 64, 2/3-chip kolom kiri cap104,
          cap tray 1-chip dvh-160 / 3-chip dvh-248. */
       @media (min-width: 480px) and (max-width: 567px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { transform: translateX(calc(69px - 50vw)); max-width: 104px; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(69px - 50vw)) scale(.96); }
@@ -2002,6 +2029,7 @@
              (orientation: portrait) and (max-width: 700px) and (max-height: 650px) {
         body.choices-open #sideBtns { display: none; }
         body.choices-open #footCta.show, body.choices-open #shopCta.show,
+        body.choices-open #shelterCta.show,
         body.choices-open #bengkelCta.show { display: none; }
       }
       @media (orientation: landscape) and (max-height: 321px),
@@ -2033,7 +2061,7 @@
       body.fake-landscape #condChip, body.fake-landscape #rushChip, body.fake-landscape #rainChip, body.fake-landscape #coffeeChip, body.fake-landscape #gacorChip { font-size: 9.5px; padding: 2px 5px; }
       body.fake-landscape #checkpointCallout { padding: 5px 13px; }
       body.fake-landscape #checkpointCallout .cc-main { font-size: 22px; }
-      body.fake-landscape #bengkelCta, body.fake-landscape #shopCta, body.fake-landscape #footCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+      body.fake-landscape #bengkelCta, body.fake-landscape #shopCta, body.fake-landscape #footCta, body.fake-landscape #shelterCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
       body.fake-landscape #minimap { width: 88px; height: 88px; }
       body.fake-landscape #dispatchHud { padding: 5px 10px 7px; }
       body.fake-landscape #sideBtns { gap: 5px; }
@@ -2141,7 +2169,7 @@
               <span id="condChip">100%</span>
               <span id="rushChip"><svg class="ico" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg><span data-i18n="rush.chip">RUSH ×2</span></span>
               <span id="rainChip"><svg class="ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13a4 4 0 0 0-1-7.8A5.5 5.5 0 0 0 4.5 7 3.5 3.5 0 0 0 6 13h10Z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg><span data-i18n="weather.rainChip">RAIN +$2</span></span>
-              <span id="coffeeChip"><svg class="ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h11v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M15 12h2.2a2.3 2.3 0 0 1 0 4.6H15M7 7V5M11 7V4"/></svg><span id="coffeeChipTxt" data-i18n="coffee.chip">KOPI +$3</span></span>
+              <span id="coffeeChip"><svg class="ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h11v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M15 12h2.2a2.3 2.3 0 0 1 0 4.6H15M7 7V5M11 7V4"/></svg><span id="coffeeChipTxt" data-i18n="coffee.chip">COFFEE +$3</span></span>
               <span id="gacorChip"><svg class="ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 14 9l6 2-6 2-2 6-2-6-6-2 6-2 2-6Z"/></svg><span id="gacorChipTxt" data-i18n="gacor.chip">GACOR +$3</span></span>
             </span>
           </div>
@@ -2161,6 +2189,7 @@
           <div id="waypoint">
             <span id="wpArrow"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21Z" fill="currentColor"/></svg></span>
             <span id="wpMain"><span id="wpText">0 m</span><span class="wp-sep" aria-hidden="true">·</span><span id="wpTurn"></span></span>
+            <span class="warm-chip" id="warmChip"><svg class="ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 20c-1.5-2 1.5-3 0-5M12 20c-1.5-2 1.5-3 0-5M17 20c-1.5-2 1.5-3 0-5M5 11h14"/></svg><span id="warmChipTxt"></span></span>
             <span class="pb-split" id="orderPbSplit"></span>
             <span class="tlabel" id="orderTLabel"></span>
           </div>
@@ -2186,9 +2215,10 @@
         <div id="centerAlerts">
           <div id="awas" role="alert" aria-live="assertive"><span class="tri"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9.5v4.5M12 17h.01"/></svg></span><span id="awasText">BRAKE!</span></div>
           <div id="safeCheckBar" role="status" aria-live="polite"></div>
-          <div id="checkpointCallout" role="status" aria-live="polite"><div class="cc-main" id="ccMain"></div><div class="cc-sub" id="ccSub"></div></div>
+          <div id="checkpointCallout" role="status" aria-live="polite"><div class="cc-main" id="ccMain"></div><div class="cc-rate" id="ccRate"></div><div class="cc-sub" id="ccSub"></div></div>
           <button id="bengkelCta" type="button" aria-label="Route to nearest Bengkel"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-.5-.5-2.5 2.3-2.3Z"/></svg><span id="bengkelCtaTxt">Route to Bengkel</span><span class="btag" id="bengkelCtaFee">-50%</span></button>
           <button id="shopCta" type="button" aria-label="Enter Shop"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7 5.5 3h13L20 7M4 7h16v3a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0V7Zm1 6.5V21h14v-7.5"/></svg><span id="shopCtaTxt">Enter Shop</span></button>
+          <button id="shelterCta" type="button" aria-label="Shelter from the rain"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v6a2.5 2.5 0 0 0 5 0"/></svg><span id="shelterCtaTxt">Shelter a moment</span></button>
           <button id="footCta" type="button" aria-label="Get off bike"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M13 7l-2.5 5L13 15l1 6M10.5 12L7 15l-1 5M13 15l3 2.5L17.5 22M13 7l3 2 2.5 1"/></svg><span id="footCtaTxt">Get off</span></button>
           <div id="toasts" aria-live="polite"></div>
         </div>
@@ -2307,6 +2337,7 @@
           </div>
         </div>
       </div>
+      <div id="buildLabel" aria-hidden="true">v170</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2639,10 +2670,18 @@
         'safe.pass': 'Safe Rider Bonus! Passed at {kmh} km/h (+$4 · ★ rating up)',
         'safe.fast': 'Flash! {kmh} km/h — cruise ≤42 km/h at Safety Checks for +$4 bonus (no fine)',
         'safe.floatPass': '🛡 SAFE +$4',
-        'coffee.label': '☕ KOPI · +$3', 'coffee.chip': 'KOPI +$3', 'coffee.chipTime': 'KOPI {s}s',
+        'coffee.label': '☕ COFFEE · +$3', 'coffee.chip': 'COFFEE +$3', 'coffee.chipTime': 'COFFEE {s}s',
         'coffee.spawn': 'Warung Kopi break open at {place}! Stop by for +$1 tip & +$3 next trip',
         'coffee.claimed': 'Ngopi Break! +$1 tip · Snappy takeoff 45s · Next clean trip +$3',
         'coffee.float': '☕ COFFEE! +$3 NEXT', 'coffee.bonus': ' + coffee {amt}',
+        'rate.5a': 'Thanks, Bang — five stars!', 'rate.5b': 'Fast and smooth, five stars!', 'rate.5c': 'Perfect, Bang. Five stars!',
+        'rate.4lateA': 'A bit late, but thanks, Bang.', 'rate.4lateB': 'Finally here — thanks, Bang.',
+        'rate.4shakeA': 'That was bumpy, but thanks, Bang.', 'rate.4shakeB': 'Careful next time, Bang. Thanks!',
+        'rate.3a': 'Late and bumpy… thanks anyway, Bang.', 'rate.3b': 'Rough ride, Bang. Still, thanks.',
+        'warm.hot': 'Piping hot', 'warm.warm': 'Still warm', 'warm.cool': 'Cooled down', 'warm.bonus': ' + still warm {amt}',
+        'shelter.chip': 'Shelter a moment', 'shelter.ask': 'Bang, the rain is heavy — shelter a moment?',
+        'shelter.slow': 'Pull over slowly first, Bang.', 'shelter.thanks': 'Thanks for sheltering, Bang!',
+        'shelter.tip': ' + shelter tip {amt}',
         'pb.cardTag': 'PB {t}s', 'pb.newRoute': 'NEW', 'pb.firstSet': ' · PB {t}s',
         'pb.newFloat': '🏆 NEW PB −{diff}s! +{amt}', 'pb.bonus': ' + PB {amt}',
         'pb.splitAhead': 'PB −{d}s', 'pb.splitBehind': 'PB +{d}s',
@@ -3011,6 +3050,14 @@
         'coffee.spawn': 'Ngopi bareng di {place}! Mampir sebentar untuk +$1 & +$3 trip berikutnya',
         'coffee.claimed': 'Ngopi mantap! +$1 · Tarikan enteng 45 dtk · Trip bersih berikutnya +$3',
         'coffee.float': '☕ NGOPI! +$3 NEXT', 'coffee.bonus': ' + kopi {amt}',
+        'rate.5a': 'Makasih ya, Bang — bintang lima!', 'rate.5b': 'Cepat dan mulus, bintang lima!', 'rate.5c': 'Mantap, Bang. Bintang lima nih!',
+        'rate.4lateA': 'Agak telat, tapi makasih ya, Bang.', 'rate.4lateB': 'Akhirnya sampai. Makasih, Bang.',
+        'rate.4shakeA': 'Terguncang tadi, tapi makasih, Bang.', 'rate.4shakeB': 'Hati-hati ya, Bang. Makasih!',
+        'rate.3a': 'Telat dan terguncang… makasih tetap, Bang.', 'rate.3b': 'Perjalanan kasar, Bang. Makasih ya.',
+        'warm.hot': 'Masih panas', 'warm.warm': 'Masih hangat', 'warm.cool': 'Sudah adem', 'warm.bonus': ' + masih hangat {amt}',
+        'shelter.chip': 'Berteduh sebentar', 'shelter.ask': 'Bang, hujannya deras — berteduh sebentar?',
+        'shelter.slow': 'Minggir pelan dulu ya, Bang.', 'shelter.thanks': 'Makasih sudah berteduh, Bang!',
+        'shelter.tip': ' + tip berteduh {amt}',
         'pb.cardTag': 'PB {t}d', 'pb.newRoute': 'BARU', 'pb.firstSet': ' · PB {t}d',
         'pb.newFloat': '🏆 REKOR −{diff}d! +{amt}', 'pb.bonus': ' + rekor {amt}',
         'pb.splitAhead': 'PB −{d}d', 'pb.splitBehind': 'PB +{d}d',
@@ -3269,6 +3316,8 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
+    const BUILD_LABEL = 'v170'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
        di save saja — NOL network (tanpa fetch/XHR/beacon/WS), +0 draw
@@ -3857,6 +3906,8 @@
         routeRecords: G.routeRecords ? Object.assign({}, G.routeRecords) : {},
         cleanStreak: G.cleanStreak || 0, bestCleanStreak: G.bestCleanStreak || 0,
         rating: Math.round((G.rating || 4.85) * 100) / 100, title: G.title || 'rookie',
+        ratingStats: { n: Math.max(0, Math.floor((G.ratingStats && G.ratingStats.n) || 0)), five: Math.max(0, Math.floor((G.ratingStats && G.ratingStats.five) || 0)) },
+        rainShelter: { event: Math.min(1e9, Math.max(0, Math.floor((G.rainShelter && G.rainShelter.event) || 0))), state: Math.max(0, Math.min(3, Math.floor((G.rainShelter && G.rainShelter.state) || 0))) },
         timeMode: G.timeMode || 'auto', weatherMode: G.weatherMode || 'auto',
         loginCal: G.loginCal ? { dayIdx: G.loginCal.dayIdx, lastClaimDay: G.loginCal.lastClaimDay, totalClaims: G.loginCal.totalClaims } : undefined,
         weekly: G.weekly ? { week: G.weekly.week, kind: G.weekly.kind, progress: G.weekly.progress, target: G.weekly.target, reward: G.weekly.reward, claimed: !!G.weekly.claimed } : undefined,
@@ -3912,6 +3963,16 @@
         const stored = _mtRead();
         if (stored && _mtSyncForeign(stored)) return; // item 12: rev asing lebih baru -> adopsi/dirty, jangan timpa (termasuk pagehide/hidden)
         if (hide && stored && _mtRevOf(stored) === _mtBaseRev && stored.tabId === _mtBaseTab && _mtBase) { const c = _mtSnap(); if (c.cash === _mtBase.cash && c.deliveries === _mtBase.deliveries && c.totalEarned === _mtBase.totalEarned && c.speedLvl === _mtBase.speedLvl && c.boxLvl === _mtBase.boxLvl && c.hornLvl === _mtBase.hornLvl && JSON.stringify(save.settings) === _mtBaseSettings) return; } // hide tanpa perubahan: jangan churn rev (diag fin sudah via diagPersist)
+        /* v170: flag berteduh tak pernah mundur oleh tulis tab ini — event lebih baru / state lebih
+           tinggi dari tab lain diadopsi sebelum serialize (anti dobel bayar multitab). */
+        try {
+          const sg = stored && stored.game && stored.game.rainShelter;
+          if (sg && typeof sg === 'object' && G.rainShelter) {
+            const se = Math.max(0, Math.min(1e9, Math.floor(+sg.event) || 0)), ss = Math.max(0, Math.min(3, Math.floor(+sg.state) || 0));
+            if (se > G.rainShelter.event) { G.rainShelter.event = se; G.rainShelter.state = ss; }
+            else if (se === G.rainShelter.event && ss > G.rainShelter.state) G.rainShelter.state = ss;
+          }
+        } catch (e) { /* abaikan */ }
         const rev = Math.max(_mtBaseRev, _mtRevOf(stored)) + 1;
         const payload = { v: SAVE_VER, rev: rev, tabId: _mtTabId, savedAt: Date.now(), settings: save.settings, game: serializeGame() };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -4135,6 +4196,13 @@
       G.cleanStreak = num(loadedGame.cleanStreak, 0, 0, 1e6);
       G.bestCleanStreak = num(loadedGame.bestCleanStreak, 0, 0, 1e6);
       if (typeof loadedGame.rating === 'number' && isFinite(loadedGame.rating)) G.rating = clamp(loadedGame.rating, 3.5, 5.0);
+      { // v170: save lama tanpa field = 0; corrupt (tipe/NaN/negatif/raksasa) ter-clamp, five tak melebihi n
+        const rs = (loadedGame.ratingStats && typeof loadedGame.ratingStats === 'object' && !Array.isArray(loadedGame.ratingStats)) ? loadedGame.ratingStats : {};
+        G.ratingStats = { n: num(rs.n, 0, 0, 1e6), five: 0 };
+        G.ratingStats.five = Math.min(G.ratingStats.n, num(rs.five, 0, 0, 1e6));
+        const sh = (loadedGame.rainShelter && typeof loadedGame.rainShelter === 'object' && !Array.isArray(loadedGame.rainShelter)) ? loadedGame.rainShelter : {};
+        G.rainShelter = { event: num(sh.event, 0, 0, 1e9), state: num(sh.state, 0, 0, 3) };
+      }
       if (typeof loadedGame.title === 'string' && _hasOwn.call(VALID_TITLES, loadedGame.title) && (!VALID_TITLES[loadedGame.title] || G.achievements[VALID_TITLES[loadedGame.title]])) G.title = loadedGame.title; // v162: bogus/XSS/terkunci -> default 'rookie', tak ter-serialize lagi
       if (save.settings.timeMode === null && _hasOwn.call(VALID_TIME_MODES, loadedGame.timeMode)) { G.timeMode = loadedGame.timeMode; save.settings.timeMode = G.timeMode; }
       if (save.settings.weatherMode === null && _hasOwn.call(VALID_WEATHER_MODES, loadedGame.weatherMode)) { G.weatherMode = loadedGame.weatherMode; save.settings.weatherMode = G.weatherMode; }
@@ -4719,6 +4787,8 @@
       achievements: { rank_f3: true, econ_mig_v1: true }, discovered: { pangkalan: true }, // v169 penanda migrasi ikut achievements (tab lama menyalin kunci ini)
       vipDone: 0, rainDone: 0, hailDone: 0, hotDone: 0,
       cleanStreak: 0, bestCleanStreak: 0, rating: 4.85, title: 'rookie', choiceGen: 0,
+      ratingStats: { n: 0, five: 0 }, // v170 agregat bintang per-order (tampilan saja; NOL jalur ke dispatch/harga)
+      rainShelter: { event: 0, state: 0 }, // v170 berteduh: event id hujan + state 0 belum/1 roll-gagal/2 ditawarkan/3 diklaim (persisten anti-dobel)
       loginCal: { dayIdx: 0, lastClaimDay: '', totalClaims: 0 },
       weekly: { week: '', kind: 'clean', progress: 0, target: 12, reward: 75, claimed: false },
       dailyAnomaly: { lastDoneDay: '', totalDone: 0, lastReceipt: null },
@@ -12657,8 +12727,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (mode !== 'auto' && mode !== 'clear' && mode !== 'rain') mode = 'auto';
       G.weatherMode = mode;
       save.settings.weatherMode = mode;
-      if (mode === 'rain') { G.weather.active = true; G.weather.intensity = Math.max(G.weather.intensity, 0.85); G.weather.dur = 60; }
-      else if (mode === 'clear') { G.weather.active = false; G.weather.intensity = 0; G.weather.t = 95; }
+      if (mode === 'rain') { G.weather.active = true; G.weather.intensity = Math.max(G.weather.intensity, 0.85); G.weather.dur = 60; } // v170 fix: hujan manual mewarisi event berteduh terakhir (nol re-roll 1/3 via toggle); event baru hanya hujan alami auto
+      else if (mode === 'clear') { G.weather.active = false; G.weather.intensity = 0; G.weather.t = 95; _shelterActiveT = 0; if (G.order) G.order.shelterPause = false; } // v170 fix: cuaca berubah = keluar berteduh, pause lepas
       syncWeatherUI();
       if (roadAsphaltMat) { _lastRoadWetI = G.weather.intensity; roadAsphaltMat.color.copy(DRY_ROAD_COL).lerp(WET_ROAD_COL, G.weather.intensity * 0.48); }
       positionRainDrops(0);
@@ -12666,6 +12736,80 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       syncNightSky();
       updateRainAudio(G.weather.intensity);
       persistSettingsOnly();
+    }
+    /* v170 Gelombang A — ritual berteduh hujan: maks 1x per kejadian hujan, peluang 1/3 saat
+       pertama memenuhi syarat (penumpang aboard, intensity>0,7), tip $2 di dalam plafon bonus
+       $12 dibayar saat order selesai (tanpa syarat cleanOnTime, sesuai sim). Chip tawaran 6 dtk;
+       tak dijawab = lanjut, nol penalti, bonus hujan baseline +$2 tak berubah. Berteduh diterima
+       hanya saat pelan; selama berteduh (maks 4 dtk, hanya saat hampir berhenti) timer order
+       beku — nol keuntungan waktu. Flag event/state persisten (G.rainShelter) anti dobel
+       reload/multitab; klaim menulis save seketika + cek ulang storage sebelum klaim. */
+    let _shelterOfferT = 0, _shelterActiveT = 0;
+    function newRainEvent() {
+      if (!G.rainShelter) G.rainShelter = { event: 0, state: 0 };
+      G.rainShelter.event = (Math.floor(G.rainShelter.event) || 0) + 1;
+      G.rainShelter.state = 0;
+      _shelterOfferT = 0; _shelterActiveT = 0;
+      if (G.order) G.order.shelterPause = false; // v170 fix: hujan baru tak boleh membekukan timer order selamanya
+      syncShelterChip();
+    }
+    function shelterStoredClaimed() {
+      try {
+        const p = _mtRead(), sg = p && p.game && p.game.rainShelter;
+        if (sg && typeof sg === 'object') {
+          const se = Math.floor(+sg.event) || 0, ss = Math.floor(+sg.state) || 0;
+          if (se > G.rainShelter.event) return true;
+          if (se === G.rainShelter.event && ss >= 3) return true;
+        }
+      } catch (e) { /* abaikan */ }
+      return false;
+    }
+    function syncShelterChip() {
+      const el = document.getElementById('shelterCta'); if (!el) return;
+      const showS = _shelterOfferT > 0 && !!G.order && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !document.hidden;
+      el.classList.toggle('show', showS);
+      if (showS) { const tx = document.getElementById('shelterCtaTxt'); if (tx) tx.textContent = t('shelter.chip'); el.setAttribute('aria-label', t('shelter.chip')); }
+    }
+    function shelterMaybeOffer() {
+      const o = G.order, w = G.weather;
+      if (!o || !w || !w.active || w.intensity <= 0.7) return;
+      if (o.type !== 'penumpang' || o.isDouble || o.phase !== 'drop' || o.shelterTip) return;
+      if (!G.rainShelter || G.rainShelter.state !== 0) return;
+      if (shelterStoredClaimed()) { G.rainShelter.state = 3; return; }
+      if (Math.random() < 1 / 3) {
+        G.rainShelter.state = 2; _shelterOfferT = 6;
+        showCurbDialogue('cust', 'shelter.ask');
+        syncShelterChip(); saveProgress(true);
+      } else {
+        G.rainShelter.state = 1; saveProgress(true); // roll gagal hujan ini: tak di-roll ulang
+      }
+    }
+    function acceptShelter() {
+      const o = G.order;
+      if (_shelterOfferT <= 0 || !o || o.type !== 'penumpang' || o.phase !== 'drop') return false;
+      if (Math.abs(player.speed) >= 2.5) { showCurbDialogue('cust', 'shelter.slow'); return false; }
+      if (shelterStoredClaimed()) { _shelterOfferT = 0; G.rainShelter.state = 3; syncShelterChip(); return false; }
+      G.rainShelter.state = 3; _shelterOfferT = 0; _shelterActiveT = 4;
+      o.shelterTip = true; o.shelterPause = true;
+      syncShelterChip(); saveProgress(true); sfx.click();
+      return true;
+    }
+    function updateShelter(dt) {
+      if (_shelterOfferT > 0) {
+        _shelterOfferT -= dt;
+        if (_shelterOfferT <= 0 || !G.order) { _shelterOfferT = 0; syncShelterChip(); if (CURB.dlgKey === 'shelter.ask' || CURB.dlgKey === 'shelter.slow') hideCurbDialogue(); }
+      }
+      if (_shelterActiveT > 0) {
+        const o = G.order;
+        if (!o || Math.abs(player.speed) >= 1.5) _shelterActiveT = 0;
+        else _shelterActiveT -= dt;
+        if (_shelterActiveT <= 0) {
+          if (o) o.shelterPause = false;
+          if (o && o.shelterTip) showCurbDialogue('cust', 'shelter.thanks');
+        }
+      }
+      if (_shelterActiveT <= 0 && G.order && G.order.shelterPause) G.order.shelterPause = false; // v170 fix invariant: pause hanya hidup selama berteduh aktif
+      shelterMaybeOffer();
     }
     function updateWeather(dt) {
       const w = G.weather;
@@ -12684,7 +12828,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         } else {
           w.t -= dt;
           if (w.t <= 0) {
-            w.active = true; w.dur = 52 + Math.random() * 18;
+            w.active = true; w.dur = 52 + Math.random() * 18; newRainEvent();
             syncWeatherUI();
             toastT('weather.rainStart', null, '');
             sfx.chirp();
@@ -12700,6 +12844,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       updateRainAudio(w.intensity);
       positionRainDrops(dt);
+      updateShelter(dt); // v170 ritual berteduh (tawaran/expire/beku timer)
     }
 
     /* ---------------- Street Events: Hotspot Surge & Spontaneous Passenger Wave ---------------- */
@@ -24980,6 +25125,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           band: smp.band
         });
       }
+      /* v170: rush aktif = tray minimal 1 kartu makanan (jaminan, bukan condong peluang;
+         tanpa jendela sore/malam baru). Konversi kartu reguler polos terakhir; rng hanya
+         terkonsumsi saat konversi rush — tray non-rush identik basis untuk seed sama. */
+      if (G.rush && G.rush.active && !out.some(c => c.type === 'makanan')) {
+        for (let i = out.length - 1; i >= 0; i--) {
+          const c = out[i];
+          if (!c.isOdd && !c.isDouble && !c.isMystery && !c.vip) { c.type = 'makanan'; c.item = pickR(ORDER_ITEMS.makanan); break; }
+        }
+      }
       let plainRegular = 0;
       const cardMeta = [];
       for (let i = 0; i < out.length; i++) {
@@ -25117,6 +25271,27 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       document.body.classList.remove('choices-open');
       checkOrientation(); // v106: izinkan banner saran rotasi yang ditunda tampil setelah tray ditutup
     }
+    /* v170 Gelombang A — makanan hangat: anggaran = maks(35 dtk, 70% sisa timer saat pickup)
+       x pengali box/thermal ter-cap x2,0 (thermal x1,5, box level x1,15/level di atas 1).
+       Panas <45% anggaran, Hangat <100%, Adem sesudahnya (nol penalti). Bonus +$2 sekali/order
+       hanya makanan bersih+tepat waktu yang tiba Panas/Hangat, di dalam plafon $12. */
+    function warmMul() {
+      const thermal = !!(G.garage && G.garage.bikeBox === 'thermal') ? 1.5 : 1;
+      const box = Math.pow(1.15, Math.max(0, (G.boxLvl || 1) - 1));
+      return Math.min(2.0, thermal * box);
+    }
+    function armWarm(o) {
+      if (!o || o.type !== 'makanan' || o.isOdd || o.isMystery) { if (o) { o.warm0 = null; o.warmBudget = 0; } return; }
+      o.warm0 = o.elapsed || 0;
+      o.warmBudget = Math.max(35, 0.7 * Math.max(0, o.left || 0)) * warmMul();
+    }
+    function warmState(o) {
+      if (!o || o.type !== 'makanan' || o.isOdd || o.isMystery || o.phase !== 'drop') return '';
+      const w = (o.isDouble && o.stopIdx === 2 && o.warmLeg1) ? o.warmLeg1 : o;
+      if (w.warm0 == null || !(w.warmBudget > 0)) return '';
+      const age = Math.max(0, (o.elapsed || 0) - w.warm0);
+      return age < 0.45 * w.warmBudget ? 'hot' : (age < w.warmBudget ? 'warm' : 'cool');
+    }
     function completePickup() {
       const o = G.order; if (!o || o.phase !== 'pickup') return; // v158: guard fase — panggilan ekstra sesudah jemput/antar tak boleh memundurkan stopIdx Double
       if (o.isDouble && o.stops) { const cur0 = o.stops[o.stopIdx]; if (!cur0 || cur0.kind !== 'pickup' || cur0.done) return; }
@@ -25131,6 +25306,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           o.phase = 'pickup';
           o.from = o.stops[1].spot;
           o.item = o.stops[1].item;
+          o.warmLeg1 = null; armWarm(o); o.warmLeg1 = { warm0: o.warm0, warmBudget: o.warmBudget }; // v170: item-1 mendingin sejak diambil; disimpan terpisah karena pickup-2 meng-arm ulang untuk item-2
           player.cargo = 1; setCargoStack(player.bike, 1);
           if (player.bike.passenger) player.bike.passenger.visible = false;
           triggerPulse(prevSpot.x, prevSpot.z, 0x34d399);
@@ -25147,6 +25323,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         o.phase = 'drop';
         o.to = o.stops[2].spot;
         o.item = o.stops[2].item;
+        armWarm(o); // v170: item-2 di-arm; chip leg-1 membaca warmLeg1, bonus hangat 1x/order di leg akhir dari item-2
         player.cargo = 2; setCargoStack(player.bike, 2);
         if (player.bike.passenger) player.bike.passenger.visible = false;
         pickupZone.visible = false;
@@ -25159,6 +25336,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         return;
       }
       o.phase = 'drop';
+      armWarm(o); // v170 anggaran hangat mulai di commit pickup
       if (o.isOdd || o.isMystery) o.revealed = true;
       /* MVP §2 — tiga jenis order terasa beda: Penumpang naik di
          belakang (tanpa tumpukan paket); Makanan & Paket memakai box
@@ -25205,6 +25383,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateRouteRibbon();
       updateOrderCard();
     }
+    let _rateLastCat = '', _rateLastIdx = -1; // v170 anti-ulang komentar rating (sesi saja)
     function completeDrop() {
       const o = G.order; if (!o) return;
       setDropZoneCurbTrim(false); // v143 fix re-audit v142: sinkron, tak menunggu frame idle
@@ -25312,6 +25491,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (o.hot) G.hotDone = (G.hotDone || 0) + 1; // v130: counter = selesai (selaras hailDone + weekly special), bonus tetap hanya bersih/tepat-waktu
       if (o.hail) G.hailDone = (G.hailDone || 0) + 1;
       if (cleanOnTime && inRain && !o.rainBonusPaid) { bonusComps.push({ key: 'weather.rainBonus', amt: 2, paid: 0 }); G.rainDone = (G.rainDone || 0) + 1; } // v119: tanpa double-pay bila sudah dibayar di leg-1 Double
+      /* v170 faucet Gelombang A di dalam plafon $12, alokasi sesudah bonus hujan existing:
+         hangat +$2 (makanan bersih+tepat waktu, tiba Panas/Hangat, 1x/order di leg akhir)
+         dan tip berteduh +$2 (order selesai, tanpa syarat cleanOnTime). Display = paid ter-cap. */
+      const _warmSt = warmState(o);
+      if (cleanOnTime && (_warmSt === 'hot' || _warmSt === 'warm')) bonusComps.push({ key: 'warm.bonus', amt: 2, paid: 0 });
+      if (o.shelterTip) bonusComps.push({ key: 'shelter.tip', amt: 2, paid: 0 });
       if (cleanOnTime && G.coffeeNextBonus) { coffeeComp = { key: 'coffee.bonus', amt: 3, paid: 0 }; bonusComps.push(coffeeComp); } // konsumsi sesudah alokasi plafon: hanya bila paid>0
       if (cleanOnTime && G.gacor && G.gacor.auraT > 0) bonusComps.push({ key: 'gacor.bonus', amt: 3, paid: 0 });
       if (cleanOnTime && o.isDouble) bonusComps.push({ key: 'dbl.batchBonus', amt: 5, paid: 0 });
@@ -25417,6 +25602,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         sfx.coin();
       }
       if (o.crashFree && G.cleanStreak >= 3) floatText(t('streak.clean', { n: G.cleanStreak }), player.x, 4.1, player.z, '#ffe294', 1.3);
+      /* v170 rating bintang per-order (leg akhir saja; double 1 ulasan): 5 bersih+tepat,
+         4 bersih-telat / terguncang-tepat, 3 telat+terguncang; tak pernah 1-2 untuk order
+         selesai. Momen tampilan saja: ratingStats TIDAK dibaca dispatch/orderCandidates/
+         fare/tip (nol jalur ekonomi), agregat G.rating mutasinya persis existing di atas. */
+      const _rateBad = !o.crashFree || !!o.shaken;
+      const _stars = (!_rateBad && o.left > 0) ? 5 : ((_rateBad && o.left <= 0) ? 3 : 4);
+      const _rateCat = _stars === 5 ? 'rate.5' : (_stars === 3 ? 'rate.3' : (o.left <= 0 ? 'rate.4late' : 'rate.4shake'));
+      const _ratePool = _stars === 4 ? ['A', 'B'] : (_stars === 5 ? ['a', 'b', 'c'] : ['a', 'b']); // kunci rate.5a-c / rate.4lateA-B / rate.4shakeA-B / rate.3a-b
+      if (!G.ratingStats) G.ratingStats = { n: 0, five: 0 };
+      let _rateIdx = (G.ratingStats.n + _rateCat.length) % _ratePool.length;
+      if (_rateLastCat === _rateCat && _rateLastIdx === _rateIdx) _rateIdx = (_rateIdx + 1) % _ratePool.length;
+      _rateLastCat = _rateCat; _rateLastIdx = _rateIdx;
+      const _rateKey = _rateCat + _ratePool[_rateIdx];
+      G.ratingStats.n++; if (_stars === 5) G.ratingStats.five++;
+      const _starStr = '★'.repeat(_stars) + '☆'.repeat(5 - _stars);
+      floatText(_starStr, player.x, 5.7, player.z, _stars === 5 ? '#ffe566' : '#d7e3da', 1.25);
       const subSummary = () => {
         const parts = [];
         if (oddReceiptMade) parts.push('KILAT ' + oddReceiptMade.issue + ' ✓');
@@ -25429,7 +25630,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         () => t('callout.drop', { fare: fmtMoney(pay) }),
         subSummary,
         o.isOdd ? 'cc-odd' : (isGoldDrop ? 'cc-gold' : ''),
-        1250
+        1250,
+        () => _starStr + ' ' + t(_rateKey) // v170 baris bintang+ulasan; ritme 1250ms tak berubah
       );
       if (G.tutStep < 3) G.tutStep = 3; // v123: antar pertama menutup tutorial walau belok 1,1 rad baru tercapai di leg antar dan berhenti di zona drop tanpa REM ditahan (tutTick langkah rem tak pernah terpicu) — tanpa ini hujan/event/odd/double terkunci + guidance full sampai brake-stop/jemput berikut
       if (G.hintStep === 2) { G.hintStep = 3; showHintT('hint.tomorrow', hintTomorrowVars()); } // A7 satu baris janji besok di momen antar pertama (ganti hint.step3; auto-hide 6dtk sama, tanpa pop-up/state baru)
@@ -26249,15 +26451,17 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     /* Big brief checkpoint callout (upper-middle, max queue 1, pointer-events:none, reduced-motion safe) */
     let ccFadeTimer = null, ccHideTimer = null, ccRaf = 0, ccState = null;
-    function showCheckpointCallout(mainFn, subFn, variantCls, durMs) {
-      const box = $('checkpointCallout'), mEl = $('ccMain'), sEl = $('ccSub');
+    function showCheckpointCallout(mainFn, subFn, variantCls, durMs, rateFn) {
+      const box = $('checkpointCallout'), mEl = $('ccMain'), sEl = $('ccSub'), rEl = $('ccRate');
       if (!box || !mEl || !sEl) return;
       clearTimeout(ccFadeTimer); clearTimeout(ccHideTimer);
       if (ccRaf) { cancelAnimationFrame(ccRaf); ccRaf = 0; }
       const getMain = typeof mainFn === 'function' ? mainFn : () => String(mainFn || '');
       const getSub = typeof subFn === 'function' ? subFn : () => String(subFn || '');
-      ccState = { getMain, getSub, variantCls: variantCls || '' };
+      const getRate = typeof rateFn === 'function' ? rateFn : () => String(rateFn || '');
+      ccState = { getMain, getSub, getRate, variantCls: variantCls || '' };
       mEl.textContent = getMain();
+      if (rEl) rEl.textContent = getRate();
       sEl.textContent = getSub();
       const targetCls = (variantCls ? variantCls + ' ' : '') + 'show';
       if (!REDUCED_MOTION && box.classList.contains('show')) {
@@ -26271,9 +26475,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       ccHideTimer = setTimeout(() => { box.className = ''; ccState = null; }, hold + 260);
     }
     function rerenderCheckpointCallout() {
-      const box = $('checkpointCallout'), mEl = $('ccMain'), sEl = $('ccSub');
+      const box = $('checkpointCallout'), mEl = $('ccMain'), sEl = $('ccSub'), rEl = $('ccRate');
       if (!ccState || !box || !box.classList.contains('show')) return;
       mEl.textContent = ccState.getMain();
+      if (rEl) rEl.textContent = ccState.getRate ? ccState.getRate() : '';
       sEl.textContent = ccState.getSub();
     }
     let lastHint = null;
@@ -26417,6 +26622,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
 
       syncShopChip(); syncFootChip(); // v124 S1 chip Masuk Toko / v126 S2 chip Turun-Naik
+      syncShelterChip(); // v170 chip berteduh (tawaran hujan)
+      { // v170 chip hangat makanan (baris waypoint, pola pb-split)
+        const wc = document.getElementById('warmChip');
+        if (wc) {
+          const wst = warmState(G.order);
+          const showW = !!wst;
+          wc.style.display = showW ? 'inline-flex' : 'none';
+          if (showW) {
+            wc.classList.toggle('cool', wst === 'cool');
+            const wt = document.getElementById('warmChipTxt');
+            if (wt) _setTxt(wt, t('warm.' + wst));
+          }
+        }
+      }
       const o = G.order, dh = _hudEl.dispatchHud, ordCard = _hudEl.orderCard, pbEl = _hudEl.orderPbSplit;
       if (dh) dh.classList.toggle('has-foot', !o && footOn() && !FOOT.transDir && dist2(FOOT.x, FOOT.z, player.x, player.z) > 6); // wpfoot: baris waypoint ikut panah motor on-foot >6m, lepas otomatis di semua cabang lain
       const bkActive = !o && G.bengkelRoute && G.bengkelRoute.active && (damaged || G.bengkelRoute.kind === 'shop') ? BENGKEL_SPOTS.find(b => b.id === G.bengkelRoute.spotId) : null; // v125
@@ -28154,9 +28373,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (o) {
         if (G.weather && G.weather.active && G.weather.intensity > 0.35) o.rained = true;
         if (o.isOdd && o.oddDef && o.oddDef.twist === 'smooth' && player.boostT > 0) o.twistBroken = true;
-        o.left -= dt;
+        if (!o.shelterPause) o.left -= dt; // v170 berteduh: timer beku hanya saat berhenti (updateShelter melepas bila bergerak)
         if (CURB.active && !CURB.committed && CURB.orderRef === o && CURB.arrivedOnTime && o.left < 0.1) o.left = 0.1;
-        o.elapsed = (o.elapsed || 0) + dt;
+        if (!o.shelterPause) o.elapsed = (o.elapsed || 0) + dt;
         const zt = o.phase === 'pickup' ? o.from : o.to;
         const zone = o.phase === 'pickup' ? pickupZone : dropZone;
         const pulseS = REDUCED_MOTION ? 0 : Math.sin(G.elapsed * 5);
@@ -29022,6 +29241,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     if ($('bengkelCta')) $('bengkelCta').addEventListener('click', () => { startBengkelRoute(); });
     if ($('shopCta')) $('shopCta').addEventListener('click', () => { openShopSheet(); }); // v124 S1
     if ($('footCta')) $('footCta').addEventListener('click', () => { if (footOn()) mountBike(); else dismountBike(); }); // v126 S2
+    if ($('shelterCta')) $('shelterCta').addEventListener('click', () => { acceptShelter(); }); // v170 chip berteduh
     $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
        satu listener untuk semua tombol data-lang-btn */
@@ -29505,6 +29725,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       pinBikeSnapshot: pinBikeSnapshot, notifyPinnedProgress: notifyPinnedProgress,
       serializeGame: serializeGame, catGridHTML: catGridHTML, openSheet: openSheet, closeSheet: closeSheet, refreshSheet: refreshSheet,
       completeDrop: completeDrop, completePickup: completePickup, orderCandidates: orderCandidates,
+      warmState: warmState, warmMul: warmMul, armWarm: armWarm, acceptShelter: acceptShelter, newRainEvent: newRainEvent, shelterMaybeOffer: shelterMaybeOffer, updateShelter: updateShelter,
+      shelterState: () => ({ offerT: _shelterOfferT, activeT: _shelterActiveT, rainShelter: G.rainShelter }),
       enterPhotoMode: enterPhotoMode, exitPhotoMode: exitPhotoMode,
       LANDMARKS: LANDMARKS, ACHIEVEMENTS: ACHIEVEMENTS, checkAchievements: checkAchievements,
       setTimeMode: setTimeMode, getHeadlight: () => ({ pivot: playerHeadPoolPivot, pool: playerHeadPool, mat: playerHeadPoolMat }),
@@ -29527,7 +29749,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       spawnCoffeeStop: spawnCoffeeStop, claimCoffeeStop: claimCoffeeStop, clearCoffeeStop: clearCoffeeStop, getCoffeeStop: () => G.coffeeStop,
       getRouteRecords: () => G.routeRecords, routeKeyOf: routeKeyOf,
       adBridge: AdBridge,
-      PORTAL_BUILD: PORTAL_BUILD, diag: () => diagSnapshot(), mtState: () => ({ rev: _mtBaseRev, tabId: _mtTabId, dirtyForeign: _mtDirtyForeign }), // A2 flag + A6 counter lokal (salinan; tester/QC)
+      PORTAL_BUILD: PORTAL_BUILD, BUILD_LABEL: BUILD_LABEL, diag: () => diagSnapshot(), mtState: () => ({ rev: _mtBaseRev, tabId: _mtTabId, dirtyForeign: _mtDirtyForeign }), // A2 flag + A6 counter lokal (salinan; tester/QC)
       // Hazen additions verification hooks: bespoke 3D order places & cached 3D catalogue object thumbnails
       getPlaceInventory: () => PLACE_LOTS.slice(),
       refreshPlaceSignAtlas: refreshPlaceSignAtlas,
