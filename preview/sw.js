@@ -54,3 +54,5 @@ self.addEventListener('fetch', e => {
     )
   );
 });
+
+// Deploy trigger 2026-12-18: preview v168 (Pages deploy retry, no gameplay change).
