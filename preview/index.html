@@ -879,6 +879,12 @@
         padding: 1px 5px; border-radius: 5px; font-size: 9.5px; font-weight: 900;
         background: #c084fc; color: #1c0533; letter-spacing: .04em;
       }
+      .ocard .otwist {
+        display: inline-flex; align-items: center; white-space: nowrap;
+        padding: 0 4px; border-radius: 5px; font-size: 9.5px; font-weight: 900;
+        background: rgba(88, 28, 135, .35); color: #e9d5ff;
+        border: 1px solid rgba(192, 132, 252, .85); letter-spacing: .04em;
+      }
       .ocard.is-double {
         border-color: rgba(52, 211, 153, .80); border-top: 2px solid #34d399;
         background: linear-gradient(180deg, rgba(12, 54, 42, .95), rgba(14, 24, 17, .96));
@@ -978,6 +984,7 @@
       #orderChoices.phone .ocard.t-penumpang .ot { color: #14649c; }
       #orderChoices.phone .ocard .of { color: #0f7a3c; }
       #orderChoices.phone .ocard .oitem { color: #9a6200; }
+      #orderChoices.phone .ocard .otwist { color: #6d28d9; border-color: #b98ae0; background: #f3e8ff; }
       #orderChoices.phone .ocard .or2 { color: #14261b; }
       #orderChoices.phone .ocard .om { color: #43584c; }
       #orderChoices.phone .oc-pb { color: #0f7a3c; }
@@ -1695,7 +1702,8 @@
         body.foot-ready.bengkel-ready #orderChoices, body.foot-ready.shop-ready #orderChoices, body.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 200px); overflow-y: auto; } /* v127 dua chip, v134 +bengkel+shop */
         .ocard { min-height: 88px; padding: 8px 9px; gap: 4px; }
         .ocard .ot { font-size: 10px; } /* v131: chip CLEAN·ON-TIME wrap di landscape pendek tanpa tray menimpa tombol */
-        .ocard .ohot, .ocard .oodd, .ocard .ovip, .ocard .odouble { font-size: 8.5px; padding: 1px 4px; }
+        .ocard .ohot, .ocard .oodd, .ocard .otwist, .ocard .ovip, .ocard .odouble { font-size: 8.5px; padding: 1px 4px; }
+        .ocard .otwist { font-size: 8px; padding: 0 3px; } /* v180: chip muat lebar kartu landscape sempit */
         .ocard { min-height: 0; padding: 6px 8px; } /* v131: tray landscape pendek tak menimpa tombol samping */
         .ocard .or2 { font-size: 11px; } .ocard .om, .ocard .oitem { font-size: 10px; }
         /* Compact landscape title/pause cards so no awkward scroll on 360-430px height */
@@ -2338,7 +2346,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v177</div>
+      <div id="buildLabel" aria-hidden="true">v180</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2626,7 +2634,7 @@
         'mission.claim': 'Claim {reward}', 'mission.claimed': 'Claimed ✓',
         'mission.m1': 'Deliver {n} orders', 'mission.m2': 'Earn {amt} from deliveries',
         'mission.m3': 'Deliver {n} orders', 'mission.m4': 'Complete {n} orders without a crash', 'mission.m5': 'Deliver {n} orders',
-        'toast.restored': 'Progress restored — welcome back, Rider!', 'toast.syncTab': 'Progress synced from another tab',
+        'toast.restored': 'Progress restored — welcome back, Rider!', 'toast.syncTab': 'Progress synced from another tab', 'toast.saveFull': 'Storage full — progress may not be saved!',
         'sheet.fleetName': 'Fleet Bike', 'sheet.fleetDesc': 'A better bike for one driver: cruise speed up, fares +15% for that driver. First bike $100, second $250.',
         'sheet.fleetOwned': 'Owned: {n} · Upgraded drivers: {u}',
         'sheet.districtName': 'New District', 'sheet.districtDesc': 'Expand Kilat Express into a new district: ALL fares (yours & drivers) +15% per district. First district $300.',
@@ -2715,6 +2723,7 @@
         'odd.doneToday': 'Completed today ✓',
         'odd.readyHint': 'Look for the purple (?) ticket in your next order tray!',
         'odd.twistHint': 'Bonus twist (+$5): {twist}',
+        'odd.twistChip': '+$5 TWIST',
         'odd.twistOk': ' + twist {amt}',
         'odd.twistNoHorn': 'No HORN until drop',
         'odd.twistSmooth': 'Smooth ride (no boost/crash)',
@@ -3008,7 +3017,7 @@
         'mission.claim': 'Klaim {reward}', 'mission.claimed': 'Diklaim ✓',
         'mission.m1': 'Antar {n} order', 'mission.m2': 'Kumpulkan {amt} dari pengantaran',
         'mission.m3': 'Antar {n} order', 'mission.m4': 'Selesaikan {n} order tanpa kecelakaan', 'mission.m5': 'Antar {n} order',
-        'toast.restored': 'Progres dipulihkan — selamat datang kembali, Rider!', 'toast.syncTab': 'Progres disinkronkan dari tab lain',
+        'toast.restored': 'Progres dipulihkan — selamat datang kembali, Rider!', 'toast.syncTab': 'Progres disinkronkan dari tab lain', 'toast.saveFull': 'Penyimpanan penuh — progres mungkin tidak tersimpan!',
         'sheet.fleetName': 'Motor Armada', 'sheet.fleetDesc': 'Motor lebih bagus untuk satu driver: kecepatan jelajah naik, tarif driver itu +15%. Motor pertama $100, kedua $250.',
         'sheet.fleetOwned': 'Dimiliki: {n} · Driver ter-upgrade: {u}',
         'sheet.districtName': 'Distrik Baru', 'sheet.districtDesc': 'Perluas Kilat Express ke distrik baru: SEMUA tarif (kamu & driver) +15% per distrik. Distrik pertama $300.',
@@ -3097,6 +3106,7 @@
         'odd.doneToday': 'Selesai hari ini ✓',
         'odd.readyHint': 'Cari kartu ungu (?) di pilihan order berikutnya!',
         'odd.twistHint': 'Bonus twist (+$5): {twist}',
+        'odd.twistChip': '+$5 TWIST',
         'odd.twistOk': ' + twist {amt}',
         'odd.twistNoHorn': 'Tanpa KLAKSON sampai antar',
         'odd.twistSmooth': 'Nyetir halus (tanpa boost/nabrak)',
@@ -3329,7 +3339,7 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v177'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v180'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -3696,6 +3706,59 @@
        state periode kini + achievement; literal reward sinkron
        DAILY_MISSIONS/LOGIN_REWARDS/CRASH_FEE.parah (const itu TDZ
        saat basis boot dibaca). */
+    /* v178 GAP-1 (audit save rusak): tanggal periode > +2 hari dari hari ini
+       ditolak saat load (jam HP maju lalu dikoreksi tak lagi membekukan
+       daily/weekly/streak/login permanen); slack +2 hari menjaga perilaku
+       v154 (jam mundur/zona waktu kecil tetap beku, nol grant dobel).
+       Helper TANPA dayStr()/_day0Cache (TDZ saat basis boot dibaca) —
+       hitung dari Date langsung; _dayKeyNum/_weekKeyNum hoisted & murni.
+       String sampah/kosong = ok (jalur sampah existing yang menangani). */
+    function _futureDayOk(s) { const n = _dayKeyNum(s); if (isNaN(n)) return true;
+      const d = new Date(); d.setDate(d.getDate() + 2);
+      return n <= d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+    function _futureWeekOk(s) { const n = _weekKeyNum(s); if (isNaN(n)) return true;
+      const d = new Date(); d.setDate(d.getDate() + 7); // minggu kini +1 (aman batas tahun)
+      const jan1 = new Date(d.getFullYear(), 0, 1);
+      const wk = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      return n <= d.getFullYear() * 100 + wk; }
+    /* v178 GAP-2: kunci asing owned/achievements/missions/discovered/stamp
+       tak lagi diwariskan tanpa batas. Katalog dikenal (CATALOGUE dkk)
+       terdefinisi SESUDAH loader boot pertama (TDZ) — _knownKeys null saat
+       itu, loader hanya cap jumlah + panjang kunci; _pruneLoadedKeys()
+       di akhir boot + adopsi asing pasca-boot menyaring ke kunci dikenal.
+       Penanda achievements migrasi (rank_f3/econ_mig_v1/ev_gate_legacy)
+       ikut dikenal agar tak terbuang. */
+    function _knownKeys(kind) { try {
+      const out = {};
+      if (kind === 'owned') { for (const slot in CATALOGUE) for (const it of CATALOGUE[slot]) out[slot + ':' + it.id] = true; }
+      else if (kind === 'ach') { for (const a of ACHIEVEMENTS) out[a.id] = true; out.rank_f3 = out.econ_mig_v1 = out.ev_gate_legacy = true; }
+      else if (kind === 'mission') { for (const m of MISSIONS) out[m.id] = true; }
+      else if (kind === 'disc') { for (const lm of LANDMARKS) out[lm.id] = true; }
+      else if (kind === 'stamp') { for (const a of DAILY_ANOMALIES) out[a.id] = true; }
+      else return null;
+      return out;
+    } catch (e) { return null; } }
+    function _adoptKeyMap(dst, src, kind, max) {
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+      const known = _knownKeys(kind); let n = Object.keys(dst).length;
+      for (const k in src) { if (!src[k] || k.length > 40 || dst[k]) continue;
+        if (known && !known[k]) continue; if (known && n >= max) break; dst[k] = true; n++; } } // v179 cap-order: cap hanya sesudah filter katalog; katalog TDZ saat boot (known null) jangan cap dulu (junk duluan menghabiskan cap & membuang kunci sah) — kumpulkan, _pruneLoadedKeys akhir boot filter+cap
+    function _pruneKeyMap(map, kind, max) {
+      if (!map || typeof map !== 'object') return;
+      const known = _knownKeys(kind); let n = 0;
+      for (const k in map) { if (k.length > 40 || (known && !known[k]) || (known && ++n > max)) delete map[k]; } } // v179 cap-order: hanya kunci lolos filter katalog yang menghitung cap; known null (boot TDZ) tanpa cap, prune akhir boot yang menyaring
+    function _mtClaimKeyOk(k) { // v178 GAP-1: kunci d:/l:/w: bertanggal > slack ditolak; kunci lain apa adanya
+      if (k[0] === 'd' && k[1] === ':') return _futureDayOk(k.slice(2, k.lastIndexOf(':'))); // dayStr non-padded: ambil segmen tanggal utuh
+      if (k[0] === 'l' && k[1] === ':') return _futureDayOk(k.slice(2));
+      if (k[0] === 'w' && k[1] === ':') return _futureWeekOk(k.slice(2));
+      return true; }
+    function _pruneLoadedKeys() { // akhir boot: katalog sudah terdefinisi
+      _pruneKeyMap(G.missionsClaimed, 'mission', 50);
+      if (G.garage) { _pruneKeyMap(G.garage.owned, 'owned', 200); _pruneKeyMap(G.garage.ownedPaid, 'owned', 200); }
+      _pruneKeyMap(G.achievements, 'ach', 100);
+      _pruneKeyMap(G.discovered, 'disc', 50);
+      if (G.stampbook) _pruneKeyMap(G.stampbook.stamps, 'stamp', 50);
+    }
     function _mtCapClaims(log, protect) { const ks = Object.keys(log); if (ks.length <= 60) return log; // K5: cap 60 di semua jalur (load/merge/record), bukan hanya record
       const rank = k => k.slice(2, 12); // 'l:/d:YYYY-MM-DD', 'w:YYYY-Www' -> urutan periode deterministik
       ks.sort((a, b) => rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : (a < b ? -1 : a > b ? 1 : 0));
@@ -3703,22 +3766,22 @@
       for (const k of ks) { if (excess <= 0) break; if (protect && protect[k]) continue; delete log[k]; excess--; }
       return log; }
     function _mtClaimLogFromGame(g) { const log = {}; g = g || {};
-      if (g.mtClaims && typeof g.mtClaims === 'object' && !Array.isArray(g.mtClaims)) for (const k in g.mtClaims) { const v = +g.mtClaims[k]; if (k === 'e:mig1') { if (isFinite(v) && v >= 0) log[k] = Math.min(v, 622); } else if (isFinite(v) && v > 0 && k.length <= 40) log[k] = Math.min(v, 1000); } // v169: kunci migrasi ekonomi nominal 0 (save baru/miskin) tetap tercatat agar dedup multitab + backfill utuh; clamp 622 = refund maks
-      if (g.daily && g.daily.claimed && typeof g.daily.day === 'string' && g.daily.day) { const rw = { d_orders: 10, d_nearmiss: 8, d_clean: 12 }; for (const id in rw) if (g.daily.claimed[id] === true && !('d:' + g.daily.day + ':' + id in log)) log['d:' + g.daily.day + ':' + id] = rw[id]; }
-      if (g.loginCal && typeof g.loginCal.lastClaimDay === 'string' && g.loginCal.lastClaimDay && !('l:' + g.loginCal.lastClaimDay in log)) log['l:' + g.loginCal.lastClaimDay] = [10, 15, 20, 25, 30, 40, 65][(((+g.loginCal.dayIdx || 0) - 1) % 7 + 7) % 7];
-      if (g.weekly && g.weekly.claimed === true && typeof g.weekly.week === 'string' && g.weekly.week && !('w:' + g.weekly.week in log)) log['w:' + g.weekly.week] = Math.min(Math.max(+g.weekly.reward || 75, 0), 1000);
+      if (g.mtClaims && typeof g.mtClaims === 'object' && !Array.isArray(g.mtClaims)) for (const k in g.mtClaims) { const v = +g.mtClaims[k]; if (k === 'e:mig1') { if (isFinite(v) && v >= 0) log[k] = Math.min(v, 622); } else if (isFinite(v) && v > 0 && k.length <= 40 && _mtClaimKeyOk(k)) log[k] = Math.min(v, 1000); } // v169: kunci migrasi ekonomi nominal 0 (save baru/miskin) tetap tercatat agar dedup multitab + backfill utuh; clamp 622 = refund maks; v178 kunci klaim bertanggal masa depan jauh dibuang (GAP-1)
+      if (g.daily && g.daily.claimed && typeof g.daily.day === 'string' && g.daily.day && _futureDayOk(g.daily.day)) { const rw = { d_orders: 10, d_nearmiss: 8, d_clean: 12 }; for (const id in rw) if (g.daily.claimed[id] === true && !('d:' + g.daily.day + ':' + id in log)) log['d:' + g.daily.day + ':' + id] = rw[id]; }
+      if (g.loginCal && typeof g.loginCal.lastClaimDay === 'string' && g.loginCal.lastClaimDay && _futureDayOk(g.loginCal.lastClaimDay) && !('l:' + g.loginCal.lastClaimDay in log)) log['l:' + g.loginCal.lastClaimDay] = [10, 15, 20, 25, 30, 40, 65][(((+g.loginCal.dayIdx || 0) - 1) % 7 + 7) % 7];
+      if (g.weekly && g.weekly.claimed === true && typeof g.weekly.week === 'string' && g.weekly.week && _futureWeekOk(g.weekly.week) && !('w:' + g.weekly.week in log)) log['w:' + g.weekly.week] = Math.min(Math.max(+g.weekly.reward || 75, 0), 1000);
       const protect = { 'e:mig1': true }; // kunci periode kini + migrasi ekonomi tak terbuang cap (kelas a6b eviction), walau log korup berisi kunci masa depan
       if (g.daily && typeof g.daily.day === 'string' && g.daily.day) for (const id of ['d_orders', 'd_nearmiss', 'd_clean']) protect['d:' + g.daily.day + ':' + id] = true;
       if (g.loginCal && typeof g.loginCal.lastClaimDay === 'string' && g.loginCal.lastClaimDay) protect['l:' + g.loginCal.lastClaimDay] = true;
       if (g.weekly && typeof g.weekly.week === 'string' && g.weekly.week) protect['w:' + g.weekly.week] = true;
       return _mtCapClaims(log, protect); }
-    function _mtOwnedPaidFrom(owned, ownedPaid, achievements) { const out = {}, explicit = {};
+    function _mtOwnedPaidFrom(owned, ownedPaid, achievements) { const out = {}, explicit = {}; let _opN = 0; const _opKnown = _knownKeys('owned'); // v178 GAP-2 cap 200 + panjang kunci <=40; v179 cap-order: filter katalog SEBELUM cap agar junk duluan tak menghabiskan cap & membuang catatan paid sah; katalog TDZ saat boot (_opKnown null) = tanpa filter/cap, _pruneLoadedKeys akhir boot yang menyaring
       // K4: eksplisit per-item menang (angka = harga tercatat K6 ter-clamp 1200 = harga LAMA Garuda sebelum v169 $950 — clamp JANGAN diturunkan, refund migrasi butuh 1200; true = paid harga tak diketahui,
       // false = eksplisit bukan paid); item owned lain tetap disintesis — parsial/korup tak mematikan sintesis.
-      if (ownedPaid && typeof ownedPaid === 'object' && !Array.isArray(ownedPaid)) for (const k in ownedPaid) { explicit[k] = true;
+      if (ownedPaid && typeof ownedPaid === 'object' && !Array.isArray(ownedPaid)) for (const k in ownedPaid) { if (k.length > 40 || (_opKnown && !_opKnown[k]) || (_opKnown && _opN >= 200)) continue; explicit[k] = true; _opN++;
         const v = ownedPaid[k]; if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = Math.min(v, 1200); else if (v) out[k] = true; }
       const ach = { 'bikeAcc:ketupat': 'rain_3', 'bikeAcc:flag_id': 'explorer_6' }; // item buy-or-earn berharga >0 (earn lain price 0/legendOnly)
-      if (owned && typeof owned === 'object') for (const k in owned) if (owned[k] && !explicit[k] && !(ach[k] && achievements && achievements[ach[k]])) out[k] = true;
+      if (owned && typeof owned === 'object' && !Array.isArray(owned)) for (const k in owned) if (owned[k] && k.length <= 40 && (!_opKnown || _opKnown[k]) && (!_opKnown || _opN < 200) && !explicit[k] && !(ach[k] && achievements && achievements[ach[k]])) { out[k] = true; _opN++; } // v179 sintesis juga filter katalog dulu, cap sesudahnya
       return out; }
     function _mtRecordClaim(key, reward) { try { if (!G.mtClaims || typeof G.mtClaims !== 'object') G.mtClaims = {}; G.mtClaims[key] = reward;
       const protect = {}; protect[key] = true; _mtCapClaims(G.mtClaims, protect); } catch (e) { /* abaikan */ } }
@@ -3760,13 +3823,14 @@
     function _mtClaimOr(fg) { try {
       if (fg.daily && fg.daily.claimed && fg.daily.day === G.daily.day) for (const k in G.daily.claimed) if (fg.daily.claimed[k] === true) G.daily.claimed[k] = true;
       if (fg.weekly && fg.weekly.claimed === true && G.weekly && fg.weekly.week === G.weekly.week) G.weekly.claimed = true;
-      if (fg.missionsClaimed) for (const k in fg.missionsClaimed) if (fg.missionsClaimed[k]) G.missionsClaimed[k] = true;
-      if (fg.achievements) for (const k in fg.achievements) if (fg.achievements[k]) G.achievements[k] = true;
-      if (fg.discovered) for (const k in fg.discovered) if (fg.discovered[k]) G.discovered[k] = true;
-      if (fg.garage && fg.garage.owned) for (const k in fg.garage.owned) if (fg.garage.owned[k]) G.garage.owned[k] = true;
+      _adoptKeyMap(G.missionsClaimed, fg.missionsClaimed, 'mission', 50); // v178 GAP-2 filter kunci dikenal + cap (adopsi asing pasca-boot)
+      _adoptKeyMap(G.achievements, fg.achievements, 'ach', 100);
+      _adoptKeyMap(G.discovered, fg.discovered, 'disc', 50);
+      if (fg.garage) _adoptKeyMap(G.garage.owned, fg.garage.owned, 'owned', 200);
       const fgPaid = _mtOwnedPaidFrom(fg.garage && fg.garage.owned, fg.garage && fg.garage.ownedPaid, fg.achievements);
       if (!G.garage.ownedPaid || typeof G.garage.ownedPaid !== 'object') G.garage.ownedPaid = {};
-      for (const k in fgPaid) if (!(k in G.garage.ownedPaid) || G.garage.ownedPaid[k] === true) G.garage.ownedPaid[k] = fgPaid[k]; // K6: harga tercatat tak ditimpa true
+      const _paidKnown = _knownKeys('owned'); let _paidN = Object.keys(G.garage.ownedPaid).length; // v178 GAP-2 ownedPaid asing tak ikut masuk
+      for (const k in fgPaid) if ((!_paidKnown || _paidKnown[k]) && (!(k in G.garage.ownedPaid) && _paidN < 200 || G.garage.ownedPaid[k] === true)) { if (!(k in G.garage.ownedPaid)) _paidN++; G.garage.ownedPaid[k] = fgPaid[k]; } // K6: harga tercatat tak ditimpa true
       const fgLog = _mtClaimLogFromGame(fg);
       if (!G.mtClaims || typeof G.mtClaims !== 'object') G.mtClaims = {};
       for (const k in fgLog) if (!(k in G.mtClaims)) G.mtClaims[k] = fgLog[k];
@@ -3969,6 +4033,7 @@
         } : undefined
       };
     }
+    let _saveFailToastShown = false; // v178 GAP-3: sinyal quota penuh sekali per sesi
     function saveProgress(force, hide) {
       if (progressWiped) return; // jangan timpa ulang setelah wipeProgress() saat pagehide/beforeunload reload
       if (!G.started && !hadSave) return; // v106: cegah ghost-save G kosong sebelum pemain menekan Mulai
@@ -3993,7 +4058,8 @@
         const payload = { v: SAVE_VER, rev: rev, tabId: _mtTabId, savedAt: Date.now(), settings: save.settings, game: serializeGame() };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
         _mtBaseRev = rev; _mtBaseTab = _mtTabId; _mtBaseAt = payload.savedAt; _mtBase = _mtSnap(); _mtBaseSettings = JSON.stringify(save.settings); _mtDirtyForeign = false;
-      } catch (e) { /* abaikan */ }
+      } catch (e) { // v178 GAP-3: tulis gagal (quota penuh) tak lagi senyap — toast sekali per sesi, game tetap jalan
+        if (!_saveFailToastShown) { try { toastT('toast.saveFull', null, 'warn'); _saveFailToastShown = true; } catch (e2) { /* sistem toast belum siap: coba lagi di kegagalan berikut */ } } }
     }
     function persistSettingsOnly() {
       if (G.started) { saveProgress(true); return; }
@@ -4044,13 +4110,13 @@
       if (tutResume && !G.started) { G.tutStep = loadedGame.tutStep; G._tutHead = undefined; G._tutTurn = 0; G._tutFast = false; } // v169-cand: pulihkan langkah persis + reset akumulator belok/rem sesi (tutTick menangani _tutHead undefined); hanya sebelum Start agar sinkron multitab tengah sesi tidak menarik mundur pemain yang sudah lulus di tab ini
       G.speedLvl = num(loadedGame.speedLvl, 1, 1, 8);
       G.boxLvl = num(loadedGame.boxLvl, 1, 1, 8); // v168 item 27: cap box 5→8
-      if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
+      _adoptKeyMap(G.missionsClaimed, loadedGame.missionsClaimed, 'mission', 50); // v178 GAP-2
       G.hornLvl = num(loadedGame.hornLvl, 0, 0, 3);
       G.hintStep = num(loadedGame.hintStep, 0, 0, 3);
       /* v175: flag hari aditif — hanya string tanggal valid yang LEBIH BARU
          dari state kini yang diadopsi (save lama/korup = '' tetap; tab versi
          lama yang menulis tanpa field tak memundurkan flag tab ini). */
-      for (const _fk of ['lastBootDay', 'teaserDay']) { const _fv = loadedGame[_fk]; if (typeof _fv === 'string' && _dayKeyNum(_fv) > (_dayKeyNum(G[_fk]) || 0)) G[_fk] = _fv; }
+      for (const _fk of ['lastBootDay', 'teaserDay']) { const _fv = loadedGame[_fk]; if (typeof _fv === 'string' && _futureDayOk(_fv) && _dayKeyNum(_fv) > (_dayKeyNum(G[_fk]) || 0)) G[_fk] = _fv; } // v178 GAP-1 flag masa depan jauh tak diadopsi
       if (tutResume && G.hintStep === 2) G.hintStep = 1; // v123: order tak persisten — reload tengah tutorial mulai lagi dari leg jemput; tanpa ini completePickup (hintStep<=1) tak pernah menampilkan ulang hint.step2 di leg antar sesi baru
       if (save.settings.camHigh === null && typeof loadedGame.camHigh === 'boolean') { G.camHigh = loadedGame.camHigh; save.settings.camHigh = G.camHigh; }
       /* v3 (MVP §5) — MIGRASI: field idle v2 (drivers, modules,
@@ -4129,12 +4195,12 @@
       G.cleanDeliveries = num(loadedGame.cleanDeliveries, 0, 0, 1e9);
       G.nearMissTotal = num(loadedGame.nearMissTotal, 0, 0, 1e9);
       const dy = loadedGame.daily;
-      if (dy && typeof dy === 'object' && typeof dy.day === 'string') {
+      if (dy && typeof dy === 'object' && typeof dy.day === 'string' && _futureDayOk(dy.day)) { // v178 GAP-1 hari masa depan jauh = sampah: dailySync reset periode kini, nol grant rollover
         G.daily.day = dy.day; G.daily.orders = num(dy.orders, 0, 0, 1e6); G.daily.nearMiss = num(dy.nearMiss, 0, 0, 1e6); G.daily.clean = num(dy.clean, 0, 0, 1e6);
         if (dy.claimed) for (const k in G.daily.claimed) G.daily.claimed[k] = dy.claimed[k] === true; // v154 idem weekly
       }
       const st = loadedGame.streak;
-      if (st && typeof st === 'object') { G.streak.count = num(st.count, 0, 0, 1e5); G.streak.lastDay = typeof st.lastDay === 'string' ? st.lastDay : ''; }
+      if (st && typeof st === 'object') { G.streak.count = num(st.count, 0, 0, 1e5); G.streak.lastDay = (typeof st.lastDay === 'string' && _futureDayOk(st.lastDay)) ? st.lastDay : ''; } // v178 GAP-1
       const ct = loadedGame.controls;
       if (ct && typeof ct === 'object') {
         if (save.settings.feesOn === null && typeof ct.fees === 'boolean') { G.feesOn = ct.fees; save.settings.feesOn = G.feesOn; }
@@ -4154,7 +4220,7 @@
         const cBag = [CURB._bagP, CURB._bagD, CURB._bagH], cMax = [3, 3, 1];
         if (Array.isArray(cbs.bag)) for (let i = 0; i < 3; i++) {
           const b = cbs.bag[i];
-          if (Array.isArray(b)) { const seen = {}; cBag[i].length = 0; for (const v of b.slice(0, 64)) if (typeof v === 'number' && v >= 0 && v <= cMax[i] && Math.trunc(v) === v && !Object.is(v, -0) && !seen[v]) { seen[v] = 1; cBag[i].push(v); } }
+          if (Array.isArray(b)) { const seen = {}; cBag[i].length = 0; for (const v of b) { if (cBag[i].length > cMax[i]) break; if (typeof v === 'number' && v >= 0 && v <= cMax[i] && Math.trunc(v) === v && !Object.is(v, -0) && !seen[v]) { seen[v] = 1; cBag[i].push(v); } } } // v179 cap-order: filter nilai sah dulu baru cap hasil (slice(0,64) lama membuang sah sesudah 64 junk)
         }
         if (Array.isArray(cbs.last)) for (let i = 0; i < 3; i++) { const v = cbs.last[i]; const n = typeof v === 'number' ? v : (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN); const t = Math.trunc(n); if (isFinite(n) && (n === -1 || (n >= 0 && !Object.is(n, -0) && t <= cMax[i]))) CURB[i === 0 ? '_lastP' : i === 1 ? '_lastD' : '_lastH'] = t; } // negatif hanya tepat -1; "2"/2.5 -> 2 seperti hoLast; tipe/rentang lain dibuang
         const cLast = [CURB._lastP, CURB._lastD, CURB._lastH];
@@ -4163,8 +4229,9 @@
       }
       const gr = loadedGame.garage;
       if (gr && typeof gr === 'object') {
-        if (gr.owned && typeof gr.owned === 'object') for (const k in gr.owned) if (gr.owned[k]) G.garage.owned[k] = true;
+        _adoptKeyMap(G.garage.owned, gr.owned, 'owned', 200); // v178 GAP-2
         G.garage.ownedPaid = _mtOwnedPaidFrom(gr.owned, gr.ownedPaid, loadedGame.achievements);
+        _pruneKeyMap(G.garage.ownedPaid, 'owned', 200); // v178r GAP-2b: adopsi asing pasca-boot (_mtSyncForeign/persistSettingsOnly) tak lagi membocorkan ownedPaid asing ke G/save berikut; boot pertama _knownKeys null (TDZ katalog) = no-op, prune akhir boot tetap jalan
         if (typeof gr.bike === 'string') G.garage.bike = gr.bike;
         if (typeof gr.bikeBox === 'string') G.garage.bikeBox = gr.bikeBox;
         if (typeof gr.bikeLivery === 'string') G.garage.bikeLivery = gr.bikeLivery;
@@ -4182,12 +4249,8 @@
         G.garage.bike = loadedGame.selectedBike;
         G.garage.owned['bike:' + loadedGame.selectedBike] = true;
       }
-      if (loadedGame.achievements && typeof loadedGame.achievements === 'object') {
-        for (const k in loadedGame.achievements) if (loadedGame.achievements[k]) G.achievements[k] = true;
-      }
-      if (loadedGame.discovered && typeof loadedGame.discovered === 'object') {
-        for (const k in loadedGame.discovered) if (loadedGame.discovered[k]) G.discovered[k] = true;
-      }
+      _adoptKeyMap(G.achievements, loadedGame.achievements, 'ach', 100); // v178 GAP-2
+      _adoptKeyMap(G.discovered, loadedGame.discovered, 'disc', 50);
       G.vipDone = num(loadedGame.vipDone, 0, 0, 1e6);
       G.rainDone = num(loadedGame.rainDone, 0, 0, 1e6);
       G.hailDone = num(loadedGame.hailDone, 0, 0, 1e6);
@@ -4232,11 +4295,11 @@
       const lc = loadedGame.loginCal;
       if (lc && typeof lc === 'object') {
         G.loginCal.dayIdx = num(lc.dayIdx, 0, 0, 6);
-        G.loginCal.lastClaimDay = typeof lc.lastClaimDay === 'string' ? lc.lastClaimDay : '';
+        G.loginCal.lastClaimDay = (typeof lc.lastClaimDay === 'string' && _futureDayOk(lc.lastClaimDay)) ? lc.lastClaimDay : ''; // v178 GAP-1 klaim masa depan jauh ditolak, login jalan lagi
         G.loginCal.totalClaims = num(lc.totalClaims, 0, 0, 1e6);
       }
       const wk = loadedGame.weekly;
-      if (wk && typeof wk === 'object' && typeof wk.week === 'string') {
+      if (wk && typeof wk === 'object' && typeof wk.week === 'string' && _futureWeekOk(wk.week)) { // v178 GAP-1 minggu masa depan jauh = sampah: weeklySync buat minggu kini, nol grant
         G.weekly.week = wk.week;
         if (wk.kind === 'clean' || wk.kind === 'nearmiss' || wk.kind === 'special') G.weekly.kind = wk.kind;
         G.weekly.progress = num(wk.progress, 0, 0, 1e6);
@@ -4262,10 +4325,12 @@
         }
       }
       const sb = loadedGame.stampbook;
-      if (sb && typeof sb === 'object' && sb.stamps && typeof sb.stamps === 'object') {
+      if (sb && typeof sb === 'object' && sb.stamps && typeof sb.stamps === 'object' && !Array.isArray(sb.stamps)) {
+        const _sbKnown = _knownKeys('stamp'); let _sbN = Object.keys(G.stampbook.stamps).length; // v178 GAP-2
         for (const sk in sb.stamps) {
           const sv = sb.stamps[sk];
-          if (sv && typeof sv === 'object') {
+          if (sv && typeof sv === 'object' && sk.length <= 40 && (!_sbKnown || _sbKnown[sk]) && (!_sbKnown || _sbN < 50)) { // v179 cap-order: katalog TDZ saat boot jangan cap dulu, prune akhir boot menyaring
+            if (!G.stampbook.stamps[sk]) _sbN++;
             G.stampbook.stamps[sk] = { count: num(sv.count, 1, 1, 1e5), lastDay: typeof sv.lastDay === 'string' ? sv.lastDay : '' };
           }
         }
@@ -25242,6 +25307,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           : c.vip ? '<span class="ovip">' + ICO.sparkle(10) + '<span>' + t('vip.chip') + '</span></span>'
           : (isHot ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chip') + '</span></span>' : '');
         const hotTag = (isHot && (c.isOdd || c.isMystery || c.vip)) ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chipMini') + '</span></span>' : ''; // v131: bonus hotNow jangan tersembunyi di kartu spesial
+        const twistTag = c.isOdd ? '<span class="otwist">' + t('odd.twistChip') + '</span>' : ''; // v180: janji +$5 twist terlihat di kartu, fare tetap dasar
         const rec = (!c.isOdd && !c.isMystery && G.routeRecords) ? G.routeRecords[routeKeyOf(c.from, c.to)] : null;
         const pbMeta = (c.isOdd || c.isMystery) ? ''
           : (rec ? ' · <span class="oc-pb">' + t('pb.cardTag', { t: rec.bestSec.toFixed(1) }) + '</span>'
@@ -25249,7 +25315,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const subItem = c.isOdd ? t('odd.teaser')
           : c.isMystery ? t('myst.teaser')
           : (c.item ? itemLabel(c.item) : '');
-        b.innerHTML = '<div class="ocard-top"><span class="ot">' + orderTypeIco(c.type, 13) + '<span>' + t('type.' + c.type) + '</span>' + tag + hotTag + '</span><span class="of">' + fmtMoney(fare) + '</span></div>' +
+        b.innerHTML = '<div class="ocard-top"><span class="ot">' + orderTypeIco(c.type, 13) + '<span>' + t('type.' + c.type) + '</span>' + tag + twistTag + hotTag + '</span><span class="of">' + fmtMoney(fare) + '</span></div>' +
           (subItem ? '<div class="oitem">' + subItem + '</div>' : '') +
           '<div class="or2">' + pname(c.from) + ' → ' + pname(c.to) + '</div>' +
           '<div class="om">' + t('phone.pickupDist', { d: Math.round(dist2(player.x, player.z, c.from.x, c.from.z)) }) + ' · ' + t('oc.time', { t: est, dist: dd }) + pbMeta + '</div>';
@@ -25397,7 +25463,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         showCheckpointCallout(
           () => t('callout.mysteryReveal', { item: lang === 'id' ? o.oddDef.idTitle : o.oddDef.en }),
           () => t('odd.twistHint', { twist: oddTwistText(o.oddDef.twist) }),
-          'cc-odd', 1350
+          'cc-odd', 2100,
+          () => { const n = lang === 'id' ? o.oddDef.noteId : o.oddDef.noteEn; return n ? '“' + n + '”' : ''; }
         );
       } else if (o.isMystery) {
         showCheckpointCallout(
@@ -26339,7 +26406,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             passUnlocked = true;
             if (a.unlockSlot && a.unlockId) G.garage.owned[a.unlockSlot + ':' + a.unlockId] = true;
             sfx.buy();
-            toastT('prof.achUnlocked', { name: loc(a, 'name') }, 'money');
+            const achItem = (a.unlockSlot && a.unlockId) ? findCat(a.unlockSlot, a.unlockId) : null;
+            const achMsg = () => t('prof.achUnlocked', { name: loc(a, 'name') }) + (achItem ? ' · ' + t('prof.achRewardItem', { item: loc(achItem, 'name') }) : '');
+            const achEl = toast(achMsg(), 'money'); achEl._rerender = achMsg;
+            achEl.style.cssText = 'white-space:normal;text-align:center;border-radius:14px'; // toast dasar nowrap+ellipsis memotong nama item di 320px (terukur probe)
           }
         }
       } while (passUnlocked && ++passes < 3);
@@ -29725,6 +29795,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        pangkalan tidak pernah ditampilkan sebagai aset yang dibeli. */
     pads.forEach(p => { p.zone.visible = false; });
     if (hadSave && !tutResume) G.tutStep = 3; // pemain lama tidak mengulang tutorial
+    _pruneLoadedKeys(); // v178 GAP-2: katalog kini terdefinisi — buang kunci asing sisa load boot sebelum save/sync apa pun
     dailySync();
     /* P0-1: simpan saat tab disembunyikan / halaman ditutup */
     document.addEventListener('visibilitychange', () => {
