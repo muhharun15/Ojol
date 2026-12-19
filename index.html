@@ -410,6 +410,7 @@
         font-size: 10px; font-weight: 900; line-height: 1;
       }
       .sideBtn .badge.danger { background: var(--danger); color: #fff; }
+      .sideBtn .badge.up { background: var(--ojol); color: #04150a; } /* v174: upgrade pertama terjangkau */
 
       /* 5. Reserved Alert & Toast Stack (#centerAlerts) — directly under #dispatchHud */
       #centerAlerts {
@@ -466,13 +467,13 @@
       }
       #checkpointCallout .cc-sub {
         font-size: 11.5px; font-weight: 700; line-height: 1.25; color: var(--ink);
-        margin-top: 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        margin-top: 3px; max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal;
       }
       #checkpointCallout .cc-sub:empty { display: none; }
       /* v170 Gelombang A: baris bintang customer di callout antar (satu bahasa visual cc-sub, aksen amber rating existing) */
       #checkpointCallout .cc-rate {
         font-size: 12px; font-weight: 800; line-height: 1.25; color: var(--amber-hi);
-        margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        margin-top: 2px; max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal;
       }
       #checkpointCallout .cc-rate:empty { display: none; }
       #checkpointCallout.cc-pickup { border-color: var(--amber); background: rgba(34, 22, 5, .93); }
@@ -2209,7 +2210,7 @@
         <div id="sideBtns">
           <button class="sideBtn" id="btnRoam"><span class="sico" id="roamIco"><svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14 14 7.8 16.2 10 10 16.2 7.8" fill="currentColor" stroke="none"/></svg></span><span id="roamLbl" data-i18n="roam.cruise">Free Roam</span></button>
           <button class="sideBtn" id="btnMissions"><span class="sico"><svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></span><span data-i18n="menu.missions">Missions</span><span class="badge" id="missionBadge">!</span></button>
-          <button class="sideBtn" id="btnGarage"><span class="sico"><svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-.5-.5-2.5 2.3-2.3Z"/></svg></span><span data-i18n="menu.garage">Garage</span><span class="badge danger" id="garageBadge">!</span></button>
+          <button class="sideBtn" id="btnGarage"><span class="sico"><svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-.5-.5-2.5 2.3-2.3Z"/></svg></span><span data-i18n="menu.garage">Garage</span><span class="badge danger" id="garageBadge">!</span><span class="badge up" id="garageUpBadge" aria-hidden="true">↑</span></button>
         </div>
 
         <div id="centerAlerts">
@@ -2337,7 +2338,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v170</div>
+      <div id="buildLabel" aria-hidden="true">v176</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2531,6 +2532,7 @@
         'hint.step2': 'Picked up! Ride to the <b>drop-off</b> and stop in the green zone',
         'hint.step3': 'Nice delivery! Pick a new order or stop at a <b>Bengkel</b> to upgrade',
         'hint.tomorrow': 'Nice! Mission <b>{cur}/{target}</b> today · Check-in <b>{today}</b> \u2192 tomorrow <b>{tomorrow}</b> + a new <b>Odd Order</b>',
+        'hint.tomorrowEnd': 'Great shift, Rider! Tomorrow: check-in <b>{tomorrow}</b> + <b>Odd Order {odd}</b> \u2014 see you tomorrow!',
         'tut.gas': 'Hold <b>GAS</b> (bottom right) to ride',
         'tut.steer': 'Slide the <b>left thumb joystick</b> to steer at the junction',
         'tut.brake': 'Hold <b>BRAKE</b> early to stop in the zone · Stuck? Hold <b>REV</b> (or <b>S/↓</b>)',
@@ -2907,6 +2909,7 @@
         'hint.step2': 'Terambil! Antar ke <b>tujuan</b> dan berhenti di zona hijau',
         'hint.step3': 'Mantap! Pilih order berikutnya atau mampir <b>Bengkel</b> buat upgrade',
         'hint.tomorrow': 'Mantap! Misi hari ini <b>{cur}/{target}</b> \u00b7 Absen <b>{today}</b> \u2192 besok <b>{tomorrow}</b> + <b>Orderan Aneh</b> baru',
+        'hint.tomorrowEnd': 'Kerja bagus, Rider! Besok: absen <b>{tomorrow}</b> + <b>Orderan Aneh {odd}</b> \u2014 sampai jumpa besok!',
         'tut.gas': 'Tahan <b>GAS</b> (kanan bawah) untuk jalan',
         'tut.steer': 'Geser <b>joystick jempol kiri</b> untuk belok di simpang',
         'tut.brake': 'Tahan <b>REM</b> lebih awal di zona · Kejepit? Tahan <b>REV</b> (atau <b>S/↓</b>)',
@@ -3316,7 +3319,7 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v170'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v176'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -3778,7 +3781,9 @@
       const localClaimed = Object.assign({}, G.daily.claimed), localWeekly = !!(G.weekly && G.weekly.claimed), localMissions = Object.assign({}, G.missionsClaimed);
       const localDay = G.daily.day, localWeek = G.weekly ? G.weekly.week : '', localOwned = Object.assign({}, cur.owned), localAch = Object.assign({}, G.achievements), localDisc = Object.assign({}, G.discovered);
       const localTut = (G.tutStep === 0 || G.tutStep === 1 || G.tutStep === 2 || G.tutStep === 3) ? G.tutStep : -1, foreignTut = (fg.tutStep === 0 || fg.tutStep === 1 || fg.tutStep === 2 || fg.tutStep === 3) ? fg.tutStep : -1; // v169-cand2: langkah tutorial valid integer ketat 0..3 saja; nilai asing liar (string/1.5/-1/99/null/tanpa field) = -1, diabaikan
+      const localShelter = { event: Math.max(0, Math.min(1e9, Math.floor((G.rainShelter && G.rainShelter.event) || 0))), state: Math.max(0, Math.min(3, Math.floor((G.rainShelter && G.rainShelter.state) || 0))) }; // batch-minor: tangkap flag berteduh lokal sebelum adopsi asing
       loadedGame = fg; hadSave = true; loadProgressIntoG();
+      if (G.rainShelter && (localShelter.event > G.rainShelter.event || (localShelter.event === G.rainShelter.event && localShelter.state > G.rainShelter.state))) G.rainShelter = localShelter; // batch-minor max-merge (event,state) pola tutStep: adopsi asing (tab basi menang tulis konkuren) tak memundurkan berteduh, state 3 tak jadi 0 -> nol re-roll; event asing lebih baru tetap diadopsi
       if (Math.max(localTut, foreignTut) >= 0 && G.tutStep !== Math.max(localTut, foreignTut)) { G.tutStep = Math.max(localTut, foreignTut); G._tutHead = undefined; G._tutTurn = 0; G._tutFast = false; } // max-merge monoton: sinkron multitab tak pernah memundurkan tutorial dua arah (tab started-basi tak menimpa langkah asing lebih tinggi; load pre-start tak menarik turun lokal lebih tinggi); berubah = reset akumulator belok/rem sesi
       _mtMergeDiag(fg.diag || p.diag); _mtClaimOr(fg);
       if (G.daily.day === localDay) for (const k in G.daily.claimed) if (localClaimed[k]) G.daily.claimed[k] = true; // F4: klaim periode lama tak menandai periode baru
@@ -3910,6 +3915,7 @@
         rainShelter: { event: Math.min(1e9, Math.max(0, Math.floor((G.rainShelter && G.rainShelter.event) || 0))), state: Math.max(0, Math.min(3, Math.floor((G.rainShelter && G.rainShelter.state) || 0))) },
         timeMode: G.timeMode || 'auto', weatherMode: G.weatherMode || 'auto',
         loginCal: G.loginCal ? { dayIdx: G.loginCal.dayIdx, lastClaimDay: G.loginCal.lastClaimDay, totalClaims: G.loginCal.totalClaims } : undefined,
+        lastBootDay: G.lastBootDay || '', teaserDay: G.teaserDay || '', // v175 flag aditif (tab lama mengabaikan field tak dikenal)
         weekly: G.weekly ? { week: G.weekly.week, kind: G.weekly.kind, progress: G.weekly.progress, target: G.weekly.target, reward: G.weekly.reward, claimed: !!G.weekly.claimed } : undefined,
         rankScore: G.rankScore, rankLadderV2: !!G.rankLadderV2, rankF3: !!G.rankF3, econMigV1: !!G.econMigV1, evGateLegacy: !!G.evGateLegacy, rankProCount: G.rankProCount || 0, cleanDeliveries: G.cleanDeliveries, nearMissTotal: G.nearMissTotal, // v169 paket ekonomi: flag migrasi sekali + grandfather gate EV kohort 60-84
         daily: { day: G.daily.day, orders: G.daily.orders, nearMiss: G.daily.nearMiss, clean: G.daily.clean, claimed: Object.assign({}, G.daily.claimed) },
@@ -4000,6 +4006,9 @@
         if (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { // v169-cand3: max-merge tutStep pola _mtSyncForeign — klik settings pre-start (storage-event terlewat) tak menarik mundur tutorial; hasil merge ditulis ke p.game agar tutup tab pre-start tak kehilangan langkah lokal lebih tinggi; tanpa p.game tak membuat ghost-save; wipe sudah return di atas
           const localTut = (G.tutStep === 0 || G.tutStep === 1 || G.tutStep === 2 || G.tutStep === 3) ? G.tutStep : -1, storedTut = (p.game.tutStep === 0 || p.game.tutStep === 1 || p.game.tutStep === 2 || p.game.tutStep === 3) ? p.game.tutStep : -1;
           if (Math.max(localTut, storedTut) >= 0) { p.game.tutStep = Math.max(localTut, storedTut); if (G.tutStep !== p.game.tutStep) { G.tutStep = p.game.tutStep; G._tutHead = undefined; G._tutTurn = 0; G._tutFast = false; } }
+          const _ls = { event: Math.max(0, Math.min(1e9, Math.floor(+(G.rainShelter && G.rainShelter.event)) || 0)), state: Math.max(0, Math.min(3, Math.floor(+(G.rainShelter && G.rainShelter.state)) || 0)) }, _ss0 = (p.game.rainShelter && typeof p.game.rainShelter === 'object' && !Array.isArray(p.game.rainShelter)) ? p.game.rainShelter : {}, _ss = { event: Math.max(0, Math.min(1e9, Math.floor(+_ss0.event) || 0)), state: Math.max(0, Math.min(3, Math.floor(+_ss0.state) || 0)) }; // batch-minor-persist: clamp pola _mtSyncForeign/saveProgress; nilai liar string/negatif/raksasa/null/tanpa field aman
+          p.game.rainShelter = (_ls.event > _ss.event || (_ls.event === _ss.event && _ls.state >= _ss.state)) ? _ls : _ss; // max-merge leksikografis (event,state) pola tutStep di atas: hasil ditulis ke p.game sebelum setItem agar klik settings pre-start + tutup tab tak memundurkan berteduh; event asing lebih baru diadopsi utuh; tanpa p.game blok ini tak jalan (nol ghost-save), wipe sudah return
+          G.rainShelter = { event: p.game.rainShelter.event, state: p.game.rainShelter.state };
         }
         p.rev = Math.max(_mtBaseRev, _mtRevOf(p)) + 1; p.tabId = _mtTabId; p.savedAt = Date.now();
         localStorage.setItem(SAVE_KEY, JSON.stringify(p));
@@ -4028,6 +4037,10 @@
       if (loadedGame.missionsClaimed) for (const k in loadedGame.missionsClaimed) if (loadedGame.missionsClaimed[k]) G.missionsClaimed[k] = true;
       G.hornLvl = num(loadedGame.hornLvl, 0, 0, 3);
       G.hintStep = num(loadedGame.hintStep, 0, 0, 3);
+      /* v175: flag hari aditif — hanya string tanggal valid yang LEBIH BARU
+         dari state kini yang diadopsi (save lama/korup = '' tetap; tab versi
+         lama yang menulis tanpa field tak memundurkan flag tab ini). */
+      for (const _fk of ['lastBootDay', 'teaserDay']) { const _fv = loadedGame[_fk]; if (typeof _fv === 'string' && _dayKeyNum(_fv) > (_dayKeyNum(G[_fk]) || 0)) G[_fk] = _fv; }
       if (tutResume && G.hintStep === 2) G.hintStep = 1; // v123: order tak persisten — reload tengah tutorial mulai lagi dari leg jemput; tanpa ini completePickup (hintStep<=1) tak pernah menampilkan ulang hint.step2 di leg antar sesi baru
       if (save.settings.camHigh === null && typeof loadedGame.camHigh === 'boolean') { G.camHigh = loadedGame.camHigh; save.settings.camHigh = G.camHigh; }
       /* v3 (MVP §5) — MIGRASI: field idle v2 (drivers, modules,
@@ -4790,6 +4803,7 @@
       ratingStats: { n: 0, five: 0 }, // v170 agregat bintang per-order (tampilan saja; NOL jalur ke dispatch/harga)
       rainShelter: { event: 0, state: 0 }, // v170 berteduh: event id hujan + state 0 belum/1 roll-gagal/2 ditawarkan/3 diklaim (persisten anti-dobel)
       loginCal: { dayIdx: 0, lastClaimDay: '', totalClaims: 0 },
+      lastBootDay: '', teaserDay: '', // v175: penanda boot-hari (Welcome hemat klik) + hari teaser besok terakhir tampil; save lama tanpa field = '' (Welcome tampil, teaser belum tampil)
       weekly: { week: '', kind: 'clean', progress: 0, target: 12, reward: 75, claimed: false },
       dailyAnomaly: { lastDoneDay: '', totalDone: 0, lastReceipt: null },
       stampbook: { stamps: {} },
@@ -4867,7 +4881,7 @@
     /* Harga dolar: tangga upgrade mempertahankan RASIO pacing lama
        terhadap modal awal lama $25 (speed 15 = 0,6× modal, box 18 = 0,72×);
        v168 item 25: modal awal save baru $10, tangga upgrade TIDAK berubah
-       (upgrade pertama earned sesudah ~2 antar),
+       (upgrade pertama terjangkau sesudah 1 antar: kas $10 + fare pertama $10 ≥ Speed $15; badge Garage v174 menunjuknya),
        kurva level sama, dibulatkan ke dolar utuh. Rekrut driver memakai
        tangga re-tune riset: $50 / $100 / $250, lalu tumbuh ×1,15. */
     const speedCost = () => Math.round(15 * Math.pow(1.55, G.speedLvl - 1)); // MVP §4: diskon Bengkel hilang bersama modulnya
@@ -12728,7 +12742,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.weatherMode = mode;
       save.settings.weatherMode = mode;
       if (mode === 'rain') { G.weather.active = true; G.weather.intensity = Math.max(G.weather.intensity, 0.85); G.weather.dur = 60; } // v170 fix: hujan manual mewarisi event berteduh terakhir (nol re-roll 1/3 via toggle); event baru hanya hujan alami auto
-      else if (mode === 'clear') { G.weather.active = false; G.weather.intensity = 0; G.weather.t = 95; _shelterActiveT = 0; if (G.order) G.order.shelterPause = false; } // v170 fix: cuaca berubah = keluar berteduh, pause lepas
+      else if (mode === 'clear') { G.weather.active = false; G.weather.intensity = 0; G.weather.t = 95; _shelterActiveT = 0; _shelterOfferT = 0; if (G.order) G.order.shelterPause = false; syncShelterChip(); } // v170 fix: cuaca berubah = keluar berteduh, pause lepas; batch-minor: tawaran berteduh ikut mati di cuaca cerah + chip disinkronkan
       syncWeatherUI();
       if (roadAsphaltMat) { _lastRoadWetI = G.weather.intensity; roadAsphaltMat.color.copy(DRY_ROAD_COL).lerp(WET_ROAD_COL, G.weather.intensity * 0.48); }
       positionRainDrops(0);
@@ -12753,16 +12767,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (G.order) G.order.shelterPause = false; // v170 fix: hujan baru tak boleh membekukan timer order selamanya
       syncShelterChip();
     }
-    function shelterStoredClaimed() {
+    function shelterStored() { // batch-minor: flag berteduh tersimpan (mungkin ditulis tab lain), ter-clamp sama serialize/load; null bila tak ada/korup
       try {
         const p = _mtRead(), sg = p && p.game && p.game.rainShelter;
-        if (sg && typeof sg === 'object') {
-          const se = Math.floor(+sg.event) || 0, ss = Math.floor(+sg.state) || 0;
-          if (se > G.rainShelter.event) return true;
-          if (se === G.rainShelter.event && ss >= 3) return true;
-        }
+        if (sg && typeof sg === 'object') return { event: Math.max(0, Math.min(1e9, Math.floor(+sg.event) || 0)), state: Math.max(0, Math.min(3, Math.floor(+sg.state) || 0)) };
       } catch (e) { /* abaikan */ }
-      return false;
+      return null;
+    }
+    function shelterStoredClaimed() { // hanya klaim (state>=3 / event lebih baru) yang memblokir accept; state 2 tersimpan bisa tawaran sendiri
+      const sg = shelterStored();
+      return !!sg && (sg.event > G.rainShelter.event || (sg.event === G.rainShelter.event && sg.state >= 3));
     }
     function syncShelterChip() {
       const el = document.getElementById('shelterCta'); if (!el) return;
@@ -12775,7 +12789,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!o || !w || !w.active || w.intensity <= 0.7) return;
       if (o.type !== 'penumpang' || o.isDouble || o.phase !== 'drop' || o.shelterTip) return;
       if (!G.rainShelter || G.rainShelter.state !== 0) return;
-      if (shelterStoredClaimed()) { G.rainShelter.state = 3; return; }
+      const sg = shelterStored(); // batch-minor multitab konkuren: event sama state>=1 = tab lain sudah roll (gagal/ditawarkan/diklaim) -> adopsi state tanpa roll ulang peluang 1/3
+      if (sg && sg.event === G.rainShelter.event && sg.state >= 1) { G.rainShelter.state = sg.state; return; }
+      if (sg && sg.event > G.rainShelter.event) { G.rainShelter.state = 3; return; } // event tersimpan lebih baru: perilaku lama, jangan roll di event basi
       if (Math.random() < 1 / 3) {
         G.rainShelter.state = 2; _shelterOfferT = 6;
         showCurbDialogue('cust', 'shelter.ask');
@@ -12785,8 +12801,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     function acceptShelter() {
-      const o = G.order;
+      const o = G.order, w = G.weather;
       if (_shelterOfferT <= 0 || !o || o.type !== 'penumpang' || o.phase !== 'drop') return false;
+      if (!w || !w.active || w.intensity <= 0.7 || o.isDouble) return false; // batch-minor: tawaran hanya sah saat hujan deras & order tunggal (asal tawaran); hujan alami reda / swap ke double ditolak, offer tak hangus oleh penolakan ini
       if (Math.abs(player.speed) >= 2.5) { showCurbDialogue('cust', 'shelter.slow'); return false; }
       if (shelterStoredClaimed()) { _shelterOfferT = 0; G.rainShelter.state = 3; syncShelterChip(); return false; }
       G.rainShelter.state = 3; _shelterOfferT = 0; _shelterActiveT = 4;
@@ -25640,6 +25657,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       diagOnDelivery(); // A6 counter antar + bucket antar pertama (sebelum save completeDrop)
       rankCelebrate(_rkDrop);
       checkAchievements(); checkMissions(); notifyPinnedProgress(_pinBeforeDrop); saveProgress(true); updateHUD(true);
+      maybeArmTomorrowTeaser(); // v175 teaser besok akhir sesi (sekali/hari, ditahan sampai tray tutup)
       if (oddReceiptMade) {
         setTimeout(() => {
           if (G.started && !G.order && !G.paused && !G.sheetOpen && !G.photoMode) openReceiptModal();
@@ -26494,14 +26512,54 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const tomR = LOGIN_REWARDS[can ? (idx + 1) % LOGIN_REWARDS.length : idx];
       return { cur: Math.min(G.daily.orders, dm ? dm.target : 0), target: dm ? dm.target : 0, today: fmtMoney(todayR), tomorrow: fmtMoney(tomR) };
     }
+    /* v175 TEASER BESOK AKHIR SESI (audit loop balik-besok rek 1): sekali per
+       hari kalender, sesudah antar selesai bila ketiga misi harian
+       selesai/diklaim ATAU antar hari ini >= 5. Tray order menyembunyikan
+       #hint (body.choices-open) dan berbagi koridor bawah yang sama, jadi
+       teaser DI-ARM di momen antar lalu baru TAMPIL sesudah tray ditutup
+       (pilih order / roam) — non-blocking, tak menutupi tray, tak menumpuk
+       popup. Flag teaserDay hanya ditulis saat benar-benar tampil +
+       saveProgress(true): tutup game saat tray terbuka = belum terkonsumsi,
+       antar berikut hari yang sama meng-arm lagi; reload sesudah tampil tak
+       mengulang; hari baru boleh tampil lagi. Data dari hintTomorrowVars()
+       existing + nomor Orderan Aneh besok (getTodayAnomaly(dayStr(-1))). */
+    let _teaserPendingDay = '', _teaserTimer = null, _teaserDelay = null;
+    function maybeArmTomorrowTeaser() {
+      const today = dayStr(0);
+      if (!G.started || G.teaserDay === today || _teaserPendingDay === today) return;
+      if (_dayKeyNum(G.daily.day) !== _dayKeyNum(today)) return; // hari masa depan/aneh: jangan teaser
+      const allDaily = DAILY_MISSIONS.every(dm => dm.val() >= dm.target || !!G.daily.claimed[dm.id]);
+      if (!allDaily && !(G.daily.orders >= 5)) return;
+      _teaserPendingDay = today;
+      /* tunda flush pertama 2 dtk: tray/receipt sesudah antar terjadwal
+         1,3-1,6 dtk — tanpa tunda teaser tampil sebelum tray lalu
+         tertutup CSS-nya dan flag terkonsumsi walau tak terbaca. */
+      clearInterval(_teaserTimer); clearTimeout(_teaserDelay);
+      _teaserDelay = setTimeout(() => { _teaserDelay = null; _teaserTimer = setInterval(flushTomorrowTeaser, 400); flushTomorrowTeaser(); }, 2000);
+    }
+    function flushTomorrowTeaser() {
+      const today = dayStr(0);
+      if (!_teaserPendingDay || _teaserPendingDay !== today || G.teaserDay === today) {
+        _teaserPendingDay = ''; clearInterval(_teaserTimer); _teaserTimer = null; return;
+      }
+      if (!G.started || welcomeOpen || hintBlocked() || document.body.classList.contains('choices-open')
+        || document.body.classList.contains('curb-sub-on') || $('crashBanner').classList.contains('show')
+        || $('rotateOverlay').classList.contains('show')) return; // tunggu momen bersih; v176: banner rotasi portrait sesi pertama (bottom 146, tinggi >72 di 320px) menutupi baris ke-2 teaser walau hint naik ke 218 — tunggu banner pamit/ditutup (retry interval 400ms existing, nol polling baru) agar flag tak terkonsumsi sebelum terbaca penuh
+      _teaserPendingDay = ''; clearInterval(_teaserTimer); _teaserTimer = null;
+      const vars = hintTomorrowVars();
+      vars.odd = getTodayAnomaly(dayStr(-1)).issue;
+      G.teaserDay = today;
+      showHintT('hint.tomorrowEnd', vars);
+      saveProgress(true);
+    }
     function showHintT(key, vars) {
-      const autoMs = (key === 'hint.step3' || key === 'hint.tomorrow') ? 6000 : (key === 'hint.step1' || key === 'hint.step2') ? 9000 : 0;
+      const autoMs = (key === 'hint.step3' || key === 'hint.tomorrow' || key === 'hint.tomorrowEnd') ? 6000 : (key === 'hint.step1' || key === 'hint.step2') ? 9000 : 0;
       lastHint = { key: key, vars: vars, ms: autoMs };
       showHint(t(key, vars), autoMs);
     }
     const _hudEl = {
       cashPanel: $('cashPanel'), cashSub: $('cashSub'), condChip: $('condChip'),
-      garageBadge: $('garageBadge'), btnGarage: $('btnGarage'),
+      garageBadge: $('garageBadge'), garageUpBadge: $('garageUpBadge'), btnGarage: $('btnGarage'),
       coffeeChip: $('coffeeChip'), coffeeChipTxt: $('coffeeChipTxt'),
       gacorChip: $('gacorChip'), gacorChipTxt: $('gacorChipTxt'),
       bengkelCta: $('bengkelCta'), bengkelCtaTxt: $('bengkelCtaTxt'), bengkelCtaFee: $('bengkelCtaFee'),
@@ -26591,6 +26649,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       const gb = _hudEl.garageBadge;
       if (gb) { const d = damaged ? 'inline-flex' : 'none'; if (gb.style.display !== d) gb.style.display = d; }
+      // v174: badge upgrade pertama terjangkau (Speed/Box masih Lv1 + kas >= Speed Lv2 $15).
+      // Diturunkan dari kas+level existing (nol field save baru); badge rusak dominan:
+      // saat damaged badge upgrade disembunyi, muncul lagi sesudah repair bila masih layak.
+      const gub = _hudEl.garageUpBadge;
+      if (gub) { const d = (!damaged && G.speedLvl === 1 && G.boxLvl === 1 && G.cash >= speedCost()) ? 'inline-flex' : 'none'; if (gub.style.display !== d) gub.style.display = d; }
       _hudEl.btnGarage.classList.toggle('alert-dmg', damaged);
       const cfc = _hudEl.coffeeChip, cfTxt = _hudEl.coffeeChipTxt;
       if (cfc) {
@@ -28900,6 +28963,26 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        Menggantikan "Welcome Back" idle: isinya KEMAJUAN, bukan uang
        gratis — 3 misi harian hari ini + streak + rank. Tidak ada
        uang offline, tidak ada hukuman saat pemain tidak bermain. */
+    /* v175 WELCOME HEMAT KLIK (audit loop balik-besok rek 2): Welcome penuh
+       hanya bila hari kalender berganti sejak boot terakhir (lastBootDay
+       beda hari ini, termasuk save lama/korup '' = tampil) ATAU ada klaim
+       siap (login / misi harian / misi driver / weekly — cermin logika badge
+       checkMissions) ATAU rollover menunggu toast. Reload hari sama tanpa
+       klaim langsung ke Start (hemat 1 klik); badge Misi tetap menjaga klaim
+       yang muncul belakangan. Fresh player & tutorial tak lewat sini. */
+    function welcomeNeeded() {
+      dailySync(); // rollover hari/minggu cair dulu (idempoten) sebelum menilai
+      if (G.lastBootDay !== dayStr(0)) return true;
+      if (_rolloverBonusPending > 0) return true;
+      if (canClaimLogin()) return true;
+      const wkReady = G.weekly && !G.weekly.claimed && G.weekly.progress >= G.weekly.target
+        && !(_weekKeyNum(G.weekly.week) > _weekKeyNum(weekStr()));
+      if (wkReady) return true;
+      if (!(_dayKeyNum(G.daily.day) > _dayKeyNum(dayStr(0)))
+        && DAILY_MISSIONS.some(dm => dm.val() >= dm.target && !G.daily.claimed[dm.id])) return true;
+      if (MISSIONS.some(m => { const st = missionState(m); return st.done && !st.claimed; })) return true;
+      return false;
+    }
     function renderWelcome() {
       dailySync();
       $('welcomeTitle').textContent = t('welcome.title');
@@ -29841,7 +29924,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (roadAsphaltMat) roadAsphaltMat.color.copy(DRY_ROAD_COL).lerp(WET_ROAD_COL, 0.48);
       positionRainDrops(0);
     }
-    if (hadSave && !tutResume) { renderWelcome(); welcomeOpen = true; $('welcomeScreen').classList.add('show'); } // MVP §7: layar pulang (misi harian + streak + rank) di atas layar judul — tanpa uang offline
+    if (hadSave && !tutResume) {
+      const _showWelcome = welcomeNeeded(); // v175: hari berganti / klaim siap / rollover saja
+      if (G.lastBootDay !== dayStr(0)) { G.lastBootDay = dayStr(0); saveProgress(true); } // penanda boot-hari persisten walau Welcome tak diklik/ditutup
+      if (_showWelcome) { renderWelcome(); welcomeOpen = true; $('welcomeScreen').classList.add('show'); } // MVP §7: layar pulang (misi harian + streak + rank) di atas layar judul — tanpa uang offline
+    }
     applyLanguage();
     checkMissions();
     drawMinimap();
