@@ -2338,7 +2338,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v176</div>
+      <div id="buildLabel" aria-hidden="true">v177</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2677,6 +2677,10 @@
         'coffee.claimed': 'Ngopi Break! +$1 tip · Snappy takeoff 45s · Next clean trip +$3',
         'coffee.float': '☕ COFFEE! +$3 NEXT', 'coffee.bonus': ' + coffee {amt}',
         'rate.5a': 'Thanks, Bang — five stars!', 'rate.5b': 'Fast and smooth, five stars!', 'rate.5c': 'Perfect, Bang. Five stars!',
+        'rate.5d': 'Smooth ride, Bang. Five stars!', 'rate.5e': 'Right on time — five stars, Bang!',
+        'rate.5f': 'Careful driver. Five stars!', 'rate.5g': 'Arrived safe and fast, Bang!',
+        'rate.5h': 'Great trip, Bang — five stars!', 'rate.5i': 'No drama, just fast. Five stars!',
+        'rate.5j': 'Booked again next time, Bang!',
         'rate.4lateA': 'A bit late, but thanks, Bang.', 'rate.4lateB': 'Finally here — thanks, Bang.',
         'rate.4shakeA': 'That was bumpy, but thanks, Bang.', 'rate.4shakeB': 'Careful next time, Bang. Thanks!',
         'rate.3a': 'Late and bumpy… thanks anyway, Bang.', 'rate.3b': 'Rough ride, Bang. Still, thanks.',
@@ -2693,6 +2697,7 @@
         'callout.pickup': 'PICKED UP!',
         'callout.pickupLeg': 'STOP {n}/2 PICKED UP!',
         'callout.drop': 'DELIVERED! +{fare}',
+        'callout.mission': 'Daily mission {cur}/{target}', 'callout.ratingAvg': '★ {r} average',
         'callout.dropLeg': 'STOP {n}/2 DELIVERED! +{fare}',
         'callout.safe': 'SAFE RIDER! +$4',
         'callout.repaired': 'REPAIRED! {fee}',
@@ -3054,6 +3059,10 @@
         'coffee.claimed': 'Ngopi mantap! +$1 · Tarikan enteng 45 dtk · Trip bersih berikutnya +$3',
         'coffee.float': '☕ NGOPI! +$3 NEXT', 'coffee.bonus': ' + kopi {amt}',
         'rate.5a': 'Makasih ya, Bang — bintang lima!', 'rate.5b': 'Cepat dan mulus, bintang lima!', 'rate.5c': 'Mantap, Bang. Bintang lima nih!',
+        'rate.5d': 'Halus banget, Bang. Bintang lima!', 'rate.5e': 'Tepat waktu — bintang lima, Bang!',
+        'rate.5f': 'Nyopirnya hati-hati. Bintang lima!', 'rate.5g': 'Sampai aman dan cepat, Bang!',
+        'rate.5h': 'Perjalanan enak, Bang — bintang lima!', 'rate.5i': 'Tanpa drama, langsung sampai!',
+        'rate.5j': 'Nanti order lagi sama Abang!',
         'rate.4lateA': 'Agak telat, tapi makasih ya, Bang.', 'rate.4lateB': 'Akhirnya sampai. Makasih, Bang.',
         'rate.4shakeA': 'Terguncang tadi, tapi makasih, Bang.', 'rate.4shakeB': 'Hati-hati ya, Bang. Makasih!',
         'rate.3a': 'Telat dan terguncang… makasih tetap, Bang.', 'rate.3b': 'Perjalanan kasar, Bang. Makasih ya.',
@@ -3070,6 +3079,7 @@
         'callout.pickup': 'TERAMBIL!',
         'callout.pickupLeg': 'STOP {n}/2 TERAMBIL!',
         'callout.drop': 'TERKIRIM! +{fare}',
+        'callout.mission': 'Misi harian {cur}/{target}', 'callout.ratingAvg': '★ {r} rata-rata',
         'callout.dropLeg': 'STOP {n}/2 TERKIRIM! +{fare}',
         'callout.safe': 'TERTIB! +$4',
         'callout.repaired': 'DIPERBAIKI! {fee}',
@@ -3319,7 +3329,7 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v176'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v177'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -24838,7 +24848,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         G.lastRouteKey = routeKeyOf(from, to);
         if (!G.recentPickups) G.recentPickups = [];
         if (!G.recentDrops) G.recentDrops = [];
-        G.recentPickups.push(from.name); if (G.recentPickups.length > 2) G.recentPickups.shift();
+        G.recentPickups.push(from.name); if (G.recentPickups.length > 4) G.recentPickups.shift(); // v177 anti-peat jemput: cap 2->4 (recentDrops tetap 2)
         G.recentDrops.push(to.name); if (G.recentDrops.length > 2) G.recentDrops.shift();
       }
       G.nmCashThisOrder = 0; // fix-MVP-4 §3: cap $5/order starts empty on EVERY new order (choice cards + newOrder both land here; also covers the order after a crash-fail, which never passes through completeDrop)
@@ -24896,22 +24906,30 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       let from = forcedFrom;
       let pickupFallback = false;
       if (!from) {
-        let pool = [];
+        // v177 diversifikasi jemput tray: avoidFroms = jemput kartu lain di tray yang sama;
+        // diversify = perlebar ring (batas ring-2 [25,195]) hanya demi jemput fresh.
+        // Tanpa opts baru (newOrder) avoid=[] + diversify falsy -> perilaku lama persis.
+        const avoid = opts.avoidFroms || [];
+        const isFreshPickup = p => !recP.includes(p.name) && !avoid.includes(p.name);
+        let pool = [], firstPool = null, firstPoolRi = -1;
         for (let ri = 0; ri < DISPATCH_CFG.pickupRings.length; ri++) {
           const [lo, hi] = DISPATCH_CFG.pickupRings[ri];
-          pool = PICKUPS.filter(p => {
+          let cand = PICKUPS.filter(p => {
             const d = dist2(px, pz, p.x, p.z);
             return d >= lo && d <= hi;
           });
-          if (pool.length > 0) { if (ri > 0) pickupFallback = true; break; }
+          // Exclude pickups that have zero unused drops >= minPairDist
+          if (used && cand.length) {
+            const usableP = cand.filter(p => DROPS.some(d => dist2(p.x, p.z, d.x, d.z) >= DISPATCH_CFG.minPairDist && !used.has(p.name + '>' + d.name)));
+            if (usableP.length) cand = usableP;
+          }
+          if (cand.length && !firstPool) { firstPool = cand; firstPoolRi = ri; }
+          if (cand.some(isFreshPickup)) { pool = cand; if (ri > 0) pickupFallback = true; break; }
+          if (!opts.diversify && cand.length) { pool = cand; if (ri > 0) pickupFallback = true; break; }
+          if (ri === 2) { pool = firstPool || cand; if (firstPoolRi > 0) pickupFallback = true; break; }
         }
         if (!pool.length) { pool = PICKUPS.slice(); pickupFallback = true; }
-        // Exclude pickups that have zero unused drops >= minPairDist
-        if (used) {
-          const usableP = pool.filter(p => DROPS.some(d => dist2(p.x, p.z, d.x, d.z) >= DISPATCH_CFG.minPairDist && !used.has(p.name + '>' + d.name)));
-          if (usableP.length) pool = usableP;
-        }
-        const freshP = pool.filter(p => !recP.includes(p.name));
+        const freshP = pool.filter(isFreshPickup);
         from = pickArr(freshP.length ? freshP : pool);
       }
 
@@ -25121,13 +25139,20 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         out.push({ isDouble: true, dbl: ds, from: ds.p1, to: ds.d2, type: ds.type });
       }
       const hotSlot = chosen ? 1 : 0;
+      // v177: jemput kartu spesial yang sudah masuk tray ikut dihindari kartu reguler
+      // (Odd: from-nya; Double: kedua jemputnya) agar tray tak menduplikasi jemput.
+      const trayFroms = [];
+      for (let i = 0; i < out.length; i++) {
+        trayFroms.push(out[i].from.name);
+        if (out[i].isDouble && out[i].dbl) trayFroms.push(out[i].dbl.p2.name);
+      }
       let regularCount = 0;
       while (out.length < 3 && guard++ < 28) {
         const forceHot = !!hotSpot && dist2(player.x, player.z, hotSpot.x, hotSpot.z) <= 120 && !out.some(x => x.hot) && out.length === hotSlot; // v130: jangan paksa kartu jemput jauh demi +$3 bersyarat
-        const smp = sampleAnchoredOrder(player.x, player.z, { used, forcedFrom: forceHot ? hotSpot : null, rng });
+        const smp = sampleAnchoredOrder(player.x, player.z, { used, forcedFrom: forceHot ? hotSpot : null, rng, avoidFroms: trayFroms, diversify: true });
         const from = smp.from, to = smp.to;
         const key = from.name + '>' + to.name;
-        if (used.has(key)) continue; used.add(key);
+        if (used.has(key)) continue; used.add(key); trayFroms.push(from.name);
         const isFirstRegular = regularCount === 0;
         regularCount++;
         const makeMyst = wantMystery && isFirstRegular;
@@ -25626,12 +25651,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const _rateBad = !o.crashFree || !!o.shaken;
       const _stars = (!_rateBad && o.left > 0) ? 5 : ((_rateBad && o.left <= 0) ? 3 : 4);
       const _rateCat = _stars === 5 ? 'rate.5' : (_stars === 3 ? 'rate.3' : (o.left <= 0 ? 'rate.4late' : 'rate.4shake'));
-      const _ratePool = _stars === 4 ? ['A', 'B'] : (_stars === 5 ? ['a', 'b', 'c'] : ['a', 'b']); // kunci rate.5a-c / rate.4lateA-B / rate.4shakeA-B / rate.3a-b
+      const _ratePool = _stars === 4 ? ['A', 'B'] : (_stars === 5 ? 'abcdefghij'.split('') : ['a', 'b']); // v177 pool 5★ 3->10: kunci rate.5a-j / rate.4lateA-B / rate.4shakeA-B / rate.3a-b
       if (!G.ratingStats) G.ratingStats = { n: 0, five: 0 };
       let _rateIdx = (G.ratingStats.n + _rateCat.length) % _ratePool.length;
       if (_rateLastCat === _rateCat && _rateLastIdx === _rateIdx) _rateIdx = (_rateIdx + 1) % _ratePool.length;
       _rateLastCat = _rateCat; _rateLastIdx = _rateIdx;
       const _rateKey = _rateCat + _ratePool[_rateIdx];
+      const _chipSlot = G.ratingStats.n % 3; // v177 slot chip progres: n SEBELUM increment (deterministik, nol RNG)
       G.ratingStats.n++; if (_stars === 5) G.ratingStats.five++;
       const _starStr = '★'.repeat(_stars) + '☆'.repeat(5 - _stars);
       floatText(_starStr, player.x, 5.7, player.z, _stars === 5 ? '#ffe566' : '#d7e3da', 1.25);
@@ -25641,6 +25667,24 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (noteKey) parts.push(t(noteKey, noteVars).trim());
         bonusKeys.forEach(c => parts.push(t(c.key, { amt: fmtMoney(c.paid) }).trim())); // v169 callout komponen angka terbayar ter-cap
         if (pbSetSec !== null) parts.push(t('pb.firstSet', { t: pbSetSec.toFixed(1) }).replace(/^\s*·\s*/, ''));
+        // v177 chip progres bergantian (1 chip): slot _chipSlot, fallthrough slot berikut
+        // bila tak layak; angka terbayar di atas tak pernah disembunyikan demi rotasi.
+        // Penjaga panjang: chip hanya bila sub sebelum chip <= 40 karakter.
+        if (parts.join(' · ').length <= 40) {
+          for (let k = 0; k < 3; k++) {
+            const slot = (_chipSlot + k) % 3;
+            let chip = null;
+            if (slot === 0) {
+              if ((G.cleanStreak || 0) >= 2) chip = t('streak.clean', { n: G.cleanStreak });
+            } else if (slot === 1) {
+              const dm = DAILY_MISSIONS.find(x => x.id === 'd_orders');
+              if (dm && G.daily && G.daily.orders < dm.target) chip = t('callout.mission', { cur: Math.min(G.daily.orders, dm.target), target: dm.target });
+            } else {
+              chip = t('callout.ratingAvg', { r: (G.rating || 4.85).toFixed(2) });
+            }
+            if (chip) { parts.push(chip); break; }
+          }
+        }
         return parts.join(' · ');
       };
       showCheckpointCallout(
