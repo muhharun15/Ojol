@@ -2346,7 +2346,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v185</div>
+      <div id="buildLabel" aria-hidden="true">v188</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3299,7 +3299,7 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v185'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v188'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -3679,7 +3679,8 @@
     function _futureWeekOk(s) { const n = _weekKeyNum(s); if (isNaN(n)) return true;
       const d = new Date(); d.setDate(d.getDate() + 7); // minggu kini +1 (aman batas tahun)
       const jan1 = new Date(d.getFullYear(), 0, 1);
-      const wk = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      const days = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 86400000); // v186 samakan weekStr Minggu-start
+      const wk = Math.floor((days + jan1.getDay()) / 7) + 1;
       return n <= d.getFullYear() * 100 + wk; }
     /* v178 GAP-2: kunci asing owned/achievements/missions/discovered/stamp
        tak lagi diwariskan tanpa batas. Katalog dikenal (CATALOGUE dkk)
@@ -4268,7 +4269,7 @@
       }
       const da = loadedGame.dailyAnomaly;
       if (da && typeof da === 'object') {
-        G.dailyAnomaly.lastDoneDay = typeof da.lastDoneDay === 'string' ? da.lastDoneDay : '';
+        G.dailyAnomaly.lastDoneDay = (typeof da.lastDoneDay === 'string' && _futureDayOk(da.lastDoneDay)) ? da.lastDoneDay : ''; // v186 masa depan jauh ditolak seperti daily/streak/login (flip +1/+2 hari tetap beku via gerbang >=)
         G.dailyAnomaly.totalDone = num(da.totalDone, 0, 0, 1e6);
         const lr = da.lastReceipt;
         if (lr && typeof lr === 'object' && typeof lr.issue === 'string' && typeof lr.en === 'string') {
@@ -4296,7 +4297,7 @@
       }
       const gc = loadedGame.gacor;
       if (gc && typeof gc === 'object') {
-        G.gacor.foundDay = typeof gc.foundDay === 'string' ? gc.foundDay : '';
+        G.gacor.foundDay = (typeof gc.foundDay === 'string' && _futureDayOk(gc.foundDay)) ? gc.foundDay : ''; // v186 idem lastDoneDay
         G.gacor.totalFound = num(gc.totalFound, 0, 0, 1e6);
         G.gacor.auraT = num(gc.auraT, 0, 0, 90); // v114: save lama tanpa field = 0
       }
@@ -4397,10 +4398,11 @@
       d.setDate(d.getDate() - offsetDays);
       return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     }
-    function weekStr() {
+    function weekStr() { // v186: minggu Minggu-Sabtu murni komponen Y/M/D (anti-DST), cocok label Reset Minggu; 1 Jan tetap memotong minggu
       const d = new Date();
       const jan1 = new Date(d.getFullYear(), 0, 1);
-      const wk = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      const days = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 86400000);
+      const wk = Math.floor((days + jan1.getDay()) / 7) + 1;
       return d.getFullYear() + '-W' + wk;
     }
     /* v154: kunci periode -> angka terbanding (dayStr tanpa zero-pad,
@@ -4492,14 +4494,15 @@
     }
     /* v113: streak yang sudah putus (terakhir antar > kemarin) tidak
        ditampilkan seolah masih hidup di Welcome/Misi/Profil. */
-    function streakDisplayCount() {
-      return (G.streak.lastDay === dayStr(0) || G.streak.lastDay === dayStr(1)) ? G.streak.count : 0;
+    function streakDisplayCount() { // v186 lastDay non-kanonik ekuivalen dikenali via _dayKeyNum (NaN tetap 0)
+      const n = _dayKeyNum(G.streak.lastDay);
+      return (n === _dayKeyNum(dayStr(0)) || n === _dayKeyNum(dayStr(1))) ? G.streak.count : 0;
     }
     function streakOnDelivery() {
       const today = dayStr(0);
-      if (G.streak.lastDay === today) return;
+      if (_dayKeyNum(G.streak.lastDay) === _dayKeyNum(today)) return; // v186 non-kanonik hari ini = sudah antar hari ini
       if (_dayKeyNum(G.streak.lastDay) > _dayKeyNum(today)) return; // antrean F3: lastDay masa depan (jam mundur/zona waktu) dibekukan seperti daily/weekly — streak tak di-reset, tak grant dobel saat tanggal menyusul
-      G.streak.count = (G.streak.lastDay === dayStr(1)) ? G.streak.count + 1 : 1;
+      G.streak.count = (_dayKeyNum(G.streak.lastDay) === _dayKeyNum(dayStr(1))) ? G.streak.count + 1 : 1; // v186 non-kanonik kemarin tetap naik
       G.streak.lastDay = today;
     }
     function detectLang() {
@@ -13476,7 +13479,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!G.gacor) G.gacor = { foundDay: '', totalFound: 0, auraT: 0 };
       if (G.gacor.auraT > 0) G.gacor.auraT = Math.max(0, G.gacor.auraT - dt);
       const gc = getTodayGacor();
-      const foundToday = G.gacor.foundDay === gc.day;
+      const foundToday = _dayKeyNum(G.gacor.foundDay) >= _dayKeyNum(gc.day); // v186 flip-clock: foundDay masa depan = sudah ditemukan (beku); NaN/sampah = false, jalur lama
       if (G.tutStep < 3 || !gc.spot) { gacorRing.visible = false; return; }
       const d = dist2(player.x, player.z, gc.spot.x, gc.spot.z);
       // Subtle aura ring becomes visible once discovered today OR when player gets close (< 28 m)
@@ -19343,6 +19346,33 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       return { pen: -worst, nx: wax, nz: waz };
     }
+    /* v187 T1 (traffic fairness): badan ADJUDIKASI CRASH longitudinal
+       lebih ramping dari badan arbitrase — mobil halfLen efektif
+       2,3->2,0, motor 1,1->1,05, halfWid TIDAK berubah (lateral
+       identik). Hanya dipakai separator PEMAIN + detektor crash;
+       SPECIES.halfLen, IDM s0/headwayT, arbitrase ALL_VEH, dan
+       separateStoppedPairs tetap badan penuh (spacing ambient utuh).
+       Celah visual rear-end saat kontak terdaftar: 0,48 -> 0,13 m. */
+    const CRASH_HALF_LEN = { bike: 1.05, car: 2.0 };
+    function crashHalfLen(v) { return CRASH_HALF_LEN[v.species] != null ? CRASH_HALF_LEN[v.species] : v.halfLen; }
+    function satAxisCrash(a, b) {
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const fax = Math.sin(a.heading), faz = Math.cos(a.heading);
+      const fbx = Math.sin(b.heading), fbz = Math.cos(b.heading);
+      const aHL = crashHalfLen(a), bHL = crashHalfLen(b);
+      let worst = -Infinity, wax = 1, waz = 0;
+      for (let k = 0; k < 4; k++) {
+        let ax, az;
+        if (k === 0) { ax = fax; az = faz; } else if (k === 1) { ax = faz; az = -fax; }
+        else if (k === 2) { ax = fbx; az = fbz; } else { ax = fbz; az = -fbx; }
+        const rA = aHL * Math.abs(ax * fax + az * faz) + a.halfWid * Math.abs(ax * faz - az * fax);
+        const rB = bHL * Math.abs(ax * fbx + az * fbz) + b.halfWid * Math.abs(ax * fbz - az * fbx);
+        const sep = Math.abs(dx * ax + dz * az) - rA - rB;
+        if (sep > worst) { worst = sep; const sgn = (dx * ax + dz * az) < 0 ? -1 : 1; wax = ax * sgn; waz = az * sgn; }
+      }
+      return { pen: -worst, nx: wax, nz: waz };
+    }
+    function satSignedCrash(a, b) { return satAxisCrash(a, b).pen; }
 
     /* v50 (§6/§14) — PEMISAHAN POSISIONAL PASANGAN BERHENTI:
        pasangan yang sama-sama berhenti (speed ≤ 0,3, bukan
@@ -25092,7 +25122,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const today = (typeof opts.today === 'string' && opts.today) ? opts.today : dayStr(0);
       const sb = syncSpecialBudgetDay(today);
       const oddToday = getTodayAnomaly(today);
-      const oddDoneToday = !!(G.dailyAnomaly && G.dailyAnomaly.lastDoneDay === today);
+      const oddDoneToday = !!(G.dailyAnomaly && _dayKeyNum(G.dailyAnomaly.lastDoneDay) >= _dayKeyNum(today)); // v186 flip-clock: lastDoneDay masa depan = sudah selesai (beku, mystery ikut terbuka); NaN = false
       const doubleUnlocked = G.tutStep >= 3 && (G.boxLvl >= 2 || G.deliveries >= 2);
       const elig = {
         odd: G.deliveries >= 1 && G.tutStep >= 3 && !oddDoneToday && !!oddToday,
@@ -27866,13 +27896,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           (canCal ? t('cal.claim', { d: curIdx + 1, reward: fmtMoney(LOGIN_REWARDS[curIdx]) }) : t('cal.claimedToday')) + '</button></div>';
         // Orderan Aneh Hari Ini + Ramalan Spot Gacor (compact local date-seeded daily rituals)
         const oddToday = getTodayAnomaly(), gcToday = getTodayGacor();
-        const oddDoneToday = !!(G.dailyAnomaly && G.dailyAnomaly.lastDoneDay === oddToday.day);
+        const oddDoneToday = !!(G.dailyAnomaly && _dayKeyNum(G.dailyAnomaly.lastDoneDay) >= _dayKeyNum(oddToday.day)); // v186 idem gerbang spawn
         const hasRec = !!(G.dailyAnomaly && G.dailyAnomaly.lastReceipt);
         html += '<div class="odd-card"><div class="ic" style="background:rgba(192,132,252,.18);color:#e9d5ff">' + ICO.sparkle(18) + '</div><div class="tx">' +
           '<div class="nm">' + t('odd.head') + ' <span style="color:#e9d5ff;font-size:11px">' + oddToday.issue + '</span></div>' +
           '<div class="ds">' + (oddDoneToday ? t('odd.doneToday') : t('odd.readyHint')) + ' · ' + t('odd.stampCount', { n: stampCount(), total: DAILY_ANOMALIES.length }) + '</div></div>' +
           (hasRec ? '<button class="buyBtn" id="btnMisiReceipt" style="min-height:34px;padding:5px 10px;font-size:11.5px">' + t('odd.viewReceipt') + '</button>' : '') + '</div>';
-        const gcFoundToday = !!(G.gacor && G.gacor.foundDay === gcToday.day);
+        const gcFoundToday = !!(G.gacor && _dayKeyNum(G.gacor.foundDay) >= _dayKeyNum(gcToday.day)); // v186 idem updateGacor
         html += '<div class="gacor-card"><div class="ic" style="background:rgba(192,132,252,.16);color:#f3dcff">' + ICO.target(18) + '</div><div class="tx">' +
           '<div class="nm">' + t('gacor.head') + '</div>' +
           '<div class="ds">' + (gcFoundToday ? t('gacor.foundState', { place: pname(gcToday.spot) }) : (streakDisplayCount() >= 3 ? t('gacor.exactClue', { place: pname(gcToday.spot) }) : (t('gacor.clueLbl') + ' ' + (lang === 'id' ? gcToday.clue.id : gcToday.clue.en)))) + '</div></div></div>';
@@ -28137,7 +28167,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const dx = u.x - p.x, dz = u.z - p.z;
         const gate = (p.boundR || Math.hypot(p.halfLen, p.halfWid)) + (u.boundR || Math.hypot(u.halfLen, u.halfWid)) + 0.1;
         if (dx * dx + dz * dz > gate * gate) continue;
-        const sa = satAxis(p, u);
+        const sa = satAxisCrash(p, u); // v187 T1: separator pemain memakai badan crash (ambient utuh)
         if (sa.pen > 0) {
           /* fix-MVP-2 §1 (P0 D-A8): SAMPLE SEBELUM PEMISAHAN. The old
              separator zeroed SAT pen on the same tick, so crashLogic's
@@ -28569,6 +28599,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        ================================================================ */
     const CRASH_FEE = { ringan: 3, sedang: 8, parah: 20 };
     const crashPairs = new Map(); // tieIdx -> { pen, cd } per pasangan pemain
+    let crashBillImmuneUntil = -Infinity; // v187 T3: jendela kebal TAGIHAN global 2,5 dtk sesudah crash tertagih (runtime saja, tak masuk save)
     let crashEventId = 0;
     const e3Track = { id: -1, dStop: Infinity, vP: 0 };
     const dStopM = v => v * 0.7 + (v * v) / (2 * 5.0); // jarak pengereman §3.3 E3: t_react 0,7 + b normal 5,0
@@ -28599,7 +28630,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           if (rec) { if (rec.pen > 0) rec.cd = simNow + 5; rec.pen = -1; rec.series = []; }
           continue;
         }
-        const pen = satSigned(p, u);
+        const pen = satSignedCrash(p, u); // v187 T1: adjudikasi crash longitudinal ramping
         /* fix-MVP-2 §1: DETECTED pen = max(live pen, pre-separation
            pen this tick). The separator (pass 1 in updatePlayer, pass 2
            above) zeroes the live pen on the same tick, so without this
@@ -28639,7 +28670,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          fields must read the IMPACT state, not the post-block state.
          Without a snapshot (AI-created contact with no separator pass)
          fall back to the live values. */
-      const sa = pre ? { nx: pre.nx, nz: pre.nz } : satAxis(p, u); // normal kontak dari pemain ke u + pen
+      const sa = pre ? { nx: pre.nx, nz: pre.nz } : satAxisCrash(p, u); // v187 T1 // normal kontak dari pemain ke u + pen
       const vPx = pre ? Math.sin(pre.heading) * pre.vP : Math.sin(p.heading) * p.speed, vPz = pre ? Math.cos(pre.heading) * pre.vP : Math.cos(p.heading) * p.speed;
       const vUx = pre ? Math.sin(pre.uHeading) * pre.vU : Math.sin(u.heading) * u.speed, vUz = pre ? Math.cos(pre.uHeading) * pre.vU : Math.cos(u.heading) * u.speed;
       const closing = (vPx - vUx) * sa.nx + (vPz - vUz) * sa.nz; // kecepatan penutup sepanjang normal pada contactStart
@@ -28682,7 +28713,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         else if (oncoming) fault = 'player'; // pemain melawan arus
         else if (p.boostT > 0 && frontDot > 0) fault = 'player'; // boost ke kendaraan di depan
       }
-      const chargeable = fault === 'player' || fault === 'shared';
+      const chargeableRaw = fault === 'player' || fault === 'shared';
+      /* v187 T3: dalam jendela kebal, crash berikut tidak ditagih ulang
+         (fee/rating/order/dent/kombo/boost-ban lewat chargeable=false di
+         semua cabang tagihan bawah); banner/feedback/shake + potong
+         kecepatan fisika tetap jalan. */
+      const billImmune = chargeableRaw && simNow < crashBillImmuneUntil;
+      const chargeable = chargeableRaw && !billImmune;
       /* --- Tingkat keparahan (§3.2): kecepatan penutup + modifier
          sudut (serempetan turun satu tingkat) + modifier boost
          (pemain bersalah saat boost → naik satu tingkat). --- */
@@ -28741,6 +28778,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          (fault pemain/berbagi) — event tak-bersalah E1–E5 dicatat di
          log tetapi tidak masuk hitungan pity dan tidak menggeser
          jendela siapa pun. */
+      /* v187 T3: jendela HANYA dibuka crash yang benar-benar tertagih
+         (fee akhir > 0 sesudah grace/feesOff/cap). E1-E5/none, grace,
+         fees OFF, dan fee ter-cap ke 0 tidak membuka/memperpanjang. */
+      if (chargeable && fee > 0) crashBillImmuneUntil = simNow + 2.5;
       if (chargeable) { cs.crashesLast5Min.push(simNow); cs.crashesWall.push(Date.now()); if (cs.crashesWall.length > 10) cs.crashesWall.shift(); }
       /* --- Efek order (§3.2): Sedang = tarif −30% ("terguncang");
          Parah + pemain bersalah = order GAGAL. Kombo near-miss
@@ -28772,7 +28813,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         closingSpeed: Math.round(closing * 100) / 100, vPlayer: Math.round(vPlayerAt * 100) / 100, vOther: Math.round((pre ? pre.vU : u.speed) * 100) / 100, // fix-MVP-2 §1 fix: impact speed of the other vehicle (pre-sep)
         otherId: u.tieIdx, otherKind: u.species, angleCos: Math.round(cosA * 100) / 100, side: frontDot > 0.35 ? 'front' : frontDot < -0.35 ? 'rear' : 'side',
         boostActive: boostWasActive, brakeHeld: IN.brake, holdState: p.holdNow ? (p.holdModule || 'HOLD') : null,
-        fault: fault || 'none', severity: sevName, fee: 0, feeDue: fee, feeNote: feeNote, orderEffect: orderEffect, repaired: false, repairedAtTick: null
+        fault: fault || 'none', severity: sevName, fee: 0, feeDue: fee, feeNote: feeNote, orderEffect: orderEffect, billImmune: billImmune, repaired: false, repairedAtTick: null
         // feeDue (fix-MVP §10a(iii)): biaya yang TERUTANG pada event ini sejak detik pertama — untuk Parah, ev.fee baru terisi saat pemain memilih Perbaiki Sekarang; feeDue membuat log jujur soal $ yang pending selama pilihan belum diambil
       };
       DIAG.crash.push(ev); if (DIAG.crash.length > 200) DIAG.crash.shift();
@@ -28939,10 +28980,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
         const wetMargin = wetMarginAt(G.weather ? G.weather.intensity : 0); // v119: kontinu, maks +14%
         const limit = dStopM(p.speed) * wetMargin + 3;
+        const scanR = Math.max(34, limit + 4); // v187 T2: radius pindai mengikuti jarak pengereman (boost 27 m/s limit ~95 m); loop tetap ALL_VEH terbatas
         for (const u of ALL_VEH) {
           if (u === p) continue;
           const dx = u.x - p.x, dz = u.z - p.z;
-          if (dx * dx + dz * dz > 34 * 34) continue;
+          if (dx * dx + dz * dz > scanR * scanR) continue;
           const fwd = dx * fx + dz * fz; if (fwd < 1) continue;
           if (Math.abs(dx * fz - dz * fx) > 2.6) continue;
           const closing = p.speed - u.speed * (Math.sin(u.heading) * fx + Math.cos(u.heading) * fz);
@@ -29083,8 +29125,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         html += '<div class="wel-row"><span class="wr-l">' + ICO.trophy(16) + '<span>' + t(wkTpl.key, { n: wk.target }) + '</span></span><span class="wr-r">' + (wk.claimed ? '✓ ' + fmtMoney(wk.reward) : wkCur + '/' + wk.target + ' · ' + fmtMoney(wk.reward)) + '</span></div>';
       }
       const oddW = getTodayAnomaly(), gcW = getTodayGacor();
-      const gcDoneW = !!(G.gacor && G.gacor.foundDay === gcW.day);
-      html += '<div class="wel-row"><span class="wr-l">' + ICO.sparkle(15) + '<span>' + t('odd.head') + ' ' + oddW.issue + '</span></span><span class="wr-r">' + ((G.dailyAnomaly && G.dailyAnomaly.lastDoneDay === oddW.day) ? '✓' : '?') + '</span></div>';
+      const gcDoneW = !!(G.gacor && _dayKeyNum(G.gacor.foundDay) >= _dayKeyNum(gcW.day)); // v186 idem updateGacor
+      html += '<div class="wel-row"><span class="wr-l">' + ICO.sparkle(15) + '<span>' + t('odd.head') + ' ' + oddW.issue + '</span></span><span class="wr-r">' + (_dayKeyNum(G.dailyAnomaly && G.dailyAnomaly.lastDoneDay) >= _dayKeyNum(oddW.day) ? '✓' : '?') /* v186 idem gerbang spawn */ + '</span></div>';
       html += '<div style="margin-top:6px;padding:7px 9px;border-radius:9px;background:rgba(192,132,252,.11);border:1px solid rgba(192,132,252,.32);font-size:11.5px;color:var(--ink-dim);line-height:1.35"><b style="color:#e9d5ff">' + t('gacor.head') + ':</b> ' + (gcDoneW ? t('gacor.foundState', { place: pname(gcW.spot) }) : (streakDisplayCount() >= 3 ? t('gacor.exactClue', { place: pname(gcW.spot) }) : (lang === 'id' ? gcW.clue.id : gcW.clue.en))) + '</div>';
       if (canClaimLogin()) {
         const wIdx = (G.loginCal.dayIdx || 0) % LOGIN_REWARDS.length;
@@ -30016,7 +30058,18 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     </script>
     <script>
-      if ('serviceWorker' in navigator) {
+      // F6: explicit registration guard. Only the real top-level http(s)
+      // build registers: never the portal build, never file:// or other
+      // protocols, never inside an iframe (portal/artifact embeds). Any
+      // failure -- including a throwing window.top access in a cross-origin
+      // frame -- stays silent and the game boots without offline support.
+      let _swOk = false;
+      try {
+        _swOk = 'serviceWorker' in navigator && !window.__PORTAL_BUILD &&
+          (location.protocol === 'http:' || location.protocol === 'https:') &&
+          window.top === window.self;
+      } catch (e) { _swOk = false; }
+      if (_swOk) {
         // updateViaCache:'none' so the worker script itself is never served
         // stale from the HTTP cache. Long sessions / installed-PWA resumes
         // may not navigate for hours, so re-check for an update at most

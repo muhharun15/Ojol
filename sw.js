@@ -1,4 +1,4 @@
-const CACHE = 'ojol-rush-v185';
+const CACHE = 'ojol-rush-v188';
 // Only this app's own versioned caches are ours to delete: Cache Storage is
 // shared per origin, so root must not wipe the preview cache (or caches of
 // other projects on the same GitHub Pages origin), and vice versa.
@@ -37,20 +37,33 @@ self.addEventListener('fetch', e => {
   try { url = new URL(e.request.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
   const key = canonicalKey(url);
-  if (!key && e.request.mode !== 'navigate') return;
+  // F3: only canonical assets are intercepted. An unknown path under this
+  // scope (e.g. preview/ before its own worker is active, where this root
+  // worker is the one in control) is left to the browser entirely: online
+  // it gets the real response (including a real 404), offline it fails as
+  // itself -- never this scope's index.html served under the wrong URL.
+  if (!key) return;
   e.respondWith(
     // Network-first with revalidation: players always get the newest
     // release online instead of an HTTP-cached copy up to 10 minutes old.
-    fetch(key ? new URL(key, self.registration.scope).href : e.request.url, { cache: 'no-cache' }).then(res => {
-      if (key && res && res.ok && res.type === 'basic') {
+    fetch(new URL(key, self.registration.scope).href, { cache: 'no-cache' }).then(res => {
+      if (res && res.ok && res.type === 'basic') {
         const copy = res.clone();
         // waitUntil: a floating put can be dropped when the worker is
         // terminated right after the response is delivered.
         e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {}));
+        return res;
+      }
+      if (res && !res.ok) {
+        // F2: fetch resolves on HTTP errors, so a transient deploy-time
+        // 404/5xx used to be served even with a healthy cache. Prefer the
+        // cache; with an empty cache serve the original error response
+        // (never mask it, and never let it overwrite the cache).
+        return caches.open(CACHE).then(c => c.match(key)).then(hit => hit || res).catch(() => res);
       }
       return res;
     }).catch(() =>
-      caches.open(CACHE).then(c => c.match(key || './index.html')).then(hit => hit || Response.error())
+      caches.open(CACHE).then(c => c.match(key)).then(hit => hit || Response.error())
     )
   );
 });
