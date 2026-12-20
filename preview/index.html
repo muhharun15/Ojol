@@ -2346,7 +2346,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v183</div>
+      <div id="buildLabel" aria-hidden="true">v185</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3299,7 +3299,7 @@
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v183'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v185'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -14458,11 +14458,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     };
     function findCatExact(slot, id) {
       const list = CATALOGUE[slot];
-      if (!list) return null;
+      if (!Array.isArray(list)) return null;
       return list.find(x => x.id === id) || null;
     }
     function findCat(slot, id) {
-      const list = CATALOGUE[slot] || [];
+      const list = CATALOGUE[slot];
+      if (!Array.isArray(list)) return undefined;
       return list.find(x => x.id === id) || list[0];
     }
     function isOwnedItem(slot, id) {
@@ -15628,6 +15629,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (VALID_CURB_MODES[m]) return m;
       return PREFERS_REDUCED_MOTION_INIT ? 'fast' : 'full';
     }
+    /* v185 Living Specials: satu predikat handover hidup untuk semua
+       makanan/paket (reguler/double/odd/mystery); compact digate pemanggil. */
+    function curbHoEligible(o) {
+      return !!(o && (o.type === 'makanan' || o.type === 'paket'));
+    }
     curbCust = (() => {
       const root = new THREE.Group();
       const bodyPivot = new THREE.Group();
@@ -16084,10 +16090,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const mode = getCurbMode();
       const cfg = CURB_CFG[mode] || CURB_CFG.full;
       const isPickup = (kind === 'pickup' || kind === 'hail');
-      /* v143 Living Handover B: makanan/paket non-double non-odd/mystery
-         mode non-compact memakai animasi serah-terima; compact/double/odd/
-         mystery tak pernah masuk sini (jalur zoneCommit lama). */
-      const ho = !!(orderObj && (orderObj.type === 'makanan' || orderObj.type === 'paket') && !orderObj.isDouble && !orderObj.isOdd && !orderObj.isMystery && mode !== 'compact');
+      /* v143 Living Handover B + v185 Living Specials: makanan/paket
+         (termasuk double/odd/mystery) mode non-compact memakai animasi
+         serah-terima; compact tetap jalur zoneCommit lama persis. */
+      const ho = curbHoEligible(orderObj) && mode !== 'compact';
       CURB.hoAnim = ho; CURB.hoReplyT = 0; CURB.hoItemOut = false;
       CURB.hoCat = ho ? ((orderObj.type === 'makanan' ? 0 : 1) + (kind === 'pickup' ? 0 : 2)) : 0;
       curbPaletteFor(kind === 'hail' ? curbHailPalKey() : curbOrderPalKey(orderObj, kind, spot), kind === 'drop' && !ho); // v146 identitas sama = palet sama (cancel/re-board); drop penumpang adopt palet boarding; ganti identitas = berikutnya
@@ -16161,8 +16167,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           }
           reattachHoItem();
           // pickup: item di tangan pemberi; drop: item masih di box sampai fase handover
-          curbItemFood.visible = kind === 'pickup' && orderObj.type === 'makanan';
-          curbItemBox.visible = kind === 'pickup' && orderObj.type === 'paket';
+          // v185: mystery pra-reveal item disembunyikan (jenis tak bocor sebelum commit)
+          const showHoItem = !(orderObj.isMystery && kind === 'pickup');
+          curbItemFood.visible = showHoItem && kind === 'pickup' && orderObj.type === 'makanan';
+          curbItemBox.visible = showHoItem && kind === 'pickup' && orderObj.type === 'paket';
           if (kind === 'pickup') pickupZone.visible = false; else dropZone.visible = false;
         } else if (player.bike && player.bike.passenger) player.bike.passenger.visible = false;
         if (!ho && kind === 'pickup') pickupZone.visible = false;
@@ -16192,12 +16200,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function updateCurbWaitingCustomer(dt) {
       if (CURB.active) return;
       const o = G.order;
-      /* v142 Living Handover A (visual saja): makanan/paket non-double
-         non-odd/mystery, mode non-compact, fase pickup (from, penjual/
-         pengirim) DAN drop (to, penerima) memakai orang menunggu yang sama
-         + item di tangan kanan. Compact/double/odd/mystery = jalur lama.
+      /* v142 Living Handover A (visual saja) + v185 Living Specials:
+         makanan/paket (termasuk double/odd/mystery), mode non-compact, fase
+         pickup (from, penjual/pengirim) DAN drop (to, penerima) memakai orang
+         menunggu yang sama + item di tangan kanan. Compact = jalur lama.
          Nol ubah commit/ekonomi/timer/rarity/ping/subtitle. */
-      const hoSpot = (o && (o.type === 'makanan' || o.type === 'paket') && !o.isDouble && !o.isOdd && !o.isMystery && getCurbMode() !== 'compact')
+      const hoSpot = (curbHoEligible(o) && getCurbMode() !== 'compact')
         ? (o.phase === 'pickup' ? o.from : (o.phase === 'drop' ? o.to : null)) : null;
       const waitSpot = (o && o.type === 'penumpang' && !o.isDouble && o.phase === 'pickup' && o.from) ? o.from : hoSpot;
       if (waitSpot) {
@@ -16229,8 +16237,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           curbCust.visible = true;
           curbHelmet.visible = false;
           if (hoSpot) {
-            curbItemFood.visible = o.type === 'makanan';
-            curbItemBox.visible = o.type === 'paket';
+            const showWaitItem = !(o.isMystery && o.phase === 'pickup'); // v185 pra-reveal
+            curbItemFood.visible = showWaitItem && o.type === 'makanan';
+            curbItemBox.visible = showWaitItem && o.type === 'paket';
             if (o.phase === 'pickup') { setPickupZoneCurbTrim(true); setDropZoneCurbTrim(false); }
             else { setDropZoneCurbTrim(true); setPickupZoneCurbTrim(false); }
           } else {
@@ -16364,7 +16373,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
            customer + balasan driver (Full) -> walk-away/fade. GAS-away
            pre-commit & validasi order memakai guard bersama di atas. */
         const hoPickup = CURB.kind === 'pickup';
-        if (CURB.committed && cfg.lines >= 2 && CURB.lineStage === 1) {
+        if (CURB.committed && cfg.lines >= 2 && CURB.lineStage === 1 && (!CURB.orderRef || (!CURB.orderRef.isOdd && !CURB.orderRef.isMystery))) { // v185 balasan driver tak menimpa callout reveal odd/mystery
           CURB.hoReplyT -= dtCurb;
           if (CURB.hoReplyT <= 0) {
             CURB.lineStage = 2;
@@ -16401,7 +16410,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           ud.armR.rotation.x = damp(ud.armR.rotation.x, -1.25, 14, dt);
           ud.armR.rotation.z = damp(ud.armR.rotation.z, -0.18, 14, dt);
           const item = curbHoItem();
-          if (!CURB.hoItemOut) { scene.attach(item); CURB.hoItemOut = true; item.visible = true; }
+          if (!CURB.hoItemOut) { scene.attach(item); CURB.hoItemOut = true; item.visible = !(CURB.orderRef && CURB.orderRef.isMystery && hoPickup); } // v185 mystery-pickup: gestur tangan saja, item tetap hidden selama lerp
           // titik tangan pemberi/penerima <-> titik box belakang motor
           curbBikeToWorld(CURB.side * 0.80, 1.02, -0.55, player.x, player.z, player.heading, _curbV1);
           curbBikeToWorld(0, 1.30, -0.92, player.x, player.z, player.heading, _curbV2);
@@ -27714,7 +27723,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         '<button class="buyBtn' + (owned ? ' owned' : '') + '" ' + (disabled ? 'disabled' : '') + ' data-act="' + (actId || name) + '">' + btnText + '</button></div>';
     }
     function catGridHTML(slot) {
-      const list = CATALOGUE[slot] || [];
+      const _rawList = CATALOGUE[slot];
+      const list = Array.isArray(_rawList) ? _rawList : [];
       const isNightThumb = (slot === 'bikeLight' || slot === 'bikeGlow');
       const isBikeSlot = (slot === 'bike');
       let h = '<div class="cat-grid">';
@@ -28520,8 +28530,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
            kendaraan lain dalam PROX_HARD_M berarti tiba bersamaan
            dan tumpang-tindih; zoneWait tidak menumpuk sampai
            terpisah, di kedua cabang (inti zona & mulut kantong).
-           v103 Stage 1A: penumpang memakai momen curb hidup; makanan/paket/ganda tetap 0,45 dtk persis. */
-        if ((o.type === 'penumpang' && !o.isDouble) || ((o.type === 'makanan' || o.type === 'paket') && !o.isDouble && !o.isOdd && !o.isMystery && getCurbMode() !== 'compact')) { // v143 ho anim; compact/double/odd/mystery jalur lama persis
+           v103 Stage 1A: penumpang memakai momen curb hidup; v185 makanan/paket
+           termasuk double/odd/mystery ikut momen curb (compact tetap 0,45 dtk). */
+        if ((o.type === 'penumpang' && !o.isDouble) || (curbHoEligible(o) && getCurbMode() !== 'compact')) { // v143 ho anim + v185 Living Specials; compact jalur lama persis
           updateCurbOrderZone(dt, o, zt, zd);
         } else if (zd < 3.4 && Math.abs(player.speed) < 1.1 && sepClear(player, PROX_HARD_M)) {
           player.zoneWait += dt;

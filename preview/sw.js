@@ -1,4 +1,4 @@
-const CACHE = 'ojol-rush-preview-v183';
+const CACHE = 'ojol-rush-preview-v185';
 // Only this app's own versioned caches are ours to delete: Cache Storage is
 // shared per origin, so root must not wipe the preview cache (or caches of
 // other projects on the same GitHub Pages origin), and vice versa.
@@ -54,5 +54,3 @@ self.addEventListener('fetch', e => {
     )
   );
 });
-
-// Deploy trigger 2026-12-18: preview v168 (Pages deploy retry, no gameplay change).
