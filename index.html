@@ -2151,7 +2151,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   </head>
   <body>
     <!-- #gameRoot: satu-satunya wadah yang diputar 90° pada mode
@@ -2347,7 +2347,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v190</div>
+      <div id="buildLabel" aria-hidden="true">v191</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3308,9 +3308,17 @@
        cap 8 jam, minimum pergi 5 menit.
        ================================================================ */
     const SAVE_KEY = 'ojolRushSave', SAVE_VER = 3; // v3 = MVP Mode Nyetir (brief MVP §5): field idle v2 tidak dibaca lagi, field baru ber-default kompatibel
+    const SAVE_BAK_KEY = 'ojolRushSaveBak'; // v191: generasi valid sebelumnya, jaring bila blob utama korup/tertimpa salah
+    function _saveWriteMain(newRaw, skipBak) { // tulis terpusat 4 penulis: MAIN dulu, lalu raw lama valid+game+bukan wiped -> BAK (try terpisah: gagal backup tak menggagalkan/mem-toast save utama)
+      let oldRaw = null; try { oldRaw = localStorage.getItem(SAVE_KEY); } catch (e) { /* abaikan */ }
+      localStorage.setItem(SAVE_KEY, newRaw);
+      if (!skipBak && oldRaw && oldRaw !== newRaw) {
+        try { const op = JSON.parse(oldRaw); if (op && typeof op === 'object' && !Array.isArray(op) && op.game && typeof op.game === 'object' && !op.wiped) localStorage.setItem(SAVE_BAK_KEY, oldRaw); } catch (e) { /* abaikan */ }
+      }
+    }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v190'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v191'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -3418,7 +3426,7 @@
         if (p !== null && (typeof p !== 'object' || Array.isArray(p))) return;
         if (!p) { // blob baru: cap identitas rev agar tab lain bisa adopsi settings/diag
           p = { v: SAVE_VER, settings: save.settings, rev: _mtBaseRev + 1, tabId: _mtTabId, savedAt: Date.now(), diag: diagSnapshot() };
-          localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+          _saveWriteMain(JSON.stringify(p));
           _mtBaseRev = p.rev; _mtBaseTab = _mtTabId; _mtBaseAt = p.savedAt; return;
         }
         if (p.wiped) { if (_mtForeignNewer(p)) progressWiped = true; return; } // F1/F5: diag tak membangkitkan wipe
@@ -3427,12 +3435,12 @@
           if (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { p.game.diag = diagSnapshot(); delete p.diag; }
           else p.diag = diagSnapshot();
           p.v = SAVE_VER;
-          localStorage.setItem(SAVE_KEY, JSON.stringify(p)); return;
+          _saveWriteMain(JSON.stringify(p)); return;
         }
         p.v = SAVE_VER; // F5: diagPersist tak pernah menulis settings (jalur settings = persistSettingsOnly/saveProgress ber-rev)
         if (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { p.game.diag = diagSnapshot(); delete p.diag; }
         else p.diag = diagSnapshot();
-        localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+        _saveWriteMain(JSON.stringify(p));
       } catch (e) { /* abaikan: diag tak boleh memecahkan game/save */ }
     }
     function _diagRingDay(day) {
@@ -3640,8 +3648,15 @@
     let loadedGame = null, loadedLastSeen = 0, hadSave = false;
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const p = JSON.parse(raw);
+      let p = null, _mainBad = false;
+      if (raw) { try { p = JSON.parse(raw); } catch (e) { _mainBad = true; } }
+      if (!_mainBad && !(p && typeof p === 'object' && !Array.isArray(p) && p.game && typeof p.game === 'object') && !(p && p.wiped)) _mainBad = true;
+      if (_mainBad) { // v191 recovery: hanya MAIN korup / tanpa game & bukan wiped, dan BAK punya game; MAIN valid tak pernah ditimpa BAK
+        try { const bakRaw = localStorage.getItem(SAVE_BAK_KEY); const bp = bakRaw ? JSON.parse(bakRaw) : null;
+          if (bp && typeof bp === 'object' && !Array.isArray(bp) && bp.game && typeof bp.game === 'object' && !bp.wiped) { p = bp; try { localStorage.setItem(SAVE_KEY, bakRaw); } catch (e2) { /* rev BAK dipertahankan; gagal pulih tak memblokir boot */ } }
+        } catch (e) { /* abaikan */ }
+      }
+      if (p && typeof p === 'object' && !Array.isArray(p)) {
         if (p && p.settings && typeof p.settings === 'object') {
           if (_hasOwn.call(STRINGS, p.settings.lang)) save.settings.lang = p.settings.lang;
           if (_hasOwn.call(VALID_CURB_MODES, p.settings.curbMode)) save.settings.curbMode = p.settings.curbMode;
@@ -4029,7 +4044,7 @@
         } catch (e) { /* abaikan */ }
         const rev = Math.max(_mtBaseRev, _mtRevOf(stored)) + 1;
         const payload = { v: SAVE_VER, rev: rev, tabId: _mtTabId, savedAt: Date.now(), settings: save.settings, game: serializeGame() };
-        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        _saveWriteMain(JSON.stringify(payload));
         _mtBaseRev = rev; _mtBaseTab = _mtTabId; _mtBaseAt = payload.savedAt; _mtBase = _mtSnap(); _mtBaseSettings = JSON.stringify(save.settings); _mtDirtyForeign = false;
       } catch (e) { // v178 GAP-3: tulis gagal (quota penuh) tak lagi senyap — toast sekali per sesi, game tetap jalan
         if (!_saveFailToastShown) { try { toastT('toast.saveFull', null, 'warn'); _saveFailToastShown = true; } catch (e2) { /* sistem toast belum siap: coba lagi di kegagalan berikut */ } } }
@@ -4040,8 +4055,9 @@
       try { // menu/pre-start: jangan serialisasi G kosong; gabungkan settings ke save yang ada (menjaga p.game)
         const raw = localStorage.getItem(SAVE_KEY);
         let p = null;
-        try { p = raw ? JSON.parse(raw) : null; } catch (e) { p = null; }
-        if (!p || typeof p !== 'object' || Array.isArray(p)) p = { v: SAVE_VER };
+        try { p = raw ? JSON.parse(raw) : null; } catch (e) { return; } // v191: blob korup jangan ditimpa (pola diagPersist); utuh untuk recovery backup boot
+        if (raw && (!p || typeof p !== 'object' || Array.isArray(p))) return;
+        if (!p) p = { v: SAVE_VER };
         const foreign = _mtForeignNewer(p);
         if (p.wiped) { if (foreign) { progressWiped = true; _mtDirtyForeign = false; } return; } // F1: wipe asing tak dibatalkan settings pre-start; wipe basis sendiri = game baru via saveProgress
         p.v = SAVE_VER;
@@ -4060,14 +4076,14 @@
           G.rainShelter = { event: p.game.rainShelter.event, state: p.game.rainShelter.state };
         }
         p.rev = Math.max(_mtBaseRev, _mtRevOf(p)) + 1; p.tabId = _mtTabId; p.savedAt = Date.now();
-        localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+        _saveWriteMain(JSON.stringify(p));
         _mtBaseRev = p.rev; _mtBaseTab = _mtTabId; _mtBaseAt = p.savedAt; _mtBaseSettings = JSON.stringify(save.settings);
         if (foreign && p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { loadedGame = p.game; hadSave = true; try { loadProgressIntoG(); _mtMergeDiag(p.game.diag || p.diag); _mtBase = _mtSnap(); _mtBaseSettings = JSON.stringify(save.settings); } catch (e) { /* abaikan */ } } // v169 fix-tip: segarkan _mtBaseSettings sesudah load fill-null settings, pola antre-kecil2 _mtSyncForeign; tanpa ini unmute asing berikut diabaikan
       } catch (e) { /* abaikan */ }
     }
     function wipeProgress() {
       progressWiped = true;
-      try { const rev = Math.max(_mtBaseRev, _mtRevOf(_mtRead())) + 1; localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VER, rev: rev, tabId: _mtTabId, savedAt: Date.now(), wiped: 1, settings: save.settings })); _mtBaseRev = rev; _mtBaseTab = _mtTabId; } catch (e) { /* abaikan */ }
+      try { const rev = Math.max(_mtBaseRev, _mtRevOf(_mtRead())) + 1; _saveWriteMain(JSON.stringify({ v: SAVE_VER, rev: rev, tabId: _mtTabId, savedAt: Date.now(), wiped: 1, settings: save.settings }), true); try { localStorage.removeItem(SAVE_BAK_KEY); } catch (e2) { /* abaikan: MAIN wiped valid, recovery tak memicu */ } _mtBaseRev = rev; _mtBaseTab = _mtTabId; } catch (e) { /* abaikan */ }
     }
     let welcomeOpen = false, receiptOpen = false;
     let tutResume = false;
