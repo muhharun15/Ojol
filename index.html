@@ -409,7 +409,7 @@
         border: 2px solid #09130d; border-radius: var(--r-pill);
         font-size: 10px; font-weight: 900; line-height: 1;
       }
-      .sideBtn .badge.danger { background: var(--danger); color: #fff; }
+      .sideBtn .badge.danger { background: var(--danger-deep); color: var(--danger-hi); border-color: rgba(255,77,66,.7); }
       .sideBtn .badge.up { background: var(--ojol); color: #04150a; } /* v174: upgrade pertama terjangkau */
 
       /* 5. Reserved Alert & Toast Stack (#centerAlerts) — directly under #dispatchHud */
@@ -828,7 +828,7 @@
         pointer-events: auto; display: inline-flex; align-items: center; gap: 5px;
         background: var(--bg-hud-strong); color: var(--ink);
         border: 1px solid var(--border-strong); border-radius: var(--r-md);
-        padding: 6px 11px; min-height: 36px; font-size: 12px; font-weight: 700;
+        padding: 6px 11px; min-height: 44px; font-size: 12px; font-weight: 700;
         cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-hud);
       }
       #btnRoamFree:active { transform: scale(.96); }
@@ -1358,7 +1358,7 @@
       .cat-pin {
         position: absolute; top: 4px; right: 4px; z-index: 2;
         display: inline-flex; align-items: center; gap: 3px;
-        min-height: 26px; padding: 3px 7px; border-radius: var(--r-pill);
+        min-height: 36px; padding: 3px 7px; border-radius: var(--r-pill);
         border: 1px solid rgba(232,248,238,.25); background: rgba(8,16,12,.76);
         color: var(--ink-dim); font-size: 10px; font-weight: 800; cursor: pointer;
       }
@@ -1383,7 +1383,7 @@
       .cat-cls { font-size: 9.5px; font-weight: 800; color: var(--amber-hi); text-transform: uppercase; letter-spacing: .03em; flex: none; text-align: right; max-width: 56%; line-height: 1.15; }
       .cat-desc { font-size: 11px; color: var(--ink-dim); line-height: 1.3; margin-top: 3px; }
       .cat-btn {
-        width: 100%; min-height: 38px; border: 0; border-radius: var(--r-sm);
+        width: 100%; min-height: 44px; border: 0; border-radius: var(--r-sm);
         font-size: 12px; font-weight: 800; line-height: 1.2; cursor: pointer; padding: 6px 7px;
         background: var(--ojol); color: var(--ojol-ink); font-variant-numeric: tabular-nums;
       }
@@ -2353,6 +2353,7 @@
             <div class="viewRow">
               <button class="ghostBtn btnFakeLandscape" aria-pressed="false">Landscape: OFF</button>
               <button class="ghostBtn btnFullscreen">Fullscreen</button>
+              <button class="ghostBtn btnSoundToggle" aria-pressed="true"></button>
               <a class="ghostBtn btnOpenChrome androidOnly" href="#" hidden>Open in Chrome</a>
             </div>
             <p class="chromeFallback androidOnly" data-i18n="view.chromeFallback" hidden>Nothing happens? Tap ⋮ → Open in Chrome / Open in browser.</p>
@@ -2369,7 +2370,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v198</div>
+      <div id="buildLabel" aria-hidden="true">v199</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2387,6 +2388,7 @@
             <button class="ghostBtn" id="btnPhoneMode" aria-pressed="true">Phone: App</button>
             <button class="ghostBtn" id="btnFeesToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
+            <button class="ghostBtn btnSoundToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnRestart">Reset Progress</button>
           </div>
         </div>
@@ -2605,6 +2607,7 @@
         'sheet.lifeHead': 'Career Missions',
         'settings.feesOn': 'Crash fees: ON', 'settings.feesOff': 'Crash fees: OFF',
         'settings.assistOn': 'Brake assist: ON', 'settings.assistOff': 'Brake assist: OFF',
+        'settings.soundOn': 'Sound: ON', 'settings.soundOff': 'Sound: OFF',
         'view.landscapeOn': 'Landscape: ON', 'view.landscapeOff': 'Landscape: OFF',
         'view.fullscreen': 'Fullscreen', 'view.exitFullscreen': 'Exit fullscreen',
         'view.openChrome': 'Open in Chrome',
@@ -2984,6 +2987,7 @@
         'sheet.lifeHead': 'Misi Karier',
         'settings.feesOn': 'Biaya kecelakaan: NYALA', 'settings.feesOff': 'Biaya kecelakaan: MATI',
         'settings.assistOn': 'Assist rem pemula: NYALA', 'settings.assistOff': 'Assist rem pemula: MATI',
+        'settings.soundOn': 'Suara: NYALA', 'settings.soundOff': 'Suara: MATI',
         'view.landscapeOn': 'Landscape: NYALA', 'view.landscapeOff': 'Landscape: MATI',
         'view.fullscreen': 'Layar Penuh', 'view.exitFullscreen': 'Keluar Layar Penuh',
         'view.openChrome': 'Buka di Chrome',
@@ -3362,7 +3366,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v198'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v199'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -14350,7 +14354,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     function updateFloaters(dt) {
       for (let i = floaters.length - 1; i >= 0; i--) {
-        const f = floaters[i]; f.t += dt; f.sp.position.y += dt * 2.4;
+        const f = floaters[i]; f.t += dt; if (!REDUCED_MOTION) f.sp.position.y += dt * 2.4;
         f.sp.material.opacity = clamp(1.3 - f.t / 1.1, 0, 1);
         if (f.t > 1.4) { scene.remove(f.sp); f.sp.material.map.dispose(); f.sp.material.dispose(); floaters.splice(i, 1); }
       }
@@ -27471,9 +27475,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const bKey = 'cd:' + cdSec;
         if (bi._k !== bKey) { bi._k = bKey; bi.className = 'cd'; bi.innerHTML = ICO.bolt(11) + '<span>' + cdSec + 's</span>'; }
         if (bBtn) { bBtn.classList.remove('active'); bBtn.classList.add('cooling'); }
+        const plKey = 'cd:' + cdSec + ':' + lang;
+        if (bBtn && bBtn._plk !== plKey) { bBtn._plk = plKey; const pl = bBtn.querySelector('.pl'); if (pl) pl.textContent = cdSec + 's'; }
       } else {
         if (bi._k !== 'rdy') { bi._k = 'rdy'; bi.className = ''; bi.innerHTML = ICO.bolt(12); }
         if (bBtn) { bBtn.classList.remove('active', 'cooling'); }
+      }
+      if (bBtn && !(player.boostT <= 0 && (player.boostCd > 0 || boostLocked))) {
+        const rk = 'rdy:' + lang;
+        if (bBtn._plk !== rk) { bBtn._plk = rk; const pl = bBtn.querySelector('.pl'); if (pl) pl.textContent = t('ctl.boost'); }
       }
       const oc = _hudEl.overChip;
       const ocKey = player.overtaking ? 'hud.passing' : player.filtering ? 'hud.filtering' : (player.passT > 0.4 && player.leader) ? 'hud.heldUp' : player.holdNow ? 'hud.junctionWait' : null;
@@ -28302,6 +28312,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         '<div class="ds">' + desc + '</div>' + (lv ? '<div class="lv">' + lv + '</div>' : '') + '</div>' +
         '<button class="buyBtn' + (owned ? ' owned' : '') + '" ' + (disabled ? 'disabled' : '') + ' data-act="' + (actId || name) + '">' + btnText + '</button></div>';
     }
+    const needLbl = c => G.cash < c ? t('gar.needCash', { price: fmtMoney(c), short: fmtMoney(Math.ceil(c - G.cash)) }) : fmtMoney(c);
     function catGridHTML(slot) {
       const _rawList = CATALOGUE[slot];
       const list = Array.isArray(_rawList) ? _rawList : [];
@@ -28331,7 +28342,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           : (owned ? t('gar.equip')
             : (it.legendOnly ? t('gar.unlockBy', { req: t(it.reqKey || 'gar.earnedOnly') })
               : (gateLocked ? gs.lockLabel
-                : (cashShort && (isBikeSlot || (gs && gs.hasGate)) ? t('gar.needCash', { price: fmtMoney(it.price), short: fmtMoney(Math.ceil(it.price - G.cash)) }) : fmtMoney(it.price)))));
+                : (cashShort ? t('gar.needCash', { price: fmtMoney(it.price), short: fmtMoney(Math.ceil(it.price - G.cash)) }) : fmtMoney(it.price)))));
         const dis = eq || (!owned && (it.legendOnly || gateLocked || G.cash < it.price));
         const progPillHtml = (!owned && gs && gs.hasGate)
           ? '<div class="cat-prog' + (gs.met ? ' met' : '') + '">' + gs.progressText + '</div>'
@@ -28405,11 +28416,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           const ri = rankIdx();
           html += rowHTML(ICO.star(19), rankLabel(), t('sheet.rankDesc'), rankProgText(), '—', true, true, 'rank', 'amber');
           html += rowHTML(ICO.bolt(19), t('sheet.speedName'), t('sheet.speedDesc'), t('sheet.levelSpeed', { lv: G.speedLvl, kmh: Math.round(topSpeed() * 3.6), unit: t('hud.kmh') }),
-            G.speedLvl >= 8 ? 'MAX' : fmtMoney(speedCost()), G.speedLvl >= 8 || G.cash < speedCost() || _upgLocked('speed'), G.speedLvl >= 8, 'speed', 'amber');
+            G.speedLvl >= 8 ? 'MAX' : needLbl(speedCost()), G.speedLvl >= 8 || G.cash < speedCost() || _upgLocked('speed'), G.speedLvl >= 8, 'speed', 'amber');
           html += rowHTML(ICO.parcel(19), t('sheet.boxName'), t('sheet.boxDesc'), tp('sheet.boxCarry', G.boxLvl, { lv: G.boxLvl }),
-            G.boxLvl >= 8 ? 'MAX' : fmtMoney(boxCost()), G.boxLvl >= 8 || G.cash < boxCost() || _upgLocked('box'), G.boxLvl >= 8, 'box', '');
+            G.boxLvl >= 8 ? 'MAX' : needLbl(boxCost()), G.boxLvl >= 8 || G.cash < boxCost() || _upgLocked('box'), G.boxLvl >= 8, 'box', '');
           html += rowHTML(ICO.horn(19), t('sheet.hornName'), t('sheet.hornDesc'), t('sheet.hornLevel', { lv: G.hornLvl, pct: Math.round(hornCompliance() * 100), range: hornRange() }),
-            hornCost() === null ? 'MAX' : fmtMoney(hornCost()), hornCost() === null || G.cash < hornCost() || _upgLocked('horn'), hornCost() === null, 'horn', '');
+            hornCost() === null ? 'MAX' : needLbl(hornCost()), hornCost() === null || G.cash < hornCost() || _upgLocked('horn'), hornCost() === null, 'horn', '');
           html += '<p style="color:var(--ink-muted);font-size:12px;line-height:1.45;padding:8px 6px 2px;margin:0">' + t('sheet.tipMotor') + '</p>';
         } else if (motorSubTab === 'bikes') {
           html += '<p style="color:var(--ink-dim);font-size:12px;line-height:1.4;padding:2px 4px 6px;margin:0">' + t('gar.balancedNote') + '</p>';
@@ -28916,7 +28927,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (player.boostT <= 0) { // tepi naik: umpan balik sekali per penekanan
           floatText('⚡ ' + t('ctl.boost') + '!', player.x, 4.6, player.z, '#ffe9a8', 1.1);
           sfx.boost();
-          if (navigator.vibrate) navigator.vibrate(20);
+          if (!REDUCED_MOTION && navigator.vibrate) navigator.vibrate(20);
         }
         player.boostT = Math.max(player.boostT, 0.3); // ditahan = tidak pernah kedaluwarsa
         player.boostCd = 0;
@@ -29428,7 +29439,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         shake = Math.max(shake, sev === 3 ? 0.9 : sev === 2 ? 0.55 : 0.3);
         if (sev === 3) G.slowT = 0.3; // slow-mo singkat khusus Parah
       }
-      if (navigator.vibrate) navigator.vibrate(30); // getar HANYA pada tabrakan (§1)
+      if (!REDUCED_MOTION && navigator.vibrate) navigator.vibrate(30); // getar HANYA pada tabrakan (§1)
       sfx.fail();
     }
     /* Banner kecelakaan: premium, non-modal — game tetap berjalan,
@@ -29562,7 +29573,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!awasState.on) {
           _awasEl.style.display = 'flex';
           _btnBrakeEl.classList.add('pulse');
-          if (navigator.vibrate) navigator.vibrate(15);
+          if (!REDUCED_MOTION && navigator.vibrate) navigator.vibrate(15);
         }
         const tk = (p.boostT > 0 ? 'awas.boost' : 'awas.brake') + ':' + lang;
         if (awasState.txtKey !== tk) {
@@ -29895,8 +29906,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function syncSoundBtn() {
       $('btnSound').innerHTML = muted ? ICO.soundOff(19) : ICO.soundOn(19);
       $('btnSound').setAttribute('aria-pressed', muted ? 'false' : 'true'); // v121: label 'Sound/Suara' pressed = suara nyala
+      document.querySelectorAll('.btnSoundToggle').forEach(b => {
+        b.innerHTML = (muted ? ICO.soundOff(15) : ICO.soundOn(15)) + '<span>' + t(muted ? 'settings.soundOff' : 'settings.soundOn') + '</span>';
+        b.setAttribute('aria-pressed', muted ? 'false' : 'true');
+      });
     }
-    $('btnSound').addEventListener('click', () => { muted = !muted; save.settings.muted = muted; persistSettingsOnly(); syncSoundBtn(); applyMasterMute(); updateRainAudio(G.weather ? G.weather.intensity : 0); if (!muted) sfx.click(); });
+    function toggleMute() { muted = !muted; save.settings.muted = muted; persistSettingsOnly(); syncSoundBtn(); applyMasterMute(); updateRainAudio(G.weather ? G.weather.intensity : 0); if (!muted) sfx.click(); }
+    document.querySelectorAll('#btnSound, .btnSoundToggle').forEach(b => b.addEventListener('click', toggleMute));
     /* Pengaturan MVP (§3.5/§4.4): toggle biaya kecelakaan (mematikan
        DENDA saja — banner & feedback kecelakaan tetap tampil) dan
        assist rem pemula. Keduanya tersimpan di save.settings (bertahan saat wipe) & save v3. */
