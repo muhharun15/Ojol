@@ -2369,7 +2369,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v197</div>
+      <div id="buildLabel" aria-hidden="true">v198</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2746,6 +2746,11 @@
         'odd.stampCount': '{n}/{total} stamps',
         'odd.stampsPlain': 'Stamps',
         'odd.stampNote': 'Same daily odd order for everyone by date — missed days never reset your stamps!',
+        'receipt.route': 'Route', 'receipt.time': 'Time',
+        'receipt.bike': 'Bike', 'receipt.twist': 'Twist',
+        'receipt.twistBonus': 'Twist Bonus', 'receipt.paid': 'Paid',
+        'receipt.totalPaid': 'Total Paid', 'receipt.stamp': 'DELIVERED · STAMP {n}/{total} ★',
+        'shop.signSub': 'SERVICE · TIRES · REPAIR −50%',
         'myst.badge': 'MYSTERY (?)',
         'myst.teaser': 'Hidden item — reveal at pickup (+$3 clean)',
         'myst.bonus': ' + mystery {amt}',
@@ -3120,6 +3125,11 @@
         'odd.stampCount': '{n}/{total} stempel',
         'odd.stampsPlain': 'Stempel',
         'odd.stampNote': 'Orderan aneh harian sama untuk semua per tanggal — libur tidak pernah menghapus stempelmu!',
+        'receipt.route': 'Rute', 'receipt.time': 'Waktu',
+        'receipt.bike': 'Motor', 'receipt.twist': 'Twist',
+        'receipt.twistBonus': 'Bonus Twist', 'receipt.paid': 'Bayaran',
+        'receipt.totalPaid': 'Total Bayaran', 'receipt.stamp': 'TERKIRIM · STEMPEL {n}/{total} ★',
+        'shop.signSub': 'SERVICE · BAN · REPAIR −50%',
         'myst.badge': 'MISTERI (?)',
         'myst.teaser': 'Isi rahasia — terbuka saat jemput (+$3 bersih)',
         'myst.bonus': ' + misteri {amt}',
@@ -3352,7 +3362,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v197'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v198'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -11059,7 +11069,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
         cx.fillStyle = '#fff7ed'; cx.fillText(st.text, 256, 62);
         cx.fillStyle = '#fde68a'; cx.font = '800 22px "Segoe UI", system-ui, sans-serif';
-        cx.fillText('SERVICE · BAN · REPAIR −50%', 256, 102);
+        cx.fillText(t('shop.signSub'), 256, 102);
         st.tex.needsUpdate = true;
       });
     }
@@ -28134,12 +28144,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       paper.innerHTML =
         '<div class="receipt-top"><span>KILAT EXPRESS ' + rec.issue + '</span><span>' + rec.day + '</span></div>' +
         '<div class="receipt-item">' + itemTxt + '</div>' +
-        '<div class="receipt-row"><span>' + (lang === 'id' ? 'Rute' : 'Route') + '</span><b>' + routeTxt + '</b></div>' +
-        '<div class="receipt-row"><span>' + (lang === 'id' ? 'Waktu' : 'Time') + '</span><b>' + rec.sec.toFixed(1) + 's</b></div>' +
-        '<div class="receipt-row"><span>' + (lang === 'id' ? 'Motor' : 'Bike') + '</span><b>' + loc(bDef, 'name') + '</b></div>' +
-        '<div class="receipt-row"><span>' + (lang === 'id' ? 'Twist' : 'Twist') + '</span><b>' + twTxt + '</b></div>' +
-        '<div class="receipt-row"><span>' + (lang === 'id' ? 'Bayaran' : 'Paid') + '</span><b style="color:#0b6e35;font-size:15px">' + fmtMoney(rec.pay) + '</b></div>' +
-        '<div class="receipt-stamp">' + (lang === 'id' ? 'TERKIRIM · STEMPEL ' : 'DELIVERED · STAMP ') + stampCount() + '/' + DAILY_ANOMALIES.length + ' ★</div>';
+        '<div class="receipt-row"><span>' + t('receipt.route') + '</span><b>' + routeTxt + '</b></div>' +
+        '<div class="receipt-row"><span>' + t('receipt.time') + '</span><b>' + rec.sec.toFixed(1) + 's</b></div>' +
+        '<div class="receipt-row"><span>' + t('receipt.bike') + '</span><b>' + loc(bDef, 'name') + '</b></div>' +
+        '<div class="receipt-row"><span>' + t('receipt.twist') + '</span><b>' + twTxt + '</b></div>' +
+        '<div class="receipt-row"><span>' + t('receipt.paid') + '</span><b style="color:#0b6e35;font-size:15px">' + fmtMoney(rec.pay) + '</b></div>' +
+        '<div class="receipt-stamp">' + t('receipt.stamp', { n: stampCount(), total: DAILY_ANOMALIES.length }) + '</div>';
     }
     function openReceiptModal(customRec) {
       renderReceiptModal(customRec);
@@ -28184,11 +28194,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         cx.setLineDash([]);
         const bDef = findCat('bike', rec.bike || 'bebek110');
         const rows = [
-          [lang === 'id' ? 'Rute' : 'Route', routeDisplayName(rec.from, rec.to)],
-          [lang === 'id' ? 'Waktu' : 'Time', rec.sec.toFixed(1) + 's'],
-          [lang === 'id' ? 'Motor' : 'Bike', loc(bDef, 'name')],
-          [lang === 'id' ? 'Bonus Twist' : 'Twist Bonus', rec.twistOk ? ('✓ +$5 · ' + oddTwistText(rec.twist)) : ('— ' + oddTwistText(rec.twist))],
-          [lang === 'id' ? 'Total Bayaran' : 'Total Paid', fmtMoney(rec.pay)]
+          [t('receipt.route'), routeDisplayName(rec.from, rec.to)],
+          [t('receipt.time'), rec.sec.toFixed(1) + 's'],
+          [t('receipt.bike'), loc(bDef, 'name')],
+          [t('receipt.twistBonus'), rec.twistOk ? ('✓ +$5 · ' + oddTwistText(rec.twist)) : ('— ' + oddTwistText(rec.twist))],
+          [t('receipt.totalPaid'), fmtMoney(rec.pay)]
         ];
         rows.forEach(([k, v], i) => {
           const y = 304 + i * 58;
@@ -28203,7 +28213,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         cx.strokeStyle = '#0e7438'; cx.lineWidth = 3;
         cx.strokeRect(110, 600, W - 220, 62);
         cx.fillStyle = '#0e7438'; cx.font = '900 22px ui-monospace, monospace'; cx.textAlign = 'center';
-        cx.fillText((lang === 'id' ? 'TERKIRIM · STEMPEL ' : 'DELIVERED · STAMP ') + stampCount() + '/' + DAILY_ANOMALIES.length + ' ★', W / 2, 639);
+        cx.fillText(t('receipt.stamp', { n: stampCount(), total: DAILY_ANOMALIES.length }), W / 2, 639);
         cx.fillStyle = '#607468'; cx.font = '700 15px "Segoe UI", system-ui, sans-serif';
         cx.fillText('OJOL RUSH 3D · KILAT CITY', W / 2, 696);
         cx.textAlign = 'left';
@@ -28904,7 +28914,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const wantBoost = IN.boost && gasIn && !brakeIn && simNow >= (player.boostBanT || 0) && G.started && !G.paused && !G.sheetOpen && player.speed >= 1.5;
       if (wantBoost) {
         if (player.boostT <= 0) { // tepi naik: umpan balik sekali per penekanan
-          floatText('⚡ BOOST!', player.x, 4.6, player.z, '#ffe9a8', 1.1);
+          floatText('⚡ ' + t('ctl.boost') + '!', player.x, 4.6, player.z, '#ffe9a8', 1.1);
           sfx.boost();
           if (navigator.vibrate) navigator.vibrate(20);
         }
