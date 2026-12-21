@@ -2370,7 +2370,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v199</div>
+      <div id="buildLabel" aria-hidden="true">v200</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2731,8 +2731,8 @@
         'odd.head': 'Today\'s Odd Order',
         'odd.doneToday': 'Completed today ✓',
         'odd.readyHint': 'A purple (?) ticket can appear in your order choices — keep riding, it gets closer!',
-        'odd.twistHint': 'Bonus twist (+$5): {twist}',
-        'odd.twistChip': '+$5 TWIST',
+        'odd.twistHint': 'Bonus twist (+$7): {twist}',
+        'odd.twistChip': '+$7 TWIST',
         'odd.twistOk': ' + twist {amt}',
         'odd.twistNoHorn': 'No HORN until drop',
         'odd.twistSmooth': 'Smooth ride (no boost/crash)',
@@ -3111,8 +3111,8 @@
         'odd.head': 'Orderan Aneh Hari Ini',
         'odd.doneToday': 'Selesai hari ini ✓',
         'odd.readyHint': 'Kartu ungu (?) bisa muncul di pilihan order — makin sering antar, makin dekat!',
-        'odd.twistHint': 'Bonus twist (+$5): {twist}',
-        'odd.twistChip': '+$5 TWIST',
+        'odd.twistHint': 'Bonus twist (+$7): {twist}',
+        'odd.twistChip': '+$7 TWIST',
         'odd.twistOk': ' + twist {amt}',
         'odd.twistNoHorn': 'Tanpa KLAKSON sampai antar',
         'odd.twistSmooth': 'Nyetir halus (tanpa boost/nabrak)',
@@ -3366,7 +3366,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v199'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v200'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -25038,7 +25038,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       /* fix-MVP §5a: order pertama mendapat timer LONGGAR (×1,5) —
          pemain baru belajar gas/rem, bukan balapan lawan jam.
          v103 Stage 1A: +4 dtk allowance untuk penumpang (pickup ~1.9s + drop ~1.7s) agar tip/timer adil. */
-      const total = (dist2(from.x, from.z, to.x, to.z) / 5.5 + 55 + (tp === 'penumpang' ? 4 : 0)) * (first ? 1.5 : 1);
+      const dp = dist2(player.x, player.z, from.x, from.z);
+      const dd = dist2(from.x, from.z, to.x, to.z);
+      const total = first ? (dd / 5.5 + 55 + (tp === 'penumpang' ? 4 : 0)) * 1.5 : (dp + dd) / 5.5 + 37 + (tp === 'penumpang' ? 4 : 0); // v200 B2-C: jemput ikut timer, konstanta penyeimbang 37 (hail+odd ikut); order pertama rumus lama x1,5 persis
       const item = opts.item || pick(ORDER_ITEMS[tp] || ORDER_ITEMS.paket);
       setPickupZoneCurbTrim(false);
       if (!(opts.hail && CURB.active && CURB.kind === 'hail' && CURB.committed)) cancelCurbAnim('new_order');
@@ -25488,7 +25490,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
         const fare = fareFor(c.from, c.to);
         const dd = Math.round(dist2(c.from.x, c.from.z, c.to.x, c.to.z));
-        const est = Math.round(dd / 5.5 + 55 + (c.type === 'penumpang' ? 4 : 0));
+        const dpCard = Math.round(dist2(player.x, player.z, c.from.x, c.from.z));
+        const est = Math.round((dpCard + dd) / 5.5 + 37 + (c.type === 'penumpang' ? 4 : 0)); // v200 B2-C: estimasi kartu = rumus timer makeOrder
         const isHot = !!(G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from); // v130: dinilai ulang, c.hot beku tak berlaku sesudah expiry
         const clsExtra = c.isOdd ? ' is-odd' : c.isMystery ? ' is-odd' : c.vip ? ' is-vip' : (isHot ? ' is-hot' : '');
         b.className = 'ocard t-' + c.type + clsExtra;
@@ -25497,7 +25500,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           : c.vip ? '<span class="ovip">' + ICO.sparkle(10) + '<span>' + t('vip.chip') + '</span></span>'
           : (isHot ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chip') + '</span></span>' : '');
         const hotTag = (isHot && (c.isOdd || c.isMystery || c.vip)) ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chipMini') + '</span></span>' : ''; // v131: bonus hotNow jangan tersembunyi di kartu spesial
-        const twistTag = c.isOdd ? '<span class="otwist">' + t('odd.twistChip') + '</span>' : ''; // v180: janji +$5 twist terlihat di kartu, fare tetap dasar
+        const twistTag = c.isOdd ? '<span class="otwist">' + t('odd.twistChip') + '</span>' : ''; // v180: janji +$7 twist terlihat di kartu, fare tetap dasar
         const rec = (!c.isOdd && !c.isMystery && G.routeRecords) ? G.routeRecords[routeKeyOf(c.from, c.to)] : null;
         const pbMeta = (c.isOdd || c.isMystery) ? ''
           : (rec ? ' · <span class="oc-pb">' + t('pb.cardTag', { t: rec.bestSec.toFixed(1) }) + '</span>'
@@ -25696,7 +25699,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          o.bonusPaidSoFar)); akumulator lintas leg Double. Dihitung:
          leg-1 bersih-cepat $2, leg-1 hujan $2, tip akhir $2-5, VIP $3,
          hot $3, hail $4, hujan $2 (bila belum leg-1), coffee $3, gacor
-         $3, batch double $5, mystery $3, twist odd $5, PB $3.
+         $3, batch double $5, mystery $3, twist odd $7, PB $3.
          Dikecualikan: fare, near-miss (cap sendiri $5/leg, tak diubah),
          misi/login/daily/weekly. Alokasi display jujur: komponen
          dialokasi URUTAN existing (tip -> VIP -> hot -> hail -> hujan ->
@@ -25811,7 +25814,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           : tw === 'fast' ? (o.left >= 0.35 * o.total)
           : o.crashFree;
         const twistPaid = !!(twistMet && o.left > 0);
-        if (twistPaid) bonusComps.push({ key: 'odd.twistOk', amt: 5, paid: 0 }); // v169 twist masuk plafon, alokasi sesudah PB (PB tak pernah bareng odd)
+        if (twistPaid) bonusComps.push({ key: 'odd.twistOk', amt: 7, paid: 0 }); // v169 twist masuk plafon, alokasi sesudah PB (PB tak pernah bareng odd)
         if (!G.dailyAnomaly) G.dailyAnomaly = { lastDoneDay: '', totalDone: 0, lastReceipt: null };
         if (!G.stampbook) G.stampbook = { stamps: {} };
         G.dailyAnomaly.lastDoneDay = o.oddDay || dayStr(0);
@@ -28130,7 +28133,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const itemTxt = lang === 'id' ? rec.idTitle : rec.en;
       const routeTxt = routeDisplayName(rec.from, rec.to);
       const bDef = findCat('bike', rec.bike || 'bebek110');
-      const twLine = rec.twistOk ? ('★ ' + oddTwistText(rec.twist) + ' (+$5)') : oddTwistText(rec.twist);
+      const twLine = rec.twistOk ? ('★ ' + oddTwistText(rec.twist) + ' (+$7)') : oddTwistText(rec.twist);
       return [
         'KILAT EXPRESS · ' + rec.issue + ' (' + rec.day + ')',
         '[' + t('odd.head') + ']',
@@ -28150,7 +28153,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const itemTxt = lang === 'id' ? rec.idTitle : rec.en;
       const routeTxt = routeDisplayName(rec.from, rec.to);
       const bDef = findCat('bike', rec.bike || 'bebek110');
-      const twTxt = rec.twistOk ? ('✓ ' + oddTwistText(rec.twist) + ' (+$5)') : ('— ' + oddTwistText(rec.twist));
+      const twTxt = rec.twistOk ? ('✓ ' + oddTwistText(rec.twist) + ' (+$7)') : ('— ' + oddTwistText(rec.twist));
       paper.innerHTML =
         '<div class="receipt-top"><span>KILAT EXPRESS ' + rec.issue + '</span><span>' + rec.day + '</span></div>' +
         '<div class="receipt-item">' + itemTxt + '</div>' +
@@ -28207,7 +28210,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           [t('receipt.route'), routeDisplayName(rec.from, rec.to)],
           [t('receipt.time'), rec.sec.toFixed(1) + 's'],
           [t('receipt.bike'), loc(bDef, 'name')],
-          [t('receipt.twistBonus'), rec.twistOk ? ('✓ +$5 · ' + oddTwistText(rec.twist)) : ('— ' + oddTwistText(rec.twist))],
+          [t('receipt.twistBonus'), rec.twistOk ? ('✓ +$7 · ' + oddTwistText(rec.twist)) : ('— ' + oddTwistText(rec.twist))],
           [t('receipt.totalPaid'), fmtMoney(rec.pay)]
         ];
         rows.forEach(([k, v], i) => {
