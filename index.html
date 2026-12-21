@@ -2347,7 +2347,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v191</div>
+      <div id="buildLabel" aria-hidden="true">v192</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3318,7 +3318,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v191'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v192'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -14285,6 +14285,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     /* teks melayang (+$ …) */
     const floaters = [];
     function floatText(text, x, y, z, color, h) {
+      while (floaters.length >= 6) { const f0 = floaters.shift(); scene.remove(f0.sp); f0.sp.material.map.dispose(); f0.sp.material.dispose(); } // v192 P2: cap 6, buang tertua (dispose persis updateFloaters)
       const l = makeLabel(text, { h: h || 1.9, fg: color || '#8dffa9', bg: 'rgba(0,0,0,0)' });
       l.position.set(x, y, z); scene.add(l);
       floaters.push({ sp: l, t: 0 });
@@ -25042,7 +25043,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           if (!opts.diversify && cand.length) { pool = cand; if (ri > 0) pickupFallback = true; break; }
           if (ri === 2) { pool = firstPool || cand; if (firstPoolRi > 0) pickupFallback = true; break; }
         }
-        if (!pool.length) { pool = PICKUPS.slice(); pickupFallback = true; }
+        if (!pool.length) { // v192 B1: ring kosong (pojok peta) -> 3 jemput terdekat, bukan acak semua 12
+          pool = PICKUPS.slice().sort((a, b) => dist2(px, pz, a.x, a.z) - dist2(px, pz, b.x, b.z) || (a.name < b.name ? -1 : 1)).slice(0, 3);
+          pickupFallback = true;
+        }
         const freshP = pool.filter(isFreshPickup);
         from = pickArr(freshP.length ? freshP : pool);
       }
@@ -25316,6 +25320,45 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const today = dayStr(0);
       return !trayStash.some(c => c.isOdd && c.oddDay && c.oddDay !== today);
     }
+    /* v192 B3: restore tray sesudah roam jauh — ganti HANYA kartu reguler
+       polos yang jemputnya >195m (batas ring-2 dispatch) dengan sampel
+       anchored baru di posisi kini. Kartu Odd/Double/Mystery/VIP dan kartu
+       hotspot-aktif tidak disentuh: spesial tak bisa di-re-roll lewat roam,
+       budget rarity/ping/choiceGen tidak maju. type/item kartu lama
+       dipertahankan (jaminan makanan-rush utuh), hanya from/to/band
+       yang diganti; objek kartu dimutasi di tempat agar identitas
+       trayStash/currentOrderChoices dan recordTrayPick tetap sah. */
+    function refreshStaleTrayCards() {
+      const cards = currentOrderChoices;
+      if (!cards || !cards.length) return 0;
+      const isPlain = c => !c.isOdd && !c.isDouble && !c.isMystery && !c.vip;
+      const hotNow = c => !!(G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from); // pola render tray
+      const stale = cards.filter(c => isPlain(c) && !hotNow(c) && dist2(player.x, player.z, c.from.x, c.from.z) > 195);
+      if (!stale.length) return 0;
+      const used = new Set(), avoidFroms = [];
+      for (const c of cards) {
+        if (stale.includes(c)) continue;
+        if (c.isDouble && c.dbl) {
+          used.add(c.dbl.p1.name + '>' + c.dbl.d1.name); used.add(c.dbl.p2.name + '>' + c.dbl.d2.name);
+          avoidFroms.push(c.dbl.p1.name, c.dbl.p2.name);
+        } else { used.add(c.from.name + '>' + c.to.name); avoidFroms.push(c.from.name); }
+      }
+      let replaced = 0;
+      for (const c of stale) {
+        let smp = null;
+        for (let a = 0; a < 8; a++) {
+          smp = sampleAnchoredOrder(player.x, player.z, { used, avoidFroms, diversify: true });
+          if (!used.has(smp.from.name + '>' + smp.to.name) && !avoidFroms.includes(smp.from.name)) break;
+        }
+        if (used.has(smp.from.name + '>' + smp.to.name)) continue; // fail-safe: pertahankan kartu lama (= perilaku basis), jangan duplikat pair
+        c.from = smp.from; c.to = smp.to; c.band = smp.band; c.hot = false;
+        used.add(c.from.name + '>' + c.to.name); avoidFroms.push(c.from.name);
+        const mi = cards.indexOf(c);
+        if (_lastTrayInfo.cards[mi]) _lastTrayInfo.cards[mi].hot = false;
+        replaced++;
+      }
+      return replaced;
+    }
     /* Stage 1B-1: status hape. Fresh batch -> 'Order masuk!'; hide -> 'Online'.
        v131: re-render tray yang sama (spawn/expiry hotspot, rush, bahasa)
        mempertahankan status incoming, bukan flip ke Online. */
@@ -25399,6 +25442,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!wasOpen && trayStashValid()) { // v111: restore stashed tray as-is: no re-roll, no budget advance, no ping
         _trayShownAt = G.elapsed; // v163: arm hail tray mulai lagi saat restore (flag batch TIDAK reset)
         trayStash = null;
+        refreshStaleTrayCards(); // v192 B3: kartu reguler basi >195m diganti anchored; spesial/budget/ping utuh
         renderOrderChoices();
         ocEl.classList.add('show');
         document.body.classList.add('choices-open');
@@ -26675,6 +26719,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const now = performance.now();
       if (toastSeen[text] && now - toastSeen[text] < 5000) return el; // dedup
       toastSeen[text] = now;
+      const seenKeys = Object.keys(toastSeen); // v192 P3: prune kunci di luar jendela dedup 5dtk
+      if (seenKeys.length > 64) for (const k of seenKeys) if (now - toastSeen[k] >= 5000) delete toastSeen[k];
       if (toastBusy && toastQueue.length >= 3) return el; // antrean penuh → buang yang baru
       toastQueue.push(el); pumpToasts();
       return el;
