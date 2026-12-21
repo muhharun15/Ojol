@@ -1085,6 +1085,20 @@
         #dispatchHud.phone-app:not(.no-order) { border-radius: 14px; }
       }
       body.fake-landscape #dispatchHud.phone-app:not(.no-order) { border-radius: 14px; }
+      /* v193 S1: bubble chat hape customer 1-arah, in-flow di dispatchHud */
+      #custChat { display: none; align-items: flex-start; gap: 6px; margin-top: 4px; padding: 5px 7px;
+        border-radius: 10px; border-left: 3px solid var(--amber); background: rgba(255,255,255,.08);
+        color: var(--ink, #f3faf5); font-size: 11px; line-height: 1.25; min-width: 0; pointer-events: none;
+        transition: opacity .18s; }
+      #custChat.show { display: flex; }
+      #custChat .cc-ico { flex: 0 0 auto; margin-top: 1px; color: var(--amber); }
+      #custChat .cc-body { min-width: 0; overflow-wrap: break-word; }
+      #custChat .cc-who { font-weight: 800; }
+      #dispatchHud.phone-app:not(.no-order) #custChat { background: rgba(16,35,26,.07); color: #14261b; border-left-color: #0f7a3c; }
+      #dispatchHud.phone-app:not(.no-order) #custChat .cc-ico { color: #0f7a3c; }
+      body.choices-open #custChat { display: none !important; }
+      #dispatchHud.no-order #custChat { display: none !important; }
+      @media (prefers-reduced-motion: reduce) { #custChat { transition: none; } }
 
       /* ---------- SHARED BUTTONS & MODALS (Title / Pause / Welcome) ---------- */
       .overlay {
@@ -2203,6 +2217,7 @@
             <span class="pb-split" id="orderPbSplit"></span>
             <span class="tlabel" id="orderTLabel"></span>
           </div>
+          <div id="custChat" role="status" aria-live="polite"><span class="cc-ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/></svg></span><span class="cc-body"><span class="cc-who" id="custChatWho"></span> <span id="custChatLine"></span></span></div>
           <div id="orderCard" class="disp-timer-row">
             <span class="route sr-only" id="orderRoute">—</span>
             <div class="timerWrap"><div id="orderTimer"></div></div>
@@ -2347,7 +2362,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v192</div>
+      <div id="buildLabel" aria-hidden="true">v193</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2878,7 +2893,14 @@
         'ho.fpLate': 'Sorry for the wait \u2014 here it is!', 'ho.kpLate': 'Sorry it took a while, driver.',
         'ho.fdLate': 'Took a while... but thanks.', 'ho.kdLate': 'Finally here. Thanks, driver.',
         'ho.fpVip': 'VIP order \u2014 top priority, sir!', 'ho.kpVip': 'VIP parcel, please rush it.',
-        'ho.fdVip': 'Fast as promised. Five stars!', 'ho.kdVip': 'VIP service indeed. Thanks!'
+        'ho.fdVip': 'Fast as promised. Five stars!', 'ho.kdVip': 'VIP service indeed. Thanks!',
+        'chat.acceptedPax': "Hi driver, I'm waiting \u2014 {d} m away.",
+        'chat.acceptedPickup': 'Hi driver, pickup is ready \u2014 {d} m away.',
+        'chat.pickupNear': "I'm right at the pickup point, {d} m to go.",
+        'chat.dropFood': 'Please leave it at the front door, {place}.',
+        'chat.dropParcel': 'Please leave the parcel at the front door, {place}.',
+        'chat.late': "Driver, is it still far? I'm waiting here.",
+        'chat.rain': "It's pouring, driver \u2014 take it slow, okay?"
       },
       id: {
         'boot.loading': 'Sedang memuat…', 'boot.text': 'Menyiapkan kota, jalan & motor. Di koneksi lambat ini bisa butuh beberapa detik — jangan ditutup dulu ya.',
@@ -3246,7 +3268,14 @@
         'ho.fpLate': 'Maaf lama, Bang. Ini pesanannya!', 'ho.kpLate': 'Maaf nunggu lama ya, Bang.',
         'ho.fdLate': 'Lama juga... tapi makasih, Bang.', 'ho.kdLate': 'Akhirnya sampai. Makasih, Bang.',
         'ho.fpVip': 'Order VIP nih, Bang. Prioritas ya!', 'ho.kpVip': 'Paket VIP, tolong dipercepat ya, Bang.',
-        'ho.fdVip': 'Cepat sesuai janji. Bintang lima!', 'ho.kdVip': 'Layanan VIP memang beda. Makasih!'
+        'ho.fdVip': 'Cepat sesuai janji. Bintang lima!', 'ho.kdVip': 'Layanan VIP memang beda. Makasih!',
+        'chat.acceptedPax': 'Halo Bang, saya tunggu ya \u2014 {d} m lagi.',
+        'chat.acceptedPickup': 'Halo Bang, jemputannya siap \u2014 {d} m lagi.',
+        'chat.pickupNear': 'Saya di titik jemput ya, tinggal {d} m.',
+        'chat.dropFood': 'Titip di depan pintu {place} saja ya, Bang.',
+        'chat.dropParcel': 'Titip paket di depan pintu {place} saja ya, Bang.',
+        'chat.late': 'Bang, masih jauh ya? Saya tunggu di sini.',
+        'chat.rain': 'Hujan deras, Bang, pelan-pelan saja ya.'
       }
     };
     /* Consistent inline SVG icon helper (24x24 geometric stroke/fill set, zero OEM emoji drift) */
@@ -3318,7 +3347,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v192'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v193'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -3610,6 +3639,13 @@
       fast:    { pickupDur: 0.90, pickupCommit: 0.70, dropDur: 0.80, dropCommit: 0.38, lines: 1, hoDur: 0.85, hoCommit: 0.55 },
       compact: { pickupDur: 0.45, pickupCommit: 0.35, dropDur: 0.45, dropCommit: 0.22, lines: 0, hoDur: 0.45, hoCommit: 0.22 }
     };
+    /* v193 S2: tabel palet customer satu sumber (dulu private di closure curbCust);
+       [shirt, trim, skin, hair, pants] per palet. */
+    const CURB_PALETTES = [
+      [0xef8354, 0xf6c499, 0xf2c79b, 0x202630, 0x3a4654],
+      [0x2e86ab, 0xd9f2ff, 0xc68642, 0x111111, 0x5b4a3f],
+      [0x3fa34d, 0xfff3b0, 0x8d5524, 0x3b2f2f, 0x2f3e46]
+    ];
     const CURB = {
       active: false, kind: null, phase: 'idle',
       t: 0, dur: 0, commitAt: 0, committed: false, hurried: false,
@@ -4766,6 +4802,7 @@
       coffee: () => { beep(440, 0, 0.08, 'sine', 0.075); beep(554, 0.08, 0.09, 'sine', 0.075); beep(659, 0.16, 0.14, 'triangle', 0.085); },
       pbRecord: () => { beep(784, 0, 0.07, 'triangle', 0.08); beep(1046, 0.07, 0.08, 'triangle', 0.08); beep(1319, 0.14, 0.09, 'triangle', 0.08); beep(1568, 0.22, 0.20, 'sine', 0.095); },
       orderPing: () => { beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); }, // v105: ping "orderan masuk" dua nada (B5→E6)
+      chatPing: () => { beep(1319, 0, 0.09, 'sine', 0.045); }, // v193 S1: ping lembut 1 nada bubble chat customer
       kickstand: () => { beep(210, 0, 0.045, 'square', 0.045); beep(130, 0.07, 0.07, 'square', 0.055); }, // tahap1a: klik standar samping turun (2 ketukan logam pelan)
       footstep: (alt) => beep(alt ? 96 : 84, 0, 0.055, 'sine', 0.02) // tahap1a: langkah kaki pelan, throttle per walkPhase di updateFoot
     };
@@ -13069,6 +13106,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (o) {
         o.phase = 'drop';
         player.cargo = 0; setCargoStack(player.bike, 0);
+        setPassengerFromCurb(); // v193 S2: sesudah makeOrder (clear), palet orang boarding curbCust
         if (player.bike.passenger) player.bike.passenger.visible = true;
         pickupZone.visible = false;
         triggerPulse(from.x, from.z, 0x22e5ff);
@@ -15520,6 +15558,43 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       }
     }
+    /* v193 S2: penumpang duduk = orang yang sama (palet curb) + pose lean delta.
+       State sesi saja, nol save. Warna DISALIN saat commit (CURB.custPalette bisa
+       berubah sesudahnya untuk customer berikut). */
+    let _passColors = null; // [shirt, skin, pants] atau null = default
+    const _PASS_ROLE_ORIG = [0xef8354, 0xf2c79b, 0x3a4654];
+    const _passPose = { z: 0, x: 0, prevSpeed: 0 };
+    function applyPassengerColors(colors) {
+      const mesh = player.bike && player.bike.passenger;
+      if (!mesh || !mesh.geometry) return;
+      const attr = mesh.geometry.getAttribute('color');
+      if (!attr) return;
+      if (!mesh.userData._origColors) mesh.userData._origColors = Float32Array.from(attr.array);
+      const orig = mesh.userData._origColors, arr = attr.array;
+      const roleRGB = _PASS_ROLE_ORIG.map(h => { const c = new THREE.Color(); c.setHex(h); return [c.r, c.g, c.b]; });
+      const newRGB = (colors || _PASS_ROLE_ORIG).map(h => { const c = new THREE.Color(); c.setHex(h); return [c.r, c.g, c.b]; });
+      for (let i = 0; i < arr.length; i += 3) {
+        for (let r = 0; r < 3; r++) {
+          const o = roleRGB[r];
+          if (Math.abs(orig[i] - o[0]) < 1e-4 && Math.abs(orig[i + 1] - o[1]) < 1e-4 && Math.abs(orig[i + 2] - o[2]) < 1e-4) {
+            arr[i] = newRGB[r][0]; arr[i + 1] = newRGB[r][1]; arr[i + 2] = newRGB[r][2]; break;
+          }
+        }
+      }
+      attr.needsUpdate = true;
+    }
+    function setPassengerFromCurb() {
+      if (CURB.custPalette >= 0) {
+        const pal = CURB_PALETTES[((CURB.custPalette % 3) + 3) % 3];
+        _passColors = [pal[0], pal[2], pal[4]]; // shirt, skin, pants
+      } else _passColors = null;
+      applyPassengerColors(_passColors);
+    }
+    function clearPassengerColors() {
+      _passColors = null;
+      _passPose.z = 0; _passPose.x = 0; _passPose.prevSpeed = player.speed || 0;
+      applyPassengerColors(null);
+    }
     function rebuildPlayerBike() {
       const old = player.bike;
       const hadPass = !!(old && old.passenger && old.passenger.visible);
@@ -15568,6 +15643,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       if (player.cargo > 0) setCargoStack(player.bike, Math.min(player.cargo, 3));
       if (player.bike.passenger) player.bike.passenger.visible = hadPass;
+      _passPose.z = 0; _passPose.x = 0; _passPose.prevSpeed = player.speed || 0; // v193 S2 pose reset
+      if (hadPass && _passColors) applyPassengerColors(_passColors); // v193 S2 warna sesi utuh di mesh baru
       if (typeof syncCurbAfterBikeRebuild === 'function') syncCurbAfterBikeRebuild();
     }
     function setCargoStack(bike, n) {
@@ -15734,13 +15811,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const _palOrig = _palMeshes.map(m => Float32Array.from(m.geometry.getAttribute('color').array));
       const _palRoles = [0xef8354, 0xf6c499, 0xf2c79b, 0x202630, 0x3a4654]; // shirt, trim, skin, hair, pants
       const _palRoleRGB = _palRoles.map(h => { const c = new THREE.Color(); c.setHex(h); return [c.r, c.g, c.b]; });
-      const _palettes = [
-        [0xef8354, 0xf6c499, 0xf2c79b, 0x202630, 0x3a4654],
-        [0x2e86ab, 0xd9f2ff, 0xc68642, 0x111111, 0x5b4a3f],
-        [0x3fa34d, 0xfff3b0, 0x8d5524, 0x3b2f2f, 0x2f3e46]
-      ];
       function applyPalette(idx) {
-        const pal = _palettes[((idx % 3) + 3) % 3];
+        const pal = CURB_PALETTES[((idx % 3) + 3) % 3]; // v193 S2 satu tabel modul
         const palRGB = pal.map(h => { const c = new THREE.Color(); c.setHex(h); return [c.r, c.g, c.b]; });
         _palMeshes.forEach((m, mi) => {
           const attr = m.geometry.getAttribute('color'), arr = attr.array, orig = _palOrig[mi];
@@ -24925,6 +24997,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       hideOrderChoices();
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
+      clearPassengerColors(); // v193 S2 jaring pengaman anti-basi
       cancelCurbAnim('new_order');
       pickupZone.position.set(p1.x, 0, p1.z); pickupZone.visible = true;
       pickupLabel = setZoneLabel(pickupZone, pickupLabel, '📦 1/2 ' + pname(p1), 'rgba(10, 74, 58, 0.92)');
@@ -24949,6 +25022,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (G.bengkelRoute && G.bengkelRoute.active) cancelBengkelRoute(true); // accepting any order cancels optional Bengkel route
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
+      clearPassengerColors(); // v193 S2 jaring pengaman anti-basi (hail: set palet SESUDAH ini)
       const rk = (opts.isOdd || opts.isMystery) ? null : routeKeyOf(from, to);
       const prevRec = (rk && G.routeRecords) ? G.routeRecords[rk] : null;
       G.order = {
@@ -25542,7 +25616,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       /* MVP §2 — tiga jenis order terasa beda: Penumpang naik di
          belakang (tanpa tumpukan paket); Makanan & Paket memakai box
          (Paket rapuh: kecelakaan memotong tarif lewat aturan §3). */
-      if (o.type === 'penumpang') { player.cargo = 0; setCargoStack(player.bike, 0); if (player.bike.passenger) player.bike.passenger.visible = true; }
+      if (o.type === 'penumpang') { player.cargo = 0; setCargoStack(player.bike, 0); setPassengerFromCurb(); if (player.bike.passenger) player.bike.passenger.visible = true; } // v193 S2 palet sebelum visible
       else { player.cargo = G.boxLvl; setCargoStack(player.bike, Math.min(G.boxLvl, 3)); if (player.bike.passenger) player.bike.passenger.visible = false; }
       setPickupZoneCurbTrim(false);
       pickupZone.visible = false;
@@ -25791,6 +25865,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       streakOnDelivery();
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
+      clearPassengerColors(); // v193 S2 sesi warna selesai di drop final
       dropZone.visible = false;
       hideRouteRibbonImmediate('drop_done');
       gpsPath = null; gpsKey = ''; gpsLastProj = null;
@@ -25882,6 +25957,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       G.order = null;
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
+      clearPassengerColors(); // v193 S2 crash-fail bersihkan warna+pose
       pickupZone.visible = false; dropZone.visible = false;
       hideRouteRibbonImmediate('crash_fail');
       gpsPath = null; gpsKey = ''; gpsLastProj = null;
@@ -26844,7 +26920,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       rushChip: $('rushChip'), rushChipCard: $('rushChipCard'),
       roamLbl: $('roamLbl'), btnRoam: $('btnRoam'), roamIco: $('roamIco'),
       speedVal: $('speedVal'), speedo: $('speedo'), boostIco: $('boostIco'), btnBoost: $('btnBoost'),
-      overChip: $('overChip')
+      overChip: $('overChip'),
+      custChat: $('custChat'), custChatWho: $('custChatWho'), custChatLine: $('custChatLine')
     };
     function _setTxt(el, v) { if (el && el._tx !== v) { el._tx = v; el.textContent = v; } }
     function updateOrderCard() {
@@ -26899,6 +26976,111 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (_hudEl.dispatchHud) _hudEl.dispatchHud.classList.toggle('rush-on', on); // v133: layout badge-long+rush <=380px
     }
     let hudClock = 0, _hudCashKey = '', _hudSubKey = '', _hudSpdKey = -1, _hudTimerW = '', _hudTimerBg = '';
+    /* v193 S1: chat hape customer 1-arah kontekstual. State sesi (nol save),
+       game-time via stepWorld; maks 3 bubble/order (4 Double), cooldown 12 dtk,
+       compact/reduced-motion = nol bubble. Bukan toast()/floatText(). */
+    const CHAT = { ref: null, legKey: '', shown: {}, rainShown: false, pending: null,
+      now: 0, until: 0, lastAt: -1e9, count: 0, showing: false, key: '', who: '', vars: null, lang: '' };
+    function _chatHide() { if (_hudEl.custChat) _hudEl.custChat.classList.remove('show'); }
+    function _chatRender() {
+      if (!_hudEl.custChat) return;
+      if (_hudEl.custChatWho) _hudEl.custChatWho.textContent = t('curb.who.' + (CHAT.who || 'cust')) + ':';
+      if (_hudEl.custChatLine) _hudEl.custChatLine.textContent = t(CHAT.key, CHAT.vars || {});
+      CHAT.lang = lang;
+    }
+    function refreshCustChat(forceHide) {
+      if (forceHide) { _chatHide(); return; }
+      if (CHAT.showing && CHAT.lang !== lang) _chatRender();
+    }
+    function _chatWho(o) {
+      if (o.phase === 'drop') return 'buyer';
+      return o.type === 'penumpang' ? 'cust' : o.type === 'makanan' ? 'merch' : 'send';
+    }
+    function _chatShow(ev, o) {
+      const tgt = o.phase === 'pickup' ? o.from : o.to;
+      const d = Math.round(dist2(player.x, player.z, tgt.x, tgt.z) / 5) * 5;
+      CHAT.key = ev === 'accepted' ? (o.type === 'penumpang' ? 'chat.acceptedPax' : 'chat.acceptedPickup')
+        : ev === 'pickupNear' ? 'chat.pickupNear'
+        : ev === 'dropNear' ? (o.type === 'makanan' ? 'chat.dropFood' : 'chat.dropParcel')
+        : ev === 'late' ? 'chat.late' : 'chat.rain';
+      CHAT.who = _chatWho(o);
+      CHAT.vars = { d: d, place: pname(o.to) };
+      if (ev === 'rain') CHAT.rainShown = true; else CHAT.shown[ev] = true;
+      if (ev === 'pickupNear') CHAT.shown.accepted = true; // near menggantikan accepted: satu bubble
+      CHAT.count++; CHAT.lastAt = CHAT.now;
+      CHAT.until = CHAT.now + (getCurbMode() === 'fast' ? 2.8 : 3.5);
+      CHAT.showing = true; CHAT.pending = null;
+      _chatRender();
+      if (_hudEl.custChat) _hudEl.custChat.classList.add('show');
+      sfx.chatPing();
+    }
+    function _chatPendingValid(o) {
+      const ev = CHAT.pending;
+      if (!ev) return false;
+      if (CURB.active) return false;
+      if ((ev === 'pickupNear' || ev === 'dropNear')) {
+        const tgt = ev === 'pickupNear' ? o.from : o.to;
+        if (dist2(player.x, player.z, tgt.x, tgt.z) < 12) return false;
+      }
+      if (ev === 'rain' && !(G.weather && G.weather.active && G.weather.intensity > 0.35)) return false;
+      if (ev === 'late' && o.left > 0) return false;
+      if (ev === 'accepted' && o.phase !== 'pickup') return false;
+      return true;
+    }
+    function maybeCustChat(dt) {
+      CHAT.now += dt;
+      const o = G.order;
+      if (!G.started || !o) {
+        if (CHAT.ref || CHAT.showing || CHAT.pending) {
+          CHAT.ref = null; CHAT.legKey = ''; CHAT.shown = {}; CHAT.rainShown = false;
+          CHAT.pending = null; CHAT.showing = false; CHAT.key = ''; CHAT.count = 0; _chatHide();
+        }
+        return;
+      }
+      const legKey = o.phase + ':' + (o.isDouble ? (o.stopIdx || 0) : 0);
+      if (CHAT.ref !== o) {
+        CHAT.ref = o; CHAT.legKey = legKey; CHAT.shown = {}; CHAT.rainShown = false;
+        CHAT.pending = null; CHAT.showing = false; CHAT.key = ''; CHAT.count = 0; _chatHide();
+      } else if (CHAT.legKey !== legKey) {
+        CHAT.legKey = legKey; CHAT.shown = {}; CHAT.pending = null;
+        CHAT.showing = false; CHAT.key = ''; _chatHide(); // lastAt/count/rainShown lintas leg tetap
+      }
+      if (CHAT.showing && CHAT.now >= CHAT.until) { CHAT.showing = false; CHAT.key = ''; _chatHide(); }
+      if (CHAT.showing && CHAT.lang !== lang) _chatRender();
+      if (CURB.active) { CHAT.pending = null; if (CHAT.showing) { CHAT.showing = false; CHAT.key = ''; _chatHide(); } return; }
+      if ((G.tutStep || 0) < 3 || REDUCED_MOTION || getCurbMode() === 'compact' ||
+          (document.body && document.body.classList.contains('choices-open'))) {
+        if (CHAT.showing) { CHAT.showing = false; CHAT.key = ''; _chatHide(); }
+        return;
+      }
+      if (CHAT.showing && _hudEl.custChat && !_hudEl.custChat.classList.contains('show')) _hudEl.custChat.classList.add('show');
+      if (CHAT.pending && !_chatPendingValid(o)) CHAT.pending = null;
+      // kandidat berprioritas: late > near/drop > rain > accepted
+      const cap = o.isDouble ? 4 : 3;
+      const foodParcelDrop = o.phase === 'drop' && (o.type === 'makanan' || o.type === 'paket');
+      let cand = null, candPri = 0;
+      const consider = (ev, pri) => { if (pri > candPri) { cand = ev; candPri = pri; } };
+      if (CHAT.count < cap) {
+        if (!CHAT.shown.late && o.left <= 0 && (o.phase === 'pickup' || foodParcelDrop)) consider('late', 4);
+        if (o.phase === 'pickup' && !CHAT.shown.pickupNear) {
+          const dd = dist2(player.x, player.z, o.from.x, o.from.z);
+          if (dd <= 60 && dd > 7) consider('pickupNear', 3);
+        }
+        if (foodParcelDrop && !CHAT.shown.dropNear) {
+          const dd = dist2(player.x, player.z, o.to.x, o.to.z);
+          if (dd <= 60 && dd > 7) consider('dropNear', 3);
+        }
+        if (!CHAT.rainShown && (o.phase === 'pickup' || foodParcelDrop) &&
+            G.weather && G.weather.active && G.weather.intensity > 0.35) consider('rain', 2);
+        if (!CHAT.shown.accepted && o.phase === 'pickup' && !o.hail && (o.elapsed || 0) < 2) consider('accepted', 1);
+      }
+      const priOf = ev => ev === 'late' ? 4 : (ev === 'pickupNear' || ev === 'dropNear') ? 3 : ev === 'rain' ? 2 : 1;
+      if (!CHAT.showing && CHAT.now - CHAT.lastAt >= 12 && CHAT.count < cap) {
+        if (cand && (!CHAT.pending || candPri >= priOf(CHAT.pending))) { _chatShow(cand, o); return; }
+        if (CHAT.pending) { const ev = CHAT.pending; _chatShow(ev, o); return; }
+      }
+      if (cand && cand !== CHAT.pending && (!CHAT.pending || candPri > priOf(CHAT.pending))) CHAT.pending = cand;
+    }
     function updateHUD(force) {
       const cashStr = fmtMoney(G.cash);
       if (_hudCashKey !== cashStr) { _hudCashKey = cashStr; cashEl.textContent = cashStr; }
@@ -28671,6 +28853,22 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       player.bob += dt * (4 + Math.abs(player.speed) * 1.6);
       b.leanG.rotation.z = player.lean;
       b.leanG.rotation.x = brakeIn && player.speed > 0.5 ? 0.055 : (player.speed > 1 ? -0.012 : 0); // hidung motor menukik saat mengerem (§1)
+      /* v193 S2 pose penumpang delta saja (leanG sudah miring penuh): roll lag
+         searah player.lean, pitch rem condong depan / boost condong belakang. */
+      if (b.passenger && b.passenger.visible) {
+        if (REDUCED_MOTION) { _passPose.z = 0; _passPose.x = 0; }
+        else {
+          _passPose.z = damp(_passPose.z, clamp(player.lean * 0.15, -0.05, 0.05), 4.5, dt);
+          const _acc = dt > 0 ? clamp((player.speed - _passPose.prevSpeed) / dt, -12, 14) : 0;
+          _passPose.x = damp(_passPose.x, clamp(-_acc * 0.010, -0.055, 0.06), 6, dt);
+        }
+        _passPose.prevSpeed = player.speed;
+        b.passenger.rotation.z = _passPose.z;
+        b.passenger.rotation.x = _passPose.x;
+      } else if (_passPose.z !== 0 || _passPose.x !== 0) {
+        _passPose.z = 0; _passPose.x = 0; _passPose.prevSpeed = player.speed;
+        if (b.passenger) { b.passenger.rotation.z = 0; b.passenger.rotation.x = 0; }
+      } else _passPose.prevSpeed = player.speed;
       b.leanG.position.y = Math.abs(player.speed) > 0.5 ? Math.sin(player.bob) * 0.02 * spFrac : 0;
       const spin = player.speed * dt / 0.34; b.wheelF.rotation.x += spin; b.wheelR.rotation.x += spin;
       b.steerG.rotation.y = player.steer * 0.5;
@@ -29876,6 +30074,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateWeather(dt);
       updateStreetEvents(dt);
       stepCurbAnim(dt);
+      maybeCustChat(dt); // v193 S1 game-time: pause/sheet membekukan bubble
       updateShopPerson(dt); // v190 orang toko + timer/flush baris toko
       updateFloaters(dt);
       updateModuleAnims(dt);
@@ -29907,6 +30106,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // redupkan pemain + AI ke nilai default sekali saat transisi ke tidak-running.
       if (!running) {
         refreshCurbSubtitle(false);
+        refreshCustChat(true); // v193 S1 sembunyi di balik jeda/sheet/photo
         if (!_lampsDimmed) {
           _lampsDimmed = true;
           if (player.bike.brakeLamp) player.bike.brakeLamp.material.emissiveIntensity = 0.35;
@@ -30187,6 +30387,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       syncVisibilityForCamera: syncVisibilityForCamera,
       // v103 Stage 1A Living-Curb read-only QC hooks (no gameplay cheats)
       getCurbState: getCurbState, getCurbMode: getCurbMode, setCurbMode: setCurbMode, curbBlip: curbBlip, // v150 hook QC blip persona
+      getCustChatState: () => CHAT, maybeCustChat: maybeCustChat, // v193 S1 hook QC
+      getPassState: () => ({ colors: _passColors, pose: _passPose, palettes: CURB_PALETTES, custPalette: CURB.custPalette,
+        setCustPalette: i => { CURB.custPalette = i; if (curbCust && curbCust.userData.applyPalette) curbCust.userData.applyPalette(i); },
+        applyColors: applyPassengerColors, setFromCurb: setPassengerFromCurb, clearColors: clearPassengerColors,
+        curbCust: () => curbCust }), // v193 S2 hook QC
       CURB_CFG: CURB_CFG,
       // v109 verification hooks: special-order rarity budget + GPS ribbon Turns-only guidance
       SPECIAL_BUDGET_CFG: SPECIAL_BUDGET_CFG,
