@@ -87,7 +87,7 @@
         position: fixed;
         top: env(safe-area-inset-top); right: env(safe-area-inset-right);
         bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left);
-        pointer-events: none; z-index: 5;
+        pointer-events: none; z-index: 7; /* v197: tombol HUD (chip CTA/sideBtns/topBtns) menang atas joyZone tak-terlihat #driveUI z6; panel HUD tetap pointer-events none, tray z12/banner z16/sheet tetap di atas */
       }
       #hud button { pointer-events: auto; }
 
@@ -554,18 +554,18 @@
          cap hanya mengikat saat tray h390 memang akan menimpa (1-chip H<742,
          2-chip H<786, 3-chip H<830), di atas itu cap>390 = tak berubah. */
       @media (max-width: 700px) and (orientation: portrait) and (max-height: 900px) {
-        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 352px); overflow-y: auto; }
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 364px); overflow-y: auto; }
         /* v127: dua chip stack (Turun + Rute Bengkel/Masuk Toko) tidak menimpa tray */
-        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 396px); overflow-y: auto; }
-        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 440px); overflow-y: auto; }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); overflow-y: auto; }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 476px); overflow-y: auto; }
       }
       /* v132: tray <=380px portrait + chip Turun/Toko: max-height -24px dari
          aturan v124 di atas agar tepi atas tray turun melewati footCta
          (overlap 107x17 di 320, hudTop lebih tinggi); bawah tetap, 390+ utuh. */
       @media (max-width: 380px) and (orientation: portrait) and (max-height: 700px) {
-        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 376px); }
-        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
-        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 464px); }
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 388px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 444px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 500px); }
       }
       /* v133: 320px stack chip lebih rendah (dasar 223/264 vs 201/242 di 360+),
          cap dasar v133 (tepi tray 206/250) belum cukup; -24px yang sama
@@ -573,9 +573,9 @@
       /* v134: band <=340 diperluas 785->900 (dua chip 320x786-799 ov14->0;
          cap mengikat hanya H<766/810/854 per tier, 844 1-2 chip tak berubah). */
       @media (max-width: 340px) and (orientation: portrait) and (min-height: 701px) and (max-height: 900px) {
-        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 376px); }
-        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 420px); }
-        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 464px); }
+        body:not(.fake-landscape).shop-ready #orderChoices, body:not(.fake-landscape).foot-ready #orderChoices, body:not(.fake-landscape).bengkel-ready #orderChoices { max-height: calc(100dvh - 388px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready #orderChoices, body:not(.fake-landscape).foot-ready.shop-ready #orderChoices, body:not(.fake-landscape).bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 444px); }
+        body:not(.fake-landscape).foot-ready.bengkel-ready.shop-ready #orderChoices { max-height: calc(100dvh - 500px); }
       }
       /* v135: portrait pendek tray TANPA chip (bergerak/tut<3/penumpang) menimpa
          dispatchHud di H568 (31px@320, 9px@340-412, classic 320 39px; re-audit
@@ -1638,7 +1638,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta { font-size: 11px; padding: 5px 10px; min-height: 36px; }
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -2147,6 +2147,13 @@
         body:not(.fake-landscape) #btnFullscreenHud { display: none; }
         body:not(.fake-landscape) #topBtns { gap: 2px; }
       }
+      /* v197: pause = kontrol panik, 48px di band yang kolomnya terbukti
+         cukup; landscape <=649 + ekstrem tetap 42/38/32 (kolom topBtns
+         sempit, komentar v136/v137 + lantai P1-8) — deklarasi, bukan lupa. */
+      @media (min-width: 381px) and (orientation: portrait) { body:not(.fake-landscape) #btnPause { width: 48px; height: 48px; } }
+      @media (max-width: 380px) and (orientation: portrait) { body:not(.fake-landscape) #btnPause { width: 44px; height: 44px; } }
+      @media (min-width: 650px) and (orientation: landscape) { body:not(.fake-landscape) #btnPause { width: 48px; height: 48px; } }
+      body.fake-landscape #btnPause { width: 48px; height: 48px; }
       @media (max-width: 359px) and (orientation: landscape) {
         body:not(.fake-landscape) #hudTop { grid-template-columns: minmax(0, .9fr) minmax(128px, 42%) minmax(0, 1.1fr); }
       }
@@ -2362,7 +2369,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v195</div>
+      <div id="buildLabel" aria-hidden="true">v197</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2551,11 +2558,10 @@
         'float.nearMiss': 'Near miss! +{fare}', 'float.nearCombo': 'COMBO ×3! +{fare}', 'float.nearMissCap': 'Near miss!', 'float.nearComboCap': 'COMBO ×3!',
         'hint.step1': 'Ride to <b>{place}</b> and <b>stop in the green zone</b>',
         'hint.step2': 'Picked up! Ride to the <b>drop-off</b> and stop in the green zone',
-        'hint.step3': 'Nice delivery! Pick a new order or stop at a <b>Bengkel</b> to upgrade',
-        'hint.tomorrow': 'Nice! Mission <b>{cur}/{target}</b> today · Check-in <b>{today}</b> \u2192 tomorrow <b>{tomorrow}</b> + a new <b>Odd Order</b>',
+        'hint.tomorrow': 'Nice! Mission <b>{cur}/{target}</b> · Check-in <b>{today}</b> \u2192 tomorrow <b>{tomorrow}</b> + <b>Odd Order</b> · or stop at a <b>Bengkel</b> to upgrade',
         'hint.tomorrowEnd': 'Great shift, Rider! Tomorrow: check-in <b>{tomorrow}</b> + <b>Odd Order {odd}</b> \u2014 see you tomorrow!',
-        'tut.gas': 'Hold <b>GAS</b> (bottom right) to ride',
-        'tut.steer': 'Slide the <b>left thumb joystick</b> to steer at the junction',
+        'tut.gas': 'Hold <b>GAS</b> (bottom right) \u2192 pick up at <b>{place}</b>',
+        'tut.steer': 'Slide the <b>left thumb joystick</b> to steer',
         'tut.brake': 'Hold <b>BRAKE</b> early to stop in the zone · Stuck? Hold <b>REV</b> (or <b>S/↓</b>)',
         'menu.missions': 'Missions', 'menu.garage': 'Garage',
         'aria.horn': 'Horn', 'aria.boost': 'Boost', 'aria.rev': 'Reverse', 'aria.brake': 'Brake', 'aria.gas': 'Gas', 'aria.sheet': 'Garage and Missions', 'aria.cash': 'Cash balance', 'aria.showcase': 'Rider Showcase', 'aria.start': 'Ojol Rush 3D', 'aria.paused': 'Paused', 'aria.welcome': 'Welcome Back', 'aria.receipt': 'Kilat Receipt', 'aria.fatal': 'Game Stopped',
@@ -2926,11 +2932,10 @@
         'float.nearMiss': 'Nyaris! +{fare}', 'float.nearCombo': 'KOMBO ×3! +{fare}', 'float.nearMissCap': 'Nyaris!', 'float.nearComboCap': 'KOMBO ×3!',
         'hint.step1': 'Kendarai ke <b>{place}</b> dan <b>berhenti di zona hijau</b>',
         'hint.step2': 'Terambil! Antar ke <b>tujuan</b> dan berhenti di zona hijau',
-        'hint.step3': 'Mantap! Pilih order berikutnya atau mampir <b>Bengkel</b> buat upgrade',
-        'hint.tomorrow': 'Mantap! Misi hari ini <b>{cur}/{target}</b> \u00b7 Absen <b>{today}</b> \u2192 besok <b>{tomorrow}</b> + <b>Orderan Aneh</b> baru',
+        'hint.tomorrow': 'Mantap! Misi <b>{cur}/{target}</b> \u00b7 Absen <b>{today}</b> \u2192 besok <b>{tomorrow}</b> + <b>Orderan Aneh</b> \u00b7 mampir <b>Bengkel</b> buat upgrade',
         'hint.tomorrowEnd': 'Kerja bagus, Rider! Besok: absen <b>{tomorrow}</b> + <b>Orderan Aneh {odd}</b> \u2014 sampai jumpa besok!',
-        'tut.gas': 'Tahan <b>GAS</b> (kanan bawah) untuk jalan',
-        'tut.steer': 'Geser <b>joystick jempol kiri</b> untuk belok di simpang',
+        'tut.gas': 'Tahan <b>GAS</b> (kanan bawah) \u2192 jemput di <b>{place}</b>',
+        'tut.steer': 'Geser <b>joystick jempol kiri</b> untuk belok',
         'tut.brake': 'Tahan <b>REM</b> lebih awal di zona · Kejepit? Tahan <b>REV</b> (atau <b>S/↓</b>)',
         'menu.missions': 'Misi', 'menu.garage': 'Garasi',
         'aria.horn': 'Klakson', 'aria.boost': 'Boost', 'aria.rev': 'Mundur', 'aria.brake': 'Rem', 'aria.gas': 'Gas', 'aria.sheet': 'Garasi dan Misi', 'aria.cash': 'Saldo kas', 'aria.showcase': 'Pamer Rider', 'aria.start': 'Ojol Rush 3D', 'aria.paused': 'Dijeda', 'aria.welcome': 'Selamat Datang Kembali', 'aria.receipt': 'Struk Kilat', 'aria.fatal': 'Game Berhenti',
@@ -3347,7 +3352,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v195'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v197'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -25935,7 +25940,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         () => _starStr + ' ' + t(_rateKey) // v170 baris bintang+ulasan; ritme 1250ms tak berubah
       );
       if (G.tutStep < 3) G.tutStep = 3; // v123: antar pertama menutup tutorial walau belok 1,1 rad baru tercapai di leg antar dan berhenti di zona drop tanpa REM ditahan (tutTick langkah rem tak pernah terpicu) — tanpa ini hujan/event/odd/double terkunci + guidance full sampai brake-stop/jemput berikut
-      if (G.hintStep === 2) { G.hintStep = 3; showHintT('hint.tomorrow', hintTomorrowVars()); } // A7 satu baris janji besok di momen antar pertama (ganti hint.step3; auto-hide 6dtk sama, tanpa pop-up/state baru)
+      if (G.hintStep === 2) { G.hintStep = 3; showHintT('hint.tomorrow', hintTomorrowVars()); armTomorrowHintRepeat(); } // v196: tray 1,6dtk lagi menyembunyikan #hint (CSS choices-open) — arm tampil-ulang sekali sesudah tray tutup, pola teaser v175
       G.order = null; G.nmCashThisOrder = 0; // fix-MVP-4 §3: cap $5/order resets on completeDrop (mandated reset)
       document.getElementById('orderCard').style.display = 'none';
       diagOnDelivery(); // A6 counter antar + bucket antar pertama (sebelum save completeDrop)
@@ -26871,7 +26876,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const any = MISSIONS.some(m => { const s = missionState(m); return s.done && !s.claimed; })
         || (!dyFuture && DAILY_MISSIONS.some(dm => dm.val() >= dm.target && !G.daily.claimed[dm.id]))
         || wkDone
-        || (G.deliveries >= 1 && canClaimLogin());
+        || canClaimLogin(); // v196: klaim kalender memang sudah tersedia di sheet sejak boot — badge jujur sejak sesi pertama, nol ekonomi baru
       document.getElementById('missionBadge').style.display = any ? 'inline-flex' : 'none';
     }
     function claimMission(m) {
@@ -27059,8 +27064,28 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       showHintT('hint.tomorrowEnd', vars);
       saveProgress(true);
     }
+    /* v196: ulangan hint.tomorrow antar pertama. State SESI saja (nol save):
+       reload saat tray terbuka = ulangan hilang, tak mengulang selamanya
+       karena hintStep=3 sudah persisten. Tunda 2dtk idem teaser (tray
+       terjadwal 1,6dtk; tanpa tunda flush mendahului tray = duplikat). */
+    let _tomorrowHintPending = false, _tomorrowHintTimer = null, _tomorrowHintDelay = null;
+    function armTomorrowHintRepeat() {
+      if (_tomorrowHintPending) return;
+      _tomorrowHintPending = true;
+      clearInterval(_tomorrowHintTimer); clearTimeout(_tomorrowHintDelay);
+      _tomorrowHintDelay = setTimeout(() => { _tomorrowHintDelay = null; _tomorrowHintTimer = setInterval(flushTomorrowHint, 400); flushTomorrowHint(); }, 2000);
+    }
+    function flushTomorrowHint() {
+      if (!_tomorrowHintPending) { clearInterval(_tomorrowHintTimer); _tomorrowHintTimer = null; return; }
+      if (_teaserPendingDay || G.teaserDay === dayStr(0)) { _tomorrowHintPending = false; clearInterval(_tomorrowHintTimer); _tomorrowHintTimer = null; return; } // teaser tomorrowEnd = superset janji besok; jangan timpa/duplikat
+      if (!G.started || welcomeOpen || hintBlocked() || document.body.classList.contains('choices-open')
+        || document.body.classList.contains('curb-sub-on') || $('crashBanner').classList.contains('show')
+        || $('rotateOverlay').classList.contains('show')) return; // tunggu momen bersih, retry 400ms
+      _tomorrowHintPending = false; clearInterval(_tomorrowHintTimer); _tomorrowHintTimer = null;
+      showHintT('hint.tomorrow', hintTomorrowVars()); // vars dihitung ulang saat tampil (klaim/misi bisa berubah selama tray)
+    }
     function showHintT(key, vars) {
-      const autoMs = (key === 'hint.step3' || key === 'hint.tomorrow' || key === 'hint.tomorrowEnd') ? 6000 : (key === 'hint.step1' || key === 'hint.step2') ? 9000 : 0;
+      const autoMs = (key === 'hint.tomorrow' || key === 'hint.tomorrowEnd') ? 6000 : (key === 'hint.step1' || key === 'hint.step2') ? 9000 : 0;
       lastHint = { key: key, vars: vars, ms: autoMs };
       showHint(t(key, vars), autoMs);
     }
@@ -29697,7 +29722,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
            gas → belok → rem (brief §6). */
         sfx.coin();
         newOrder(true);
-        showHintT(G.tutStep === 1 ? 'tut.steer' : G.tutStep === 2 ? 'tut.brake' : 'tut.gas'); // v169-cand: hint sesuai langkah resume (kunci i18n EN+ID sudah ada)
+        showHintT(G.tutStep === 1 ? 'tut.steer' : G.tutStep === 2 ? 'tut.brake' : 'tut.gas',
+          G.tutStep === 0 && G.order ? { place: pname(G.order.from) } : undefined); // v196: tujuan disebut sejak langkah GAS (order pertama sinkron dari newOrder(true) di atas)
       } else {
         showOrderChoices(); // pemain lama langsung memilih order (§2); orderPing menjadi bunyi pembuka
       }
