@@ -1218,6 +1218,10 @@
         color: var(--ink-muted); margin-bottom: 8px;
       }
       .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+      .volRow { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; padding: 0 4px; }
+      .volRow label { font-size: 13px; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
+      .volRow input[type="range"] { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--ojol); }
+      .volRow #volPct { font-size: 13px; font-weight: 800; color: var(--ink-dim); min-width: 42px; text-align: right; }
 
       /* Welcome Back summary rows */
       .wel-stats {
@@ -2374,7 +2378,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v204</div>
+      <div id="buildLabel" aria-hidden="true">v206</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2393,7 +2397,13 @@
             <button class="ghostBtn" id="btnFeesToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
             <button class="ghostBtn btnSoundToggle" aria-pressed="true"></button>
+            <button class="ghostBtn" id="btnHapticToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnRestart">Reset Progress</button>
+          </div>
+          <div class="volRow">
+            <label for="volSlider" data-i18n="settings.volume">Volume</label>
+            <input type="range" id="volSlider" min="0" max="100" step="5" value="100">
+            <span id="volPct">100%</span>
           </div>
         </div>
         <div class="pause-sec">
@@ -2612,6 +2622,8 @@
         'settings.feesOn': 'Crash fees: ON', 'settings.feesOff': 'Crash fees: OFF',
         'settings.assistOn': 'Brake assist: ON', 'settings.assistOff': 'Brake assist: OFF',
         'settings.soundOn': 'Sound: ON', 'settings.soundOff': 'Sound: OFF',
+        'settings.volume': 'Volume', 'settings.volumeAria': 'Volume slider',
+        'settings.hapticOn': 'Vibration: ON', 'settings.hapticOff': 'Vibration: OFF',
         'view.landscapeOn': 'Landscape: ON', 'view.landscapeOff': 'Landscape: OFF',
         'view.fullscreen': 'Fullscreen', 'view.exitFullscreen': 'Exit fullscreen',
         'view.openChrome': 'Open in Chrome',
@@ -3012,6 +3024,8 @@
         'settings.feesOn': 'Biaya kecelakaan: NYALA', 'settings.feesOff': 'Biaya kecelakaan: MATI',
         'settings.assistOn': 'Assist rem pemula: NYALA', 'settings.assistOff': 'Assist rem pemula: MATI',
         'settings.soundOn': 'Suara: NYALA', 'settings.soundOff': 'Suara: MATI',
+        'settings.volume': 'Volume', 'settings.volumeAria': 'Slider volume',
+        'settings.hapticOn': 'Getar: NYALA', 'settings.hapticOff': 'Getar: MATI',
         'view.landscapeOn': 'Landscape: NYALA', 'view.landscapeOff': 'Landscape: MATI',
         'view.fullscreen': 'Layar Penuh', 'view.exitFullscreen': 'Keluar Layar Penuh',
         'view.openChrome': 'Buka di Chrome',
@@ -3367,6 +3381,7 @@
       star: sz => svgIco('<polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/>', sz || 18),
       shield: sz => svgIco('<path d="M12 3 5 6v5.5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6l-7-3Z"/>', sz || 18),
       cash: sz => svgIco('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/>', sz || 18),
+      buzz: sz => svgIco('<rect x="9" y="4" width="6" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6M2 11v2M22 11v2"/>', sz || 18),
       wind: sz => svgIco('<path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h15a2.5 2.5 0 1 1-2.5 2.5M3 16h8"/>', sz || 18),
       target: sz => svgIco('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>', sz || 18),
       flame: sz => svgIco('<path d="M12 3c2 3 5 5.4 5 9.5a5 5 0 1 1-10 0c0-2 .9-3.9 2-5.2.3 1.4 1.2 2.2 2.2 2.2.8 0 1.4-.6 1.4-1.5 0-1.6-.6-3.4-.6-5Z"/>', sz || 15),
@@ -3410,7 +3425,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v204'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v206'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -3695,7 +3710,7 @@
     const VALID_WEATHER_MODES = { auto: true, clear: true, rain: true };
     const VALID_TITLES = { rookie: null, first_trip: 'first_trip', clean_5: 'clean_5', clean_10: 'clean_10', nearmiss_15: 'nearmiss_15', explorer_6: 'explorer_6', vip_3: 'vip_3', rain_3: 'rain_3', hail_3: 'hail_3', streak_5: 'streak_5', collector_4: 'collector_4', collector_8: 'collector_8', safe_3: 'safe_3', coffee_3: 'coffee_3', pb_3: 'pb_3', odd_1: 'odd_1', gacor_1: 'gacor_1', legend_triple: 'legend_triple', legend_rank: 'legend_rank' }; // v162: cermin id->achId RIDER_TITLES (definisi di bawah, loadProgressIntoG jalan sebelum itu/TDZ); sinkronkan bila title berubah
     const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const save = { settings: { lang: null, curbMode: null, guidanceMode: null, phoneMode: null, guidanceHintSeen: null, muted: false, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
+    const save = { settings: { lang: null, curbMode: null, guidanceMode: null, phoneMode: null, guidanceHintSeen: null, muted: false, volume: null, hapticOn: null, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
     /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
     const CURB_CFG = {
       full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2, hoDur: 1.90, hoCommit: 1.25 },
@@ -3772,6 +3787,8 @@
           if (_hasOwn.call(VALID_TIME_MODES, p.settings.timeMode)) save.settings.timeMode = p.settings.timeMode;
           if (_hasOwn.call(VALID_WEATHER_MODES, p.settings.weatherMode)) save.settings.weatherMode = p.settings.weatherMode;
           if (typeof p.settings.camHigh === 'boolean') save.settings.camHigh = p.settings.camHigh;
+          if (typeof p.settings.volume === 'number' && isFinite(p.settings.volume)) save.settings.volume = Math.round(Math.max(0, Math.min(1, p.settings.volume)) * 100) / 100; // v205 T5: legacy tanpa field/null = 1
+          if (typeof p.settings.hapticOn === 'boolean') save.settings.hapticOn = p.settings.hapticOn; // v205 T6: legacy/null = nyala
         }
         if (p && p.game && typeof p.game === 'object') { loadedGame = p.game; loadedLastSeen = +p.game.lastSeen || 0; hadSave = true; }
         if (p && typeof p === 'object') loadedDiagRaw = (p.game && typeof p.game === 'object' && p.game.diag) ? p.game.diag : (p.diag || null); // A6: diag di game, atau root sebelum ada game save
@@ -3905,12 +3922,14 @@
       if (_hasOwn.call(VALID_TIME_MODES, s.timeMode)) set('timeMode', s.timeMode);
       if (_hasOwn.call(VALID_WEATHER_MODES, s.weatherMode)) set('weatherMode', s.weatherMode);
       if (typeof s.camHigh === 'boolean') set('camHigh', s.camHigh);
+      if (typeof s.volume === 'number' && isFinite(s.volume)) set('volume', Math.round(Math.max(0, Math.min(1, s.volume)) * 100) / 100);
+      if (typeof s.hapticOn === 'boolean') set('hapticOn', s.hapticOn);
       _mtBaseSettings = JSON.stringify(save.settings);
       if (!changed) return;
       try { if (save.settings.curbMode) G.curbMode = save.settings.curbMode; if (save.settings.guidanceMode) G.guidanceMode = save.settings.guidanceMode; if (save.settings.phoneMode) G.phoneMode = save.settings.phoneMode; if (save.settings.timeMode) G.timeMode = save.settings.timeMode; if (save.settings.weatherMode) G.weatherMode = save.settings.weatherMode; if (typeof save.settings.camHigh === 'boolean') G.camHigh = save.settings.camHigh; if (typeof save.settings.feesOn === 'boolean') G.feesOn = save.settings.feesOn; if (typeof save.settings.assistOn === 'boolean') G.assistOn = save.settings.assistOn; } catch (e) { /* abaikan */ }
       try { muted = !!save.settings.muted; } catch (e) { /* abaikan */ }
       try { if (save.settings.lang && lang !== save.settings.lang) lang = save.settings.lang; applyLanguage(); } catch (e) { try { updateHUD(true); } catch (e2) { /* abaikan */ } }
-      try { syncSoundBtn(); applyMasterMute(); } catch (e) { /* abaikan */ }
+      try { syncSoundBtn(); syncVolumeUI(); applyMasterMute(); } catch (e) { /* abaikan */ }
     }
     function _mtClaimOr(fg) { try {
       if (fg.daily && fg.daily.claimed && fg.daily.day === G.daily.day) for (const k in G.daily.claimed) if (fg.daily.claimed[k] === true) G.daily.claimed[k] = true;
@@ -4169,7 +4188,7 @@
           const changed = {}; for (const k in save.settings) if (JSON.stringify(save.settings[k]) !== JSON.stringify(baseS[k])) changed[k] = save.settings[k];
           _mtAdoptSettings(p); Object.assign(save.settings, changed);
           p.settings = Object.assign({}, (p.settings && typeof p.settings === 'object') ? p.settings : {}, changed);
-          try { if (changed.lang && lang !== changed.lang) { lang = changed.lang; applyLanguage(); } if (typeof changed.muted === 'boolean') { muted = changed.muted; syncSoundBtn(); applyMasterMute(); try { updateEngineAudio(); } catch (e) {} } } catch (e) { /* abaikan */ }
+          try { if (changed.lang && lang !== changed.lang) { lang = changed.lang; applyLanguage(); } if (typeof changed.muted === 'boolean') { muted = changed.muted; syncSoundBtn(); applyMasterMute(); try { updateEngineAudio(); } catch (e) {} } if (typeof changed.volume === 'number') { syncVolumeUI(); applyMasterMute(); } } catch (e) { /* abaikan */ }
         } else p.settings = save.settings;
         if (p.game && typeof p.game === 'object' && !Array.isArray(p.game)) { // v169-cand3: max-merge tutStep pola _mtSyncForeign — klik settings pre-start (storage-event terlewat) tak menarik mundur tutorial; hasil merge ditulis ke p.game agar tutup tab pre-start tak kehilangan langkah lokal lebih tinggi; tanpa p.game tak membuat ghost-save; wipe sudah return di atas
           const localTut = (G.tutStep === 0 || G.tutStep === 1 || G.tutStep === 2 || G.tutStep === 3) ? G.tutStep : -1, storedTut = (p.game.tutStep === 0 || p.game.tutStep === 1 || p.game.tutStep === 2 || p.game.tutStep === 3) ? p.game.tutStep : -1;
@@ -4793,14 +4812,15 @@
       if (AC.state === 'suspended' || AC.state === 'interrupted') { const r = AC.resume(); if (r && r.catch) r.catch(() => {}); }
       return AC;
     }
+    function volumeEff() { const v = save.settings.volume; return (typeof v === 'number' && isFinite(v)) ? Math.max(0, Math.min(1, v)) : 1; } // v205 T5: null/legacy = 1 = gain lama
     function masterOut(c) {
-      if (!masterGain) { masterGain = c.createGain(); masterGain.gain.value = muted ? 0 : 1; masterGain.connect(c.destination); }
+      if (!masterGain) { masterGain = c.createGain(); masterGain.gain.value = muted ? 0 : volumeEff(); masterGain.connect(c.destination); }
       return masterGain;
     }
-    function applyMasterMute() { // v121: mute/ad-mute instan (ramp 10 ms anti-klik) untuk semua sumber termasuk ekor terjadwal
+    function applyMasterMute() { // v121 mute/ad-mute + v205 volume: ramp 10 ms anti-klik untuk semua sumber termasuk ekor terjadwal; muted menang atas volume
       if (!AC || !masterGain) return;
       const t = AC.currentTime, g = masterGain.gain;
-      try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(muted ? 0 : 1, t + 0.01); } catch (e) {}
+      try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(muted ? 0 : volumeEff(), t + 0.01); } catch (e) {}
     }
     function beep(freq, t0, dur, type, vol) {
       if (muted) return; const c = ac(); if (!c || c.state !== 'running') { AUDIO_QC.dropped++; return; } // v121: drop, jangan jadwalkan di waktu beku
@@ -5583,6 +5603,52 @@
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
       const h = opts.h || 2.2; sp.scale.set(h * cv.width / cv.height, h, 1);
       return sp;
+    }
+
+    /* v206: papan nama 3D NEMPEL fisik (permintaan Hazen 22 Des: "Tulisan di
+       gedung buat nempel lah pakai objek 3D"). Pengganti sprite makeLabel
+       khusus tulisan gedung/tempat: plane (atau silinder melengkung utk bak
+       bundaran) flush ke fasad/papan/bak dgn offset 0,02-0,03 m anti
+       z-fight, jadi dari sudut miring teks ikut foreshortening permukaan
+       (bukan billboard melayang/bergeser relatif papan spt sprite lama).
+       Teks canvas di-fit ke lebar papan (font menyusut sampai muat +
+       padding 6% tiap sisi) -> utuh, tak terpotong. Material pola papan
+       tempat/bengkel: toon + emissiveMap, malam menyala via NIGHT_MATS.
+       Sprite gameplay (floatText, zona pickup/drop, hail/safe/coffee,
+       harga katalog) TIDAK memakai ini — penanda melayang memang tugasnya. */
+    function makeSignBoard(text, w, h, opts) {
+      opts = opts || {};
+      const cw = 1024, ch = Math.max(96, Math.min(512, Math.round(1024 * h / w)));
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const cx = cv.getContext('2d');
+      cx.fillStyle = opts.bg || '#10241a'; cx.fillRect(0, 0, cw, ch);
+      cx.fillStyle = 'rgba(255,255,255,0.08)'; cx.fillRect(0, 0, cw, Math.round(ch * 0.16));
+      cx.strokeStyle = opts.border || 'rgba(255,255,255,0.55)';
+      cx.lineWidth = Math.max(6, Math.round(ch * 0.055));
+      const inset = cx.lineWidth;
+      cx.strokeRect(inset, inset, cw - inset * 2, ch - inset * 2);
+      const maxW = cw * 0.88;
+      let fs = Math.round(ch * 0.70);
+      cx.font = '900 ' + fs + 'px "Segoe UI", system-ui, sans-serif';
+      while (fs > 24 && cx.measureText(text).width > maxW) {
+        fs -= 4; cx.font = '900 ' + fs + 'px "Segoe UI", system-ui, sans-serif';
+      }
+      const textW = cx.measureText(text).width;
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillStyle = 'rgba(0,0,0,0.40)'; cx.fillText(text, cw / 2 + 3, ch / 2 + 4);
+      cx.fillStyle = opts.fg || '#ffffff'; cx.fillText(text, cw / 2, ch / 2 + 1);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      if (opts.repeatX) { tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = opts.repeatX; }
+      const matSign = toonMat({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.30 });
+      NIGHT_MATS.push({ mat: matSign, day: 0.30, night: 1.15 });
+      const geo = opts.curved
+        ? new THREE.CylinderGeometry(opts.curved[0], opts.curved[1], h, 40, 1, true)
+        : new THREE.PlaneGeometry(w, h);
+      const mesh = new THREE.Mesh(geo, matSign);
+      mesh.name = opts.name || ('signBoard:' + text);
+      mesh.userData = { signBoard: true, signText: text, signW: w, signH: h, texW: cw, texH: ch, fontPx: fs, textW: Math.round(textW), maxW: Math.round(maxW) };
+      return mesh;
     }
 
     /* ---------------- Dunia: tanah, jalan, gedung (v101: Pulau Pertama 440×440m) ---------------- */
@@ -10945,7 +11011,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         islandParts.push([new THREE.SphereGeometry(0.34, 6, 5), flowerCols[f], fx + 0.26, 0.92, fz - 0.18]);
         islandParts.push([new THREE.SphereGeometry(0.30, 6, 5), flowerCols[(f + 1) % 4], fx - 0.24, 0.90, fz + 0.22]);
       }
-      const bl = makeLabel('BUNDARAN', { h: 1.4 }); bl.position.set(0, 7.6, 0); scene.add(bl);
+      // v206: plaque melengkung nempel bak air mancur (r bak 3,60 atas/3,85
+      // bawah, y 0,40-0,98) — silinder terbuka r +0,07 dari permukaan bak,
+      // teks diulang 4x menghadap 4 lengan jalan; 1 DC sama spt sprite lama.
+      const bl = makeSignBoard('BUNDARAN', 5.97, 0.56, { bg: '#14532d', border: '#f7c948', curved: [3.67, 3.92], repeatX: 4, name: 'signBoard:BUNDARAN' });
+      bl.position.set(0, 0.69, 0); bl.rotation.y = -Math.PI / 4; scene.add(bl);
     }
     { // badan jalan bundaran: cakram aspal yang menyatukan keempat lengan jalan
       islandParts.push([new THREE.CircleGeometry(RB_DISC_R, 44), 0x3a3f47, 0, 0.014, 0, -Math.PI / 2, 0, 0]);
@@ -11075,6 +11145,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         addCoast(new THREE.ConeGeometry(1.3, 1.4, 4), 0x0284c7, gx, 7.35, HARBOUR_GATE.z, 0, Math.PI / 4, 0);
       });
       addCoast(new THREE.BoxGeometry(26.4, 1.35, 1.4), 0x0b2540, 0, 6.35, HARBOUR_GATE.z);
+      addCoast(new THREE.BoxGeometry(15.5, 3.75, 0.18), 0x0b2540, 0, 6.25, HARBOUR_GATE.z - 0.67); // v206: backing papan harbour (plane teks 0,02 di depannya, tak lagi lembar melayang di depan balok)
       addCoast(new THREE.BoxGeometry(27.0, 0.35, 1.8), 0xfbbf24, 0, 7.18, HARBOUR_GATE.z);
       // 3 Wooden Harbour Piers jutting south into the ocean (x = -70, 0, +70)
       [-70, 0, 70].forEach((px, pi) => {
@@ -13784,7 +13855,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [new THREE.PlaneGeometry(10.2, 0.24), 0xf7c948, BASE.x - 6, 0.032, BASE.z + 7.2, -Math.PI / 2, 0, 0]
       ];
       baseGroup.add(mergeParts(signParts));
-      const sl = makeLabel('PANGKALAN OJOL', { h: 1.5, bg: 'rgba(0,0,0,0)' }); sl.position.set(BASE.x, 5.2, BASE.z - 18.55); baseGroup.add(sl);
+      // v206: teks nempel DUA muka papan gerbang (box 11,6x2,1x0,38 di
+      // z BASE.z-19, muka +-0,19): plane 11,0x1,7 offset 0,03 dari muka,
+      // sisi luar diputar PI agar terbaca tak mirror dari jalan & dari dalam.
+      const sl = makeSignBoard('PANGKALAN OJOL', 11.0, 1.7, { bg: '#177a36', border: '#f7c948', name: 'signBoard:PANGKALAN OJOL' });
+      sl.position.set(BASE.x, 5.2, BASE.z - 19 + 0.22); baseGroup.add(sl);
+      const slOut = sl.clone(); slOut.rotation.y = Math.PI;
+      slOut.position.set(BASE.x, 5.2, BASE.z - 19 - 0.22); baseGroup.add(slOut);
       colliders.push({ x0: BASE.x - 5.4, x1: BASE.x + 5.4, z0: BASE.z - 19.6, z1: BASE.z - 18.4 });
     }
     const moduleMeshes = {};
@@ -13811,25 +13888,38 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         box(5.4, 3.2, 4.4, 0xf2e3c6, 0, 1.6, 0, g); box(6.2, 0.3, 5.2, 0x3f7cac, 0, 3.35, 0, g);
         box(2.6, 1.3, 0.15, 0x274b63, -0.8, 1.9, 2.25, g);
         cyl(0.07, 0.07, 3.4, 5, 0x888888, 2.2, 4.6, -1, g);
-        const l = makeLabel('POS ORDER', { h: 1.3 }); l.position.set(0, 4.6, 0); g.add(l);
+        const l = makeSignBoard('POS ORDER', 4.4, 0.6, { bg: '#1d4e6b', border: '#7dd3fc', name: 'signBoard:POS ORDER' }); l.position.set(0, 2.85, 2.23); g.add(l); // v206 flush fasad (muka z 2,2)
         g.position.set(BASE.x + 12, 0, BASE.z - 9);
       } else if (id === 'bengkel') {
         box(7, 3.4, 5.4, 0xd8d3c8, 0, 1.7, 0, g); box(7.8, 0.3, 6.2, 0x8a3324, 0, 3.55, 0, g);
         box(3.4, 2.2, 0.15, 0x444444, 0, 1.1, 2.75, g);
         cyl(0.65, 0.65, 0.4, 12, 0x222222, 3.4, 0.2, 2.2, g); cyl(0.65, 0.65, 0.4, 12, 0x222222, 3.4, 0.6, 2.2, g); cyl(0.65, 0.65, 0.4, 12, 0x222222, 3.4, 1.0, 2.2, g);
-        const l = makeLabel('BENGKEL', { h: 1.3 }); l.position.set(0, 4.7, 0); g.add(l);
+        // v206: badan modul bengkel (51,49) tertanam di gedung bengkel
+        // pangkalan (x 47,6-54,4, z 48-53) — sign di fasad modul sendiri
+        // tak terlihat. Sign nempel dinding selatan gedung itu (muka z 53 =
+        // lokal 4,0, offset 0,03), muncul hanya saat modul dibeli (grup sama).
+        const l = makeSignBoard('BENGKEL', 5.6, 0.8, { bg: '#7c2d12', border: '#fbbf24', name: 'signBoard:BENGKEL' }); l.position.set(0, 2.7, 4.03); g.add(l);
         g.position.set(BASE.x + 13, 0, BASE.z + 9);
       } else if (id === 'warung') {
         box(5.6, 2.7, 4, 0xe8a33d, 0, 1.35, 0, g); box(6.6, 0.25, 5, 0x7d3b2a, 0, 2.85, 0, g);
         box(3.6, 0.9, 1.1, 0x8a6b45, 0, 0.45, 3.1, g);
         cyl(0.5, 0.5, 0.9, 10, 0xc75146, -2.2, 0.45, 3.4, g); cyl(0.5, 0.5, 0.9, 10, 0x3f7cac, 2.2, 0.45, 3.4, g);
-        const l = makeLabel('WARUNG KOPI', { h: 1.3 }); l.position.set(0, 4.2, 0); g.add(l);
+        const l = makeSignBoard('WARUNG KOPI', 4.8, 0.7, { bg: '#5b2c14', border: '#fcd34d', name: 'signBoard:WARUNG KOPI' }); l.position.set(0, 2.25, 2.03); g.add(l); // v206 flush fasad (muka z 2,0)
         g.position.set(BASE.x - 14, 0, BASE.z + 10);
       } else if (id === 'parkir') {
         const slab2 = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), mat(0xa8ada2));
         slab2.rotation.x = -Math.PI / 2; slab2.position.set(0, 0.03, 0); g.add(slab2);
         for (let i = 0; i < 5; i++) box(0.35, 0.04, 4.6, 0xffffff, -8 + i * 4, 0.06, 0, g);
-        const l = makeLabel('PARKIRAN DRIVER', { h: 1.3 }); l.position.set(0, 3.4, 0); g.add(l);
+        // v206: parkiran tak punya gedung — papan fisik 2 tiang + backing di
+        // tepi selatan slab, teks dua sisi (dari pangkalan & dari slab).
+        g.add(mergeParts([
+          [new THREE.CylinderGeometry(0.09, 0.11, 2.6, 7), 0x4f3d2b, -2.7, 1.3, 5.2],
+          [new THREE.CylinderGeometry(0.09, 0.11, 2.6, 7), 0x4f3d2b, 2.7, 1.3, 5.2],
+          [new THREE.BoxGeometry(6.6, 1.1, 0.16), 0x14532d, 0, 2.25, 5.2]
+        ]));
+        const l = makeSignBoard('PARKIRAN DRIVER', 6.3, 0.92, { bg: '#14532d', border: '#86efac', name: 'signBoard:PARKIRAN DRIVER' });
+        l.position.set(0, 2.25, 5.31); g.add(l);
+        const lIn = l.clone(); lIn.rotation.y = Math.PI; lIn.position.set(0, 2.25, 5.09); g.add(lIn);
         g.position.set(BASE.x, 0, BASE.z + 15);
       }
       g.visible = false; baseGroup.add(g); moduleMeshes[id] = g;
@@ -15500,7 +15590,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         } else if (slot === 'bikeLight') {
           bgHex = 0x071019; hemiI = 0.36; sunI = 0.42;
           addPedestal(grp, 2.2, 0, 0x151e27);
-          addStudioBike(grp, 'bebek110', { lightStyle: it.id, hasBox: false, lampIntensity: 2.5 });
+          addStudioBike(grp, 'bebek110', { lightStyle: it.id, hasBox: false, lampIntensity: 2.0 });
           // Self-lit fog lamp lenses for rally_amber
           if (it.id === 'rally_amber') {
             [-1, 1].forEach(s => {
@@ -15514,7 +15604,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             bmGeo.rotateX(-Math.PI / 2);
             const bmMat = new THREE.MeshBasicMaterial({
               color: it.beamHex || 0xfff4d6, map: playerHeadPoolMat.map,
-              transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending
+              transparent: true, opacity: 0.76, depthWrite: false, blending: THREE.AdditiveBlending
             });
             const bm = new THREE.Mesh(bmGeo, bmMat);
             bm.position.set(0, 0.025, 2.15);
@@ -15629,7 +15719,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         ensureStudio();
         const cfg = buildPreviewScene(slot, id);
         tScene.add(cfg.grp);
-        const TF = cfg.hemiI < 0.6 ? 2.2 : 4.8; // r187: LM siang 4,8 / LM malam 2,2 (cfg night-bg hemiI 0,36-0,44)
+        const TF = slot === 'bikeLight' ? 1.9 : (slot === 'bikeLivery' && id === 'neon') ? 3.6 : cfg.hemiI < 0.6 ? 2.2 : 4.8; // r187 LM siang 4,8/malam 2,2; v205 knob teruji: bikeLight/neon thumbnail mendekati r147 (emissive+beam tak tersentuh TF)
         tHemi.intensity = cfg.hemiI * TF;
         tSun.intensity = cfg.sunI * TF;
         // Position key light on camera's 3/4 side so front- AND rear-viewed items get bright 3-band toon shading
@@ -29083,7 +29173,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (player.boostT <= 0) { // tepi naik: umpan balik sekali per penekanan
           floatText('⚡ ' + t('ctl.boost') + '!', player.x, 4.6, player.z, '#ffe9a8', 1.1);
           sfx.boost();
-          if (!REDUCED_MOTION && navigator.vibrate) navigator.vibrate(20);
+          buzz(20); // v205 T6
         }
         player.boostT = Math.max(player.boostT, 0.3); // ditahan = tidak pernah kedaluwarsa
         player.boostCd = 0;
@@ -29595,7 +29685,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         shake = Math.max(shake, sev === 3 ? 0.9 : sev === 2 ? 0.55 : 0.3);
         if (sev === 3) G.slowT = 0.3; // slow-mo singkat khusus Parah
       }
-      if (!REDUCED_MOTION && navigator.vibrate) navigator.vibrate(30); // getar HANYA pada tabrakan (§1)
+      buzz(30); // getar tabrakan 30 ms (boost 20 / awas 15 di situsnya)
       sfx.fail();
     }
     /* Banner kecelakaan: premium, non-modal — game tetap berjalan,
@@ -29729,7 +29819,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!awasState.on) {
           _awasEl.style.display = 'flex';
           _btnBrakeEl.classList.add('pulse');
-          if (!REDUCED_MOTION && navigator.vibrate) navigator.vibrate(15);
+          buzz(15); // v205 T6
         }
         const tk = (p.boostT > 0 ? 'awas.boost' : 'awas.brake') + ':' + lang;
         if (awasState.txtKey !== tk) {
@@ -30059,6 +30149,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       });
     }
     syncWeatherUI();
+    function syncVolumeUI() { // v205 T5: satu titik sinkron slider (boot/adopsi/toggle/ad-cleanup via syncSoundBtn)
+      const sl = $('volSlider'); if (!sl) return;
+      const pct = Math.round(volumeEff() * 100);
+      sl.value = String(pct); // programatik: tak memicu event input
+      const pc = $('volPct'); if (pc) pc.textContent = pct + '%';
+      sl.setAttribute('aria-label', t('settings.volumeAria'));
+    }
+    function buzz(ms) { // v205 T6: REDUCED_MOTION gerbang keras di atas toggle; hapticOn null/legacy = nyala
+      if (!REDUCED_MOTION && save.settings.hapticOn !== false && navigator.vibrate) navigator.vibrate(ms);
+    }
     function syncSoundBtn() {
       $('btnSound').innerHTML = muted ? ICO.soundOff(19) : ICO.soundOn(19);
       $('btnSound').setAttribute('aria-pressed', muted ? 'false' : 'true'); // v121: label 'Sound/Suara' pressed = suara nyala
@@ -30066,21 +30166,30 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         b.innerHTML = (muted ? ICO.soundOff(15) : ICO.soundOn(15)) + '<span>' + t(muted ? 'settings.soundOff' : 'settings.soundOn') + '</span>';
         b.setAttribute('aria-pressed', muted ? 'false' : 'true');
       });
+      syncVolumeUI();
     }
     function toggleMute() { muted = !muted; save.settings.muted = muted; persistSettingsOnly(); syncSoundBtn(); applyMasterMute(); updateRainAudio(G.weather ? G.weather.intensity : 0); updateEngineAudio(); if (!muted) sfx.click(); } // v203 mesin ikut mute global
     document.querySelectorAll('#btnSound, .btnSoundToggle').forEach(b => b.addEventListener('click', toggleMute));
+    { const sl = $('volSlider'); if (sl) { // v205 T5 pause saja; geser ke 0 tak mengubah muted (konsep terpisah)
+      sl.addEventListener('input', () => { save.settings.volume = (+sl.value) / 100; applyMasterMute(); const pc = $('volPct'); if (pc) pc.textContent = sl.value + '%'; });
+      sl.addEventListener('change', () => { persistSettingsOnly(); if (!muted && volumeEff() > 0) sfx.click(); });
+    } }
     /* Pengaturan MVP (§3.5/§4.4): toggle biaya kecelakaan (mematikan
        DENDA saja — banner & feedback kecelakaan tetap tampil) dan
        assist rem pemula. Keduanya tersimpan di save.settings (bertahan saat wipe) & save v3. */
     function syncSettingsBtns() {
-      const bf = $('btnFeesToggle'), ba = $('btnAssistToggle');
+      const bf = $('btnFeesToggle'), ba = $('btnAssistToggle'), bh = $('btnHapticToggle');
       bf.innerHTML = ICO.cash(15) + '<span>' + t(G.feesOn ? 'settings.feesOn' : 'settings.feesOff') + '</span>';
       bf.setAttribute('aria-pressed', G.feesOn ? 'true' : 'false');
       ba.innerHTML = ICO.shield(15) + '<span>' + t(G.assistOn ? 'settings.assistOn' : 'settings.assistOff') + '</span>';
       ba.setAttribute('aria-pressed', G.assistOn ? 'true' : 'false');
+      if (bh) { const hon = save.settings.hapticOn !== false;
+        bh.innerHTML = ICO.buzz(15) + '<span>' + t(hon ? 'settings.hapticOn' : 'settings.hapticOff') + '</span>';
+        bh.setAttribute('aria-pressed', hon ? 'true' : 'false'); }
     }
     $('btnFeesToggle').addEventListener('click', () => { G.feesOn = !G.feesOn; save.settings.feesOn = G.feesOn; syncSettingsBtns(); persistSettingsOnly(); sfx.click(); });
     $('btnAssistToggle').addEventListener('click', () => { G.assistOn = !G.assistOn; save.settings.assistOn = G.assistOn; syncSettingsBtns(); persistSettingsOnly(); sfx.click(); });
+    $('btnHapticToggle').addEventListener('click', () => { save.settings.hapticOn = save.settings.hapticOn === false; syncSettingsBtns(); persistSettingsOnly(); sfx.click(); if (save.settings.hapticOn) buzz(15); }); // v205 T6: pratinjau getar saat menyalakan
     syncSettingsBtns();
     syncCamBtns();
     syncRestartBtn();
@@ -30210,6 +30319,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
     }
     window.addEventListener('keydown', e => {
+      // v206: slider volume fokus + Arrow = ubah volume native (step 5),
+      // bukan steering — tanpa preventDefault & tanpa keysDown bocor.
+      if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'range' && e.code.indexOf('Arrow') === 0) return;
       keysDown[e.code] = true;
       if (e.code === 'KeyH' && !e.repeat && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) triggerManualHonk();
       if (e.code === 'KeyE' && !e.repeat && G.started) { if (footOn()) mountBike(); else dismountBike(); } // v126 S2
@@ -30412,7 +30524,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        perilaku harus sama di 30 fps dan 60 fps); gerak & render tetap
        per-frame supaya halus di HP. stepWorld dipisah dari animate
        supaya simulasi bisa diuji headless langkah demi langkah. */
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer(); // v205: Clock deprecated r183+; tanpa connect(document) agar dt resume+clamp 0,05 identik pola lama
     let mmClock = 0, logicAcc = 0, saveClock = 0;
     function stepWorld(dt) {
       G.elapsed += dt; G.nearMissCd = Math.max(0, G.nearMissCd - dt);
@@ -30464,7 +30576,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       window.__lastFrameAt = _nowMs; // detak untuk watchdog frame macet
       const _frameMs = _lastFrameMsAt ? _nowMs - _lastFrameMsAt : 0;
       _lastFrameMsAt = _nowMs;
-      const dt = Math.min(clock.getDelta(), 0.05);
+      timer.update(); // v205: tepat sekali per animate(), sebelum pemakai dt
+      const dt = Math.min(timer.getDelta(), 0.05);
       /* slow-mo tabrakan Parah (§3.5): dunia melambat ke 35% selama
          0,3 dtk real; dimatikan oleh reduced-motion (G.slowT tidak
          pernah terisi saat REDUCED_MOTION). */
@@ -30514,7 +30627,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          hanya renderer.render yang diskip. Render dipaksa pada frame beku
          pertama, saat ukuran viewport berubah (kanvas habis di-setSize),
          saat ada capture kartu tertunda, dan sebelum bootDone. Resume
-         mulus: clock.getDelta jalan terus, dt tetap ter-clamp 0,05. */
+         mulus: timer.update/getDelta jalan terus, dt tetap ter-clamp 0,05. */
       const _showcaseSheet = G.sheetOpen && (sheetTab === 'motor' || sheetTab === 'style' || sheetTab === 'profile');
       const _frozen = G.started && !running && !G.photoMode && !_showcaseSheet;
       const _vsNow = viewSize();
