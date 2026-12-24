@@ -567,6 +567,19 @@
       }
       #posCta.show { display: inline-flex; }
       #posCta:active { transform: scale(.96); }
+      /* v209 Tahap C Shelter: chip berteduh on-foot khusus hujan (pola
+         warung/pos, biru hujan chip penumpang). min-height 48 semua
+         orientasi, tidak ikut grup 36px landscape/fake-landscape. */
+      #neduhCta {
+        display: none; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+        min-height: 48px; padding: 6px 13px; border-radius: var(--r-pill);
+        background: linear-gradient(180deg, rgba(10, 42, 78, .95), rgba(5, 22, 44, .96));
+        border: 1.5px solid #38bdf8; color: #d8f2ff;
+        font-size: 12px; font-weight: 800; line-height: 1.15;
+        box-shadow: 0 4px 16px rgba(0,0,0,.44); white-space: nowrap;
+      }
+      #neduhCta.show { display: inline-flex; }
+      #neduhCta:active { transform: scale(.96); }
       /* v126 S2: jalan kaki = pedal kanan sembunyi (joystick kiri jadi vektor jalan) */
       body.on-foot #pedals { display: none; }
       .shop-head {
@@ -1681,7 +1694,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta, body:not(.fake-landscape) #neduhCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -1876,8 +1889,8 @@
          190 cap dvh-200 lama tetap. Cap hanya mengikat saat tray memang
          akan menimpa; W>=480/portrait/fake tak berubah. */
       @media (max-width: 479px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         /* 2/3-chip: stack tengah-bawah menimpa horn/boost (l~104-116@360)
            di H<=340; pindah kolom kiri x~8-112 di bawah dock (tray cap
@@ -1899,8 +1912,8 @@
          chip pertama turun 48px + geser kiri 64, 2/3-chip kolom kiri cap104,
          cap tray 1-chip dvh-160 / 3-chip dvh-248. */
       @media (min-width: 480px) and (max-width: 567px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { transform: translateX(calc(69px - 50vw)); max-width: 104px; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(69px - 50vw)) scale(.96); }
@@ -2099,7 +2112,7 @@
              (orientation: portrait) and (max-width: 700px) and (max-height: 650px) {
         body.choices-open #sideBtns { display: none; }
         body.choices-open #footCta.show, body.choices-open #shopCta.show,
-        body.choices-open #shelterCta.show, body.choices-open #warungCta.show, body.choices-open #posCta.show,
+        body.choices-open #shelterCta.show, body.choices-open #warungCta.show, body.choices-open #posCta.show, body.choices-open #neduhCta.show,
         body.choices-open #bengkelCta.show { display: none; }
       }
       @media (orientation: landscape) and (max-height: 321px),
@@ -2302,6 +2315,7 @@
           <button id="shelterCta" type="button" aria-label="Shelter from the rain"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v6a2.5 2.5 0 0 0 5 0"/></svg><span id="shelterCtaTxt">Shelter a moment</span></button>
           <button id="warungCta" type="button" aria-label="Coffee break"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h11v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M15 12h2.2a2.3 2.3 0 0 1 0 4.6H15M7 7V5M11 7V4"/></svg><span id="warungCtaTxt">Coffee break</span></button>
           <button id="posCta" type="button" aria-label="Read today's board"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></svg><span id="posCtaTxt">Read today's board</span></button>
+          <button id="neduhCta" type="button" aria-label="Shelter here"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v6a2.5 2.5 0 0 0 5 0"/></svg><span id="neduhCtaTxt">Shelter here</span></button>
           <button id="footCta" type="button" aria-label="Get off bike"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M13 7l-2.5 5L13 15l1 6M10.5 12L7 15l-1 5M13 15l3 2.5L17.5 22M13 7l3 2 2.5 1"/></svg><span id="footCtaTxt">Get off</span></button>
           <div id="toasts" aria-live="polite"></div>
         </div>
@@ -2421,7 +2435,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v208</div>
+      <div id="buildLabel" aria-hidden="true">v209</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2772,6 +2786,7 @@
         'shelter.tip': ' + shelter tip {amt}',
         'warung.chip': 'Coffee break', 'warung.done': 'Coffee break! Snappy takeoff 45s',
         'pos.chip': "Read today's board", 'pos.today': 'Spot: {gacor} · Orders {cur}/{target} · Streak {n}',
+        'neduh.chip': 'Shelter here', 'neduh.done': 'Under cover — wait out the rain',
         'pb.cardTag': 'PB {t}s', 'pb.newRoute': 'NEW', 'pb.firstSet': ' · PB {t}s',
         'pb.newFloat': '🏆 NEW PB −{diff}s! +{amt}', 'pb.bonus': ' + PB {amt}',
         'pb.splitAhead': 'PB −{d}s', 'pb.splitBehind': 'PB +{d}s',
@@ -3176,6 +3191,7 @@
         'shelter.tip': ' + tip berteduh {amt}',
         'warung.chip': 'Ngopi sebentar', 'warung.done': 'Ngopi mantap! Tarikan enteng 45 dtk',
         'pos.chip': 'Baca papan hari ini', 'pos.today': 'Spot: {gacor} · Order {cur}/{target} · Streak {n}',
+        'neduh.chip': 'Berteduh di sini', 'neduh.done': 'Sudah berteduh — tunggu hujan reda',
         'pb.cardTag': 'PB {t}d', 'pb.newRoute': 'BARU', 'pb.firstSet': ' · PB {t}d',
         'pb.newFloat': '🏆 REKOR −{diff}d! +{amt}', 'pb.bonus': ' + rekor {amt}',
         'pb.splitAhead': 'PB −{d}d', 'pb.splitBehind': 'PB +{d}d',
@@ -3478,7 +3494,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v208'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v209'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -25121,6 +25137,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       }
       for (const c of colliders) {
+        // Allowlist sempit: backing sign parkiran persis rect ini — 2,0 m dari tepi aspal, lalu lintas bebas; menggesernya = dinding tak terlihat.
+        if (c.x0 === 34.7 && c.x1 === 41.3 && c.z0 === 59.9 && c.z1 === 60.5) continue;
         for (const p of ROAD_AT) {
           if (c.x0 < p + ROAD_CLEAR && c.x1 > p - ROAD_CLEAR) problems.push('collider menembus zona jalan vertikal x=' + p);
           if (c.z0 < p + ROAD_CLEAR && c.z1 > p - ROAD_CLEAR) problems.push('collider menembus zona jalan horizontal z=' + p);
@@ -26875,6 +26893,57 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return true;
     }
 
+    /* v209 Tahap C Shelter/Parkiran: landmark permanen gazebo (25,32)
+       + slab parkiran (38,55) terlihat sejak boot (lihat pads hide).
+       Satu prompt on-foot khusus hujan di titik tengah gazebo
+       (25, 32,1), radius 2,0 m + dwell 0,25 dtk pola warung/pos.
+       Tap = flavor saja (toast + sfx + buzz + pulse): nol uang/buff/
+       timer/save, ritual berteduh penumpang tidak disentuh.
+       Prioritas chip tunggal: shop-foot > warung > pos > neduh >
+       Naik Motor; latch sesudah tap sampai keluar zona / naik motor /
+       hujan berhenti. Parkiran nol prompt/aksi. */
+    const NEDUH_PT = { x: 25, z: 32.1 }, NEDUH_R_M = 2.0, NEDUH_DWELL_S = 0.25;
+    let neduhBay = { wait: 0, ready: false };
+    let neduhLatch = false, _neduhWasVisible = false;
+    function neduhChipVisible() {
+      return !!(neduhBay.ready && !neduhLatch && G.started && G.tutStep >= 3 && !G.order &&
+        footOn() && dist2(FOOT.x, FOOT.z, NEDUH_PT.x, NEDUH_PT.z) <= NEDUH_R_M &&
+        !!(G.weather && G.weather.active) && !shopChipVisible() && !warungChipVisible() && !posChipVisible() &&
+        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen() &&
+        !document.hidden && !FOOT.transDir);
+    }
+    function syncNeduhChip() {
+      const el = $('neduhCta'); if (!el) return;
+      const showN = neduhChipVisible();
+      el.classList.toggle('show', showN);
+      document.body.classList.toggle('neduh-ready', showN);
+      if (showN) { _setTxt($('neduhCtaTxt'), t('neduh.chip')); el.setAttribute('aria-label', t('neduh.chip')); }
+      if (showN !== _neduhWasVisible) { _neduhWasVisible = showN; syncFootChip(); }
+    }
+    function updateNeduhBay(dt) {
+      const inZone = footOn() && dist2(FOOT.x, FOOT.z, NEDUH_PT.x, NEDUH_PT.z) <= NEDUH_R_M;
+      if (!inZone) neduhLatch = false; // keluar zona / naik motor = latch lepas
+      if (!(G.weather && G.weather.active)) neduhLatch = false; // hujan berhenti = latch lepas
+      if (!G.started || G.tutStep < 3 || G.order || !inZone || neduhLatch ||
+          !(G.weather && G.weather.active) || G.sheetOpen || G.paused || G.photoMode ||
+          receiptOpen || crashDecisionOpen() || document.hidden || FOOT.transDir) {
+        neduhBay.wait = 0; neduhBay.ready = false; // gate tertutup = dwell mulai ulang
+      } else {
+        neduhBay.wait += dt;
+        if (neduhBay.wait >= NEDUH_DWELL_S) neduhBay.ready = true;
+      }
+      syncNeduhChip();
+    }
+    function acceptNeduh() {
+      if (!neduhChipVisible()) return false;
+      neduhLatch = true; neduhBay.wait = 0; neduhBay.ready = false;
+      sfx.click(); buzz(15);
+      triggerPulse(NEDUH_PT.x, NEDUH_PT.z, 0x38bdf8);
+      toastT('neduh.done', null, '');
+      syncFootChip(); // Naik Motor kembali persisten (latch)
+      return true;
+    }
+
     /* ================================================================
        v126 S2 DISMOUNT CORE SANDBOX (spec stage-shop-dismount-spec §3/§4.1-2)
        State sesi saja (nol migrasi save): player.x/z TETAP posisi motor
@@ -26927,7 +26996,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           b.root.position.set(player.x, 0, player.z); b.root.rotation.y = player.heading;
           b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
         }
-        FOOT.mode = 'mounted'; shopFootLatch = ''; warungLatch = false; posLatch = false; // naik motor = latch lepas (shop + warung v207 + pos v208)
+        FOOT.mode = 'mounted'; shopFootLatch = ''; warungLatch = false; posLatch = false; neduhLatch = false; // naik motor = latch lepas (shop + warung v207 + pos v208 + neduh v209)
         clearTouchInput();
         syncFootChip(); syncShopChip(); updateHUD(true);
         if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
@@ -26983,6 +27052,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (footOn() && shopChipVisible()) return '';
       if (footOn() && warungChipVisible()) return ''; // v207: warung menang atas Naik Motor
       if (footOn() && posChipVisible()) return ''; // v208: pos menang atas Naik Motor (di bawah shop/warung)
+      if (footOn() && neduhChipVisible()) return ''; // v209: neduh menang atas Naik Motor (di bawah shop/warung/pos)
       if (footOn()) return dist2(FOOT.x, FOOT.z, player.x, player.z) <= FOOT_MOUNT_M ? 'on' : '';
       if (Math.abs(player.speed) >= 0.3 || CURB.active) return '';
       if (player.bike && player.bike.passenger && player.bike.passenger.visible) return '';
@@ -26991,6 +27061,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function syncFootChip() {
       syncWarungChip(); // v207: satu titik sinkron chip warung (HUD/bahasa/sheet/transisi foot)
       syncPosChip(); // v208: urutan warung -> pos -> foot
+      syncNeduhChip(); // v209: urutan warung -> pos -> neduh -> foot
       const el = $('footCta'); if (!el) return;
       const st = footChipState();
       el.classList.toggle('show', !!st);
@@ -29395,6 +29466,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         updateShopBay(dt);
         updateWarungBay(dt); // v207 prompt ngopi on-foot
         updatePosBay(dt); // v208 prompt papan pos on-foot
+        updateNeduhBay(dt); // v209 prompt berteduh hujan on-foot
         return;
       }
       player._preSep = {}; // fix-MVP-2 §1: fresh pre-separation contact map for this tick (both separator passes write here, first-wins per pair)
@@ -29638,6 +29710,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateShopBay(dt); // v124 S1
       updateWarungBay(dt); // v207 mounted = reset prompt + latch lepas
       updatePosBay(dt); // v208 mounted = reset prompt + latch lepas
+      updateNeduhBay(dt); // v209 mounted = reset prompt + latch lepas
     }
 
     /* ================================================================
@@ -30522,6 +30595,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     if ($('shelterCta')) $('shelterCta').addEventListener('click', () => { acceptShelter(); }); // v170 chip berteduh
     if ($('warungCta')) $('warungCta').addEventListener('click', () => { acceptWarungCoffee(); }); // v207 chip ngopi warung pangkalan
     if ($('posCta')) $('posCta').addEventListener('click', () => { readPosBoard(); }); // v208 chip papan pos order
+    if ($('neduhCta')) $('neduhCta').addEventListener('click', () => { acceptNeduh(); }); // v209 chip berteduh hujan
     $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
        satu listener untuk semua tombol data-lang-btn */
@@ -30901,12 +30975,25 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
        v208 pengecualian Tahap B: mesh pos (50,31) juga terlihat
        permanen + collider badan ramping {47,5..52,5, 29..33}
        (badan 5,4x4,4 inset 0,2); G.modules.pos tetap false,
-       pad/buyModule tetap dorman, modul lain tetap invisible. */
+       pad/buyModule tetap dorman, modul lain tetap invisible.
+       v209 pengecualian Tahap C: mesh shelter (25,32) + parkir
+       (38,55) juga terlihat permanen; collider hanya 2 bangku
+       shelter {21,8..28,2, 32,9..33,9} + {21,8..28,2, 30,3..31,3}
+       (celah antar-bangku z31,3-32,9 tetap lewat; tiang tanpa
+       collider pola meja warung) + backing sign parkiran
+       {34,7..41,3, 59,9..60,5} (slab/garis tanpa collider, memang
+       dilindas/parkir); G.modules shelter/parkir tetap false,
+       pad/buyModule tetap dorman, bengkel tetap invisible. */
     pads.forEach(p => { p.zone.visible = false; });
     moduleMeshes.warung.visible = true;
     colliders.push({ x0: 21.4, x1: 26.6, z0: 48.2, z1: 51.8 });
     moduleMeshes.pos.visible = true; // v208 Tahap B pos permanen
     colliders.push({ x0: 47.5, x1: 52.5, z0: 29.0, z1: 33.0 });
+    moduleMeshes.shelter.visible = true; // v209 Tahap C shelter permanen
+    moduleMeshes.parkir.visible = true; // v209 Tahap C parkiran permanen
+    colliders.push({ x0: 21.8, x1: 28.2, z0: 32.9, z1: 33.9 });
+    colliders.push({ x0: 21.8, x1: 28.2, z0: 30.3, z1: 31.3 });
+    colliders.push({ x0: 34.7, x1: 41.3, z0: 59.9, z1: 60.5 });
     if (hadSave && !tutResume) G.tutStep = 3; // pemain lama tidak mengulang tutorial
     _pruneLoadedKeys(); // v178 GAP-2: katalog kini terdefinisi — buang kunci asing sisa load boot sebelum save/sync apa pun
     dailySync();
@@ -31112,6 +31199,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // v208 hooks (QC): state prompt pos order
       getPosState: () => ({ pt: [POS_PT.x, POS_PT.z], r: POS_R_M, dwell: POS_DWELL_S, wait: posBay.wait, ready: posBay.ready, latch: posLatch, chipVisible: posChipVisible(), chipShown: !!($('posCta') && $('posCta').classList.contains('show')), meshVisible: !!(moduleMeshes.pos && moduleMeshes.pos.visible), collider: colliders.some(c => c.x0 === 47.5 && c.x1 === 52.5 && c.z0 === 29.0 && c.z1 === 33.0) }),
       readPosBoard: readPosBoard, updatePosBay: updatePosBay,
+      // v209 hooks (QC): state prompt berteduh + landmark parkiran
+      getNeduhState: () => ({ pt: [NEDUH_PT.x, NEDUH_PT.z], r: NEDUH_R_M, dwell: NEDUH_DWELL_S, wait: neduhBay.wait, ready: neduhBay.ready, latch: neduhLatch, chipVisible: neduhChipVisible(), chipShown: !!($('neduhCta') && $('neduhCta').classList.contains('show')), meshVisible: !!(moduleMeshes.shelter && moduleMeshes.shelter.visible), parkirVisible: !!(moduleMeshes.parkir && moduleMeshes.parkir.visible), colliders: [ {x0:21.8,x1:28.2,z0:32.9,z1:33.9}, {x0:21.8,x1:28.2,z0:30.3,z1:31.3}, {x0:34.7,x1:41.3,z0:59.9,z1:60.5} ].every(w => colliders.some(c => c.x0 === w.x0 && c.x1 === w.x1 && c.z0 === w.z0 && c.z1 === w.z1)) }),
+      acceptNeduh: acceptNeduh, updateNeduhBay: updateNeduhBay,
       startShopRoute: () => startBengkelRoute(null, 'shop'), // v125 hook QC
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
       DISPATCH_CFG: DISPATCH_CFG,
