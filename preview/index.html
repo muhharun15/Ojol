@@ -5442,22 +5442,22 @@
        WebView Android saat transisi fullscreen/orientasi) dan loop render
        macet. Keduanya sekarang memunculkan layar "Game Terhenti" dengan
        tombol Coba Lagi — tidak pernah lagi biru diam tanpa penjelasan. */
-    let fatalShown = false;
-    function showFatal(msg) {
-      if (fatalShown) return; fatalShown = true;
+    let fatalShown = false, fatalKind = '';
+    function showFatal(msg, kind) {
+      if (fatalShown) return; fatalShown = true; fatalKind = kind || '';
       const f = document.getElementById('fatalScreen'), m = document.getElementById('fatalMsg');
       if (m) m.textContent = msg;
       if (f) f.classList.add('show');
     }
     function hideFatal() {
-      fatalShown = false;
+      fatalShown = false; fatalKind = '';
       const f = document.getElementById('fatalScreen');
       if (f) f.classList.remove('show');
     }
     let _vpLastW = 0, _vpLastH = 0, _vpLastFake = null;
     renderer.domElement.addEventListener('webglcontextlost', (e) => {
       e.preventDefault(); // wajib, supaya konteks boleh dipulihkan browser
-      showFatal(t('fatal.contextLost'));
+      showFatal(t('fatal.contextLost'), 'context');
     }, false);
     renderer.domElement.addEventListener('webglcontextrestored', () => {
       // konteks pulih sendiri: samakan lagi ukuran kanvas lalu lanjut
@@ -5474,9 +5474,17 @@
     let lastRuntimeError = '';
     window.addEventListener('error', (ev) => { if (ev && ev.message) lastRuntimeError = ev.message; }, true);
     setInterval(() => {
-      if (!window.__bootDone || !G.started || document.hidden || fatalShown) return;
+      if (!window.__bootDone || !G.started || document.hidden) return;
+      /* QC Y8 2026-12-25: stall sesaat (GC/compile shader/GPU lemah) yang
+         pulih sendiri tidak boleh mengunci pemain di layar fatal sampai
+         reload — frame jalan lagi = layar stall ditutup otomatis.
+         Fatal context-lost tetap menunggu webglcontextrestored. */
+      if (fatalShown) {
+        if (fatalKind === 'stall' && window.__lastFrameAt && performance.now() - window.__lastFrameAt < 1000) hideFatal();
+        return;
+      }
       if (window.__lastFrameAt && performance.now() - window.__lastFrameAt > 3500) {
-        showFatal(t('fatal.stalled', { err: lastRuntimeError ? ' (' + lastRuntimeError + ')' : '' }));
+        showFatal(t('fatal.stalled', { err: lastRuntimeError ? ' (' + lastRuntimeError + ')' : '' }), 'stall');
       }
     }, 1000);
 
