@@ -1,4 +1,4 @@
-const CACHE = 'ojol-rush-preview-v207';
+const CACHE = 'ojol-rush-preview-v208';
 // Only this app's own versioned caches are ours to delete: Cache Storage is
 // shared per origin, so root must not wipe the preview cache (or caches of
 // other projects on the same GitHub Pages origin), and vice versa.
@@ -29,6 +29,7 @@ self.addEventListener('install', e => {
       // icon/manifest failure cannot kill offline support entirely.
       c.add(new Request('./index.html', { cache: 'reload' }))
         .then(() => Promise.allSettled(ASSETS.slice(1).map(a => c.add(new Request(a, { cache: 'reload' })))))
+        .then(rs => Promise.allSettled(rs.flatMap((r, i) => r.status === 'rejected' ? [c.add(new Request(ASSETS[i + 1], { cache: 'reload' }))] : []))) // v208 B4 retry sekali non-index
     ).then(() => self.skipWaiting())
   );
 });
@@ -68,10 +69,9 @@ self.addEventListener('fetch', e => {
     }).catch(() =>
       caches.open(CACHE).then(c => c.match(key)).then(hit => hit || Response.error())
     );
-  if (key !== './index.html') { e.respondWith(network); return; }
   // F1: a hanging network (bad signal, not offline) must not block
   // navigation forever while a healthy cache exists. Race fetch vs
-  // ~5s for index.html only: timer wins + cache hit -> serve cache,
+  // ~5s for every canonical asset (v208 B3): timer wins + cache hit -> serve cache,
   // fetch keeps running via waitUntil (no abort) so its put still
   // updates the cache for the next visit; empty cache -> wait fetch.
   e.waitUntil(network.catch(() => {}));
