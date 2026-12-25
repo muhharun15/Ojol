@@ -889,6 +889,22 @@
         cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-hud);
       }
       #btnRoamFree:active { transform: scale(.96); }
+      /* v211 pasca-v210: landscape sempit tray w146, isi oc-bar 167px meluber
+         ke kolom pedal (btnRoamFree x btnHorn 27px). Head sebaris penuh,
+         roam turun baris berikutnya tetap di dalam tray. */
+      @media (orientation: landscape) and (max-width: 567px) {
+        #orderChoices .oc-bar { flex-wrap: wrap; }
+        #orderChoices #ocHead { flex: 1 1 100%; }
+        #orderChoices.phone .oc-bar #btnRoamFree { margin-left: auto; min-height: 48px; }
+      }
+      /* v211 fake-landscape setara: root layout selebar tinggi fisik, jadi
+         gerbangnya max-height fisik 567; terukur 320x480 roam meluber
+         41px keluar tray w136 (hazard sama, sumbu layar tertukar). */
+      @media (orientation: portrait) and (max-height: 567px) {
+        body.fake-landscape #orderChoices .oc-bar { flex-wrap: wrap; }
+        body.fake-landscape #orderChoices #ocHead { flex: 1 1 100%; }
+        body.fake-landscape #orderChoices.phone .oc-bar #btnRoamFree { margin-left: auto; min-height: 48px; }
+      }
       #ocRow {
         display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
         pointer-events: auto;
@@ -2455,7 +2471,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v210</div>
+      <div id="buildLabel" aria-hidden="true">v211</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3514,7 +3530,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v210'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v211'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
