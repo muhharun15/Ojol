@@ -462,7 +462,7 @@
         max-width: min(92%, 360px);
         opacity: 1; transition: opacity .24s ease;
       }
-      #checkpointCallout.show { display: inline-flex; animation: calloutPop .24s cubic-bezier(.22,1.15,.36,1); }
+      #checkpointCallout.show { display: inline-flex; animation: calloutPop .24s ease-out; } /* v210 B6 overshoot eksplisit di keyframes */
       #checkpointCallout.fade { opacity: 0; }
       #checkpointCallout .cc-main {
         font-size: 24px; font-weight: 900; letter-spacing: .025em; line-height: 1.1;
@@ -488,9 +488,10 @@
       #checkpointCallout.cc-safe .cc-main { color: #9ff6ff; }
       #checkpointCallout.cc-odd { border-color: #c084fc; background: linear-gradient(180deg, rgba(48, 18, 72, .95), rgba(14, 22, 18, .95)); }
       #checkpointCallout.cc-odd .cc-main { color: #f3dcff; }
-      @keyframes calloutPop {
-        from { opacity: 0; transform: translateY(-6px) scale(.90); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
+      @keyframes calloutPop { /* v210 B6: puncak skala 1,03 = overshoot 3% (pita 2-8%) */
+        0% { opacity: 0; transform: translateY(-6px) scale(.90); }
+        60% { opacity: 1; transform: translateY(0) scale(1.03); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
       }
       /* Non-blocking optional Bengkel CTA chip when bike is damaged and no order is active */
       #bengkelCta {
@@ -728,10 +729,22 @@
       #hint b { color: var(--amber-hi); font-weight: 800; }
       @keyframes hintIn { from { opacity: 0; transform: translateY(6px); } }
       body.choices-open #hint, body.choices-open #curbSub { display: none !important; }
+      /* v210 gabung batch kecil 1dea8d90 fix 1 (re-anchor v209): tray terbuka
+         = satu sumber header (oc.head di tray); strip dispatch no-order yang
+         menduplikasi header + sub terpotong disembunyikan (visibility:
+         layout grid tetap, nol geser HUD). Hail/bengkel tidak ikut. */
+      body.choices-open #dispatchHud.no-order:not(.has-hail):not(.has-bengkel) { visibility: hidden; }
+      /* v210 E1 pangkas start screen: toggle Landscape/Fullscreen/Sound/
+         Open-in-Chrome pindah ke pause (duplikatnya sudah ada di pause +
+         HUD), baris keyboard/crashes + catatan disembunyikan di start
+         (tutorial in-game mengajarkan gas/belok/rem). Tersisa 7 blok:
+         kicker, judul, tag, Start, EN/ID, 2 baris kontrol sentuh. */
+      #startScreen .viewRow, #startScreen .chromeFallback, #startScreen .viewStatus, #startScreen .ctrlNote { display: none !important; }
+      #startScreen .ctrlItem:nth-child(3), #startScreen .ctrlItem:nth-child(4) { display: none !important; } /* f3 keyboard + f5 crashes */
       /* v105: subtitle serah-terima menang atas hint selama tampil (tanpa tumpang-tindih); hint kembali sendiri bila jendelanya masih berjalan */
       body.curb-sub-on #hint { visibility: hidden; }
       /* v105: denyut halus tray order baru (opacity/transform saja; di-set sekali per batch baru, bukan saat re-render) */
-      @keyframes ocPing { 0% { opacity: .55; transform: translateY(8px) scale(.985); } 60% { opacity: 1; transform: translateY(-2px) scale(1.005); } 100% { opacity: 1; transform: none; } }
+      @keyframes ocPing { 0% { opacity: .55; transform: translateY(8px) scale(.97); } 60% { opacity: 1; transform: translateY(-2px) scale(1.03); } 100% { opacity: 1; transform: none; } } /* v210 B6 overshoot tray 3% (pita UI 2-8%), transform saja nol geser layout */
       #orderChoices.oc-fresh { animation: ocPing .42s ease-out 1; }
       @media (prefers-reduced-motion: reduce) { #orderChoices.oc-fresh { animation: none; } }
 
@@ -2209,6 +2222,13 @@
         body:not(.fake-landscape) #btnFullscreenHud { display: none; }
         body:not(.fake-landscape) #topBtns { gap: 2px; }
       }
+      /* v210 gabung batch kecil 1dea8d90 fix 2 (re-anchor v209): band
+         480-510 landscape kolom samping hudTop >=138px, 3 ikon tersisa
+         (fullscreen tersembunyi) 44px = 3x44+2x2=136 <= 138 tanpa menimpa
+         dispatch; <480 tetap lantai 32, >510 utuh. */
+      @media (min-width: 480px) and (max-width: 510px) and (orientation: landscape) {
+        body:not(.fake-landscape) .iconBtn { width: 44px; height: 44px; }
+      }
       /* v197: pause = kontrol panik, 48px di band yang kolomnya terbukti
          cukup; landscape <=649 + ekstrem tetap 42/38/32 (kolom topBtns
          sempit, komentar v136/v137 + lantai P1-8) — deklarasi, bukan lupa. */
@@ -2266,7 +2286,7 @@
               <span id="gacorChip"><svg class="ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 14 9l6 2-6 2-2 6-2-6-6-2 6-2 2-6Z"/></svg><span id="gacorChipTxt" data-i18n="gacor.chip">GACOR +$3</span></span>
             </span>
           </div>
-          <div class="sub" id="cashSub">Delivered: <b>0</b> • Rank: <b>Ojol Pemula</b></div>
+          <div class="sub" id="cashSub">Delivered: <b>0</b> • Rank: <b>Rookie Ojol</b></div>
         </div>
 
         <div id="dispatchHud" class="no-order">
@@ -2385,7 +2405,7 @@
       <div class="photo-card">
         <div class="photo-top">
           <div class="photo-id">
-            <div class="pn" id="photoName">Ojol Pemula</div>
+            <div class="pn" id="photoName">Rookie Ojol</div>
             <div class="ps" id="photoSub">Bebek 110 · Kilat Express</div>
           </div>
           <div class="prof-rating" id="photoRating">★ 4.85</div>
@@ -2435,7 +2455,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v209</div>
+      <div id="buildLabel" aria-hidden="true">v210</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2668,7 +2688,7 @@
         'aria.phone': 'Kilat Express order app',
         'type.penumpang': 'Passenger', 'type.makanan': 'Food', 'type.paket': 'Parcel',
         'roam.cruise': 'Free Roam', 'roam.find': 'Find Orders',
-        'rank.0': 'Ojol Pemula', 'rank.1': 'Ojol Andal', 'rank.2': 'Ojol Cepat', 'rank.3': 'Raja Jalanan', 'rank.4': 'Legenda Ojol',
+        'rank.0': 'Rookie Ojol', 'rank.1': 'Reliable Ojol', 'rank.2': 'Speedy Ojol', 'rank.3': 'King of the Road', 'rank.4': 'Ojol Legend', // v210 E2 rank EN diterjemahkan (dulu identik ID = bocor bahasa di HUD EN)
         'daily.head': 'Today\'s Missions', 'daily.orders': 'Deliver {n} orders today', 'daily.nearmiss': 'Score {n} near misses today', 'daily.clean': 'Complete {n} order with zero crashes today', 'daily.readyToast': 'Daily mission ready! Open Missions to claim {fare}',
         'streak.line': 'Day streak: <b>{n}</b>', 'rank.line': 'Rank: <b>{rank}</b> — {prog}',
         'rank.progStar': '{cur}/{next} to next star', 'rank.progRank': '{cur}/{next} to next rank', 'rank.max': 'Top rank!',
@@ -3494,7 +3514,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v209'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v210'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -4884,13 +4904,13 @@
        ekor one-shot terjadwal), retry konstruktor terbatas, one-shot di-drop
        saat context bukan 'running' (tak menumpuk di currentTime beku lalu
        meledak serentak saat resume), context 'closed' dibuat ulang. */
-    let masterGain = null, _acTries = 0, _acNextTry = 0;
+    let masterGain = null, masterComp = null, _acTries = 0, _acNextTry = 0; // v210 C1: masterComp = limiter sesudah makeup
     let rainAudio = null, _lastRainWant = -1, _rainAudioTries = 0, _rainAudioNextTry = 0, _rainStopTimer = 0; // v119 retry rain; v121 timer stop loop sesudah fade
     let engineAudio = null, _lastEngineWant = 0, _engineAudioTries = 0, _engineAudioNextTry = 0, _engineStopTimer = 0; // v203 mesin+angin: pola rain persis (lazy persisten, fade stop+null 700 ms)
     let _engineRpm = 0.12, _engineFreq = 0, _engineGain = 0, _engineWindGain = 0, _duckUntil = 0, _engineCreated = 0, _engineAcc = 0, _engineLastT = 0; // v203 state sesi saja, nol save
     const AUDIO_QC = { scheduled: 0, dropped: 0, acCreated: 0 };
     function ac() {
-      if (AC && AC.state === 'closed') { AC = null; masterGain = null; rainAudio = null; _lastRainWant = -1; _rainAudioTries = 0; _rainAudioNextTry = 0; if (_rainStopTimer) { clearTimeout(_rainStopTimer); _rainStopTimer = 0; } engineAudio = null; _lastEngineWant = 0; _engineAudioTries = 0; _engineAudioNextTry = 0; _engineGain = 0; _engineWindGain = 0; if (_engineStopTimer) { clearTimeout(_engineStopTimer); _engineStopTimer = 0; } } // v203: engine ikut reset context closed
+      if (AC && AC.state === 'closed') { AC = null; masterGain = null; masterComp = null; rainAudio = null; _lastRainWant = -1; _rainAudioTries = 0; _rainAudioNextTry = 0; if (_rainStopTimer) { clearTimeout(_rainStopTimer); _rainStopTimer = 0; } engineAudio = null; _lastEngineWant = 0; _engineAudioTries = 0; _engineAudioNextTry = 0; _engineGain = 0; _engineWindGain = 0; if (_engineStopTimer) { clearTimeout(_engineStopTimer); _engineStopTimer = 0; } } // v203: engine ikut reset context closed
       if (!AC) {
         const Ctor = window.AudioContext || window.webkitAudioContext;
         if (!Ctor) return null; // v121: tanpa WebAudio = definitif, jangan throw/retry tiap frame
@@ -4904,7 +4924,20 @@
     }
     function volumeEff() { const v = save.settings.volume; return (typeof v === 'number' && isFinite(v)) ? Math.max(0, Math.min(1, v)) : 1; } // v205 T5: null/legacy = 1 = gain lama
     function masterOut(c) {
-      if (!masterGain) { masterGain = c.createGain(); masterGain.gain.value = muted ? 0 : volumeEff(); masterGain.connect(c.destination); }
+      /* v210 C1 loudness: masterGain (volumeEff/mute pemain tetap berkuasa)
+         -> makeup x1,85 -> DynamicsCompressor limiter (thr -12, knee 0,
+         ratio 20, attack 1 ms, release 120 ms; makeup otomatis kompresor
+         Chrome ikut terhitung di render QC) -> destination. Render offline
+         resep persis: gameplay RMS 0,0158->0,0547, peak -4,9 dBFS,
+         tumpukan terburuk -3,6 dBFS, clip 0. */
+      if (!masterGain) {
+        masterGain = c.createGain(); masterGain.gain.value = muted ? 0 : volumeEff();
+        const mk = c.createGain(); mk.gain.value = 1.85;
+        masterComp = c.createDynamicsCompressor();
+        masterComp.threshold.value = -12; masterComp.knee.value = 0; masterComp.ratio.value = 20;
+        masterComp.attack.value = 0.001; masterComp.release.value = 0.12;
+        masterGain.connect(mk); mk.connect(masterComp); masterComp.connect(c.destination);
+      }
       return masterGain;
     }
     function applyMasterMute() { // v121 mute/ad-mute + v205 volume: ramp 10 ms anti-klik untuk semua sumber termasuk ekor terjadwal; muted menang atas volume
@@ -4939,11 +4972,11 @@
        Lv2 dua nada (interval ~3:4), Lv3 tiga nada lebih terang. Mekanik (compliance/range/slowCap) tidak disentuh. Muted = sama persis dengan beep() (flag 'muted' yang sama, juga AdBridge).
        HORN_QC.lastPeak = batas atas analitik jumlah gain puncak (osilator 2×0,5 × gain suara; filter ≤ ~1) — puncak nyata lebih rendah. */
     const HORN_QC = { count: 0, audible: 0, lastLvl: 0, lastPeak: 0, lastFreqs: [] };
-    const HORN_LV = [
-      { f: [450], g: [0.055], lp: 1900 },
-      { f: [450], g: [0.062], lp: 2400 },
-      { f: [420, 560], g: [0.046, 0.040], lp: 2900 },
-      { f: [410, 515, 640], g: [0.042, 0.038, 0.026], lp: 3500 }
+    const HORN_LV = [ // v210 C3: gain x1,35 (klakson ikut kelas utama)
+      { f: [450], g: [0.074], lp: 1900 },
+      { f: [450], g: [0.084], lp: 2400 },
+      { f: [420, 560], g: [0.062, 0.054], lp: 2900 },
+      { f: [410, 515, 640], g: [0.057, 0.051, 0.035], lp: 3500 }
     ];
     function hornSound(_retry) {
       let lv = 0; try { lv = Math.max(0, Math.min(3, G.hornLvl | 0)); } catch (e) { lv = 0; } // G const di bawah (TDZ): aman, tak ada panggilan saat boot
@@ -4984,25 +5017,31 @@
       }
     }
     const ORDER_PING = { count: 0, audible: 0, last: 0, tm: 0 };
+    /* v210 C3/C4 hierarki (render offline): kelas utama peak -6,5..-8,8 dB
+       (sebar 2,3 dB <= +-3); coin -6,6 setara pickup -6,5 (dulu -6,0 dB di
+       bawah); orderPing -6,8 = +6,6 dB di atas bed cruise -13,4 sebelum
+       ducking. chatPing/footstep sengaja lembut (dikecualikan tertulis).
+       Ducking diperluas ke pickup/nearMiss/boost (render: nearMiss lama
+       tenggelam di bed boost). */
     const sfx = {
-      click: () => beep(660, 0, 0.07, 'triangle', 0.08),
-      pickup: () => { beep(523, 0, 0.09, 'triangle'); beep(784, 0.09, 0.12, 'triangle'); },
-      coin: () => { duckEngineAudio(); beep(988, 0, 0.08, 'square', 0.06); beep(1319, 0.07, 0.1, 'square', 0.06); beep(1568, 0.14, 0.16, 'square', 0.06); },
+      click: () => beep(660, 0, 0.07, 'triangle', 0.15),
+      pickup: () => { duckEngineAudio(); beep(523, 0, 0.09, 'triangle'); beep(784, 0.09, 0.12, 'triangle'); },
+      coin: () => { duckEngineAudio(); beep(988, 0, 0.08, 'square', 0.12); beep(1319, 0.07, 0.1, 'square', 0.12); beep(1568, 0.14, 0.16, 'square', 0.12); },
       buy: () => { beep(587, 0, 0.09, 'triangle'); beep(880, 0.08, 0.14, 'triangle'); beep(1175, 0.16, 0.18, 'triangle'); },
-      fail: () => beep(196, 0, 0.22, 'sawtooth', 0.07),
+      fail: () => beep(196, 0, 0.22, 'sawtooth', 0.13),
       horn: () => { duckEngineAudio(); hornSound(); },
-      boost: () => { beep(392, 0, 0.1, 'sawtooth', 0.05); beep(587, 0.05, 0.1, 'sawtooth', 0.05); beep(880, 0.1, 0.18, 'triangle', 0.09); },
-      nearMiss: () => { beep(740, 0, 0.065, 'triangle', 0.075); beep(1046, 0.055, 0.09, 'sine', 0.065); },
-      hail: () => { beep(660, 0, 0.08, 'sine', 0.07); beep(880, 0.08, 0.11, 'sine', 0.08); },
+      boost: () => { duckEngineAudio(); beep(392, 0, 0.1, 'sawtooth', 0.065); beep(587, 0.05, 0.1, 'sawtooth', 0.065); beep(880, 0.1, 0.18, 'triangle', 0.11); },
+      nearMiss: () => { duckEngineAudio(); beep(740, 0, 0.065, 'triangle', 0.11); beep(1046, 0.055, 0.09, 'sine', 0.10); },
+      hail: () => { beep(660, 0, 0.08, 'sine', 0.09); beep(880, 0.08, 0.11, 'sine', 0.10); },
       chirp: () => { beep(1950, 0, 0.05, 'sine', 0.025); beep(2420, 0.055, 0.06, 'sine', 0.025); },
-      safeCheck: () => { beep(659, 0, 0.08, 'triangle', 0.08); beep(880, 0.08, 0.09, 'triangle', 0.08); beep(1319, 0.16, 0.15, 'sine', 0.09); },
+      safeCheck: () => { beep(659, 0, 0.08, 'triangle', 0.09); beep(880, 0.08, 0.09, 'triangle', 0.09); beep(1319, 0.16, 0.15, 'sine', 0.105); },
       camFlash: () => { beep(1480, 0, 0.045, 'square', 0.045); beep(980, 0.055, 0.06, 'triangle', 0.045); },
-      coffee: () => { beep(440, 0, 0.08, 'sine', 0.075); beep(554, 0.08, 0.09, 'sine', 0.075); beep(659, 0.16, 0.14, 'triangle', 0.085); },
-      pbRecord: () => { beep(784, 0, 0.07, 'triangle', 0.08); beep(1046, 0.07, 0.08, 'triangle', 0.08); beep(1319, 0.14, 0.09, 'triangle', 0.08); beep(1568, 0.22, 0.20, 'sine', 0.095); },
-      orderPing: () => { duckEngineAudio(); beep(988, 0, 0.07, 'triangle', 0.07); beep(1319, 0.09, 0.15, 'sine', 0.075); }, // v105: ping "orderan masuk" dua nada (B5→E6)
-      chatPing: () => { duckEngineAudio(); beep(1319, 0, 0.09, 'sine', 0.045); }, // v193 S1: ping lembut 1 nada bubble chat customer
-      kickstand: () => { beep(210, 0, 0.045, 'square', 0.045); beep(130, 0.07, 0.07, 'square', 0.055); }, // tahap1a: klik standar samping turun (2 ketukan logam pelan)
-      footstep: (alt) => beep(alt ? 96 : 84, 0, 0.055, 'sine', 0.02) // tahap1a: langkah kaki pelan, throttle per walkPhase di updateFoot
+      coffee: () => { beep(440, 0, 0.08, 'sine', 0.09); beep(554, 0.08, 0.09, 'sine', 0.09); beep(659, 0.16, 0.14, 'triangle', 0.10); },
+      pbRecord: () => { duckEngineAudio(); beep(784, 0, 0.07, 'triangle', 0.09); beep(1046, 0.07, 0.08, 'triangle', 0.09); beep(1319, 0.14, 0.09, 'triangle', 0.09); beep(1568, 0.22, 0.20, 'sine', 0.11); },
+      orderPing: () => { duckEngineAudio(); beep(988, 0, 0.07, 'triangle', 0.105); beep(1319, 0.09, 0.15, 'sine', 0.115); }, // v105: ping "orderan masuk" dua nada (B5→E6); v210 level naik C4
+      chatPing: () => { duckEngineAudio(); beep(1319, 0, 0.09, 'sine', 0.045); }, // v193 S1: ping lembut 1 nada bubble chat customer (sengaja lembut, v210 dikecualikan hierarki)
+      kickstand: () => { beep(210, 0, 0.045, 'square', 0.06); beep(130, 0.07, 0.07, 'square', 0.07); }, // tahap1a: klik standar samping turun (2 ketukan logam pelan)
+      footstep: (alt) => beep(alt ? 96 : 84, 0, 0.055, 'sine', 0.02) // tahap1a: langkah kaki pelan, throttle per walkPhase di updateFoot (sengaja lembut)
     };
     function updateRainAudio(intensity) {
       const want = (!muted && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !G.portraitBlock && !document.hidden && intensity > 0.04) ? intensity * 0.028 : 0; // v119 dunia beku bisu; v121 +hidden/portraitBlock (cleanup ad saat hidden tak memulihkan rain di background)
@@ -5082,8 +5121,8 @@
         _engineStopTimer = setTimeout(() => {
           _engineStopTimer = 0;
           if (engineAudio === node && _lastEngineWant <= 0) {
-            try { node.oscA.stop(); node.oscB.stop(); node.noise.stop(); } catch (e) {}
-            try { node.oscA.disconnect(); node.oscB.disconnect(); node.gainB.disconnect(); node.lp.disconnect(); node.gain.disconnect(); node.noise.disconnect(); node.bp.disconnect(); node.windGain.disconnect(); } catch (e) {}
+            try { node.oscA.stop(); node.oscB.stop(); node.oscOct.stop(); node.oscTri.stop(); node.noise.stop(); } catch (e) {}
+            try { node.oscA.disconnect(); node.oscB.disconnect(); node.gainB.disconnect(); node.oscOct.disconnect(); node.gainOct.disconnect(); node.oscTri.disconnect(); node.gainTri.disconnect(); node.shelf.disconnect(); node.lp.disconnect(); node.gain.disconnect(); node.noise.disconnect(); node.bp.disconnect(); node.windGain.disconnect(); } catch (e) {}
             engineAudio = null;
           }
         }, 700);
@@ -5101,8 +5140,18 @@
         try {
           const oscA = c.createOscillator(); oscA.type = 'sawtooth';
           const oscB = c.createOscillator(); oscB.type = 'sawtooth'; oscB.detune.value = 7;
-          const gainB = c.createGain(); gainB.gain.value = 0.5;
-          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 450 + 1400 * _engineRpm; lp.Q.value = 0.7;
+          const gainB = c.createGain(); gainB.gain.value = 0.35; // v210 C2: detune saw dijinakkan
+          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600 + 1800 * _engineRpm; lp.Q.value = 0.7; // v210 C2 harmonik lebih terbuka
+          /* v210 C2 mud: oktaf+triplet triangle (2f gain 0,4 / 3f gain 0,2)
+             + lowshelf -5,5 dB @180 Hz menjinakkan fundamental relatif
+             harmonik. Render: energi <200 Hz gameplay 56,9%->30,8%,
+             bed cruise 58,5%->35,2%, boost 61,6%->41,5%, centroid
+             gameplay 369->655 Hz. Karakter saw tetap sumber utama. */
+          const oscOct = c.createOscillator(); oscOct.type = 'triangle';
+          const gainOct = c.createGain(); gainOct.gain.value = 0.4;
+          const oscTri = c.createOscillator(); oscTri.type = 'triangle';
+          const gainTri = c.createGain(); gainTri.gain.value = 0.2;
+          const shelf = c.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 180; shelf.gain.value = -5.5;
           const gn = c.createGain(); gn.gain.value = 0.0001;
           const len = Math.floor(c.sampleRate * 2);
           const buf = c.createBuffer(1, len, c.sampleRate);
@@ -5110,14 +5159,17 @@
           let eSeed = 1357911;
           for (let i = 0; i < len; i++) { eSeed = (eSeed * 1664525 + 1013904223) >>> 0; ch[i] = (eSeed / 4294967296) * 2 - 1; }
           const noise = c.createBufferSource(); noise.buffer = buf; noise.loop = true;
-          const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 400; bp.Q.value = 0.6;
+          const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = 0.6; // v210 C2 angin lebih terang
           const windGain = c.createGain(); windGain.gain.value = 0.0001;
           const f0 = 62 * (1 + 2.06 * _engineRpm);
           oscA.frequency.value = f0; oscB.frequency.value = f0;
-          oscA.connect(lp); oscB.connect(gainB); gainB.connect(lp); lp.connect(gn); gn.connect(masterOut(c));
+          oscOct.frequency.value = f0 * 2; oscTri.frequency.value = f0 * 3;
+          oscA.connect(lp); oscB.connect(gainB); gainB.connect(lp);
+          oscOct.connect(gainOct); gainOct.connect(lp); oscTri.connect(gainTri); gainTri.connect(lp);
+          lp.connect(shelf); shelf.connect(gn); gn.connect(masterOut(c));
           noise.connect(bp); bp.connect(windGain); windGain.connect(masterOut(c));
-          oscA.start(); oscB.start(); noise.start();
-          engineAudio = { oscA, oscB, gainB, lp, gain: gn, noise, bp, windGain };
+          oscA.start(); oscB.start(); oscOct.start(); oscTri.start(); noise.start();
+          engineAudio = { oscA, oscB, gainB, oscOct, gainOct, oscTri, gainTri, shelf, lp, gain: gn, noise, bp, windGain };
           _engineCreated++; _engineAudioTries = 0; // sukses = reset retry; created hanya naik saat node benar dibuat
         } catch (e) { engineAudio = { failed: true }; _engineAudioNextTry = now + 5000 * _engineAudioTries; return; }
       }
@@ -5129,18 +5181,20 @@
         rmMul = REDUCED_MOTION ? 0.6 : 1;
       } catch (e) { /* state belum siap: idle saja */ }
       const targetRpm = clamp(0.12 + 0.55 * spFrac + 0.33 * load, 0, 1);
-      const tau = targetRpm > _engineRpm ? 0.12 : 0.35; // attack gas menyentak, release lepas gas meluruh (CVT mulus)
+      const tau = targetRpm > _engineRpm ? 0.07 : 0.35; // v210 A2 attack 0,12->0,07 + update 20 Hz: onset <=50 ms tick + tau 70 ms; release lepas gas meluruh (CVT mulus)
       _engineRpm += (targetRpm - _engineRpm) * (1 - Math.exp(-dt / tau));
       const freq = Math.min(190, 62 * (1 + 2.06 * _engineRpm)); // 62->190 Hz; idle ~77, cruise ~130-150, boost ~190
       const duckMul = now < _duckUntil ? 0.45 : 1;
-      const gain = (0.014 + 0.031 * Math.pow(clamp((_engineRpm - 0.12) / 0.88, 0, 1), 1.5)) * duckMul * rmMul; // idle 0,014 -> maks 0,045 < orderPing 0,07
-      const wind = 0.02 * Math.pow(Math.max(0, spFrac - 0.35), 2) * duckMul * rmMul; // senyap kota pelan, naik kuadratik saat kencang
+      const gain = (0.014 + 0.031 * Math.pow(clamp((_engineRpm - 0.12) / 0.88, 0, 1), 1.5)) * 1.05 * duckMul * rmMul; // v210 gainMul 1,05 (shelf memotong energi); idle ~0,0147 -> maks ~0,047
+      const wind = 0.07 * Math.pow(Math.max(0, spFrac - 0.35), 2) * duckMul * rmMul; // v210 C2 angin 0,02->0,07; senyap kota pelan, naik kuadratik saat kencang
       _engineFreq = freq; _engineGain = gain; _engineWindGain = wind;
       const t = c.currentTime;
       engineAudio.oscA.frequency.setTargetAtTime(freq, t, 0.06);
       engineAudio.oscB.frequency.setTargetAtTime(freq, t, 0.06);
-      engineAudio.lp.frequency.setTargetAtTime(450 + 1400 * _engineRpm, t, 0.06);
-      engineAudio.bp.frequency.setTargetAtTime(400 + 400 * spFrac, t, 0.06);
+      engineAudio.oscOct.frequency.setTargetAtTime(freq * 2, t, 0.06);
+      engineAudio.oscTri.frequency.setTargetAtTime(freq * 3, t, 0.06);
+      engineAudio.lp.frequency.setTargetAtTime(600 + 1800 * _engineRpm, t, 0.06);
+      engineAudio.bp.frequency.setTargetAtTime(650 + 750 * spFrac, t, 0.06);
       engineAudio.gain.gain.setTargetAtTime(gain, t, 0.09);
       engineAudio.windGain.gain.setTargetAtTime(Math.max(0.0001, wind), t, 0.09);
     }
@@ -5164,7 +5218,7 @@
       tutStep: 0,                       // tutorial: 0 gas → 1 belok → 2 rem → 3 selesai
       stagedNM: false,                  // fix-MVP §5a: near-miss pertama SUDAH di-stage (sekali per sesi)
       roam: false,                      // Mode Jalan-Jalan (free roam tanpa order)
-      slowT: 0,                         // sisa slow-mo tabrakan Parah (detik real)
+      slowT: 0, slowScale: 0.35,        // sisa slow-mo/hit-stop (detik real) + skala dt-nya; v210 B1 sev1 40 ms/sev2 75 ms skala 0,05, sev3 300 ms skala 0,35
       crashStats: { total: 0, bySeverity: { ringan: 0, sedang: 0, parah: 0 }, totalFees: 0, graceUsedThisSession: false, crashesLast5Min: [], crashesWall: [], lastCrashTick: 0, coachShown: false },
       bikeDamage: { condition: 100, damaged: false }, pendingRepairFee: 0, repairPaid: null, mtClaims: { 'e:mig1': 0 },
       rankScore: 0, rankLadderV2: true, rankF3: true, econMigV1: true, evGateLegacy: false, rankProCount: 0, cleanDeliveries: 0, nearMissTotal: 0, nmCombo: 0, // v169: save baru langsung angka paket, migrasi nominal 0 (pola rankF3)
@@ -13457,6 +13511,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       clearStreetHail();
       diagOnAccept(); // tahap-0.5 C: accept hail pertama
+      buzz(12); // v210 B5 haptic accept hail 12 ms
       makeOrder(from, to, 'penumpang', false, { hail: true });
       const o = G.order;
       if (o) {
@@ -14694,6 +14749,70 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       } else {
         routeMat.opacity = _ribOpacity;
       }
+    }
+
+    /* v210 B2 squash impact: skala leanG motor/rider, kompres 50 ms lalu
+       pulih ease-out s.d. 160 ms total; mati di reduced-motion (crashFeedback
+       tidak meng-arm + update memaksa skala 1). */
+    let _squashT = 0, _squashAmp = 0;
+    function updateSquash(dt) {
+      const b = player && player.bike; if (!b || !b.leanG) return;
+      if (REDUCED_MOTION || _squashT <= 0) { if (_squashT <= 0 && b.leanG.scale.y !== 1) b.leanG.scale.set(1, 1, 1); return; }
+      _squashT = Math.max(0, _squashT - dt);
+      const el = 0.16 - _squashT; // detik sejak impact
+      let k; // 0..1 kedalaman squash
+      if (el < 0.05) k = el / 0.05; else { const u = (el - 0.05) / 0.11; k = (1 - u) * (1 - u); }
+      const sy = 1 - _squashAmp * k, sxz = 1 + _squashAmp * 0.6 * k;
+      b.leanG.scale.set(sxz, sy, sxz);
+      if (_squashT <= 0) b.leanG.scale.set(1, 1, 1);
+    }
+    /* v210 B4 burst partikel ber-pool: SATU THREE.Points (cap 240, nol
+       alokasi per frame, +1 draw call hanya saat ada partikel hidup,
+       visible=false saat kosong). Dosis diskala sev/fare di situs panggil;
+       mati di reduced-motion. Cap total bersama floatText (6) dinyatakan:
+       deliver = burst 26 + maks 4 floatText existing, tidak ditambah. */
+    const BURST_CAP = 240;
+    const _burstPos = new Float32Array(BURST_CAP * 3), _burstCol = new Float32Array(BURST_CAP * 3);
+    const _burstVel = new Float32Array(BURST_CAP * 3), _burstLife = new Float32Array(BURST_CAP);
+    let _burstHead = 0, _burstAlive = 0, _burstPts = null;
+    function spawnBurst(x, y, z, n, hex, speed) {
+      if (REDUCED_MOTION) return;
+      if (!_burstPts) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(_burstPos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(_burstCol, 3));
+        _burstPts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.22, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
+        _burstPts.frustumCulled = false; _burstPts.visible = false;
+        scene.add(_burstPts);
+      }
+      const r = ((hex >> 16) & 255) / 255, g = ((hex >> 8) & 255) / 255, b = (hex & 255) / 255;
+      for (let i = 0; i < n; i++) {
+        const j = _burstHead; _burstHead = (_burstHead + 1) % BURST_CAP;
+        if (_burstLife[j] <= 0) _burstAlive++;
+        const a = Math.random() * Math.PI * 2, sp = speed * (0.35 + Math.random() * 0.75);
+        _burstPos[j * 3] = x; _burstPos[j * 3 + 1] = y; _burstPos[j * 3 + 2] = z;
+        _burstVel[j * 3] = Math.cos(a) * sp; _burstVel[j * 3 + 1] = 2.2 + Math.random() * 2.6; _burstVel[j * 3 + 2] = Math.sin(a) * sp;
+        _burstCol[j * 3] = r; _burstCol[j * 3 + 1] = g; _burstCol[j * 3 + 2] = b;
+        _burstLife[j] = 0.45 + Math.random() * 0.35;
+      }
+      _burstPts.visible = _burstAlive > 0;
+      _burstPts.geometry.attributes.position.needsUpdate = true;
+      _burstPts.geometry.attributes.color.needsUpdate = true;
+    }
+    function updateBursts(dt) {
+      if (!_burstPts || _burstAlive <= 0) return;
+      for (let j = 0; j < BURST_CAP; j++) {
+        if (_burstLife[j] <= 0) continue;
+        _burstLife[j] -= dt;
+        if (_burstLife[j] <= 0) { _burstAlive--; _burstPos[j * 3 + 1] = -10; continue; }
+        _burstVel[j * 3 + 1] -= 9.5 * dt;
+        _burstPos[j * 3] += _burstVel[j * 3] * dt;
+        _burstPos[j * 3 + 1] += _burstVel[j * 3 + 1] * dt;
+        _burstPos[j * 3 + 2] += _burstVel[j * 3 + 2] * dt;
+        if (_burstPos[j * 3 + 1] < 0.05) { _burstPos[j * 3 + 1] = 0.05; _burstVel[j * 3 + 1] *= -0.35; }
+      }
+      _burstPts.geometry.attributes.position.needsUpdate = true;
+      if (_burstAlive <= 0) _burstPts.visible = false;
     }
 
     /* teks melayang (+$ …) */
@@ -17509,7 +17628,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
 
       const followK = CAM_SWIPE.active ? 16 : 6;
       camPos.x = damp(camPos.x, desX, followK, dt); camPos.y = damp(camPos.y, desY, followK, dt); camPos.z = damp(camPos.z, desZ, followK, dt);
-      shake = Math.max(0, shake - dt * 2.2);
+      shake = Math.max(0, shake - dt * (0.52 + 0.95 * shake)); // v210 B3 decay nonlinear: durasi sev1/2/3 ~0,46/0,73/1,02 dtk (dulu 0,14/0,25/0,41), amplitudo tetap ~4/8/13 px @390
       camera.position.copy(camPos);
       if (shake > 0 && !REDUCED_MOTION) { camera.position.x += rand(-1, 1) * shake * 0.14; camera.position.y += rand(-1, 1) * shake * 0.1; }
       camLook.x = damp(camLook.x, lookX, 10, dt); camLook.y = damp(camLook.y, lookY, 10, dt); camLook.z = damp(camLook.z, lookZ, 10, dt);
@@ -25347,6 +25466,16 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const item2 = pick(ORDER_ITEMS[tp].filter(it => it !== item1));
       return { p1, p2, d1, d2, type: tp, item1, item2: item2 || item1 };
     }
+    let _gpsRibbonPending = false;
+    function scheduleGpsRibbon() { // v210 A1 defer rute 1 frame (handler Start/accept <=50 ms target)
+      gpsPath = null; gpsKey = ''; gpsLastProj = null;
+      if (_gpsRibbonPending) return;
+      _gpsRibbonPending = true;
+      requestAnimationFrame(() => {
+        _gpsRibbonPending = false;
+        ensureGpsPath(true); updateRouteRibbon(); updateOrderCard();
+      });
+    }
     function makeDoubleOrder(spec) {
       spec = spec || pickDoubleSpec();
       const { p1, p2, d1, d2, type, item1, item2 } = spec;
@@ -25382,8 +25511,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       pickupZone.position.set(p1.x, 0, p1.z); pickupZone.visible = true;
       pickupLabel = setZoneLabel(pickupZone, pickupLabel, '📦 1/2 ' + pname(p1), 'rgba(10, 74, 58, 0.92)');
       dropZone.visible = false;
-      ensureGpsPath(true);
-      updateRouteRibbon();
+      scheduleGpsRibbon(); // v210 A1
       updateOrderCard(); updateHUD(true);
       return G.order;
     }
@@ -25433,8 +25561,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const pBg = (G.order.isOdd || G.order.isMystery) ? 'rgba(78,24,116,0.92)' : (G.order.vip ? 'rgba(116,74,0,0.92)' : 'rgba(90,58,0,0.85)');
       pickupLabel = setZoneLabel(pickupZone, pickupLabel, pTag + pname(from), pBg);
       dropZone.visible = false;
-      ensureGpsPath(true);
-      updateRouteRibbon();
+      scheduleGpsRibbon(); // v210 A1: order sinkron, rute frame berikut
       updateOrderCard(); updateHUD(true);
     }
     /* ============================================================
@@ -25598,6 +25725,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const tray = trayCards || currentOrderChoices;
       if (!tray || !tray.length || !pickedCard) return false;
       diagOnAccept(); // tahap-0.5 C: accept tray/double pertama
+      buzz(12); // v210 B5 haptic accept 12 ms (gerbang buzz: toggle + reduced-motion)
       const hadOdd = tray.some(c => !!c.isOdd);
       if (hadOdd && !pickedCard.isOdd) {
         const today = (typeof todayOverride === 'string' && todayOverride) ? todayOverride : dayStr(0);
@@ -25956,6 +26084,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const o = G.order; if (!o || o.phase !== 'pickup') return; // v158: guard fase — panggilan ekstra sesudah jemput/antar tak boleh memundurkan stopIdx Double
       if (o.isDouble && o.stops) { const cur0 = o.stops[o.stopIdx]; if (!cur0 || cur0.kind !== 'pickup' || cur0.done) return; }
       diagOnPickup(); // tahap-0.5 C: jemput pertama tercapai (sesudah guard fase)
+      buzz(15); // v210 B5 haptic pickup 15 ms
       // Double Order sequential pickups: Stop 0 (Pickup 1) -> Stop 1 (Pickup 2) -> Stop 2 (Drop 1)
       if (o.isDouble && o.stops) {
         const cur = o.stops[o.stopIdx];
@@ -26122,6 +26251,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         player.cargo = 1; setCargoStack(player.bike, 1);
         triggerPulse(prevDrop.x, prevDrop.z, 0x2fbf5a);
         floatText('+' + fmtMoney(pay1), player.x, 3, player.z, '#8dffa9');
+        buzz(22); spawnBurst(player.x, 1.6, player.z, 22, 0x8dffa9, 3.6); // v210 B5/B4 deliver leg-1
         sfx.coin();
         dropZone.position.set(o.to.x, 0, o.to.z); dropZone.visible = true;
         dropLabel = setZoneLabel(dropZone, dropLabel, '🏠 2/2 ' + pname(o.to), 'rgba(6, 72, 42, 0.92)');
@@ -26260,6 +26390,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const isGoldDrop = !!(o.vip || pbSavedSec !== null || o.isDouble || o.isOdd);
       triggerPulse(o.to.x, o.to.z, o.isOdd ? 0xc084fc : (isGoldDrop ? 0xffd24c : 0x2fbf5a));
       floatText('+' + fmtMoney(pay), player.x, 3, player.z, isGoldDrop ? '#ffe566' : '#8dffa9');
+      buzz(22); spawnBurst(player.x, 1.6, player.z, isGoldDrop ? 34 : 26, isGoldDrop ? 0xffe566 : 0x8dffa9, 4); // v210 B5 haptic deliver 22 ms + B4 burst diskala fare/gold
       if (pbSavedSec !== null || oddReceiptMade) {
         if (pbSavedSec !== null) floatText(t('pb.newFloat', { diff: pbSavedSec.toFixed(1), amt: fmtMoney(pbComp ? pbComp.paid : 0) }), player.x, 4.9, player.z, '#7bffae', 1.35); // v169 float PB angka terbayar ter-cap (bisa $0 bila plafon habis, rekor tetap dirayakan)
         sfx.pbRecord();
@@ -27527,7 +27658,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       toastBusy = true;
       if (el._rerender) { try { el.textContent = el._rerender(); } catch (e) { /* teks awal tetap dipakai */ } }
       $('toasts').appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .35s'; setTimeout(() => { el.remove(); toastBusy = false; pumpToasts(); }, 370); }, 2600);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .165s'; setTimeout(() => { el.remove(); toastBusy = false; pumpToasts(); }, 180); }, 2600); // v210 B6 keluar 165 ms = 75% masuk 220 ms
     }
     /* Toast dari key i18n: elemen menyimpan cara menggambar ulang
        dirinya, jadi toast yang sedang tampil ikut berganti bahasa
@@ -29994,7 +30125,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (player.speed > 6 || sev >= 2) beep(2400, 0, 0.12, 'sawtooth', 0.04); // screech pada tabrakan kencang
       if (!REDUCED_MOTION) {
         shake = Math.max(shake, sev === 3 ? 0.9 : sev === 2 ? 0.55 : 0.3);
-        if (sev === 3) G.slowT = 0.3; // slow-mo singkat khusus Parah
+        /* v210 B1 hit-stop sev1-2 lewat jalur slowT (skala dt 0,05):
+           sev1 40 ms, sev2 75 ms (pita ringan 33-83 ms); sev3 tetap
+           slow-mo 300 ms x0,35, tidak ditumpuk hit-stop. */
+        if (sev === 3) { G.slowT = 0.3; G.slowScale = 0.35; }
+        else { G.slowT = sev === 2 ? 0.075 : 0.04; G.slowScale = 0.05; }
+        _squashT = 0.16; _squashAmp = sev === 3 ? 0.18 : sev === 2 ? 0.13 : 0.08; // v210 B2 squash 2-4 frame + pulih ease-out
+        spawnBurst(player.x, 0.7, player.z, sev === 3 ? 36 : sev === 2 ? 24 : 14, sev >= 2 ? 0xffa53c : 0xffd24c, sev === 3 ? 5.5 : sev === 2 ? 4.2 : 3); // v210 B4 burst tabrakan ber-pool
       }
       buzz(30); // getar tabrakan 30 ms (boost 20 / awas 15 di situsnya)
       sfx.fail();
@@ -30293,7 +30430,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       } else {
         showOrderChoices(); // pemain lama langsung memilih order (§2); orderPing menjadi bunyi pembuka
       }
-      checkOrientation();
+      requestAnimationFrame(() => checkOrientation()); // v210 A1: cek orientasi frame berikut (forced layout ~69 ms profil CDP keluar dari handler)
     });
     function setPaused(p) {
       if (!G.started) return;
@@ -30858,12 +30995,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       awasTick();     // MVP §3.5: telegraf AWAS! dari geometri depan yang sama
       updateRush(dt);
       updateWeather(dt);
-      _engineAcc += dt; if (_engineAcc >= 0.1) { _engineAcc = 0; updateEngineAudio(); } // v203 throttle 10 Hz, nol alokasi per frame
+      _engineAcc += dt; if (_engineAcc >= 0.05) { _engineAcc = 0; updateEngineAudio(); } // v210 A2 throttle 20 Hz (dulu 10 Hz), nol alokasi per frame
       updateStreetEvents(dt);
       stepCurbAnim(dt);
       maybeCustChat(dt); // v193 S1 game-time: pause/sheet membekukan bubble
       updateShopPerson(dt); // v190 orang toko + timer/flush baris toko
       updateFloaters(dt);
+      updateBursts(dt); updateSquash(dt); // v210 B4/B2 (dt = dtEff stepWorld: ikut jeda hit-stop sesaat)
       updateModuleAnims(dt);
       updatePedestrians(dt);
       updateBirds(dt);
@@ -30888,7 +31026,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          0,3 dtk real; dimatikan oleh reduced-motion (G.slowT tidak
          pernah terisi saat REDUCED_MOTION). */
       let dtEff = dt;
-      if (G.slowT > 0) { G.slowT -= dt; dtEff = dt * 0.35; }
+      /* v210 B1: timer order ikut dtEff (stepWorld) = ikut melambat selama
+         hit-stop/slow-mo, pemain tidak dirugikan diam-diam (dapat +38..71 ms
+         real di sev1-2). Fisika sesudah jeda utuh: dt clamp 0,05 tetap. */
+      if (G.slowT > 0) { G.slowT -= dt; dtEff = dt * (G.slowScale || 0.35); }
       const running = G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !G.portraitBlock;
       // lampu rem tidak membeku terang di belakang jeda/sheet:
       // redupkan pemain + AI ke nilai default sekali saat transisi ke tidak-running.
@@ -30953,6 +31094,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         window.__bootDone = true;
         const bs = document.getElementById('bootScreen');
         if (bs) { bs.classList.add('hide'); setTimeout(() => bs.remove(), 450); }
+        /* v210 A1: prewarm AudioContext sesudah boot (idle 300 ms) agar
+           handler Start tidak membayar biaya konstruktor context
+           (profil CDP: ac() ~80 ms headless). Context lahir suspended
+           oleh autoplay policy; resume di tap Start murah+async.
+           Mute/volume tetap di masterGain saat masterOut pertama. */
+        setTimeout(() => { try { ac(); } catch (e) {} }, 300);
       }
     }
     // registrasi kendaraan global P0-2 (setelah ALL_VEH terdefinisi)
@@ -31199,6 +31346,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       // v208 hooks (QC): state prompt pos order
       getPosState: () => ({ pt: [POS_PT.x, POS_PT.z], r: POS_R_M, dwell: POS_DWELL_S, wait: posBay.wait, ready: posBay.ready, latch: posLatch, chipVisible: posChipVisible(), chipShown: !!($('posCta') && $('posCta').classList.contains('show')), meshVisible: !!(moduleMeshes.pos && moduleMeshes.pos.visible), collider: colliders.some(c => c.x0 === 47.5 && c.x1 === 52.5 && c.z0 === 29.0 && c.z1 === 33.0) }),
       readPosBoard: readPosBoard, updatePosBay: updatePosBay,
+      // v210 hooks (QC): state juice ukur-rasa (hit-stop/squash/burst/shake)
+      getJuiceState: () => ({ slowT: G.slowT, slowScale: G.slowScale, shake: shake, squashT: _squashT, squashAmp: _squashAmp, squashScaleY: player.bike && player.bike.leanG ? player.bike.leanG.scale.y : null, burstAlive: _burstAlive, burstVisible: !!(_burstPts && _burstPts.visible), burstCap: BURST_CAP }),
+      crashFeedback: crashFeedback,
       // v209 hooks (QC): state prompt berteduh + landmark parkiran
       getNeduhState: () => ({ pt: [NEDUH_PT.x, NEDUH_PT.z], r: NEDUH_R_M, dwell: NEDUH_DWELL_S, wait: neduhBay.wait, ready: neduhBay.ready, latch: neduhLatch, chipVisible: neduhChipVisible(), chipShown: !!($('neduhCta') && $('neduhCta').classList.contains('show')), meshVisible: !!(moduleMeshes.shelter && moduleMeshes.shelter.visible), parkirVisible: !!(moduleMeshes.parkir && moduleMeshes.parkir.visible), colliders: [ {x0:21.8,x1:28.2,z0:32.9,z1:33.9}, {x0:21.8,x1:28.2,z0:30.3,z1:31.3}, {x0:34.7,x1:41.3,z0:59.9,z1:60.5} ].every(w => colliders.some(c => c.x0 === w.x0 && c.x1 === w.x1 && c.z0 === w.z0 && c.z1 === w.z1)) }),
       acceptNeduh: acceptNeduh, updateNeduhBay: updateNeduhBay,
