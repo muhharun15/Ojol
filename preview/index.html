@@ -2471,7 +2471,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v211</div>
+      <div id="buildLabel" aria-hidden="true">v212</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2664,7 +2664,7 @@
         'rush.chip': 'RUSH ×2', 'rush.chipShort': '×2',
         'toast.rushStart': 'RUSH HOUR! All fares ×2 for 45s', 'toast.rushEnd': 'Rush hour over',
         'toast.lateCut': ' (late −40%)', 'toast.tip': ' + tip {tip}',
-        'toast.missionDone': 'Mission complete! +{fare}', 'toast.rolloverBonus': 'Unclaimed mission bonus paid out! +{fare}', 'toast.moduleBuilt': '{name} built!',
+        'toast.missionDone': 'Mission complete! +{fare}', 'toast.rolloverBonus': 'Unclaimed mission bonus paid out! +{fare}',
         'toast.speedUp': 'Speed upgraded to Lv {lv}', 'toast.boxUp': 'Delivery box upgraded to Lv {lv}',
         'toast.camHigh': 'Camera: High (wide view)', 'toast.camLow': 'Camera: Low (closer feel)',
         'toast.navRecalc': 'Route recalculated', 'toast.backOnRoad': 'Bike put back on the road',
@@ -2754,11 +2754,7 @@
         'sheet.hornLevel': 'Level {lv} · {pct}% obey · {range} m range',
         'toast.hornUp': 'Horn upgraded to Lv {lv}!',
         'sheet.tipMotor': 'Tip: speed first usually feels best. The box raises the fare of every order.',
-        'mod.shelter.name': 'Driver Shelter',
         'mod.pos.name': 'Order Post',
-        'mod.warung.name': 'Coffee Stall',
-        'mod.bengkel.name': 'Workshop',
-        'mod.parkir.name': 'Big Parking',
         'mission.rewardLine': 'Reward {reward} · Progress {cur} / {target}',
         'mission.claim': 'Claim {reward}', 'mission.claimed': 'Claimed ✓',
         'mission.m1': 'Deliver {n} orders', 'mission.m2': 'Earn {amt} from deliveries',
@@ -3069,7 +3065,7 @@
         'rush.chip': 'SIBUK ×2', 'rush.chipShort': '×2',
         'toast.rushStart': 'JAM SIBUK! Semua tarif ×2 selama 45 dtk', 'toast.rushEnd': 'Jam sibuk selesai',
         'toast.lateCut': ' (telat −40%)', 'toast.tip': ' + tip {tip}',
-        'toast.missionDone': 'Misi selesai! +{fare}', 'toast.rolloverBonus': 'Bonus misi yang belum diklaim cair! +{fare}', 'toast.moduleBuilt': '{name} dibangun!',
+        'toast.missionDone': 'Misi selesai! +{fare}', 'toast.rolloverBonus': 'Bonus misi yang belum diklaim cair! +{fare}',
         'toast.speedUp': 'Kecepatan naik ke Lv {lv}', 'toast.boxUp': 'Box antar naik ke Lv {lv}',
         'toast.camHigh': 'Kamera: Tinggi (pandangan luas)', 'toast.camLow': 'Kamera: Rendah (lebih dekat)',
         'toast.navRecalc': 'Navigasi dihitung ulang', 'toast.backOnRoad': 'Motor dikembalikan ke jalan',
@@ -3159,11 +3155,7 @@
         'sheet.hornLevel': 'Level {lv} · {pct}% patuh · jarak {range} m',
         'toast.hornUp': 'Klakson naik ke Lv {lv}!',
         'sheet.tipMotor': 'Tip: kecepatan dulu biasanya paling terasa. Box menaikkan bayaran tiap order yang sama.',
-        'mod.shelter.name': 'Shelter Driver',
         'mod.pos.name': 'Pos Order',
-        'mod.warung.name': 'Warung Kopi',
-        'mod.bengkel.name': 'Bengkel',
-        'mod.parkir.name': 'Parkiran Luas',
         'mission.rewardLine': 'Hadiah {reward} · Progres {cur} / {target}',
         'mission.claim': 'Klaim {reward}', 'mission.claimed': 'Diklaim ✓',
         'mission.m1': 'Antar {n} order', 'mission.m2': 'Kumpulkan {amt} dari pengantaran',
@@ -3530,7 +3522,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v211'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v212'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -5220,11 +5212,10 @@
       started: false, paused: false, sheetOpen: false, portraitBlock: false,
       cash: 10, deliveries: 0, totalEarned: 0, nearMissCd: 0,
       speedLvl: 1, boxLvl: 1,
-      /* Field idle v2 (modules/fleetBikes/districtLvl/drivers) tetap
+      /* Field idle v2 (fleetBikes/districtLvl/drivers) tetap
          ada sebagai WADAH KOSONG demi kode dorman yang masih
          mereferensinya — tidak pernah terisi di MVP: tidak ada driver,
-         tidak ada modul pangkalan, tidak ada penghasilan offline. */
-      modules: { pos: false, shelter: false, bengkel: false, warung: false, parkir: false },
+         tidak ada penghasilan offline. */
       fleetBikes: 0, districtLvl: 0, hornLvl: 0,
       drivers: [], order: null,
       rush: { active: false, t: 100, dur: 0 },       // rush berikutnya ~100 dtk
@@ -14052,18 +14043,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       colliders.push({ x0: BASE.x - 5.4, x1: BASE.x + 5.4, z0: BASE.z - 19.6, z1: BASE.z - 18.4 });
     }
     const moduleMeshes = {};
-    /* Collider modul base (pos/bengkel/warung) TIDAK di-push saat boot:
-       mesh-nya invisible sampai dibeli, jadi collider yang aktif sejak
-       awal adalah dinding tak terlihat — rute order pertama (z=48,15)
-       menabrak footprint warung (x 21-27, z 47,6-52,4) dan motor
-       terjepit di spawn. Collider baru di-push di buyModule(), tepat
-       saat mesh-nya menjadi terlihat. Collider papan base di atas
-       (selalu terlihat) tidak berubah. */
-    const MODULE_COLLIDERS = {
-      pos: { x0: BASE.x + 9, x1: BASE.x + 15, z0: BASE.z - 11.4, z1: BASE.z - 6.6 },
-      bengkel: { x0: BASE.x + 9.2, x1: BASE.x + 16.8, z0: BASE.z + 6, z1: BASE.z + 12 },
-      warung: { x0: BASE.x - 17, x1: BASE.x - 11, z0: BASE.z + 7.6, z1: BASE.z + 12.4 }
-    };
     function buildModuleMesh(id) {
       const g = new THREE.Group();
       if (id === 'shelter') {
@@ -14077,16 +14056,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         cyl(0.07, 0.07, 3.4, 5, 0x888888, 2.2, 4.6, -1, g);
         const l = makeSignBoard('POS ORDER', 4.4, 0.6, { bg: '#1d4e6b', border: '#7dd3fc', name: 'signBoard:POS ORDER' }); l.position.set(0, 2.85, 2.23); g.add(l); // v206 flush fasad (muka z 2,2)
         g.position.set(BASE.x + 12, 0, BASE.z - 9);
-      } else if (id === 'bengkel') {
-        box(7, 3.4, 5.4, 0xd8d3c8, 0, 1.7, 0, g); box(7.8, 0.3, 6.2, 0x8a3324, 0, 3.55, 0, g);
-        box(3.4, 2.2, 0.15, 0x444444, 0, 1.1, 2.75, g);
-        cyl(0.65, 0.65, 0.4, 12, 0x222222, 3.4, 0.2, 2.2, g); cyl(0.65, 0.65, 0.4, 12, 0x222222, 3.4, 0.6, 2.2, g); cyl(0.65, 0.65, 0.4, 12, 0x222222, 3.4, 1.0, 2.2, g);
-        // v206: badan modul bengkel (51,49) tertanam di gedung bengkel
-        // pangkalan (x 47,6-54,4, z 48-53) — sign di fasad modul sendiri
-        // tak terlihat. Sign nempel dinding selatan gedung itu (muka z 53 =
-        // lokal 4,0, offset 0,03), muncul hanya saat modul dibeli (grup sama).
-        const l = makeSignBoard('BENGKEL', 5.6, 0.8, { bg: '#7c2d12', border: '#fbbf24', name: 'signBoard:BENGKEL' }); l.position.set(0, 2.7, 4.03); g.add(l);
-        g.position.set(BASE.x + 13, 0, BASE.z + 9);
       } else if (id === 'warung') {
         box(5.6, 2.7, 4, 0xe8a33d, 0, 1.35, 0, g); box(6.6, 0.25, 5, 0x7d3b2a, 0, 2.85, 0, g);
         box(3.6, 0.9, 1.1, 0x8a6b45, 0, 0.45, 3.1, g);
@@ -14112,7 +14081,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       g.visible = false; baseGroup.add(g); moduleMeshes[id] = g;
       return g;
     }
-    ['shelter', 'pos', 'bengkel', 'warung', 'parkir'].forEach(buildModuleMesh);
+    ['shelter', 'pos', 'warung', 'parkir'].forEach(buildModuleMesh);
 
     /* zona lingkaran (pickup / drop / pad): tiang cahaya pudar ke atas + berlian penanda 3D */
     const BEAM_TEX = (() => {
@@ -25313,7 +25282,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     function assignDriverOrder(d) {
       d.from = pick(PICKUPS); d.to = pick(DROPS);
       const dd = dist2(d.from.x, d.from.z, d.to.x, d.to.z);
-      d.fare = Math.round(fareTier(dd) * 0.85 * (G.modules.shelter ? 1.2 : 1) * (driverUp(d) ? 1.15 : 1) * districtFareMul() * (G.rush.active ? 2 : 1)); // P0-3: motor armada +15%, distrik +15%/level
+      d.fare = Math.round(fareTier(dd) * 0.85 * (driverUp(d) ? 1.15 : 1) * districtFareMul() * (G.rush.active ? 2 : 1)); // P0-3: motor armada +15%, distrik +15%/level
       d.state = 'toPickup'; buildRouteFor(d, d.from.x, d.from.z, 10.5, NAV.BIKE_EXTRA_LEFT_M);
     }
     function updateDriver(d, dt) {
@@ -26918,15 +26887,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
 
     /* v207 Warung Kopi Pangkalan (Tahap A, Hazen: permanen sejak awal):
-       mesh warung dorman dibuat terlihat permanen di boot (lihat pads
-       hide di bawah) + collider badan ramping; prompt on-foot saja di
+       mesh warung dibuat terlihat permanen di boot + collider
+       badan ramping; prompt on-foot saja di
        depan warung sisi selatan (24, 54,6; meja z~53,1, sign WARUNG KOPI
        flush fasad v206 menghadap +z), radius 2,2 m + dwell 0,25 dtk pola
        shop-foot. Tap -> coffeeBuffT=45 SAJA (buff existing, chip KOPI HUD
        otomatis): tanpa addCash/coffeeNextBonus/+condition/coffeeDone++
        (itu milik event Ngopi acak), pagar ekonomi utuh, nol field save
-       baru (coffeeBuffT sudah persisten), G.modules.warung tetap false,
-       pad/buyModule tidak dihidupkan. Prioritas chip tunggal:
+       baru (coffeeBuffT sudah persisten).
+       Prioritas chip tunggal:
        shop-foot > warung > Naik Motor; latch sesudah tap sampai avatar
        keluar zona / naik motor supaya Naik Motor persisten. */
     const WARUNG_PT = { x: 24, z: 54.6 }, WARUNG_R_M = 2.2, WARUNG_DWELL_S = 0.25;
@@ -27041,7 +27010,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
 
     /* v209 Tahap C Shelter/Parkiran: landmark permanen gazebo (25,32)
-       + slab parkiran (38,55) terlihat sejak boot (lihat pads hide).
+       + slab parkiran (38,55) terlihat sejak boot.
        Satu prompt on-foot khusus hujan di titik tengah gazebo
        (25, 32,1), radius 2,0 m + dwell 0,25 dtk pola warung/pos.
        Tap = flavor saja (toast + sfx + buzz + pulse): nol uang/buff/
@@ -27340,65 +27309,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return true;
     }
 
-    /* ---------------- Pads pembelian di pangkalan ---------------- */
-    const MODULES = [
-      { id: 'shelter', icon: '⛺', price: 20, x: BASE.x - 13, z: BASE.z - 1 },
-      { id: 'pos', icon: '📋', price: 25, x: BASE.x + 12, z: BASE.z - 2 },
-      { id: 'warung', icon: '☕', price: 30, x: BASE.x - 14, z: BASE.z + 3 },
-      { id: 'bengkel', icon: '🛠', price: 35, x: BASE.x + 13, z: BASE.z + 2 },
-      { id: 'parkir', icon: '🅿', price: 45, x: BASE.x, z: BASE.z + 8 }
-    ];
-    const pads = MODULES.map((m, i) => {
-      const zone = makeZone(0x3f7cac); zone.position.set(m.x, 0, m.z); zone.scale.setScalar(0.8);
-      zone.children[1].visible = false; // pad tanpa tiang cahaya — cukup ring + label harga
-      if (zone.userData.beacon) zone.userData.beacon.visible = false;
-      /* Label harga dibuat jauh lebih kecil dan rendah dari sebelumnya
-         (h 1,5 @ y 4,6 tampak raksasa & saling tumpang tindih di video
-         playtest, sebagian terpotong tepi layar) + ketinggian diselang-
-         seling antar-pad tetangga supaya tidak pernah bertabrakan. */
-      const l = makeLabel(fmtMoney(m.price), { h: 1.05 }); l.position.y = 3.6 + (i % 2) * 1.1; zone.add(l);
-      /* P0 UI (riset §5.1/§6.4): hanya SATU label harga yang boleh tampil
-         penuh — milik pad terdekat. Pad lain cukup ikon kecil tanpa angka,
-         jadi label tidak pernah lagi bertumpuk raksasa di atas pangkalan. */
-      const ico = makeLabel(m.icon, { h: 0.55, bg: 'rgba(8,18,11,0.55)' }); ico.position.y = 3.1; zone.add(ico);
-      return { def: m, zone, label: l, icon: ico, labelAspect: l.scale.x / l.scale.y };
-    });
-    /* Ukuran label harga di-CLAMP terhadap jarak: tinggi dunia diskalakan
-       mengikuti jarak pemain (label jauh tetap terbaca, label dekat tidak
-       membalon), dibatasi 0.85–1.5. Dipanggil berkala dari loop HUD. */
-    let _anyPadVisible = true;
-    function updatePadLabels() {
-      if (!_anyPadVisible) return;
-      let best = null, bestD = Infinity;
-      for (let i = 0; i < pads.length; i++) {
-        const p = pads[i];
-        if (!p.zone.visible) continue;
-        const d = dist2(player.x, player.z, p.def.x, p.def.z);
-        if (d < bestD) { bestD = d; best = p; }
-      }
-      if (!best) { _anyPadVisible = false; return; }
-      for (let i = 0; i < pads.length; i++) {
-        const p = pads[i];
-        const full = p === best;
-        p.label.visible = full;
-        p.icon.visible = !full;
-        if (full) { const s = clamp(bestD * 0.045, 0.85, 1.5); p.label.scale.set(s * p.labelAspect, s, 1); }
-      }
-    }
-    updatePadLabels();
-    function buyModule(m) {
-      if (G.modules[m.id] || G.cash < m.price) { sfx.fail(); return; }
-      G.cash -= m.price; G.modules[m.id] = true;
-      moduleMeshes[m.id].visible = true;
-      if (MODULE_COLLIDERS[m.id]) colliders.push(MODULE_COLLIDERS[m.id]); // dinding solid hanya sesudah bangunannya terlihat
-      moduleMeshes[m.id].scale.setScalar(0.01);
-      _anyModuleAnim = true;
-      pads.forEach(p => { if (p.def.id === m.id) p.zone.visible = false; });
-      sfx.buy(); toastT('toast.moduleBuilt', { icon: m.icon, name: t('mod.' + m.id + '.name') }, 'money');
-      floatText(t('mod.' + m.id + '.name') + '!', BASE.x, 5, BASE.z, '#ffe9a8');
-      saveProgress(true); // P0-1
-      checkMissions(); refreshSheet(); updateHUD(true);
-    }
     /* ---------------- GTA Landmarks, Achievements & Rider Titles ---------------- */
     const LANDMARKS = [
       { id: 'pangkalan', name: 'Pangkalan Kilat Express', nameId: 'Pangkalan Kilat Express', x: BASE.x, z: BASE.z, r: 22 },
@@ -30965,17 +30875,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       screen.orientation.addEventListener('change', () => setTimeout(syncViewport, 100));
     }
 
-    /* animasi pop modul saat dibangun */
-    let _anyModuleAnim = false;
-    function updateModuleAnims(dt) {
-      if (!_anyModuleAnim) return;
-      let still = false;
-      for (const id in moduleMeshes) {
-        const g = moduleMeshes[id];
-        if (g.visible && g.scale.x < 1) { g.scale.setScalar(Math.min(1, g.scale.x + dt * 2.2)); if (g.scale.x < 1) still = true; }
-      }
-      _anyModuleAnim = still;
-    }
 
     /* ---------------- Loop utama ----------------
        Logika traffic (car-following + arbitrase simpang) berjalan pada
@@ -31018,7 +30917,6 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       updateShopPerson(dt); // v190 orang toko + timer/flush baris toko
       updateFloaters(dt);
       updateBursts(dt); updateSquash(dt); // v210 B4/B2 (dt = dtEff stepWorld: ikut jeda hit-stop sesaat)
-      updateModuleAnims(dt);
       updatePedestrians(dt);
       updateBirds(dt);
       updatePulse(dt);
@@ -31073,7 +30971,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         updateCamera(dtEff);
         updateWaypointArrow();
         hudClock += dt; mmClock += dt;
-        if (hudClock > 0.12) { hudClock = 0; updateHUD(); if (G.order) updateOrderCard(); updatePadLabels(); }
+        if (hudClock > 0.12) { hudClock = 0; updateHUD(); if (G.order) updateOrderCard(); }
         if (mmClock > 0.18) { mmClock = 0; drawMinimap(); updateRouteRibbon(); }
       } else if (G.started) {
         if (G.photoMode || G.sheetOpen) {
@@ -31123,31 +31021,27 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     player.canHonk = true; // KLAKSON OJOL v1: hanya pemain yang membunyikan klakson (driver AI tidak — riset §7 pertanyaan 6)
     cars.forEach(c => registerVeh(c, 'car'));
     trafficBikes.forEach(tb => registerVeh(tb, 'bike'));
-    /* MVP: TIDAK ada pemulihan driver/modul — ekonomi idle mati di
+    /* MVP: TIDAK ada pemulihan driver — ekonomi idle mati di
        pivot (save v2 yang memuat field itu dimigrasikan tanpa error
        oleh loadProgressIntoG, progres uang/upgrade/order utuh).
-       Pad pembelian modul disembunyikan permanen; mesh modul
-       pangkalan tidak pernah ditampilkan sebagai aset yang dibeli.
+       Mesh landmark pangkalan terlihat permanen sebagai tempat
+       fisik sejak boot.
        v207 pengecualian Tahap A (Hazen: warung permanen sejak awal):
-       HANYA mesh warung terlihat permanen sebagai tempat fisik (bukan
-       aset terbeli: G.modules.warung tetap false, buyModule tetap
-       dorman, modul lain tetap invisible) + collider badan ramping
+       mesh warung terlihat permanen sebagai tempat fisik (bukan
+       aset terbeli) + collider badan ramping
        {21,4..26,6, 48,2..51,8} (badan 5,6x4 di (24,50) inset 0,2;
        meja/kursi selatan tetap bisa dilewati, rute order pertama
        z~48,15 tidak terhalang footprint lama 21..27/47,6..52,4).
        v208 pengecualian Tahap B: mesh pos (50,31) juga terlihat
        permanen + collider badan ramping {47,5..52,5, 29..33}
-       (badan 5,4x4,4 inset 0,2); G.modules.pos tetap false,
-       pad/buyModule tetap dorman, modul lain tetap invisible.
+       (badan 5,4x4,4 inset 0,2).
        v209 pengecualian Tahap C: mesh shelter (25,32) + parkir
        (38,55) juga terlihat permanen; collider hanya 2 bangku
        shelter {21,8..28,2, 32,9..33,9} + {21,8..28,2, 30,3..31,3}
        (celah antar-bangku z31,3-32,9 tetap lewat; tiang tanpa
        collider pola meja warung) + backing sign parkiran
        {34,7..41,3, 59,9..60,5} (slab/garis tanpa collider, memang
-       dilindas/parkir); G.modules shelter/parkir tetap false,
-       pad/buyModule tetap dorman, bengkel tetap invisible. */
-    pads.forEach(p => { p.zone.visible = false; });
+       dilindas/parkir). */
     moduleMeshes.warung.visible = true;
     colliders.push({ x0: 21.4, x1: 26.6, z0: 48.2, z1: 51.8 });
     moduleMeshes.pos.visible = true; // v208 Tahap B pos permanen
