@@ -150,6 +150,109 @@
         background: var(--danger-deep); border-color: rgba(255,77,66,.7);
         color: var(--danger-hi); font-weight: 800;
       }
+      /* Tahap 2 item 2 (HUD permanen = pengubah keputusan detik ini):
+         - kondisi sehat tak mengubah keputusan -> chip hanya saat rusak
+           (.bad tetap tampil = peringatan kerusakan utuh; % ada di sheet).
+         - trips/rank/bintang = progres, bukan keputusan berkendara ->
+           cashSub hanya saat tanpa order (momen hub); saat order aktif
+           kartu dispatch yang bicara.
+         - kamera + fullscreen = pengaturan, duplikatnya ada di pause
+           (btnCam2 + tombol Fullscreen pause) -> turun dari HUD; yang
+           permanen tinggal suara (mute cepat) + pause.
+         - .hudGateOff: gate prioritas JS di bawah, maks 1 banner
+           transien + 1 chip CTA tampil bersamaan. */
+      #condChip:not(.bad) { display: none; }
+      #hudTop:has(#dispatchHud:not(.no-order)) #cashSub { display: none; }
+      #btnCam, #btnFullscreenHud { display: none; }
+      .hudGateOff { display: none !important; }
+      /* Tahap 2 item 3a (Missions/Profile: satu layar satu aksi utama).
+         Missions = klaim yang siap + target hari ini; Profile = identitas
+         + foto showcase. Seksi sekunder dilipat di balik kepalanya oleh
+         JS mpFold di bawah (tap kepala = buka, chevron penanda; seksi
+         berisi klaim siap TIDAK dilipat). Info dobel/tak mengubah
+         keputusan disembunyikan hanya di dua tab ini (data-mp-tab):
+         - sheetCash: saldo dobel HUD, tak ada belanja di sini.
+         - cal-note + stampNote: penjelasan panjang, bukan keputusan.
+         - statistik grid 4-6 (landmark dobel misi karier, gaya dobel
+           Garage, lencana dobel kepala Achievements); inti Trips/
+           Clean/Near Miss tinggal.
+         - baris motor+streak hero (dobel Garage + kepala check-in) dan
+           rival-sub (motor/rating/lencana dobel hero).
+         Tipografi panel disatukan 4 ukuran: 18 rank, 15 nama/aksi
+         utama, 12.5 isi, 11.5 label/kepala. */
+      #sheet[data-mp-tab] #sheetCash { display: none; }
+      #sheet[data-mp-tab="misi"] .cal-note { display: none; }
+      #sheet[data-mp-tab="profile"] .prof-grid .prof-stat:nth-child(n+4) { display: none; }
+      #sheet[data-mp-tab="profile"] .profile-hero > div:nth-child(2) { display: none; }
+      #sheet[data-mp-tab="profile"] .rival-sub { display: none; }
+      .mp-sec:not(.mp-open) > :not(.sheet-sec-head) { display: none !important; } /* !important: ada anak inline display:flex */
+      .mp-fold-head { cursor: pointer; min-height: 48px; }
+      .mp-fold-head::after { content: '▸'; flex: none; font-size: 15px; }
+      .mp-sec.mp-open > .mp-fold-head::after { content: '▾'; }
+      #sheet[data-mp-tab] .sheet-sec-head,
+      #sheet[data-mp-tab] .prof-stat span, #sheet[data-mp-tab] .prof-title,
+      #sheet[data-mp-tab] .cal-day, #sheet[data-mp-tab] .stamp-cell,
+      #sheet[data-mp-tab] .stamp-cell .st-nm, #sheet[data-mp-tab] .stamp-cell .st-ct,
+      #sheet[data-mp-tab] .title-chip, #sheet[data-mp-tab] .rival-pos, #sheet[data-mp-tab] .odd-card .nm span,
+      #sheet[data-mp-tab] .rival-score span { font-size: 11.5px !important; }
+      #sheet[data-mp-tab] .tabBtn, #sheet[data-mp-tab] .row .tx .ds,
+      #sheet[data-mp-tab] .week-card .tx .ds, #sheet[data-mp-tab] .ach-row .tx .ds,
+      #sheet[data-mp-tab] .buyBtn, #sheet[data-mp-tab] .cal-day b,
+      #sheet[data-mp-tab] .rival-row, #sheet[data-mp-tab] .pb-row,
+      #sheet[data-mp-tab] .profile-hero, #sheet[data-mp-tab] .odd-card .ds,
+      #sheet[data-mp-tab] .gacor-card .ds { font-size: 12.5px !important; }
+      #sheet[data-mp-tab] .row .tx .nm, #sheet[data-mp-tab] .week-card .tx .nm,
+      #sheet[data-mp-tab] .ach-row .tx .nm, #sheet[data-mp-tab] .odd-card .nm,
+      #sheet[data-mp-tab] .gacor-card .nm, #sheet[data-mp-tab] .prof-rating,
+      #sheet[data-mp-tab] .prof-stat b, #sheet[data-mp-tab] .rival-name,
+      #sheet[data-mp-tab] .rival-score, #sheet[data-mp-tab] .stamp-cell .st-ico
+        { font-size: 15px !important; }
+      #sheet[data-mp-tab] .prof-rank { font-size: 18px !important; }
+      /* Aksi utama dominan: klaim siap = satu-satunya tombol besar;
+         klaim belum siap/terklaim surut. Profile: foto > ekspor. */
+      #sheet[data-mp-tab="misi"] .buyBtn:not(:disabled) {
+        min-height: 56px; font-size: 15px !important; padding: 12px 16px; }
+      #sheet[data-mp-tab="misi"] .buyBtn:disabled { opacity: .55; }
+      #sheet[data-mp-tab="misi"] #btnClaimLogin:not(:disabled) { flex: 1; }
+      #sheet[data-mp-tab="profile"] #btnOpenPhoto {
+        flex: 2; min-height: 56px; font-size: 15px !important; }
+      #sheet[data-mp-tab="profile"] #btnProfileExport { font-size: 12.5px !important; }
+      /* Tahap 2 item 3b (shop konteks sendiri: tab Bike + Style).
+         Satu layar satu aksi utama: beli/equip yang siap sekarang.
+         - Seksi katalog sekunder (Gear/Style) dilipat JS shopFold di
+           balik kepala 48px; seksi pertama + seksi berisi item siap
+           beli/equip TIDAK dilipat (keputusan tak pernah tersembunyi).
+         - Deskripsi kartu yang belum bisa diapa-apakan (tak terjangkau/
+           terkunci, bukan terpasang/pin) disembunyikan: nama+harga+
+           syarat adalah keputusan; deskripsi utuh di kartu siap/
+           terpasang/pin dan satu tap lipatan jauhnya tidak berubah.
+         - Catatan balancedNote Motorcycles + sub judul toko fisik =
+           penjelasan berulang, bukan keputusan -> sembunyi (judul
+           tempat tetap = konteks). Saldo sheet TETAP tampil (belanja).
+         Tipografi panel 3 ukuran: 15 nama/saldo/aksi siap, 12.5 isi/
+         tombol, 11.5 label/syarat/deskripsi. */
+      #sheet[data-shop-tab] #sheetBody > p { display: none; }
+      #sheet[data-shop-tab] .sh-sub { display: none; }
+      .shop-sec:not(.shop-open) > :not(.sheet-sec-head) { display: none !important; }
+      .shop-fold-head { cursor: pointer; min-height: 48px; }
+      .shop-fold-head::after { content: '▸'; flex: none; font-size: 15px; }
+      .shop-sec.shop-open > .shop-fold-head::after { content: '▾'; }
+      #sheet[data-shop-tab] .cat-card.shop-quiet .cat-desc { display: none; }
+      #sheet[data-shop-tab] .sheet-sec-head, #sheet[data-shop-tab] .cat-cls,
+      #sheet[data-shop-tab] .cat-legend, #sheet[data-shop-tab] .cat-prog,
+      #sheet[data-shop-tab] .cat-pin, #sheet[data-shop-tab] .cat-desc,
+      #sheet[data-shop-tab] .row .tx .lv { font-size: 11.5px !important; }
+      #sheet[data-shop-tab] .tabBtn, #sheet[data-shop-tab] .subTab,
+      #sheet[data-shop-tab] .row .tx .ds, #sheet[data-shop-tab] .buyBtn,
+      #sheet[data-shop-tab] .cat-btn, #sheet[data-shop-tab] .route-chip,
+      #sheet[data-shop-tab] .route-chip * { font-size: 12.5px !important; }
+      #sheet[data-shop-tab] .cat-name, #sheet[data-shop-tab] .row .tx .nm,
+      #sheet[data-shop-tab] #sheetCash, #sheet[data-shop-tab] .sh-title
+        { font-size: 15px !important; }
+      /* Aksi siap dominan: satu-satunya tombol besar di panel. */
+      #sheet[data-shop-tab] .cat-btn:not(:disabled),
+      #sheet[data-shop-tab] .buyBtn:not(:disabled) {
+        min-height: 56px; font-size: 15px !important; }
       #rushChip {
         display: none; align-items: center; gap: 3px;
         background: var(--amber-deep); border: 1px solid var(--amber);
@@ -2396,6 +2499,34 @@
         padding-top: 10px; border-top: 1px solid var(--border-subtle);
       }
       .receipt-actions .bigBtn, .receipt-actions .ghostBtn { min-height: 48px; }
+
+      /* UI Tahap 2 item 1: start = hero panggung, kartu aksi di tepi.
+         Portrait: kartu bawah (zona jempol), hero area bebas atas.
+         Landscape/fake: kartu bawah-kiri, hero kanan. Kata sama (18),
+         satu aksi utama Start, EN/ID sekunder. */
+      #startScreen {
+        align-items: flex-end; justify-content: center;
+        background: linear-gradient(180deg, rgba(4,11,7,.10) 0%, rgba(4,11,7,.18) 45%, rgba(4,11,7,.62) 100%);
+      }
+      #startScreen .card { padding: 16px 18px 14px; }
+      #startScreen .card h1 { font-size: 29px; }
+      #startScreen .brand-stripe { margin: 6px auto 8px; }
+      #startScreen .tag { margin-bottom: 12px; }
+      @media (orientation: landscape) {
+        body:not(.fake-landscape) #startScreen { justify-content: flex-start; }
+        body:not(.fake-landscape) #startScreen .card { max-width: min(420px, 52vw); }
+      }
+      body.fake-landscape #startScreen { justify-content: flex-start; }
+      body.fake-landscape #startScreen .card { max-width: min(420px, 52vw); }
+      @media (max-height: 340px) and (orientation: landscape) {
+        body:not(.fake-landscape) #startScreen .card { padding: 12px 14px 10px; }
+        body:not(.fake-landscape) #startScreen .card h1 { font-size: 24px; }
+        body:not(.fake-landscape) #startScreen .tag { margin-bottom: 8px; font-size: 12.5px; }
+        body:not(.fake-landscape) #startScreen .card { max-width: min(420px, 60vw); }
+        body:not(.fake-landscape) #startScreen .langRow .globe { display: none; }
+        body:not(.fake-landscape) #startScreen .brand-kicker { font-size: 9.5px; white-space: nowrap; }
+        body:not(.fake-landscape) #startScreen .bigBtn { padding: 10px 12px; font-size: 15px; }
+      }
       /* Side sheet sangat sempit (480): baris upgrade tetap terbaca */
       @media (orientation: landscape) and (max-width: 700px) {
         body:not(.fake-landscape) #sheetHead { padding: 8px 6px; }
@@ -3665,7 +3796,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v215'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v216'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -17942,13 +18073,43 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const nextFov = damp(camera.fov, targetFov, 3, dt);
       if (Math.abs(nextFov - camera.fov) > 0.005) { camera.fov = nextFov; camera.updateProjectionMatrix(); }
     }
-    /* kamera orbit pelan di layar mulai */
-    let menuAngle = 0.72;
+    /* UI Tahap 2 item 1: kamera layar mulai = hero panggung (framing 3/4
+       showcase Garage), bukan orbit kota radius 26 yang menyembunyikan
+       motor+rider di balik kartu tengah (audit UI/UX v214). Goyang pelan
+       +-0,16 rad di sekitar sudut showcase (statis bila reduced-motion);
+       titik pandang digeser: portrait hero di area bebas atas kartu bawah,
+       landscape hero kanan kartu bawah-kiri. camPos/camLook disinkronkan
+       agar transisi ke chase camera saat Start tetap mulus. */
+    let menuT = 0;
     function menuCamera(dt) {
-      if (!REDUCED_MOTION) menuAngle += dt * 0.07;
-      const cx = BASE.x + Math.sin(menuAngle) * 26, cz = BASE.z + Math.cos(menuAngle) * 26;
-      camera.position.set(cx, 11, cz); camera.lookAt(BASE.x, 1, BASE.z);
-      if (camera.fov !== 55) { camera.fov = 55; camera.updateProjectionMatrix(); }
+      if (!REDUCED_MOTION) menuT += dt;
+      const vs = viewSize();
+      const aspect = vs.w / Math.max(1, vs.h);
+      const pBoost = aspect < 1 ? (1 - aspect) : 0;
+      const sway = REDUCED_MOTION ? 0 : Math.sin(menuT * 0.35) * 0.16;
+      const baseYaw = player.heading + Math.PI * 0.78 + sway;
+      const sDist = 5.6 * (1 + pBoost * 0.62);
+      const elev = 0.30;
+      const hDist = Math.cos(elev) * sDist;
+      camera.position.set(
+        player.x - Math.sin(baseYaw) * hDist,
+        Math.max(0.95, 1.05 + Math.sin(elev) * sDist),
+        player.z - Math.cos(baseYaw) * hDist);
+      const tanV = Math.tan((48 + pBoost * 14) * Math.PI / 360);
+      let lookX = player.x, lookY = 0.9, lookZ = player.z;
+      if (fakeLandscapeActive() || vs.w > vs.h) {
+        const off = -(vs.w <= 560 ? 0.50 : 0.34) * tanV * aspect * sDist; // pandang kiri hero -> hero ke kanan (480: kartu relatif lebih lebar)
+        const rx = -Math.cos(baseYaw), rz = Math.sin(baseYaw);
+        lookX = player.x + rx * off; lookZ = player.z + rz * off;
+        lookY = 0.9 - 0.18 * tanV * sDist; // hero sedikit di atas tengah
+      } else {
+        lookY = 0.9 - 0.50 * tanV * sDist; // hero naik ke area bebas atas
+      }
+      camPos.copy(camera.position);
+      camLook.set(lookX, lookY, lookZ);
+      camera.lookAt(camLook);
+      const fov = 48 + pBoost * 14;
+      if (Math.abs(camera.fov - fov) > 0.005) { camera.fov = fov; camera.updateProjectionMatrix(); }
     }
 
     /* ---------------- Traffic ---------------- */
@@ -27959,6 +28120,165 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       $('toasts').appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .165s'; setTimeout(() => { el.remove(); toastBusy = false; pumpToasts(); }, 180); }, 2600); // v210 B6 keluar 165 ms = 75% masuk 220 ms
     }
+    /* Tahap 2 item 2: gate transien — maks 1 banner + 1 chip CTA pada
+       satu waktu (panduan layout: HUD dinamis kontekstual, anchor
+       tetap). Prioritas banner: awas (keselamatan) > callout hasil >
+       safe-check > subtitle dialog > toast > hint ajar. Prioritas
+       chip: bengkel (rusak) > toko > berteduh > turun motor > warung
+       > pos. Yang kalah hanya disembunyikan kelas .hudGateOff selama
+       pemenang tampil; status tampil aslinya (kelas/inline) tidak
+       diubah, jadi ia muncul sendiri begitu pemenang selesai.
+       custChat tidak ikut: ia menempel di kartu order (status order),
+       bukan banner melayang. */
+    (function hudTransientGate() {
+      const BANNERS = [
+        ['awas', e => e.style.display === 'flex'],
+        ['checkpointCallout', e => e.classList.contains('show')],
+        ['safeCheckBar', e => e.style.display === 'inline-flex'],
+        ['curbSub', e => e.classList.contains('show')],
+        ['toasts', e => !!e.querySelector('.toast')],
+        ['hint', e => e.style.display === 'block'],
+      ];
+      const CHIPS = ['bengkelCta', 'shopCta', 'neduhCta', 'shelterCta', 'footCta', 'warungCta', 'posCta'];
+      const els = {};
+      for (const [id] of BANNERS) els[id] = $(id);
+      for (const id of CHIPS) els[id] = $(id);
+      if (Object.values(els).some(e => !e)) return;
+      function tick() {
+        let won = false;
+        for (const [id, wants] of BANNERS) {
+          const e = els[id], want = wants(e);
+          e.classList.toggle('hudGateOff', want && won);
+          if (want) won = true;
+        }
+        won = false;
+        for (const id of CHIPS) {
+          const e = els[id], want = e.classList.contains('show');
+          e.classList.toggle('hudGateOff', want && won);
+          if (want) won = true;
+        }
+      }
+      tick();
+      window.__hudGateTick = tick; // hook QC: tick sinkron untuk probe gate
+      setInterval(tick, 100);
+    })();
+    /* Tahap 2 item 3a: proses render sheet Missions/Profile sesudah
+       refreshSheet (MutationObserver sheetBody; node dipindah, listener
+       tombol utuh). Seksi sekunder dilipat: Missions weekly+karier
+       (kecuali ada klaim siap di dalamnya — aksi utama tak pernah
+       tersembunyi), Profile rekor rute+stampbook+achievements.
+       Teks dobel dipangkas di render saja (kunci i18n utuh): nominal
+       hadiah dobel tombol Claim, hitungan stamp dobel Profile. */
+    (function mpFold() {
+      const sheet = $('sheet'), body = $('sheetBody');
+      if (!sheet || !body) return;
+      let busy = false;
+      function process() {
+        if (busy) return;
+        const on = sheet.querySelector('.tabBtn.on');
+        const tab = on ? on.dataset.tab : '';
+        if (tab !== 'misi' && tab !== 'profile') { sheet.removeAttribute('data-mp-tab'); return; }
+        sheet.setAttribute('data-mp-tab', tab);
+        if (body.querySelector(':scope > .mp-sec')) return; // sudah diproses render ini
+        busy = true;
+        body.querySelectorAll('.row .ds, .week-card .ds').forEach(d => {
+          d.textContent = d.textContent.replace(/^(Reward|Hadiah)\b[^·]*·\s*/, '');
+        });
+        body.querySelectorAll('.odd-card .ds').forEach(d => {
+          d.textContent = d.textContent.replace(/\s·\s\d+\/\d+\s.*$/, '');
+        });
+        // kelompokkan anak sheetBody per kepala seksi
+        const groups = []; let cur = null;
+        [...body.children].forEach(el => {
+          if (el.classList.contains('sheet-sec-head')) { cur = [el]; groups.push(cur); }
+          else if (cur) cur.push(el);
+        });
+        // urutan seksi tetap dari refreshSheet: misi [check-in+odd+gacor,
+        // weekly, daily, karier], profile [rivals, rekor, stamp, gelar,
+        // achievements] -> lipat weekly+karier / rekor+stamp+achievements
+        groups.forEach((g, gi) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'mp-sec';
+          body.insertBefore(wrap, g[0]);
+          g.forEach(el => wrap.appendChild(el));
+          const readyClaim = [...wrap.querySelectorAll('.buyBtn')].some(b => !b.disabled);
+          const fold = (tab === 'misi' ? (gi === 1 || gi === 3) : (gi === 1 || gi === 2 || gi === 4))
+            && !readyClaim;
+          if (!fold) { wrap.classList.add('mp-open'); return; }
+          const head = g[0];
+          head.classList.add('mp-fold-head');
+          head.setAttribute('role', 'button');
+          head.setAttribute('tabindex', '0');
+          head.setAttribute('aria-expanded', 'false');
+          const toggle = () => {
+            const open = wrap.classList.toggle('mp-open');
+            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+          };
+          head.addEventListener('click', toggle);
+          head.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+          });
+        });
+        busy = false;
+      }
+      new MutationObserver(process).observe(body, { childList: true });
+      process();
+    })();
+    /* Tahap 2 item 3b: lipat seksi katalog shop sekunder (pola mpFold).
+       Seksi pertama terbuka; seksi berisi tombol beli/equip siap
+       (enabled, bukan status terpasang) selalu terbuka. Kartu yang
+       belum bisa diapa-apakan ditandai shop-quiet (deskripsi sembunyi
+       via CSS); kartu terpasang/pin/siap tetap utuh. */
+    (function shopFold() {
+      const sheet = $('sheet'), body = $('sheetBody');
+      if (!sheet || !body) return;
+      let busy = false;
+      function process() {
+        if (busy) return;
+        const on = sheet.querySelector('.tabBtn.on');
+        const tab = on ? on.dataset.tab : '';
+        if (tab !== 'motor' && tab !== 'style') { sheet.removeAttribute('data-shop-tab'); return; }
+        sheet.setAttribute('data-shop-tab', tab);
+        if (body.querySelector(':scope > .shop-sec') || body.dataset.shopDone === '1') return;
+        busy = true;
+        body.querySelectorAll('.cat-card').forEach(card => {
+          const btn = card.querySelector('.cat-btn');
+          const actionable = card.classList.contains('equipped') || card.classList.contains('pinned')
+            || (btn && !btn.disabled);
+          if (!actionable) card.classList.add('shop-quiet');
+        });
+        const groups = []; let cur = null;
+        [...body.children].forEach(el => {
+          if (el.classList.contains('sheet-sec-head')) { cur = [el]; groups.push(cur); }
+          else if (cur) cur.push(el);
+        });
+        groups.forEach((g, gi) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'shop-sec';
+          body.insertBefore(wrap, g[0]);
+          g.forEach(el => wrap.appendChild(el));
+          const ready = [...wrap.querySelectorAll('.cat-btn')].some(b => !b.disabled);
+          if (gi === 0 || ready) { wrap.classList.add('shop-open'); return; }
+          const head = g[0];
+          head.classList.add('shop-fold-head');
+          head.setAttribute('role', 'button');
+          head.setAttribute('tabindex', '0');
+          head.setAttribute('aria-expanded', 'false');
+          const toggle = () => {
+            const open = wrap.classList.toggle('shop-open');
+            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+          };
+          head.addEventListener('click', toggle);
+          head.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+          });
+        });
+        body.dataset.shopDone = '1';
+        busy = false;
+      }
+      new MutationObserver(() => { delete body.dataset.shopDone; process(); }).observe(body, { childList: true });
+      process();
+    })();
     /* Toast dari key i18n: elemen menyimpan cara menggambar ulang
        dirinya, jadi toast yang sedang tampil ikut berganti bahasa
        saat applyLanguage() jalan (riset §5.5: teks dinamis basi). */
