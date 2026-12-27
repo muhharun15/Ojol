@@ -2288,6 +2288,131 @@
       @media (orientation: portrait) and (max-height: 567px) {
         body.fake-landscape #orderChoices #ocRow { grid-template-columns: 1fr; }
       }
+
+      /* ===== UI/UX TAHAP 1 (kandidat, ditahan) =====
+         1) HUD kontekstual: sheet/tray/receipt/pause terbuka = HUD gameplay
+            belakang mati total (order/cash/minimap/pedal/speedo/side/top/
+            hint/banner), kecuali panel itu sendiri + toast.
+         2) Sheet parsial hero terlihat: portrait bottom 60%, landscape side
+            kanan 46%, desktop side kanan maks 440.
+         3) Pause ringkas + sub-layar Settings; toggle ON amber, bukan hijau.
+         4) Receipt footer sticky. */
+      body.ui-modal #cashPanel, body.ui-modal #dispatchHud, body.ui-modal #topBtns,
+      body.ui-modal #sideBtns, body.ui-modal #minimapWrap, body.ui-modal #hint,
+      body.ui-modal #curbSub, body.ui-modal #overChip, body.ui-modal #speedo,
+      body.ui-modal #driveUI, body.ui-modal #crashBanner, body.ui-modal #rotateOverlay,
+      body.ui-modal #centerAlerts > *:not(#toasts) { display: none !important; }
+      body.ui-modal #hud { z-index: 30; } /* toast kritis di atas panel */
+      body.ui-modal #centerAlerts {
+        position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+        width: min(92%, 440px);
+      }
+      @media (orientation: landscape) {
+        body.ui-modal:not(.fake-landscape) #centerAlerts { left: 27%; width: min(50%, 440px); }
+      }
+      body.fake-landscape.ui-modal #centerAlerts { left: 27%; }
+
+      /* Sheet parsial — portrait: bottom sheet maks 60% tinggi */
+      #sheet { height: 60%; max-height: 60%; }
+      /* Landscape + desktop: side sheet kanan full-height */
+      @media (orientation: landscape) {
+        body:not(.fake-landscape) #sheet {
+          left: auto; right: 0; top: 0; bottom: 0; margin: 0;
+          width: min(46%, 440px); max-width: 440px; height: 100%; max-height: 100%;
+          border-radius: var(--r-lg) 0 0 var(--r-lg); border-bottom: 1px solid var(--border-strong);
+        }
+      }
+      @media (min-width: 1024px) {
+        body:not(.fake-landscape) #sheet {
+          left: auto; right: 0; top: 0; bottom: 0; margin: 0;
+          width: min(46%, 440px); max-width: 440px; height: 100%; max-height: 100%;
+          border-radius: var(--r-lg) 0 0 var(--r-lg); border-bottom: 1px solid var(--border-strong);
+        }
+      }
+      body.fake-landscape #sheet {
+        left: auto; right: 0; top: 0; bottom: 0; margin: 0;
+        width: min(46%, 440px); max-width: 440px; height: 100%; max-height: 100%;
+        border-radius: var(--r-lg) 0 0 var(--r-lg); border-bottom: 1px solid var(--border-strong);
+      }
+      /* Side sheet: 4 tab harus muat tanpa geser (ikon tab sembunyi, label tetap) */
+      @media (orientation: landscape), (min-width: 1024px) {
+        body:not(.fake-landscape) .tabBtn { padding: 7px 8px; font-size: 12px; gap: 0; }
+        body:not(.fake-landscape) .tabBtn svg { display: none; }
+      }
+      body.fake-landscape .tabBtn { padding: 7px 8px; font-size: 12px; gap: 0; }
+      body.fake-landscape .tabBtn svg { display: none; }
+      /* Side sheet sempit (480): header wrap, tab baris sendiri bisa geser */
+      @media (orientation: landscape) and (max-width: 700px) {
+        body:not(.fake-landscape) #sheetHead { flex-wrap: wrap; }
+        body:not(.fake-landscape) #sheetTabs { order: 3; flex: 1 1 100%; }
+        body:not(.fake-landscape) #sheetCash { margin-left: auto; }
+        body:not(.fake-landscape) .tabBtn { padding: 7px 8px; font-size: 12px; }
+      }
+      /* Chip rute ringkas satu baris (pengganti baris Route penuh) */
+      .route-chip {
+        display: flex; align-items: center; gap: 8px; width: 100%;
+        min-height: 48px; margin: 6px 0 2px; padding: 6px 12px;
+        border-radius: var(--r-pill); border: 1px solid rgba(255,181,38,.45);
+        background: rgba(64,38,6,.55); color: var(--amber-hi);
+        font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: left;
+      }
+      .route-chip .rc-tx { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .route-chip .rc-go { flex: none; color: var(--ink); }
+      .route-chip:disabled { opacity: .55; cursor: default; }
+      .route-chip:active:not(:disabled) { transform: scale(.98); }
+
+      /* Pause ringkas */
+      #pauseScreen .card { max-width: 420px; }
+      #pauseMain, #pauseSettings { display: flex; flex-direction: column; align-items: center; }
+      #pauseMain[hidden], #pauseSettings[hidden] { display: none; }
+      #btnResume { width: 100%; min-height: 60px; font-size: 19px; }
+      #cancelOrderRow { width: 100%; }
+      #btnCancelOrder { width: 100%; }
+      #btnPauseSettings { width: 100%; margin-top: 10px; }
+      .pause-lang { display: inline-flex; gap: 6px; margin-top: 14px; align-items: center; }
+      #pauseSettings { align-items: stretch; text-align: center; }
+      .pause-settings-head {
+        position: sticky; top: -22px; z-index: 2; display: flex; align-items: center; gap: 10px;
+        background: var(--bg-surface); padding: 14px 0 10px; margin: -8px 0 2px;
+      }
+      .pause-settings-head h2 { margin: 0; font-size: 19px; font-weight: 900; flex: 1; text-align: left; }
+      #btnPauseBack { flex: none; }
+      .pause-reset-zone { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,77,66,.4); }
+      #btnRestart { width: 100%; border-color: rgba(255,77,66,.55); color: var(--danger-hi); background: rgba(92,20,14,.35); }
+      /* Toggle ON = amber/netral, hijau aksen hanya Resume */
+      #pauseScreen .ghostBtn[aria-pressed="true"], #pauseScreen .ghostBtn.is-on,
+      #pauseScreen .btnFakeLandscape[aria-pressed="true"] {
+        background: rgba(64,38,6,.85); border-color: var(--amber); color: var(--amber-hi); font-weight: 800;
+      }
+      #pauseScreen .langBtn.on { background: rgba(64,38,6,.85); border-color: var(--amber); color: var(--amber-hi); }
+      #pauseScreen .volRow input[type="range"] { accent-color: var(--amber); }
+      #pauseScreen .card { border-top-color: var(--border-strong); }
+
+      /* Receipt: footer aksi sticky, kertas yang menggulir */
+      #receiptScreen .card { display: flex; flex-direction: column; max-height: 96%; overflow: hidden; }
+      #receiptPaper { overflow-y: auto; min-height: 0; }
+      .receipt-actions {
+        flex: none; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+        padding-top: 10px; border-top: 1px solid var(--border-subtle);
+      }
+      .receipt-actions .bigBtn, .receipt-actions .ghostBtn { min-height: 48px; }
+      /* Side sheet sangat sempit (480): baris upgrade tetap terbaca */
+      @media (orientation: landscape) and (max-width: 700px) {
+        body:not(.fake-landscape) #sheetHead { padding: 8px 6px; }
+        body:not(.fake-landscape) #sheetTabs { gap: 3px; }
+        body:not(.fake-landscape) .tabBtn { padding: 6px 4px; font-size: 10.5px; }
+        body:not(.fake-landscape) #sheetBody { padding-left: 8px; padding-right: 8px; }
+        body:not(.fake-landscape) #sheetBody .row { gap: 8px; padding: 8px 2px; }
+        body:not(.fake-landscape) #sheetBody .row .ic { display: none; }
+        body:not(.fake-landscape) #sheetBody .buyBtn { min-width: 62px; padding: 8px 6px; font-size: 12px; }
+        body:not(.fake-landscape) #sheetBody .row .tx .nm { font-size: 13px; }
+        body:not(.fake-landscape) #sheetBody .row .tx .ds { font-size: 11.5px; }
+        body:not(.fake-landscape) .subTab { padding: 6px 8px; font-size: 11px; }
+        body:not(.fake-landscape) .cat-grid { grid-template-columns: 1fr; }
+      }
+      body.ui-modal #toasts { width: 100%; }
+      body.ui-modal .toast { max-width: 100%; white-space: normal; text-align: center; border-radius: 14px; line-height: 1.35; }
+
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#072e20" />
@@ -2491,11 +2616,16 @@
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
       <div class="card">
+        <div id="pauseMain">
         <div class="brand-kicker">Kilat Express</div>
         <h1 style="font-size:25px" data-i18n="pause.title">Taking a Break</h1>
-        <p class="tag" style="margin-top:4px;margin-bottom:12px" data-i18n="pause.tag">The city waits for you. Resume anytime.</p>
-        <button class="bigBtn" id="btnResume"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg><span data-i18n="pause.resume">Resume Deliveries</span></button>
+        <button class="bigBtn" id="btnResume" style="margin-top:14px"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg><span data-i18n="pause.resume">Resume Deliveries</span></button>
         <div class="btn-row" id="cancelOrderRow" hidden><button class="ghostBtn" id="btnCancelOrder"></button></div>
+        <button class="ghostBtn" id="btnPauseSettings"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg><span data-i18n="pause.settings">Settings</span></button>
+        <div class="pause-lang"><button class="langBtn" data-lang-btn="en">EN</button><button class="langBtn" data-lang-btn="id">ID</button></div>
+        </div>
+        <div id="pauseSettings" hidden>
+        <div class="pause-settings-head"><button class="ghostBtn" id="btnPauseBack"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="pause.back">Back</span></button><h2 data-i18n="pause.settings">Settings</h2></div>
         <div class="pause-sec">
           <div class="pause-sec-lbl" data-i18n="pause.secRide">Ride &amp; Assists</div>
           <div class="btn-row">
@@ -2507,7 +2637,6 @@
             <button class="ghostBtn" id="btnAssistToggle" aria-pressed="true"></button>
             <button class="ghostBtn btnSoundToggle" aria-pressed="true"></button>
             <button class="ghostBtn" id="btnHapticToggle" aria-pressed="true"></button>
-            <button class="ghostBtn" id="btnRestart">Reset Progress</button>
           </div>
           <div class="volRow">
             <label for="volSlider" data-i18n="settings.volume">Volume</label>
@@ -2528,12 +2657,15 @@
           <div class="viewStatus" aria-live="polite"></div>
         </div>
         <div class="pause-sec">
-          <div class="langLabel" style="margin-top:0"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg><span>Bahasa / Language</span></div>
-          <div class="langRow" style="margin-top:8px">
+          <div class="pause-sec-lbl">Bahasa / Language</div>
+          <div class="langRow" style="margin-top:0">
             <button class="langBtn" data-lang-btn="en">English</button>
             <button class="langBtn" data-lang-btn="id">Bahasa Indonesia</button>
           </div>
-          <div class="langHint" data-i18n="settings.langHint">Applies instantly. Progress is kept.</div>
+        </div>
+        <div class="pause-reset-zone">
+          <button class="ghostBtn" id="btnRestart">Reset Progress</button>
+        </div>
         </div>
       </div>
     </div>
@@ -2553,7 +2685,7 @@
         <div class="brand-kicker" data-i18n="odd.receiptKicker">Kilat Express Receipt</div>
         <h1 style="font-size:21px" id="receiptTitle">Orderan Aneh Receipt</h1>
         <div id="receiptPaper" class="receipt-paper"></div>
-        <div class="btn-row">
+        <div class="btn-row receipt-actions">
           <button class="bigBtn" id="btnReceiptPng" style="font-size:13.5px;min-height:44px;padding:8px 14px"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span data-i18n="odd.saveReceipt">Save PNG</span></button>
           <button class="ghostBtn" id="btnReceiptCopy" style="min-height:44px;font-size:13px" data-i18n="odd.copyReceipt">Copy Text</button>
           <button class="ghostBtn" id="btnReceiptClose" style="min-height:44px;font-size:13px" data-i18n="common.close">Close</button>
@@ -2726,7 +2858,7 @@
         'rank.upMain': 'RANK UP! {rank}', 'rank.upSub': '{stars} · base fare +$1', 'rank.starUp': '{rank} {stars} — new star!',
         'welcome.title': 'Welcome Back, Rider!', 'welcome.go': 'Start Riding',
         'welcome.head': 'Here\'s where you stand — no idle earnings while away, every dollar comes from riding.',
-        'sheet.bikeDesc': 'Your one and only ride. Heavy crashes dent it (−20% top speed) until repaired.',
+        'sheet.bikeDesc': 'Your ride. Bad crashes dent it (−20% speed).',
         'sheet.condLine': 'Condition: {pct}%', 'sheet.condBad': 'Condition: DENTED — top speed −20%',
         'sheet.repairBtn': 'Repair {fee}', 'sheet.repairedOk': 'Healthy ✓',
         'sheet.rankDesc': 'Every delivery earns rank points; specials and clean/fast streaks earn extra. Crashes never take points back (+$1 base fare per rank).',
@@ -2747,6 +2879,7 @@
         'start.btn': 'Start Riding',
         'pause.title': 'Taking a Break', 'pause.tag': 'The city waits for you. Resume anytime.',
         'pause.resume': 'Resume Deliveries', 'pause.restart': 'Reset Progress',
+        'pause.settings': 'Settings', 'pause.back': 'Back',
         'pause.cancelOrder': 'Cancel order (no penalty)', 'pause.cancelOrderConfirm': 'Tap again to cancel — no penalty',
         'toast.orderCancelled': 'Order cancelled — no penalty. Pick a new one!',
         'pause.secRide': 'Ride & Assists', 'pause.secView': 'Display',
@@ -2758,11 +2891,11 @@
         'fatal.contextLost': '3D graphics were interrupted — this can happen on some phones when rotating the screen or low on graphics memory. Tap Try Again to reload.',
         'fatal.stalled': 'Display stopped updating on this device{err}. Tap Try Again to reload.',
         'settings.langHint': 'Applies instantly. Progress is kept.',
-        'sheet.speedName': 'Bike Speed', 'sheet.speedDesc': 'Higher top speed — deliver faster, finish more orders.',
+        'sheet.speedName': 'Bike Speed', 'sheet.speedDesc': 'Higher top speed, faster deliveries.',
         'sheet.levelSpeed': 'Level {lv} · {kmh} {unit}',
-        'sheet.boxName': 'Delivery Box', 'sheet.boxDesc': 'Bigger box: carry more packages per trip, fare +15% per level (Lv 6-8 +7.5%).',
+        'sheet.boxName': 'Delivery Box', 'sheet.boxDesc': 'Bigger box, fare +15% per level.',
         'sheet.boxCarry_one': 'Level {lv} · carries {n} package', 'sheet.boxCarry_other': 'Level {lv} · carries {n} packages',
-        'sheet.hornName': 'Ojol Horn', 'sheet.hornDesc': 'Press HORN (or H): slow cars ahead pull left & slow so you slip past. Higher level = higher compliance & range.',
+        'sheet.hornName': 'Ojol Horn', 'sheet.hornDesc': 'HORN makes slow cars pull left.',
         'sheet.hornLevel': 'Level {lv} · {pct}% obey · {range} m range',
         'toast.hornUp': 'Horn upgraded to Lv {lv}!',
         'sheet.tipMotor': 'Tip: speed first usually feels best. The box raises the fare of every order.',
@@ -2908,14 +3041,14 @@
         'shop.title': '{place} — Bengkel & Toko Kilat',
         'shop.sub': 'Upgrades, bikes and gear — right here at the workshop.',
         'shop.route': 'Route to nearest Bengkel & Shop',
-        'shop.routeSub': '{place} · {dist} m — stop at the bay, then tap Enter Shop.',
+        'shop.routeSub': '{place} · {dist} m',
         'shop.routeBtn': 'Route',
         'shop.routed': 'GPS set to {place}. Stop at the bay, then tap Enter Shop. Accepting an order cancels route.',
-        'shop.busyOrder': 'Finish your current order first — the shop route can wait.',
+        'shop.busyOrder': 'Finish your current order first — the shop route can wait.', 'shop.busyChip': 'Shop route: finish this order first',
         'shop.badge': 'SHOP',
         'shop.stopHint': 'Stop at the bay, then tap Enter Shop',
-        'shop.here': 'You are at the bay — enter the shop right here.',
-        'shop.hereStop': 'You are at the bay — stop the bike, then tap Enter Shop.',
+        'shop.here': 'At the bay — enter here.',
+        'shop.hereStop': 'At the bay — stop first.',
         'shop.greet0': 'Hey! Service, tires, upgrades — right here.',
         'shop.greet1': 'Come on in! Need a tune-up or new gear?',
         'shop.thanks': 'Thanks! Ride safe out there!',
@@ -3124,7 +3257,7 @@
         'rank.upMain': 'NAIK RANK! {rank}', 'rank.upSub': '{stars} · tarif dasar +$1', 'rank.starUp': '{rank} {stars} — bintang baru!',
         'welcome.title': 'Selamat Datang Kembali, Rider!', 'welcome.go': 'Mulai Mengantar',
         'welcome.head': 'Ini posisimu sekarang — tidak ada penghasilan saat pergi, uangmu datang dari mengantar.',
-        'sheet.bikeDesc': 'Satu-satunya motormu. Tabrakan parah membuatnya penyok (−20% top speed) sampai diperbaiki.',
+        'sheet.bikeDesc': 'Motormu. Tabrakan parah membuatnya penyok (−20% kecepatan).',
         'sheet.condLine': 'Kondisi: {pct}%', 'sheet.condBad': 'Kondisi: PENYOK — top speed −20%',
         'sheet.repairBtn': 'Perbaiki {fee}', 'sheet.repairedOk': 'Sehat ✓',
         'sheet.rankDesc': 'Tiap antar menambah poin rank; order spesial dan rangkaian bersih/cepat memberi bonus. Tabrakan tidak pernah mengurangi poin (+$1 tarif dasar tiap rank).',
@@ -3145,6 +3278,7 @@
         'start.btn': 'Mulai Mengantar',
         'pause.title': 'Istirahat Dulu', 'pause.tag': 'Kotanya menunggumu. Lanjut kapan saja.',
         'pause.resume': 'Lanjut Antar', 'pause.restart': 'Reset Progres',
+        'pause.settings': 'Pengaturan', 'pause.back': 'Kembali',
         'pause.cancelOrder': 'Batalkan order (tanpa hukuman)', 'pause.cancelOrderConfirm': 'Ketuk lagi untuk batal — tanpa hukuman',
         'toast.orderCancelled': 'Order dibatalkan — tanpa hukuman. Pilih yang baru!',
         'pause.secRide': 'Berkendara & Bantuan', 'pause.secView': 'Tampilan',
@@ -3156,11 +3290,11 @@
         'fatal.contextLost': 'Grafis 3D terputus di tengah jalan — ini bisa terjadi di sebagian HP saat layar diputar atau memori grafis penuh. Ketuk Coba Lagi untuk memuat ulang game.',
         'fatal.stalled': 'Gambar berhenti bergerak di HP ini{err}. Ketuk Coba Lagi untuk memuat ulang game.',
         'settings.langHint': 'Langsung berlaku. Progres tetap tersimpan.',
-        'sheet.speedName': 'Kecepatan Motor', 'sheet.speedDesc': 'Top speed naik — antar lebih cepat, order lebih banyak selesai.',
+        'sheet.speedName': 'Kecepatan Motor', 'sheet.speedDesc': 'Top speed naik, antar lebih cepat.',
         'sheet.levelSpeed': 'Level {lv} · {kmh} {unit}',
-        'sheet.boxName': 'Box Antar', 'sheet.boxDesc': 'Box lebih besar: bawa lebih banyak paket per trip, bayaran +15% per level (Lv 6-8 +7,5%).',
+        'sheet.boxName': 'Box Antar', 'sheet.boxDesc': 'Box lebih besar, bayaran +15% per level.',
         'sheet.boxCarry_one': 'Level {lv} · muat {n} paket', 'sheet.boxCarry_other': 'Level {lv} · muat {n} paket',
-        'sheet.hornName': 'Klakson Ojol', 'sheet.hornDesc': 'Tekan KLAKSON (atau H): mobil lambat di depan menyingkir ke kiri & melambat. Level lebih tinggi = lebih patuh & jauh.',
+        'sheet.hornName': 'Klakson Ojol', 'sheet.hornDesc': 'KLAKSON membuat mobil lambat menyingkir kiri.',
         'sheet.hornLevel': 'Level {lv} · {pct}% patuh · jarak {range} m',
         'toast.hornUp': 'Klakson naik ke Lv {lv}!',
         'sheet.tipMotor': 'Tip: kecepatan dulu biasanya paling terasa. Box menaikkan bayaran tiap order yang sama.',
@@ -3306,14 +3440,14 @@
         'shop.title': '{place} — Bengkel & Toko Kilat',
         'shop.sub': 'Upgrade, motor, dan gear — langsung di bengkel ini.',
         'shop.route': 'Rute ke Bengkel & Toko terdekat',
-        'shop.routeSub': '{place} · {dist} m — berhenti di bay, lalu ketuk Masuk Toko.',
+        'shop.routeSub': '{place} · {dist} m',
         'shop.routeBtn': 'Rute',
         'shop.routed': 'GPS diarahkan ke {place}. Berhenti di bay, lalu ketuk Masuk Toko. Ambil order akan membatalkan rute.',
-        'shop.busyOrder': 'Selesaikan order dulu — rute toko bisa menunggu.',
+        'shop.busyOrder': 'Selesaikan order dulu — rute toko bisa menunggu.', 'shop.busyChip': 'Rute toko: selesaikan order dulu',
         'shop.badge': 'TOKO',
         'shop.stopHint': 'Berhenti di bay, lalu ketuk Masuk Toko',
-        'shop.here': 'Kamu sudah di bay — masuk toko dari sini.',
-        'shop.hereStop': 'Kamu sudah di bay — berhenti dulu, lalu ketuk Masuk Toko.',
+        'shop.here': 'Di bay — masuk dari sini.',
+        'shop.hereStop': 'Di bay — berhenti dulu.',
         'shop.greet0': 'Mampir, Bang! Servis, ban, upgrade — sini.',
         'shop.greet1': 'Mampir sini, Bang! Cek motornya sekalian?',
         'shop.thanks': 'Siap, makasih ya. Hati-hati di jalan!',
@@ -3531,7 +3665,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v214'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v215'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -17610,7 +17744,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const toVisDelta = (dcx, dcy) => fakeLandscapeActive() ? { dx: dcy, dy: -dcx } : { dx: dcx, dy: dcy };
       el.addEventListener('pointerdown', e => {
         if (!G.started || G.paused) return;
-        const canOrbitSheet = G.sheetOpen && (sheetTab === 'motor' || sheetTab === 'style' || sheetTab === 'profile');
+        const canOrbitSheet = G.sheetOpen; // Tahap 1
         if (G.sheetOpen && !G.photoMode && !canOrbitSheet) return;
         if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
         CAM_SWIPE.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -17667,7 +17801,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       el.addEventListener('pointercancel', endPtr);
       el.addEventListener('lostpointercapture', endPtr);
       el.addEventListener('wheel', e => {
-        const canOrbitSheet = G.sheetOpen && (sheetTab === 'motor' || sheetTab === 'style' || sheetTab === 'profile');
+        const canOrbitSheet = G.sheetOpen; // Tahap 1
         if (!G.started || G.paused || (G.sheetOpen && !G.photoMode && !canOrbitSheet)) return;
         CAM_SWIPE.zoom = clamp(CAM_SWIPE.zoom + Math.sign(e.deltaY) * 0.08, 0.62, 1.55);
         CAM_SWIPE.idleT = 0;
@@ -17677,7 +17811,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     initSwipeCamera();
     function updateCamera(dt) {
-      const showcaseMode = G.photoMode || (G.sheetOpen && (sheetTab === 'motor' || sheetTab === 'style' || sheetTab === 'profile'));
+      const showcaseMode = G.photoMode || G.sheetOpen; // Tahap 1: semua tab sheet parsial = hero showcase di area bebas
       if (!CAM_SWIPE.active && !showcaseMode) {
         CAM_SWIPE.idleT += dt;
         // Smooth auto-return to chase view while riding (when parked, keep angle so player can inspect bike!)
@@ -17717,8 +17851,25 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const desZ = player.z - Math.cos(baseYaw) * hDist;
         camPos.x = damp(camPos.x, desX, 8, dt); camPos.y = damp(camPos.y, desY, 8, dt); camPos.z = damp(camPos.z, desZ, 8, dt);
         camera.position.copy(camPos);
-        const lookY = G.photoMode ? 1.15 : 0.72; // push bike into upper window above bottom sheet
-        camLook.x = damp(camLook.x, player.x, 10, dt); camLook.y = damp(camLook.y, lookY, 10, dt); camLook.z = damp(camLook.z, player.z, 10, dt);
+        /* UI Tahap 1: geser titik pandang supaya hero jatuh di area bebas sheet
+           parsial — landscape/desktop/fake: bebas kiri (hero ~27% lebar);
+           portrait: bebas atas (hero ~20% tinggi). Photo mode tetap tengah. */
+        let lookX = player.x, lookZ = player.z;
+        let lookY = G.photoMode ? 1.15 : 0.9;
+        if (G.sheetOpen && !G.photoMode) {
+          const sideSheet = fakeLandscapeActive() || vs.w > vs.h || vs.w >= 1024;
+          const tanV = Math.tan((48 + pBoost * 14) * Math.PI / 360);
+          if (sideSheet) {
+            const sheetFrac = Math.min(0.46, 440 / Math.max(1, vs.w));
+            const ndcX = -(sheetFrac); // pusat area bebas kiri
+            const off = -ndcX * tanV * aspect * sDist; // pandang ke kanan hero -> hero ke kiri
+            const rx = -Math.cos(baseYaw), rz = Math.sin(baseYaw); // kanan kamera = forward x up (approx, elev kecil)
+            lookX = player.x + rx * off; lookZ = player.z + rz * off;
+          } else {
+            lookY = 0.9 - 0.6 * tanV * sDist; // pandang di bawah hero -> hero naik ke area bebas atas
+          }
+        }
+        camLook.x = damp(camLook.x, lookX, 10, dt); camLook.y = damp(camLook.y, lookY, 10, dt); camLook.z = damp(camLook.z, lookZ, 10, dt);
         camera.lookAt(camLook);
         const nextFov = damp(camera.fov, 48 + pBoost * 14, 5, dt);
         if (Math.abs(nextFov - camera.fov) > 0.005) { camera.fov = nextFov; camera.updateProjectionMatrix(); }
@@ -26191,7 +26342,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         renderOrderChoices();
         clearTouchInput(); // v208-polish D1: tray tampil = lepas gas/setir, dunia tetap jalan
         ocEl.classList.add('show');
-        document.body.classList.add('choices-open');
+        document.body.classList.add('choices-open'); syncUiModal();
         checkOrientation();
         return;
       }
@@ -26201,7 +26352,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       renderOrderChoices();
       clearTouchInput(); // v208-polish D1: tray fresh tampil = lepas gas/setir (re-render wasOpen tidak)
       ocEl.classList.add('show');
-      document.body.classList.add('choices-open');
+      document.body.classList.add('choices-open'); syncUiModal();
       checkOrientation(); // v106: tunda banner saran rotasi portrait selama tray order terbuka
       if (!wasOpen) {
         _phIncoming = true; syncPhState(); // Stage 1B-1: status hape 'Order masuk!' sekali per batch fresh (stash/re-render tidak lewat sini)
@@ -26217,7 +26368,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       _phIncoming = false; syncPhState(); // Stage 1B-1: status hape kembali Online
       $('orderChoices').classList.remove('oc-fresh');
       $('orderChoices').classList.remove('show');
-      document.body.classList.remove('choices-open');
+      document.body.classList.remove('choices-open'); syncUiModal();
       /* P1-DEC2 latch: tray yang tadinya tampil ditutup = lepas gas/setir;
          GAS yang masih ditahan (sentuh/keyboard) tidak nyangkut, wajib
          tekan ulang. Hide tanpa tray tampil tidak menyentuh input. */
@@ -28634,6 +28785,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         b.tabIndex = hide ? -1 : 0;
       });
     }
+    /* UI Tahap 1: HUD kontekstual — satu kelas body untuk semua modal
+       (sheet/tray/receipt/pause); CSS mematikan HUD gameplay di belakang. */
+    function syncUiModal() {
+      const tray = $('orderChoices');
+      const on = !!(G.sheetOpen || G.paused || receiptOpen || (tray && tray.classList.contains('show')));
+      document.body.classList.toggle('ui-modal', on);
+    }
     function openSheet(tab, shopBk) {
       cancelShopService(true); // v194 S3 snap home tertutup sheet (dunia beku selama sheet)
       if (FOOT.transDir) finishFootTrans(); // tahap1a: sheet terbuka = snap-selesai aman sebelum riderRoot diganti beli/equip (rider tak dobel)
@@ -28645,7 +28803,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (tab === 'misi') diagOnMissionOpen(); // A6 D1-split: buka Misi di hari pertama
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat sheet
       clearTouchInput();
-      $('sheet').classList.add('show'); refreshSheet(); sfx.click();
+      $('sheet').classList.add('show'); refreshSheet(); syncUiModal(); sfx.click();
       syncShopChip(); syncFootChip(); // v124/v126: updateHUD beku selama sheet, sembunyikan chip sekarang
       checkOrientation(); // banner saran rotasi disembunyikan saat sheet terbuka, ditunda sampai sheet ditutup
     }
@@ -28654,7 +28812,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       shopVisit = null;
       shopSheetSpot = null; // v124 S1
       syncShopSheetTabs(); // item4: tab Misi/Profil kembali begitu keluar mode toko
-      G.sheetOpen = false; $('sheet').classList.remove('show');
+      G.sheetOpen = false; $('sheet').classList.remove('show'); syncUiModal();
       maybeShopCloseLine(_shopSpot, _shopVisit); // v190 thanks/browse; tray tertahan shopDlgT lalu flush
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan (gate receipt/photo tetap menahan bila terbuka)
       resetCamOrbit(true);
@@ -28679,7 +28837,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       cancelShopService(true); // v194 S3 snap home utk pose foto
       shopSheetSpot = null; // v124 S1
       syncShopSheetTabs(); // item4: jangan bocor tab tersembunyi ke mode lain
-      G.sheetOpen = false; $('sheet').classList.remove('show');
+      G.sheetOpen = false; $('sheet').classList.remove('show'); syncUiModal();
       G.photoMode = true;
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat photo
       G.riderPose = 'wave'; // v162: pose awal Photo Mode wave (default lama tak tercapai krn init/exit-reset 'ride'); keluar tetap reset ride, masuk lagi wave
@@ -28994,14 +29152,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       receiptOpen = true;
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat receipt
       clearTouchInput();
-      if ($('receiptScreen')) $('receiptScreen').classList.add('show');
+      if ($('receiptScreen')) $('receiptScreen').classList.add('show'); syncUiModal();
       syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation();
     }
     function closeReceiptModal() {
       receiptOpen = false;
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: pulihkan hujan sesudah receipt
-      if ($('receiptScreen')) $('receiptScreen').classList.remove('show');
+      if ($('receiptScreen')) $('receiptScreen').classList.remove('show'); syncUiModal();
       if (G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode) showOrderChoices();
       syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation();
@@ -29217,11 +29375,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         if (!shopSheetSpot && G.tutStep >= 3 && !(G.bikeDamage && G.bikeDamage.damaged) && !footOn()) { // v127
           const bkShopN = nearestBengkel(), bkShopD = dist2(player.x, player.z, bkShopN.x, bkShopN.z);
           if (G.order) {
-            html += rowHTML(ICO.pin(19), t('shop.route'), t('shop.busyOrder'), null, t('shop.routeBtn'), true, false, 'route_shop', '');
+            html += '<button class="route-chip" data-act="route_shop" disabled>' + ICO.pin(15) + '<span class="rc-tx">' + t('shop.busyChip') + '</span></button>';
           } else if (bkShopD < 4.8) {
-            html += rowHTML(ICO.pin(19), t('shop.title', { place: loc(bkShopN, 'name') }), t(shopBay.ready ? 'shop.here' : 'shop.hereStop'), null, t('shop.chip'), !shopBay.ready, false, 'enter_shop', '');
+            html += '<button class="route-chip" data-act="enter_shop"' + (!shopBay.ready ? ' disabled' : '') + '>' + ICO.pin(15) + '<span class="rc-tx">' + t('shop.title', { place: loc(bkShopN, 'name') }) + ' · ' + t(shopBay.ready ? 'shop.here' : 'shop.hereStop') + '</span><span class="rc-go">' + t('shop.chip') + '</span></button>';
           } else {
-            html += rowHTML(ICO.pin(19), t('shop.route'), t('shop.routeSub', { place: loc(bkShopN, 'name'), dist: Math.round(bkShopD) }), null, t('shop.routeBtn'), false, false, 'route_shop', '');
+            html += '<button class="route-chip" data-act="route_shop">' + ICO.pin(15) + '<span class="rc-tx">' + t('shop.routeSub', { place: loc(bkShopN, 'name'), dist: Math.round(bkShopD) }) + '</span><span class="rc-go">' + t('shop.routeBtn') + '</span></button>';
           }
         }
         html += '<div class="sub-tabs" id="motorSubTabs">' +
@@ -29238,18 +29396,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
             !dmg.damaged || G.cash < (G.pendingRepairFee || CRASH_FEE.parah), !dmg.damaged, 'repair', dmg.damaged ? 'danger' : ''); // v156: 'Sehat ✓' disabled kosmetik (pola MAX: disabled+owned)
           if (dmg.damaged && !G.order && !footOn()) { // v127
             const bkN = nearestBengkel(), bkFee = bengkelRepairFee();
-            html += rowHTML(ICO.wrench(19), t('bengkel.cta'), loc(bkN, 'name') + ' · ' + (bkFee > 0 ? t('bengkel.ctaOff', { fee: fmtMoney(bkFee) }) : t('bengkel.ctaFree')),
-              null, t('bengkel.garageRoute'), false, false, 'route_bengkel', 'amber');
+            html += '<button class="route-chip" data-act="route_bengkel">' + ICO.wrench(15) + '<span class="rc-tx">' + t('bengkel.cta') + ' · ' + loc(bkN, 'name') + (bkFee > 0 ? ' · ' + t('bengkel.ctaOff', { fee: fmtMoney(bkFee) }) : ' · ' + t('bengkel.ctaFree')) + '</span><span class="rc-go">' + t('bengkel.garageRoute') + '</span></button>';
           }
-          const ri = rankIdx();
-          html += rowHTML(ICO.star(19), rankLabel(), t('sheet.rankDesc'), rankProgText(), '—', true, true, 'rank', 'amber');
           html += rowHTML(ICO.bolt(19), t('sheet.speedName'), t('sheet.speedDesc'), t('sheet.levelSpeed', { lv: G.speedLvl, kmh: Math.round(topSpeed() * 3.6), unit: t('hud.kmh') }),
             G.speedLvl >= 8 ? 'MAX' : needLbl(speedCost()), G.speedLvl >= 8 || G.cash < speedCost() || _upgLocked('speed'), G.speedLvl >= 8, 'speed', 'amber');
           html += rowHTML(ICO.parcel(19), t('sheet.boxName'), t('sheet.boxDesc'), tp('sheet.boxCarry', G.boxLvl, { lv: G.boxLvl }),
             G.boxLvl >= 8 ? 'MAX' : needLbl(boxCost()), G.boxLvl >= 8 || G.cash < boxCost() || _upgLocked('box'), G.boxLvl >= 8, 'box', '');
           html += rowHTML(ICO.horn(19), t('sheet.hornName'), t('sheet.hornDesc'), t('sheet.hornLevel', { lv: G.hornLvl, pct: Math.round(hornCompliance() * 100), range: hornRange() }),
             hornCost() === null ? 'MAX' : needLbl(hornCost()), hornCost() === null || G.cash < hornCost() || _upgLocked('horn'), hornCost() === null, 'horn', '');
-          html += '<p style="color:var(--ink-muted);font-size:12px;line-height:1.45;padding:8px 6px 2px;margin:0">' + t('sheet.tipMotor') + '</p>';
         } else if (motorSubTab === 'bikes') {
           html += '<p style="color:var(--ink-dim);font-size:12px;line-height:1.4;padding:2px 4px 6px;margin:0">' + t('gar.balancedNote') + '</p>';
           html += catGridHTML('bike');
@@ -30581,7 +30735,10 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     });
     function setPaused(p) {
       if (!G.started) return;
-      G.paused = p; $('pauseScreen').classList.toggle('show', p);
+      /* UI Tahap 1: pause tidak membuka modal dobel di atas sheet/receipt/tray */
+      if (p && !G.paused && (G.sheetOpen || receiptOpen || $('orderChoices').classList.contains('show'))) return;
+      G.paused = p; $('pauseScreen').classList.toggle('show', p); syncUiModal();
+      if (p) showPauseView(false);
       if (p) { clearTouchInput(); syncCancelOrderBtn(); }
       else if (cancelOrderArmed) { clearTimeout(cancelOrderArmT); cancelOrderArmT = null; cancelOrderArmed = false; syncCancelOrderBtn(); }
       else if (restartArmed) { clearTimeout(restartArmT); restartArmT = null; restartArmed = false; syncRestartBtn(); } // TASK3: disarm temporary test reset on pause close
@@ -30591,6 +30748,15 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       syncShopChip(); syncFootChip(); // v124/v126
       checkOrientation(); // banner saran rotasi disembunyikan saat jeda, ditunda sampai resume
     }
+    function showPauseView(settings) {
+      const m = $('pauseMain'), st = $('pauseSettings');
+      if (m) m.hidden = !!settings;
+      if (st) st.hidden = !settings;
+      const card = document.querySelector('#pauseScreen .card');
+      if (card) card.scrollTop = 0;
+    }
+    $('btnPauseSettings').addEventListener('click', () => { showPauseView(true); sfx.click(); });
+    $('btnPauseBack').addEventListener('click', () => { showPauseView(false); sfx.click(); });
     $('btnPause').addEventListener('click', () => { setPaused(true); sfx.click(); }); // v189 B3: pause-buka click sama seperti resume
     $('btnResume').addEventListener('click', () => { setPaused(false); sfx.click(); });
     /* RESET PROGRES pemain (v100 TASK3 btnRestart; label pemain sejak
@@ -30932,7 +31098,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       if (!e.repeat) keysDown[e.code] = true; // v208 C6: repeat tombol tertahan tak menghidupkan lagi input yang dibersihkan modal/blur
       if (e.code === 'KeyH' && !e.repeat && G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) triggerManualHonk();
       if (e.code === 'KeyE' && !e.repeat && G.started) { if (footOn()) mountBike(); else dismountBike(); } // v126 S2
-      if (e.code === 'Escape' && !e.repeat && G.started) {
+      if (e.code === 'Escape' && !e.repeat && G.started && G.paused && !$('pauseSettings').hidden) { showPauseView(false); sfx.click(); }
+      else if (e.code === 'Escape' && !e.repeat && G.started) {
         if (receiptOpen) closeReceiptModal();
         else if (G.photoMode) { exitPhotoMode(); sfx.click(); } // v189 B3: photo-keluar via Escape click (tombol btnPhotoClose sudah click sendiri)
         else if (G.sheetOpen) { closeSheet(); sfx.click(); } // v189 B3: sheet-tutup via Escape
@@ -31234,7 +31401,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
          pertama, saat ukuran viewport berubah (kanvas habis di-setSize),
          saat ada capture kartu tertunda, dan sebelum bootDone. Resume
          mulus: timer.update/getDelta jalan terus, dt tetap ter-clamp 0,05. */
-      const _showcaseSheet = G.sheetOpen && (sheetTab === 'motor' || sheetTab === 'style' || sheetTab === 'profile');
+      const _showcaseSheet = G.sheetOpen; // Tahap 1: semua tab showcase
       const _frozen = G.started && !running && !G.photoMode && !_showcaseSheet;
       const _vsNow = viewSize();
       const _mustRender = !_frozen || !_wasFrozen || !!pendingCardCapture || !window.__bootDone ||
