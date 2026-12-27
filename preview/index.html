@@ -3531,7 +3531,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v213'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v214'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -5481,6 +5481,18 @@
       catch (e2) { throw new Error(t('fatal.webgl')); }
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    /* L12 ACES (Gelombang 1 audit 12-layer, kandidat eksperimen basis P1 v213):
+       tone mapping filmik agar highlight lampu/sign/langit sore tidak clip keras.
+       Exposure dituning per mode waktu di refreshNightFactor. Kubah langit
+       ShaderMaterial encode sRGB manual (tidak kena tone mapping) — seam
+       horizon vs fog dicek visual A/B sebelum kandidat ini maju. */
+    /* L5 soft directional shadows (Gelombang 1 iter10, kandidat ditahan):
+       PCFSoft 2048, frustum ortho +-38 m mengikuti pemain (snap texel di
+       wrapper render), caster/receiver ditandai di titik bangun masing-masing. */
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.setSize(window.innerWidth, window.innerHeight);
     container.appendChild(renderer.domElement);
 
@@ -5608,6 +5620,13 @@
     scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xfff2d8, 0.85); // satu directional hangat tetap
     sun.position.set(60, 90, 30); scene.add(sun);
+    sun.castShadow = true; // L5 iter10
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -38; sun.shadow.camera.right = 38;
+    sun.shadow.camera.top = 38; sun.shadow.camera.bottom = -38;
+    sun.shadow.camera.near = 20; sun.shadow.camera.far = 280;
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
+    scene.add(sun.target);
 
     const SKY_DAY_TOP = new THREE.Color(0x4a9fd8), SKY_DAY_HOR = new THREE.Color(0xd8eef7);
     const SKY_SORE_TOP = new THREE.Color(0x4c4678), SKY_SORE_HOR = new THREE.Color(0xffb56b);
@@ -5671,9 +5690,9 @@
        mobil/motor, dan tint awan — +0 draw call, +0 lampu dinamis baru. */
     const SKY_NIGHT_TOP = new THREE.Color(0x0b1426), SKY_NIGHT_HOR = new THREE.Color(0x1b2b48);
     const SKY_NIGHT_BG = new THREE.Color(0x121f36), SKY_SORE_BG = new THREE.Color(0xf29f60);
-    const HEMI_SKY_DAY = new THREE.Color(0xbfdcff), HEMI_SKY_SORE = new THREE.Color(0xffc896), HEMI_SKY_NIGHT = new THREE.Color(0x3a5b8c);
+    const HEMI_SKY_DAY = new THREE.Color(0x8fc6ff), HEMI_SKY_SORE = new THREE.Color(0xffc896), HEMI_SKY_NIGHT = new THREE.Color(0x4a6fa3);
     const HEMI_GND_DAY = new THREE.Color(0x9a7b52), HEMI_GND_SORE = new THREE.Color(0x7c4e38), HEMI_GND_NIGHT = new THREE.Color(0x1b2230);
-    const SUN_COL_DAY = new THREE.Color(0xfff2d8), SUN_COL_SORE = new THREE.Color(0xffac54), SUN_COL_NIGHT = new THREE.Color(0x88a8dc);
+    const SUN_COL_DAY = new THREE.Color(0xffe2a8), SUN_COL_SORE = new THREE.Color(0xffac54), SUN_COL_NIGHT = new THREE.Color(0x88a8dc);
     const LAMP_MATS = [];
     const NIGHT_MATS = []; // material dengan emissiveIntensity khusus malam (gedung, genangan lampu)
     let lampPoolMesh = null, lampPoolMat = null, playerHeadPool = null, playerHeadPoolMat = null, playerHeadPoolPivot = null;
@@ -5711,11 +5730,12 @@
         soreFactor = soreFactorAt(hf);
       }
       const lampBlend = Math.max(nightFactor, soreFactor * 0.36);
+      renderer.toneMappingExposure = 1.0 + 0.45 * nightFactor; // L12 iter2 A/B: siang 1,0 / sore ~1,06 / malam 1,45 (iter1 1,15 siang pucat, 1,30 malam dark 4,79%)
       const LM = (4.8 - (4.8 - 2.2) * nightFactor) * (1 - 0.20 * soreFactor); // r187: x4,8 siang -> x2,2 malam, sore x0,80 (probe paired iter1: sore mid/bot masih +11% di LM 4,61)
-      hemi.intensity = LM * ((0.65 + (0.58 - 0.65) * soreFactor) + (0.34 - 0.65) * nightFactor);
+      hemi.intensity = LM * (1 + 0.16 * (1 - soreFactor) * (1 - nightFactor)) * ((0.65 + (0.58 - 0.65) * soreFactor) + (0.58 - 0.65) * nightFactor); // iter12: kompensasi K+16% siang saja // L12 iter4: hemi fill malam 0,34->0,58 lawan shadow-crush ACES (dark% iter2 2,33->iter3 0,46: 1,71), exposure tetap
       hemi.color.copy(HEMI_SKY_DAY).lerp(HEMI_SKY_SORE, soreFactor).lerp(HEMI_SKY_NIGHT, nightFactor);
       hemi.groundColor.copy(HEMI_GND_DAY).lerp(HEMI_GND_SORE, soreFactor).lerp(HEMI_GND_NIGHT, nightFactor);
-      sun.intensity = LM * ((0.85 + (1.02 - 0.85) * soreFactor) + (0.28 - 0.85) * nightFactor);
+      sun.intensity = LM * (1 + 0.16 * (1 - soreFactor) * (1 - nightFactor)) * ((0.85 + (1.02 - 0.85) * soreFactor) + (0.28 - 0.85) * nightFactor); // iter12: kompensasi K+16% siang saja
       sun.color.copy(SUN_COL_DAY).lerp(SUN_COL_SORE, soreFactor).lerp(SUN_COL_NIGHT, nightFactor);
       _sunPosT.copy(SUN_POS_DAY).lerp(SUN_POS_SORE, soreFactor);
       sun.position.copy(_sunPosT);
@@ -10919,9 +10939,9 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const asphaltTex = (() => {
       const cv = document.createElement('canvas'); cv.width = cv.height = 256;
       const cx = cv.getContext('2d');
-      cx.fillStyle = '#3a3f47'; cx.fillRect(0, 0, 256, 256);
+      cx.fillStyle = '#474e59'; cx.fillRect(0, 0, 256, 256);
       // pita jejak ban halus
-      cx.fillStyle = 'rgba(20,23,28,0.16)';
+      cx.fillStyle = 'rgba(20,23,28,0.12)';
       cx.fillRect(36, 0, 44, 256); cx.fillRect(176, 0, 44, 256);
       for (let i = 0; i < 1600; i++) {
         const b = artRng();
@@ -11003,7 +11023,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     })();
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), mat(0x74a355));
-    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; ground.receiveShadow = true; scene.add(ground); // L5 receiver rumput
 
     // v101 First-Island Coastline: surrounding turquoise ocean plane (Pulau Kota / Metro Isle)
     {
@@ -11110,7 +11130,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       });
     });
-    scene.add(new THREE.Mesh(mergeFlatGeos(walkGeos), toonMat({ map: sidewalkTex })));
+    { const _walkMesh = new THREE.Mesh(mergeFlatGeos(walkGeos), toonMat({ map: sidewalkTex })); _walkMesh.receiveShadow = true; scene.add(_walkMesh); } // L5 receiver trotoar
     scene.add(new THREE.Mesh(mergeFlatGeos(laneDashGeos), toonMat({ color: 0xece8dc, emissive: 0x302e28, emissiveIntensity: 0.28 })));
 
     /* ---------- P0-2: zebra cross + garis henti + bundaran + driveway ----------
@@ -11243,14 +11263,14 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const plazaLampMat = toonMat({ color: 0xfff2c0, emissive: 0xffdf9e, emissiveIntensity: 0.9 });
       LAMP_MATS.push(plazaLampMat);
       scene.add(new THREE.Mesh(mergeFlatGeos(plazaLampGeos), plazaLampMat));
-      scene.add(new THREE.Mesh(mergeFlatGeos(plazaGeos), toonMat({ map: plazaTex })));
+      const _plazaMesh = new THREE.Mesh(mergeFlatGeos(plazaGeos), toonMat({ map: plazaTex })); _plazaMesh.receiveShadow = true; scene.add(_plazaMesh); // L5 receiver plaza
     }
     { // driveway pangkalan timur (x 61 -> 70) + jalur keluar barat pangkalan ke avenue (x 7.5 -> 15.5, z=44)
       roadGeos.push([scalePlaneUV(new THREE.PlaneGeometry(11, 9), 11, 9, 8), 66, 0.015, BASE.z, -Math.PI / 2, 0, 0]);
       roadGeos.push([scalePlaneUV(new THREE.PlaneGeometry(9, 8.5), 9, 8.5, 8), 11.5, 0.015, 44, -Math.PI / 2, 0, 0]);
     }
     roadAsphaltMat = toonMat({ map: asphaltTex });
-    scene.add(new THREE.Mesh(mergeFlatGeos(roadGeos), roadAsphaltMat));
+    { const _roadMesh = new THREE.Mesh(mergeFlatGeos(roadGeos), roadAsphaltMat); _roadMesh.receiveShadow = true; scene.add(_roadMesh); } // L5 receiver jalan
 
     /* ============================================================
        v101 FIRST-ISLAND HARBOUR TEASER & COASTAL HORIZON (+3 DC total)
@@ -12688,6 +12708,49 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       }
       return { group, meshes };
     }
+    /* L4 AO bakar (iter11): faktor gelap kaki dari tinggi dunia.
+       Hanya muka samping (bobot turun saat normal menengadah) agar
+       bidang datar/atap rendah tak kotor; decay exp skala 0,8 m:
+       y=0 -> 0,68, y=0,65 -> 0,87, y=1,35 -> 0,95, y>=3,2 -> 1. */
+    function aoFactor11(y, ny) {
+      const sideW = Math.min(1, Math.max(0, 1.15 - Math.abs(ny) * 1.3));
+      if (sideW <= 0 || y > 3.2) return 1;
+      return 1 - 0.32 * sideW * Math.exp(-Math.max(y, 0) / 0.75);
+    }
+    /* Clip segitiga (vertex [x,y,z,nx,ny,nz,...extra]) di bidang
+       y=0,65 lalu fan-triangulate; emit(p,q,s) per segitiga
+       hasil, winding dipertahankan. Tanpa ini gradien AO meregang
+       sepanjang dinding box (vertex hanya di dasar & puncak). */
+    function aoClipTri11(v0, v1, v2, emit, planes) {
+      let pieces = [[v0, v1, v2]];
+      for (const yp of (planes || [0.65])) {
+        const next = [];
+        for (const poly of pieces) {
+          let mn = Infinity, mx = -Infinity;
+          for (const v of poly) { if (v[1] < mn) mn = v[1]; if (v[1] > mx) mx = v[1]; }
+          if (mn >= yp || mx <= yp) { next.push(poly); continue; }
+          for (const keepBelow of [true, false]) {
+            const out = [];
+            for (let i = 0; i < poly.length; i++) {
+              const a = poly[i], b = poly[(i + 1) % poly.length];
+              const aIn = keepBelow ? a[1] <= yp : a[1] >= yp;
+              const bIn = keepBelow ? b[1] <= yp : b[1] >= yp;
+              if (aIn) out.push(a);
+              if (aIn !== bIn) {
+                const t = (yp - a[1]) / (b[1] - a[1]);
+                const nv = new Array(a.length);
+                for (let k = 0; k < a.length; k++) nv[k] = a[k] + (b[k] - a[k]) * t;
+                nv[1] = yp;
+                out.push(nv);
+              }
+            }
+            if (out.length >= 3) next.push(out);
+          }
+        }
+        pieces = next;
+      }
+      for (const poly of pieces) for (let i = 1; i + 1 < poly.length; i++) emit(poly[0], poly[i], poly[i + 1]);
+    }
     function finalizeCityStaticToonCells() {
       const group = new THREE.Group();
       const meshes = [];
@@ -12710,9 +12773,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           resolved[i] = src;
           vCount += src.getAttribute('position').count;
         }
-        const posA = new Float32Array(vCount * 3);
-        const norA = new Float32Array(vCount * 3);
-        const colA = new Float32Array(vCount * 3);
+        /* L4 AO (iter11): kapasitas 6x vertex utk hasil clip bidang
+           y=0,65 dinding besar; di-slice persis sesudahnya. */
+        const posA = new Float32Array(vCount * 18);
+        const norA = new Float32Array(vCount * 18);
+        const colA = new Float32Array(vCount * 18);
         let off = 0;
         for (let i = 0; i < bkt.length; i++) {
           const item = bkt[i];
@@ -12721,32 +12786,59 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           const isId = item.el === _ctIdEl;
           if (!isId) { M.fromArray(item.el); NM.getNormalMatrix(M); }
           const r = item.r, g = item.g, b = item.b;
-          for (let j = 0; j < pa.count; j++) {
+          const cnt = pa.count;
+          const tmp = new Float32Array(cnt * 6);
+          let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+          for (let j = 0; j < cnt; j++) {
+            let x, y, z, nx, ny, nz;
             if (isId) {
-              posA[off] = pa.getX(j); posA[off + 1] = pa.getY(j); posA[off + 2] = pa.getZ(j);
-              norA[off] = na.getX(j); norA[off + 1] = na.getY(j); norA[off + 2] = na.getZ(j);
+              x = pa.getX(j); y = pa.getY(j); z = pa.getZ(j);
+              nx = na.getX(j); ny = na.getY(j); nz = na.getZ(j);
             } else {
               V.set(pa.getX(j), pa.getY(j), pa.getZ(j)).applyMatrix4(M);
               N.set(na.getX(j), na.getY(j), na.getZ(j)).applyMatrix3(NM).normalize();
-              posA[off] = V.x; posA[off + 1] = V.y; posA[off + 2] = V.z;
-              norA[off] = N.x; norA[off + 1] = N.y; norA[off + 2] = N.z;
+              x = V.x; y = V.y; z = V.z; nx = N.x; ny = N.y; nz = N.z;
             }
-            colA[off] = r; colA[off + 1] = g; colA[off + 2] = b;
+            const o6 = j * 6;
+            tmp[o6] = x; tmp[o6 + 1] = y; tmp[o6 + 2] = z;
+            tmp[o6 + 3] = nx; tmp[o6 + 4] = ny; tmp[o6 + 5] = nz;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+          }
+          /* AO hanya part yang menyentuh tanah; atap/tajuk/sign tinggi utuh */
+          const aoOn = minY < 0.75;
+          /* clip hanya dinding besar: part kecil (batang/tiang/plinth)
+             gradien linear cukup; clip semua part = tris +35% (QC ronde 1) */
+          const clipOn = aoOn && (maxX - minX > 2.2 || maxZ - minZ > 2.2) && (maxY - minY > 1.3);
+          const emitV = (v) => {
+            const f = aoOn ? aoFactor11(v[1], v[4]) : 1;
+            posA[off] = v[0]; posA[off + 1] = v[1]; posA[off + 2] = v[2];
+            norA[off] = v[3]; norA[off + 1] = v[4]; norA[off + 2] = v[5];
+            colA[off] = r * f; colA[off + 1] = g * f; colA[off + 2] = b * f;
             off += 3;
+          };
+          for (let j = 0; j + 2 < cnt; j += 3) {
+            const a = [tmp[j * 6], tmp[j * 6 + 1], tmp[j * 6 + 2], tmp[j * 6 + 3], tmp[j * 6 + 4], tmp[j * 6 + 5]];
+            const b2 = [tmp[j * 6 + 6], tmp[j * 6 + 7], tmp[j * 6 + 8], tmp[j * 6 + 9], tmp[j * 6 + 10], tmp[j * 6 + 11]];
+            const c2 = [tmp[j * 6 + 12], tmp[j * 6 + 13], tmp[j * 6 + 14], tmp[j * 6 + 15], tmp[j * 6 + 16], tmp[j * 6 + 17]];
+            if (clipOn) aoClipTri11(a, b2, c2, (p, q, s) => { emitV(p); emitV(q); emitV(s); });
+            else { emitV(a); emitV(b2); emitV(c2); }
           }
           if (item.own && src !== item.geo) src.dispose();
         }
         const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(posA, 3));
-        geo.setAttribute('normal', new THREE.BufferAttribute(norA, 3));
-        geo.setAttribute('color', new THREE.BufferAttribute(colA, 3));
+        geo.setAttribute('position', new THREE.BufferAttribute(posA.slice(0, off), 3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(norA.slice(0, off), 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colA.slice(0, off), 3));
         geo.computeBoundingSphere();
         const mesh = new THREE.Mesh(geo, TOON_VC);
+        mesh.castShadow = true; mesh.receiveShadow = true; // L5: pohon/atap/tempat statis caster, rumput blok receiver
         mesh.frustumCulled = true;
         group.add(mesh);
         meshes.push(mesh);
         _fogCullMeshes.push(mesh);
-        totalTris += vCount / 3;
+        totalTris += off / 9; // L4 AO: tris sesudah clip (off = float, 9 per segitiga)
         totalParts += bkt.length;
         bkt.length = 0;
       }
@@ -12780,12 +12872,12 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       NIGHT_MATS.push({ mat: bodyMat, day: 0.05, night: 1.35 });
       bodyMat.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader
-          .replace('#include <common>', '#include <common>\nattribute float aVar; attribute vec2 aRep; varying float vVarF; varying vec2 vRepF;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvVarF = aVar; vRepF = aRep;');
+          .replace('#include <common>', '#include <common>\nattribute float aVar; attribute vec2 aRep; varying float vVarF; varying vec2 vRepF; varying float vAoY11;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvVarF = aVar; vRepF = aRep; vAoY11 = (modelMatrix * instanceMatrix * vec4(position, 1.0)).y;'); // L4 AO: tinggi dunia utk gradien kaki per-piksel
         sh.fragmentShader = sh.fragmentShader
           .replace('#include <common>', [
             '#include <common>',
-            'varying float vVarF; varying vec2 vRepF;',
+            'varying float vVarF; varying vec2 vRepF; varying float vAoY11;',
             'vec2 calcAtlasUV(vec2 fuv){',
             '  float tY = fuv.y * vRepF.y;',
             '  float lY = tY < 1.0 ? tY : 0.22 + 0.78 * fract(tY - 1.0);',
@@ -12795,7 +12887,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           ].join('\n'))
           .replace('#include <map_fragment>', [
             'vec4 sampledDiffuseColor = texture2D(map, calcAtlasUV(vMapUv));',
-            'diffuseColor *= sampledDiffuseColor;'
+            'diffuseColor *= sampledDiffuseColor;',
+            'diffuseColor.rgb *= 1.0 - 0.34 * exp(-max(vAoY11, 0.0) / 1.0);' // L4 AO kaki gedung; emissive jendela tak disentuh
           ].join('\n'))
           .replace('#include <emissivemap_fragment>', [
             '#ifdef USE_EMISSIVEMAP',
@@ -12873,6 +12966,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         pushCityToonPart(cityCellIndex(b.x, b.z), antGeo, M, C);
       });
       const bodyChunks = buildChunkedInstanced(bodyGeo, bodyMat, bodyItems, { gridN: 1, hasFacadeAttrs: true, useColor: true, layerName: 'buildingBodies' });
+      bodyChunks.meshes.forEach(m => { m.castShadow = true; m.receiveShadow = true; }); // L5 gedung instanced
       bodyGeo.dispose();
       scene.add(bodyChunks.group);
     }
@@ -14094,6 +14188,58 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return g;
     }
     ['shelter', 'pos', 'warung', 'parkir'].forEach(buildModuleMesh);
+    /* L4 AO bakar modul pangkalan (iter11): mesh mat() polos ->
+       vertex-color TOON_VC dgn gradien kaki (clip sama spt sel kota);
+       papan sign & slab bertekstur dilewati. Rotasi mesh diperhitungkan
+       utk tinggi/normal dunia (slab parkir miring -PI/2 = muka atas,
+       faktor 1). Geometri box/cyl unik per mesh; +0 DC. */
+    {
+      const plainMats11 = new Set(Object.values(MATS));
+      const RM11 = new THREE.Matrix4(), PV11 = new THREE.Vector3(), NV11 = new THREE.Vector3();
+      baseGroup.traverse(o => {
+        if (!o.isMesh) return;
+        const isVC = o.material === TOON_VC;
+        if (!isVC && !plainMats11.has(o.material)) return;
+        const oldGeo = o.geometry;
+        const src = oldGeo.index ? oldGeo.toNonIndexed() : oldGeo;
+        const pa = src.getAttribute('position'), na = src.getAttribute('normal');
+        const ca = isVC ? src.getAttribute('color') : null;
+        const base = isVC ? null : o.material.color;
+        RM11.makeRotationFromEuler(o.rotation);
+        src.computeBoundingBox();
+        const bb11 = src.boundingBox;
+        const clipMod11 = (bb11.max.x - bb11.min.x > 2.2 || bb11.max.z - bb11.min.z > 2.2) &&
+          (bb11.max.y - bb11.min.y > 1.3);
+        const pos = [], nor = [], col = [];
+        const emitV = v => {
+          PV11.set(v[0], v[1], v[2]).applyMatrix4(RM11);
+          NV11.set(v[3], v[4], v[5]).applyMatrix4(RM11);
+          const f = aoFactor11(PV11.y + o.position.y, NV11.y);
+          pos.push(v[0], v[1], v[2]); nor.push(v[3], v[4], v[5]);
+          col.push(v[6] * f, v[7] * f, v[8] * f);
+        };
+        for (let j = 0; j + 2 < pa.count; j += 3) {
+          const vs = [0, 1, 2].map(k => [pa.getX(j + k), pa.getY(j + k), pa.getZ(j + k),
+            na.getX(j + k), na.getY(j + k), na.getZ(j + k),
+            ca ? ca.getX(j + k) : base.r, ca ? ca.getY(j + k) : base.g, ca ? ca.getZ(j + k) : base.b]);
+          /* clip di ruang lokal hanya sah bila rotasi tak mengubah sumbu y
+             secara berarti (modul tegak / atap shelter miring 0,05 rad);
+             slab miring penuh = muka atas, tanpa clip pun faktor 1. */
+          if (Math.abs(o.rotation.x) < 0.2 && Math.abs(o.rotation.z) < 0.2 && clipMod11)
+            aoClipTri11(vs[0], vs[1], vs[2], (p, q, s) => { emitV(p); emitV(q); emitV(s); },
+              [0.65 - o.position.y]); // bidang clip dunia -> lokal
+          else { emitV(vs[0]); emitV(vs[1]); emitV(vs[2]); }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        o.geometry = geo; o.material = TOON_VC;
+        if (src !== oldGeo) src.dispose();
+        oldGeo.dispose();
+      });
+    }
+    baseGroup.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) { o.castShadow = true; o.receiveShadow = true; } }); // L5 modul pangkalan + apron (papan sign transparan dikecualikan)
 
     /* zona lingkaran (pickup / drop / pad): tiang cahaya pudar ke atas + berlian penanda 3D */
     const BEAM_TEX = (() => {
@@ -14832,9 +14978,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const BLOB_TEX = (() => {
       const cv = document.createElement('canvas'); cv.width = cv.height = 64;
       const cx = cv.getContext('2d');
-      const g = cx.createRadialGradient(32, 32, 4, 32, 32, 30);
-      g.addColorStop(0, 'rgba(6,10,14,0.46)');
-      g.addColorStop(0.55, 'rgba(6,10,14,0.22)');
+      const g = cx.createRadialGradient(32, 32, 2, 32, 32, 31);
+      /* L4 blob dua lapis (iter11): inti sempit lebih gelap (kontak
+         napak) + halo lebar tipis; total tak jauh dari blob L5 0,27
+         agar tak dobel-gelap dgn shadow map. */
+      g.addColorStop(0, 'rgba(6,10,14,0.34)');
+      g.addColorStop(0.38, 'rgba(6,10,14,0.20)');
+      g.addColorStop(0.66, 'rgba(6,10,14,0.09)');
       g.addColorStop(1, 'rgba(6,10,14,0)');
       cx.fillStyle = g; cx.fillRect(0, 0, 64, 64);
       const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.minFilter = THREE.LinearFilter;
@@ -15709,6 +15859,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         passenger.position.set(0, 0, -0.60); passenger.scale.setScalar(0.96); passenger.visible = false;
         leanG.add(passenger);
       }
+      root.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) o.castShadow = true; }); // L5 hero/traffic caster
       scene.add(root);
       return { root, leanG, riderRoot, wheelF, wheelR, steerG, stackG, passenger, lamp, brakeLamp, armL: limbs.armL, armR: limbs.armR, legL: limbs.legL, legR: limbs.legR, blob: opts.ambientBatched ? null : makeBlob(0.76, 1.42) };
     }
@@ -17687,6 +17838,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         const brakeGeo = new THREE.BoxGeometry(0.32, 0.13, 0.06);
         g.add(new THREE.Mesh(mergeFlatGeos([[brakeGeo, -0.56, 0.62, -1.83], [brakeGeo, 0.56, 0.62, -1.83]]), brakeMat));
       }
+      g.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) o.castShadow = true; }); // L5 mobil traffic caster
       scene.add(g);
       return { root: g, signalMat, brakeMat, blob: (opts.skipBlob || opts.ambientBatched) ? null : makeBlob(1.22, 2.25) };
     }
@@ -17806,11 +17958,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     scene.add(ambBikeBrakeMesh);
     const _ambBikeCols = bikeModelColors('bebek110', 0, false);
     const _ambWheelMeshTmp = mergeParts(buildBikeWheelParts('bebek110', _ambBikeCols.rimC));
-    const ambBikeWheelMesh = new THREE.InstancedMesh(_ambWheelMeshTmp.geometry, TOON_VC, trafficBikes.length * 2);
+    const ambBikeWheelMesh = new THREE.InstancedMesh(_ambWheelMeshTmp.geometry, TOON_VC, trafficBikes.length * 2); ambBikeWheelMesh.castShadow = true; // L5
     ambBikeWheelMesh.frustumCulled = false;
     scene.add(ambBikeWheelMesh);
     const _ambSteerMeshTmp = mergeParts(buildBikeSteerParts('bebek110', _ambBikeCols.dark, 'none'));
-    const ambBikeSteerMesh = new THREE.InstancedMesh(_ambSteerMeshTmp.geometry, TOON_VC, trafficBikes.length);
+    const ambBikeSteerMesh = new THREE.InstancedMesh(_ambSteerMeshTmp.geometry, TOON_VC, trafficBikes.length); ambBikeSteerMesh.castShadow = true; // L5
     ambBikeSteerMesh.frustumCulled = false;
     scene.add(ambBikeSteerMesh);
     const _ambCarHeadGeo = mergeFlatGeos([[PB(0.32, 0.13, 0.06), -0.56, 0.62, 1.83], [PB(0.32, 0.13, 0.06), 0.56, 0.62, 1.83]]);
@@ -17965,8 +18117,19 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     }
     // Wrap renderer.render so BOTH animate() and external pose tests get automatic frustum compaction + fog-far culling (ThumbStudio tScene untouched)
     const _rawRendererRender = renderer.render.bind(renderer);
+    const _sunDirL5 = new THREE.Vector3();
     renderer.render = function (sc, cam) {
-      if (sc === scene && cam) syncVisibilityForCamera(cam);
+      if (sc === scene && cam) {
+        syncVisibilityForCamera(cam);
+        // L5: frustum bayangan +-38 m mengikuti pemain, target di-snap ke
+        // grid texel (76/2048 m) anti-shimmer; arah dari _sunPosT (siang/sore).
+        const _tex = 76 / 2048;
+        const _sx = Math.round(player.x / _tex) * _tex, _sz = Math.round(player.z / _tex) * _tex;
+        sun.target.position.set(_sx, 0, _sz);
+        _sunDirL5.copy(_sunPosT).normalize();
+        sun.position.set(_sx + _sunDirL5.x * 130, _sunDirL5.y * 130, _sz + _sunDirL5.z * 130);
+        sun.target.updateMatrixWorld();
+      }
       return _rawRendererRender(sc, cam);
     };
     function updateTrafficBikes(dt) {
