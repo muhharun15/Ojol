@@ -2730,6 +2730,7 @@
             <div class="brand-stripe" aria-hidden="true"></div>
             <p class="tag" data-i18n-html="start.tag">Ride it yourself. Deliver. Get paid.</p>
             <button class="bigBtn" id="btnStart"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg><span data-i18n="start.btn">Start Riding</span></button>
+            <script>/* early-start: antrekan klik Start sebelum handler utama siap */(function(){var b=document.getElementById('btnStart');if(!b)return;b.addEventListener('click',function(){if(window.__ojolStartReady)return;window.__ojolStartQueued=true;b.setAttribute('aria-disabled','true');b.style.opacity='.72';});})();</script>
             <div class="langRow" id="langChip"><span class="globe"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg></span><button class="langBtn" data-lang-btn="en">EN</button><button class="langBtn" data-lang-btn="id">ID</button></div>
             <div class="viewRow">
               <button class="ghostBtn btnFakeLandscape" aria-pressed="false">Landscape: OFF</button>
@@ -3796,7 +3797,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v217'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v218'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -32254,7 +32255,10 @@ function applyHeroRecolor(nodes, loadout) {
     });
 
     /* ---------------- Tombol & layar ---------------- */
+    // v218: unlock AudioContext di gesture nyata mana pun (termasuk pedal/antrean start) — ac() idempoten: context dibuat sekali, resume hanya saat suspended/interrupted; mute tetap via masterGain.
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { try { ac(); } catch (e) {} }, { capture: true }));
     $('btnStart').addEventListener('click', () => {
+      if (G.started || welcomeOpen) return; // early-start: tepat satu start (klik ganda/antrean); Welcome tampil -> jangan start di belakangnya
       ac();
       // TIDAK lagi meminta fullscreen / screen.orientation.lock di sini.
       // Di dalam shell aplikasi (iframe), kunci orientasi itu selalu ditolak
@@ -32968,6 +32972,8 @@ function applyHeroRecolor(nodes, loadout) {
         window.__bootDone = true;
         const bs = document.getElementById('bootScreen');
         if (bs) { bs.classList.add('hide'); setTimeout(() => bs.remove(), 450); }
+        window.__ojolStartReady = true; // early-start: bootScreen terangkat, handler utama siap
+        if (window.__ojolStartQueued) { window.__ojolStartQueued = false; const _bs = $('btnStart'); _bs.removeAttribute('aria-disabled'); _bs.style.opacity = ''; if (!welcomeOpen && !G.started) _bs.click(); }
         /* v210 A1: prewarm AudioContext sesudah boot (idle 300 ms) agar
            handler Start tidak membayar biaya konstruktor context
            (profil CDP: ac() ~80 ms headless). Context lahir suspended
