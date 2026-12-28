@@ -1437,7 +1437,20 @@
         padding: 10px 12px 9px;
         border-bottom: 1px solid var(--border-subtle);
       }
-      #sheetHead .tabs { display: flex; gap: 4px; flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      /* Panel Pangkalan/Garage: tab bar di BAWAH sheet (thumb zone,
+         riset panel-tab), ikon+label, target 56, aktif hijau+tebal. */
+      #sheetTabs { display: flex; gap: 4px; flex: none; padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border-subtle); background: var(--bg-surface); }
+      #sheetTabs .tabBtn { flex: 1; justify-content: center; height: 56px; min-height: 56px; max-height: 56px; position: relative; }
+      #sheetBody { flex: 1 1 auto; min-height: 0; }
+      #sheetTabs .tabBtn.on { font-weight: 900; }
+      .tab-badge { display: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+        background: var(--danger, #e5484d); color: #fff; font-size: 11px; font-weight: 900;
+        align-items: center; justify-content: center; }
+      .tab-badge.show { display: inline-flex; }
+      .tab-dot { display: none; width: 9px; height: 9px; border-radius: 50%; background: var(--danger, #e5484d); }
+      .tab-dot.show { display: inline-block; }
+      #sheetPanelTitle { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; color: var(--ink); }
       #sheetHead .tabs::-webkit-scrollbar { display: none; }
       .tabBtn {
         display: inline-flex; align-items: center; gap: 5px; flex: none;
@@ -2744,18 +2757,19 @@
       </div>
     </div>
 
-    <div id="sheet" role="dialog" aria-modal="true" data-i18n-aria="aria.sheet" aria-label="Garage and Missions">
+    <div id="sheet" role="dialog" aria-modal="true" data-i18n-aria="aria.sheet" aria-label="Base and Garage">
       <div id="sheetHead">
-        <div class="tabs" id="sheetTabs" role="tablist">
-          <button class="tabBtn on" data-tab="motor" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M9.5 16.5H13l2.5-6.5H12l-2 3.5H6.5M14 7h3l1.5 3"/></svg><span data-i18n="tab.motor">Bike</span></button>
-          <button class="tabBtn" data-tab="style" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3l-2 2h16l-2-2V9a6 6 0 0 0-6-6Z"/><path d="M9 14v2a3 3 0 0 0 6 0v-2"/></svg><span data-i18n="tab.style">Style</span></button>
-          <button class="tabBtn" data-tab="misi" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><span data-i18n="tab.missions">Missions</span></button>
-          <button class="tabBtn" data-tab="profile" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg><span data-i18n="tab.profile">Profile</span></button>
-        </div>
+        <div id="sheetPanelTitle">Missions</div>
         <div id="sheetCash" data-i18n-aria="aria.cash" aria-label="Cash balance">$0</div>
         <button id="sheetClose" data-i18n-title="common.close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="sheetBody"></div>
+        <div class="tabs" id="sheetTabs" role="tablist">
+          <button class="tabBtn on" data-tab="misi" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><span data-i18n="tab.missions">Missions</span><span class="tab-badge" id="tabMisiBadge" aria-hidden="true"></span></button>
+          <button class="tabBtn" data-tab="profile" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg><span data-i18n="tab.profile">Profile</span></button>
+          <button class="tabBtn" data-tab="shop" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg><span data-i18n="tab.shop">Shop</span></button>
+          <button class="tabBtn" data-tab="garage" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M9.5 16.5H13l2.5-6.5H12l-2 3.5H6.5M14 7h3l1.5 3"/></svg><span data-i18n="tab.garage">Garage</span><span class="tab-dot" id="tabGarageDot" aria-hidden="true"></span></button>
+        </div>
     </div>
 
     <div id="photoHud" role="region" data-i18n-aria="aria.showcase" aria-label="Rider Showcase">
@@ -3070,7 +3084,7 @@
         'view.openChrome': 'Open in Chrome',
         'view.chromeFallback': 'Nothing happens? Tap ⋮ → Open in Chrome / Open in browser.',
         'view.fsFail': 'Fullscreen unavailable here — try Open in Chrome, or use the Landscape toggle.',
-        'tab.motor': 'Bike', 'tab.missions': 'Missions',
+        'tab.motor': 'Bike', 'tab.missions': 'Missions', 'tab.shop': 'Shop', 'tab.garage': 'Garage',
         'btn.camTitle': 'Camera height', 'btn.soundTitle': 'Sound', 'btn.pauseTitle': 'Pause',
         'start.tag': 'Ride it yourself. Deliver. Get paid.',
         'start.btn': 'Start Riding',
@@ -3469,7 +3483,7 @@
         'view.openChrome': 'Buka di Chrome',
         'view.chromeFallback': 'Tidak terjadi apa-apa? Ketuk ⋮ → Open in Chrome / Buka di browser.',
         'view.fsFail': 'Layar penuh tidak tersedia di sini — coba Buka di Chrome, atau pakai tombol Landscape.',
-        'tab.motor': 'Motor', 'tab.missions': 'Misi',
+        'tab.motor': 'Motor', 'tab.missions': 'Misi', 'tab.shop': 'Toko', 'tab.garage': 'Garasi',
         'btn.camTitle': 'Tinggi kamera', 'btn.soundTitle': 'Suara', 'btn.pauseTitle': 'Jeda',
         'start.tag': 'Kamu yang menyetir. Antar. Dapat bayaran.',
         'start.btn': 'Mulai Mengantar',
@@ -3862,7 +3876,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v219'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v221'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -6013,6 +6027,86 @@
       });
       const skyDome = new THREE.Mesh(skyGeo, skyMat); skyDome.renderOrder = -10; scene.add(skyDome);
     }
+    /* ============================================================
+       GELOMBANG 2 L3 — PMREM ENV + MATERIAL FISIK HERO (hibrida:
+       kota tetap toon, hero+air Standard/Physical menerima env).
+       Env scene prosedural: kubah gradien langit + cakram matahari
+       HDR + siluet gedung horizon; di-bake PMREMGenerator.fromScene
+       HANYA saat bucket waktu berubah (day/sore/night, dicek di
+       refreshNightFactor 1x/dtk) -> +0 draw call/frame, biaya bake
+       sekali per bucket. Gagal bake = tanpa env, boot utuh. */
+    const ENV_UNI = {
+      topColor: { value: new THREE.Color(0x4a9fd8) },
+      botColor: { value: new THREE.Color(0xd8eef7) },
+      gndColor: { value: new THREE.Color(0x51604c) },
+      sunColor: { value: new THREE.Color(1.0, 0.92, 0.78) },
+      uSunDir: { value: new THREE.Vector3(60, 90, 30).normalize() },
+      uSunI: { value: 7.0 }
+    };
+    const envScene = new THREE.Scene();
+    {
+      const envDome = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 14), new THREE.ShaderMaterial({
+        uniforms: ENV_UNI, side: THREE.BackSide, depthWrite: false, fog: false,
+        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: [
+          'uniform vec3 topColor; uniform vec3 botColor; uniform vec3 gndColor;',
+          'uniform vec3 sunColor; uniform vec3 uSunDir; uniform float uSunI; varying vec3 vP;',
+          'void main(){',
+          '  vec3 dir = normalize(vP);',
+          '  float t = clamp(dir.y * 1.6 + 0.12, 0.0, 1.0);',
+          '  vec3 col = mix(botColor, topColor, pow(t, 0.8));',
+          '  col = mix(gndColor, col, smoothstep(-0.08, 0.02, dir.y));',
+          '  float sDot = max(dot(dir, uSunDir), 0.0);',
+          '  col += sunColor * (pow(sDot, 350.0) * uSunI + pow(sDot, 8.0) * 0.30 * step(0.01, uSunI));',
+          '  gl_FragColor = vec4(col, 1.0);',
+          '}'
+        ].join('\n')
+      }));
+      envDome.material.toneMapped = false;
+      envScene.add(envDome);
+    }
+    const ENV_BOX_MAT = new THREE.MeshBasicMaterial({ color: 0x5a6b7d });
+    ENV_BOX_MAT.toneMapped = false;
+    {
+      // siluet gedung horizon: variasi refleksi krom/cat, hanya di env scene
+      let _es = 987654321; const ernd = () => { _es = (_es * 1103515245 + 12345) % 2147483648; return _es / 2147483648; };
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2 + ernd() * 0.2, r = 34 + ernd() * 10;
+        const h = 7 + ernd() * 15, w = 6 + ernd() * 8;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), ENV_BOX_MAT);
+        b.position.set(Math.cos(a) * r, h / 2 - 1.5, Math.sin(a) * r);
+        b.rotation.y = -a; envScene.add(b);
+      }
+    }
+    const ENV_PALETTES = {
+      day:   { top: 0x4a9fd8, bot: 0xd8eef7, gnd: 0x51604c, sun: [1.0, 0.92, 0.78], sunI: 7.0, box: 0x5a6b7d, sunPos: [60, 90, 30] },
+      sore:  { top: 0x4c4678, bot: 0xffb56b, gnd: 0x4a4038, sun: [1.0, 0.55, 0.24], sunI: 6.0, box: 0x6b5a52, sunPos: [92, 34, -46] },
+      night: { top: 0x0b1426, bot: 0x1b2b48, gnd: 0x141a20, sun: [0.55, 0.68, 1.0], sunI: 1.6, box: 0x1c2739, sunPos: [-55, 72, -40] }
+    };
+    /* GELOMBANG 2 L9 — rim fresnel hero: uniform bersama, warna/kuat
+       mengikuti mode waktu di refreshNightFactor. */
+    const RIM_UNI = { color: { value: new THREE.Color(0xbfd9ff) }, strength: { value: 0.45 } };
+    const RIM_DAY = new THREE.Color(0xbfd9ff), RIM_SORE = new THREE.Color(0xffc490), RIM_NIGHT = new THREE.Color(0x7fa8e8);
+    let _envBucket = '', _envRT = null;
+    function refreshEnvMap() {
+      const bucket = nightFactor > 0.6 ? 'night' : (soreFactor > 0.5 ? 'sore' : 'day');
+      if (bucket === _envBucket) return;
+      try {
+        const p = ENV_PALETTES[bucket];
+        ENV_UNI.topColor.value.setHex(p.top); ENV_UNI.botColor.value.setHex(p.bot);
+        ENV_UNI.gndColor.value.setHex(p.gnd); ENV_UNI.sunColor.value.setRGB(p.sun[0], p.sun[1], p.sun[2]);
+        ENV_UNI.uSunI.value = p.sunI;
+        ENV_UNI.uSunDir.value.set(p.sunPos[0], p.sunPos[1], p.sunPos[2]).normalize();
+        ENV_BOX_MAT.color.setHex(p.box);
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const rt = pmrem.fromScene(envScene, 0.04);
+        pmrem.dispose();
+        scene.environment = rt.texture;
+        if (_envRT) _envRT.dispose();
+        _envRT = rt; _envBucket = bucket;
+      } catch (e) { _envBucket = bucket; /* tanpa env: hero seperti v219, boot utuh */ }
+    }
+
 
     /* Mode siang / sore (golden hour) / malam dari jam lokal pemain:
        skalar nightFactor (0..1) + soreFactor (0..1) menggerakkan palet
@@ -6090,6 +6184,9 @@
         const rainI = G.weather ? (G.weather.intensity || 0) : 0;
         playerUnderGlowMat.opacity = 0.24 + Math.max(0.42 * nightFactor, 0.22 * soreFactor, 0.22 * rainI);
       }
+      refreshEnvMap(); // Gelombang 2 L3: bake env hanya saat bucket waktu berubah
+      RIM_UNI.color.value.copy(RIM_DAY).lerp(RIM_SORE, soreFactor).lerp(RIM_NIGHT, nightFactor); // L9
+      RIM_UNI.strength.value = 0.45 * (0.8 + 0.55 * nightFactor + 0.25 * soreFactor); // L9 malam lebih perlu terbaca
     }
 
     const MATS = {};
@@ -11342,6 +11439,77 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
       return tx;
     })();
+
+    /* GELOMBANG 2 L2 — normal map prosedural dari height canvas (Sobel,
+       wrap tileable). RNG sendiri: urutan artRng kota tidak bergeser.
+       normalMap linear (tanpa colorSpace), UV sama dengan map warna. */
+    function heightToNormalTex(size, drawHeight, strength) {
+      const hc = document.createElement('canvas'); hc.width = hc.height = size;
+      const hx = hc.getContext('2d'); drawHeight(hx, size);
+      const hd = hx.getImageData(0, 0, size, size).data;
+      const hAt = (x, y) => hd[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
+      const nc = document.createElement('canvas'); nc.width = nc.height = size;
+      const nx = nc.getContext('2d'); const img = nx.createImageData(size, size);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const dx = (hAt(x - 1, y) - hAt(x + 1, y)) * strength;
+        const dy = (hAt(x, y + 1) - hAt(x, y - 1)) * strength;
+        const il = 1 / Math.hypot(dx, dy, 1), o = (y * size + x) * 4;
+        img.data[o] = (dx * il * 0.5 + 0.5) * 255;
+        img.data[o + 1] = (dy * il * 0.5 + 0.5) * 255;
+        img.data[o + 2] = (il * 0.5 + 0.5) * 255;
+        img.data[o + 3] = 255;
+      }
+      nx.putImageData(img, 0, 0);
+      const tx = new THREE.CanvasTexture(nc);
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4;
+      return tx;
+    }
+    function _seedRng(seed) { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; }
+    const asphaltNormalTex = heightToNormalTex(256, (hx, S) => {
+      const rnd = _seedRng(112233);
+      hx.fillStyle = '#808080'; hx.fillRect(0, 0, S, S);
+      hx.fillStyle = 'rgba(70,70,70,0.55)';
+      hx.fillRect(36, 0, 44, S); hx.fillRect(176, 0, 44, S); // jejak ban lebih rendah
+      for (let i = 0; i < 2600; i++) {
+        const v = 90 + Math.floor(rnd() * 90);
+        hx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+        hx.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 3, 2 + rnd() * 3);
+      }
+      for (let i = 0; i < 26; i++) { // retak halus
+        hx.strokeStyle = 'rgba(60,60,60,0.7)'; hx.lineWidth = 1;
+        hx.beginPath(); let x = rnd() * S, y = rnd() * S; hx.moveTo(x, y);
+        for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 36; y += (rnd() - 0.5) * 36; hx.lineTo(x, y); }
+        hx.stroke();
+      }
+    }, 2.2);
+    const sidewalkNormalTex = heightToNormalTex(128, (hx, S) => {
+      const rnd = _seedRng(445566);
+      hx.fillStyle = '#8c8c8c'; hx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 500; i++) {
+        const v = 110 + Math.floor(rnd() * 60);
+        hx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+        hx.fillRect(rnd() * S, rnd() * S, 2, 2);
+      }
+      hx.strokeStyle = 'rgba(40,40,40,0.95)'; hx.lineWidth = 3;
+      for (let p = 0; p < S; p += 32) {
+        hx.beginPath(); hx.moveTo(p, 0); hx.lineTo(p, S); hx.stroke();
+        hx.beginPath(); hx.moveTo(0, p); hx.lineTo(S, p); hx.stroke();
+      }
+    }, 2.6);
+    const plazaNormalTex = heightToNormalTex(128, (hx, S) => {
+      const rnd = _seedRng(778899);
+      hx.fillStyle = '#8c8c8c'; hx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 420; i++) {
+        const v = 112 + Math.floor(rnd() * 52);
+        hx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+        hx.fillRect(rnd() * S, rnd() * S, 2, 2);
+      }
+      hx.strokeStyle = 'rgba(46,46,46,0.95)'; hx.lineWidth = 3;
+      for (let p = 0; p <= S; p += 32) {
+        hx.beginPath(); hx.moveTo(p, 0); hx.lineTo(p, S); hx.stroke();
+        hx.beginPath(); hx.moveTo(0, p); hx.lineTo(S, p); hx.stroke();
+      }
+    }, 2.6);
     const LAMP_POOL_TEX = (() => {
       const cv = document.createElement('canvas'); cv.width = cv.height = 64;
       const cx = cv.getContext('2d');
@@ -11354,12 +11522,60 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       return tx;
     })();
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), mat(0x74a355));
+
+    /* GELOMBANG 2 L1 — noise dilengkapi: rumput/tanah + laut prosedural
+       (bidang flat terluas sebelumnya). RNG sendiri, artRng tak bergeser. */
+    const grassTex = (() => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      const cx = cv.getContext('2d'); const rnd = _seedRng(1357911);
+      cx.fillStyle = '#74a355'; cx.fillRect(0, 0, 256, 256);
+      const tones = ['#6b9a4e', '#7dab5c', '#679348', '#82b364', '#5f8a44'];
+      for (let i = 0; i < 90; i++) { // petak lembut
+        cx.fillStyle = tones[Math.floor(rnd() * tones.length)];
+        cx.globalAlpha = 0.16 + rnd() * 0.20;
+        cx.beginPath(); cx.ellipse(rnd() * 256, rnd() * 256, 14 + rnd() * 42, 10 + rnd() * 30, rnd() * 3.14, 0, 6.29); cx.fill();
+      }
+      cx.globalAlpha = 1;
+      for (let i = 0; i < 14; i++) { // bercak tanah kering jarang
+        cx.fillStyle = 'rgba(138,122,74,0.20)';
+        cx.beginPath(); cx.ellipse(rnd() * 256, rnd() * 256, 5 + rnd() * 13, 4 + rnd() * 9, rnd() * 3.14, 0, 6.29); cx.fill();
+      }
+      for (let i = 0; i < 3200; i++) { // granular daun
+        cx.fillStyle = rnd() < 0.5 ? 'rgba(255,255,230,0.07)' : 'rgba(24,48,20,0.09)';
+        cx.fillRect(rnd() * 256, rnd() * 256, 2, 2 + rnd() * 2);
+      }
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4;
+      tx.repeat.set(88, 88);
+      return tx;
+    })();
+    const seaTex = (() => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      const cx = cv.getContext('2d'); const rnd = _seedRng(2468024);
+      cx.fillStyle = '#2b8db8'; cx.fillRect(0, 0, 256, 256);
+      const tones = ['#2f95c2', '#2784ae', '#35a0c9', '#237aa3'];
+      for (let i = 0; i < 70; i++) {
+        cx.fillStyle = tones[Math.floor(rnd() * tones.length)];
+        cx.globalAlpha = 0.14 + rnd() * 0.18;
+        cx.beginPath(); cx.ellipse(rnd() * 256, rnd() * 256, 22 + rnd() * 55, 7 + rnd() * 16, (rnd() - 0.5) * 0.5, 0, 6.29); cx.fill();
+      }
+      cx.globalAlpha = 1;
+      cx.strokeStyle = 'rgba(255,255,255,0.10)'; cx.lineWidth = 2;
+      for (let i = 0; i < 46; i++) { // riak pendek
+        const x = rnd() * 256, y = rnd() * 256, w = 12 + rnd() * 30;
+        cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x + w / 2, y - 3 - rnd() * 3, x + w, y); cx.stroke();
+      }
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4;
+      tx.repeat.set(70, 70);
+      return tx;
+    })();
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), toonMat({ map: grassTex })); // Gelombang 2 L1
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; ground.receiveShadow = true; scene.add(ground); // L5 receiver rumput
 
     // v101 First-Island Coastline: surrounding turquoise ocean plane (Pulau Kota / Metro Isle)
     {
-      const seaMat = toonMat({ color: 0x2b8db8 });
+      const seaMat = toonMat({ map: seaTex }); // Gelombang 2 L1
       const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), seaMat);
       seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.y = -0.35;
       scene.add(seaMesh);
@@ -11462,7 +11678,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         }
       });
     });
-    { const _walkMesh = new THREE.Mesh(mergeFlatGeos(walkGeos), toonMat({ map: sidewalkTex })); _walkMesh.receiveShadow = true; scene.add(_walkMesh); } // L5 receiver trotoar
+    { const _walkMesh = new THREE.Mesh(mergeFlatGeos(walkGeos), toonMat({ map: sidewalkTex, normalMap: sidewalkNormalTex, normalScale: new THREE.Vector2(0.5, 0.5) })); _walkMesh.receiveShadow = true; scene.add(_walkMesh); } // L5 receiver trotoar
     scene.add(new THREE.Mesh(mergeFlatGeos(laneDashGeos), toonMat({ color: 0xece8dc, emissive: 0x302e28, emissiveIntensity: 0.28 })));
 
     /* ---------- P0-2: zebra cross + garis henti + bundaran + driveway ----------
@@ -11534,7 +11750,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       islandParts.push([new THREE.CylinderGeometry(3.6, 3.85, 0.58, 24), 0xc4c7bc, 0, 0.69, 0]);
       islandParts.push([new THREE.CylinderGeometry(3.7, 3.7, 0.12, 24), 0xdcd8cc, 0, 0.99, 0]);
       const water = cyl(3.22, 3.22, 0.1, 24, 0x56b6da, 0, 0.94, 0);
-      water.material = new THREE.MeshStandardMaterial({ color: 0x56b6da, roughness: 0.22, flatShading: true });
+      water.material = new THREE.MeshStandardMaterial({ color: 0x56b6da, roughness: 0.22, flatShading: true, envMapIntensity: 0.4 });
       // tumpuan tugu bertingkat + menara obelisk + cincin zamrud-emas Kilat
       islandParts.push([new THREE.CylinderGeometry(1.25, 1.65, 0.85, 8), 0xb8bcb2, 0, 1.32, 0]);
       islandParts.push([new THREE.CylinderGeometry(0.95, 1.15, 0.55, 8), 0xded9cb, 0, 1.98, 0]);
@@ -11595,13 +11811,13 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       const plazaLampMat = toonMat({ color: 0xfff2c0, emissive: 0xffdf9e, emissiveIntensity: 0.9 });
       LAMP_MATS.push(plazaLampMat);
       scene.add(new THREE.Mesh(mergeFlatGeos(plazaLampGeos), plazaLampMat));
-      const _plazaMesh = new THREE.Mesh(mergeFlatGeos(plazaGeos), toonMat({ map: plazaTex })); _plazaMesh.receiveShadow = true; scene.add(_plazaMesh); // L5 receiver plaza
+      const _plazaMesh = new THREE.Mesh(mergeFlatGeos(plazaGeos), toonMat({ map: plazaTex, normalMap: plazaNormalTex, normalScale: new THREE.Vector2(0.5, 0.5) })); _plazaMesh.receiveShadow = true; scene.add(_plazaMesh); // L5 receiver plaza
     }
     { // driveway pangkalan timur (x 61 -> 70) + jalur keluar barat pangkalan ke avenue (x 7.5 -> 15.5, z=44)
       roadGeos.push([scalePlaneUV(new THREE.PlaneGeometry(11, 9), 11, 9, 8), 66, 0.015, BASE.z, -Math.PI / 2, 0, 0]);
       roadGeos.push([scalePlaneUV(new THREE.PlaneGeometry(9, 8.5), 9, 8.5, 8), 11.5, 0.015, 44, -Math.PI / 2, 0, 0]);
     }
-    roadAsphaltMat = toonMat({ map: asphaltTex });
+    roadAsphaltMat = toonMat({ map: asphaltTex, normalMap: asphaltNormalTex, normalScale: new THREE.Vector2(0.5, 0.5) }); // Gelombang 2 L2
     { const _roadMesh = new THREE.Mesh(mergeFlatGeos(roadGeos), roadAsphaltMat); _roadMesh.receiveShadow = true; scene.add(_roadMesh); } // L5 receiver jalan
 
     /* ============================================================
@@ -13459,7 +13675,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         [new THREE.PlaneGeometry(3, 38), 0xd9c9a3, -28, 0.004, 35, -Math.PI / 2, 0, 0], [rimGeo, 0xe3d3a1, -44, 0.006, 44, -Math.PI / 2, 0, 0],
       ];
       const pond = new THREE.Mesh(new THREE.CircleGeometry(8, 26),
-        new THREE.MeshStandardMaterial({ color: 0x56b6da, roughness: 0.22, flatShading: true }));
+        new THREE.MeshStandardMaterial({ color: 0x56b6da, roughness: 0.22, flatShading: true, envMapIntensity: 0.4 }));
       pond.rotation.x = -Math.PI / 2; pond.position.set(-44, 0.012, 44); pond.scale.set(1.25, 0.85, 1); scene.add(pond);
       // gazebo di persimpangan setapak
       [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]].forEach(([ox, oz]) => parkParts.push([new THREE.CylinderGeometry(0.11, 0.11, 2.6, 6), 0x8a6b45, -28 + ox, 1.3, 28 + oz]));
@@ -14456,7 +14672,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
     const baseGroup = new THREE.Group(); scene.add(baseGroup);
     {
       const slabGeo = scalePlaneUV(new THREE.PlaneGeometry(46, 40), 46, 40, 4.5);
-      const slab = new THREE.Mesh(slabGeo, toonMat({ map: sidewalkTex, color: 0xc2c7bc }));
+      const slab = new THREE.Mesh(slabGeo, toonMat({ map: sidewalkTex, color: 0xc2c7bc, normalMap: sidewalkNormalTex, normalScale: new THREE.Vector2(0.5, 0.5) }));
       slab.rotation.x = -Math.PI / 2; slab.position.set(BASE.x, 0.02, BASE.z); baseGroup.add(slab);
       // gerbang papan nama + garis parkir pangkalan digabung jadi 1 mesh mergeParts (-2 draw call)
       const signParts = [
@@ -17014,7 +17230,8 @@ function applyHeroRecolor(nodes, loadout) {
       const metalRough = await tex(1);
       if (window.__bootProgress) window.__bootProgress(74, 'hero');
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff,
-        emissiveMap: emissive, metalness: 1, roughness: 1, metalnessMap: metalRough, roughnessMap: metalRough });
+        emissiveMap: emissive, metalness: 1, roughness: 1, metalnessMap: metalRough, roughnessMap: metalRough,
+        envMapIntensity: 0.55 }); // Gelombang 2 L3 env hero
       const nodes = {};
       for (const n of json.nodes) {
         const prim = json.meshes[n.mesh].primitives[0], g = new THREE.BufferGeometry();
@@ -17040,6 +17257,18 @@ function applyHeroRecolor(nodes, loadout) {
         SHARED_GEOS.add(g); // template bersama: rebuildPlayerBike jangan dispose
         nodes[n.name] = { geo: g, pos: n.translation || [0, 0, 0] };
       }
+      // Gelombang 2 L9: rim fresnel tipis hanya tepi hero (emissive additif
+      // sesudah normal map; kota/customer toon tak tersentuh)
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uRimColor = RIM_UNI.color;
+        sh.uniforms.uRimStrength = RIM_UNI.strength;
+        sh.fragmentShader = sh.fragmentShader
+          .replace('void main() {', 'uniform vec3 uRimColor; uniform float uRimStrength;\nvoid main() {')
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+            { float rimF = pow(clamp(1.0 - dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
+               totalEmissiveRadiance += uRimColor * rimF * uRimStrength; }`);
+      };
+      mat.customProgramCacheKey = () => 'hero-rim-wave2';
       SHARED_MATS.add(mat);
       return { nodes, mat };
     }
@@ -29157,7 +29386,7 @@ function applyHeroRecolor(nodes, loadout) {
         stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices();
       }
       motorSubTab = 'upgrades';
-      openSheet('motor', bk);
+      openSheet('shop', bk);
       /* sheet terbuka = reset prompt foot + latch spot ini (avatar/motor/
          tray tidak digeser: tutup sheet avatar persis di depan toko, Naik
          Motor persisten sampai keluar zona/naik, tray tetap ter-stash
@@ -29561,7 +29790,7 @@ function applyHeroRecolor(nodes, loadout) {
         if (busy) return;
         const on = sheet.querySelector('.tabBtn.on');
         const tab = on ? on.dataset.tab : '';
-        if (tab !== 'motor' && tab !== 'style') { sheet.removeAttribute('data-shop-tab'); return; }
+        if (tab !== 'garage' && tab !== 'shop') { sheet.removeAttribute('data-shop-tab'); return; }
         sheet.setAttribute('data-shop-tab', tab);
         if (body.querySelector(':scope > .shop-sec') || body.dataset.shopDone === '1') return;
         busy = true;
@@ -30402,7 +30631,12 @@ function applyHeroRecolor(nodes, loadout) {
     }
 
     /* ---------------- Sheet (garasi / gaya / misi / profil) + Photo Showcase ---------------- */
-    let sheetTab = 'motor', motorSubTab = 'upgrades';
+    let sheetTab = 'misi', motorSubTab = 'upgrades';
+    /* Panel Pangkalan (Missions|Profile|Shop) vs panel Garage terpisah
+       (Hazen 23:11 'Seharusnya pisah dong', konfirmasi final menunggu).
+       Toko fisik: Shop+Garage. Balik 4 tab = ubah peta ini saja. */
+    const PANEL_TABS = { pangkalan: ['misi', 'profile', 'shop'], garage: ['garage'], shop: ['shop', 'garage'] };
+    function panelMode() { return shopSheetSpot ? 'shop' : (sheetTab === 'garage' ? 'garage' : 'pangkalan'); }
     const _upgLockUntil = {}; // v156: kunci double-tap upgrade per tombol (~350ms sesudah beli sukses, label/harga berubah di antara tap)
     const _upgLocked = act => performance.now() < (_upgLockUntil[act] || 0); // v157: visual disabled konsisten handler di semua re-render
     function _scheduleUpgUnlock(act, btn) { // v157: node hasil re-render aktif lagi tepat sesudah kunci berakhir, hanya bila mampu & belum MAX
@@ -30421,13 +30655,42 @@ function applyHeroRecolor(nodes, loadout) {
     // Toko fisik item4: mode toko = tempat, bukan menu penuh — tab Misi/Profil
     // disembunyikan di sheet (tetap di dock), Motor+Style tetap. Nol isi/harga.
     function syncShopSheetTabs() {
-      if (shopSheetSpot && (sheetTab === 'misi' || sheetTab === 'profile')) sheetTab = 'motor';
+      if (shopSheetSpot && (sheetTab === 'misi' || sheetTab === 'profile')) sheetTab = 'shop';
+      const vis = PANEL_TABS[panelMode()];
       document.querySelectorAll('#sheetTabs .tabBtn').forEach(b => {
-        const hide = !!shopSheetSpot && (b.dataset.tab === 'misi' || b.dataset.tab === 'profile');
+        const hide = !vis.includes(b.dataset.tab);
         b.style.display = hide ? 'none' : '';
         b.setAttribute('aria-hidden', hide ? 'true' : 'false');
         b.tabIndex = hide ? -1 : 0;
       });
+      const ttl = $('sheetPanelTitle');
+      if (ttl) ttl.textContent = t(sheetTab === 'misi' ? 'tab.missions' : sheetTab === 'profile' ? 'tab.profile' : sheetTab === 'shop' ? 'tab.shop' : 'tab.garage');
+      // badge klaim siap di tab Missions; titik Garage = ada item terjangkau belum dimiliki
+      const mb = $('tabMisiBadge');
+      if (mb) {
+        let n = 0;
+        try {
+          if (canClaimLogin()) n++;
+          if (G.weekly && G.weekly.progress >= G.weekly.target && !G.weekly.claimed) n++;
+          DAILY_MISSIONS.forEach(dm => { if (dailyVal(dm) >= dm.target && !(G.daily.claimed || {})[dm.id]) n++; });
+          MISSIONS.forEach(mm => { const s = missionState(mm); if (s.done && !s.claimed) n++; });
+        } catch (e) { n = 0; }
+        mb.textContent = n > 0 ? String(n) : '';
+        mb.classList.toggle('show', n > 0);
+      }
+      const gd = $('tabGarageDot');
+      if (gd) {
+        let any = false;
+        try {
+          for (const slot of Object.keys(CATALOGUE)) {
+            for (const it of CATALOGUE[slot]) {
+              if (!isOwnedItem(slot, it.id) && !it.legendOnly && it.price > 0 && G.cash >= it.price) { any = true; break; }
+            }
+            if (any) break;
+          }
+        } catch (e) { any = false; }
+        gd.classList.toggle('show', any);
+      }
     }
     /* UI Tahap 1: HUD kontekstual — satu kelas body untuk semua modal
        (sheet/tray/receipt/pause); CSS mematikan HUD gameplay di belakang. */
@@ -30442,7 +30705,9 @@ function applyHeroRecolor(nodes, loadout) {
       if (G.photoMode) exitPhotoMode();
       shopSheetSpot = shopBk || null;
       shopVisit = shopBk ? { spotId: shopBk.id, tx: 0, openedAt: performance.now() } : null; // v190 sesi kunjungan toko
-      if (tab === 'motor' && !shopBk) latchShopFootIfInZone(); // dock Garage di zona toko on-foot = latch (anti-jebakan)
+      if (tab === 'motor' || tab === 'style') tab = 'garage'; // legacy -> panel Garage
+      if (shopBk && (!tab || tab === 'garage')) tab = 'shop'; // toko fisik membuka Shop
+      if (tab === 'garage' && !shopBk) latchShopFootIfInZone(); // dock Garage di zona toko on-foot = latch (anti-jebakan)
       sheetTab = tab || sheetTab; G.sheetOpen = true;
       if (tab === 'misi') diagOnMissionOpen(); // A6 D1-split: buka Misi di hari pertama
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat sheet
@@ -30927,14 +31192,14 @@ function applyHeroRecolor(nodes, loadout) {
       updateHUD(true);
       return true;
     }
-    $('btnGarage').addEventListener('click', () => openSheet('motor'));
+    $('btnGarage').addEventListener('click', () => openSheet('garage'));
     $('btnMissions').addEventListener('click', () => openSheet('misi'));
     $('sheetClose').addEventListener('click', () => { closeSheet(); sfx.click(); }); // v189 B3: sheet-tutup click sama seperti buka (di entry-point saja: jalur programatik/receipt sudah click sendiri, anti dobel)
     $('sheetTabs').addEventListener('click', e => {
       const b = e.target.closest('.tabBtn'); if (!b) return;
-      if (shopSheetSpot && (b.dataset.tab === 'misi' || b.dataset.tab === 'profile')) return; // item4
+      if (!PANEL_TABS[panelMode()].includes(b.dataset.tab)) return; // tab panel lain tak bisa ditap
       sheetTab = b.dataset.tab;
-      if (sheetTab === 'motor' && !shopSheetSpot) latchShopFootIfInZone(); // ganti tab ke motor = kunjungan toko yang sama
+      if (sheetTab === 'garage' && !shopSheetSpot) latchShopFootIfInZone(); // ganti tab ke garage = kunjungan toko yang sama
       refreshSheet(); sfx.click();
     });
     function rowHTML(icon, name, desc, lv, btnText, disabled, owned, actId, icCls) {
@@ -31009,7 +31274,7 @@ function applyHeroRecolor(nodes, loadout) {
       });
       const sc = $('sheetCash'); if (sc) sc.textContent = fmtMoney(G.cash);
       const body = $('sheetBody'); let html = '';
-      if (sheetTab === 'motor') {
+      if (sheetTab === 'shop') {
         if (shopSheetSpot) html += '<div class="shop-head"><div class="sh-title">' + t('shop.title', { place: loc(shopSheetSpot, 'name') }) + '</div><div class="sh-sub">' + t('shop.sub') + '</div></div>'; // v124 S1 mode toko
         /* v125 rute-ke-toko kontekstual (bukan tombol HUD permanen): hanya dari
            niat belanja di tab motor, tutStep>=3, belum mode toko, motor tidak
@@ -31026,12 +31291,7 @@ function applyHeroRecolor(nodes, loadout) {
             html += '<button class="route-chip" data-act="route_shop">' + ICO.pin(15) + '<span class="rc-tx">' + t('shop.routeSub', { place: loc(bkShopN, 'name'), dist: Math.round(bkShopD) }) + '</span><span class="rc-go">' + t('shop.routeBtn') + '</span></button>';
           }
         }
-        html += '<div class="sub-tabs" id="motorSubTabs">' +
-          '<button class="subTab' + (motorSubTab === 'upgrades' ? ' on' : '') + '" data-sub="upgrades">' + t('gar.upgrades') + '</button>' +
-          '<button class="subTab' + (motorSubTab === 'bikes' ? ' on' : '') + '" data-sub="bikes">' + t('gar.bikes') + ' (' + CATALOGUE.bike.length + ')</button>' +
-          '<button class="subTab' + (motorSubTab === 'gear' ? ' on' : '') + '" data-sub="gear">' + t('gar.bikeGear') + '</button>' +
-          '</div>';
-        if (motorSubTab === 'upgrades') {
+        {
           const dmg = G.bikeDamage;
           const bDef = findCat('bike', G.garage.bike);
           html += rowHTML(ICO.bike(20), loc(bDef, 'name'), t('sheet.bikeDesc'),
@@ -31048,17 +31308,26 @@ function applyHeroRecolor(nodes, loadout) {
             G.boxLvl >= 8 ? 'MAX' : needLbl(boxCost()), G.boxLvl >= 8 || G.cash < boxCost() || _upgLocked('box'), G.boxLvl >= 8, 'box', '');
           html += rowHTML(ICO.horn(19), t('sheet.hornName'), t('sheet.hornDesc'), t('sheet.hornLevel', { lv: G.hornLvl, pct: Math.round(hornCompliance() * 100), range: hornRange() }),
             hornCost() === null ? 'MAX' : needLbl(hornCost()), hornCost() === null || G.cash < hornCost() || _upgLocked('horn'), hornCost() === null, 'horn', '');
-        } else if (motorSubTab === 'bikes') {
-          html += '<p style="color:var(--ink-dim);font-size:12px;line-height:1.4;padding:2px 4px 6px;margin:0">' + t('gar.balancedNote') + '</p>';
-          html += catGridHTML('bike');
-        } else {
-          html += '<div class="sheet-sec-head"><span>' + t('gar.secBox') + '</span></div>' + catGridHTML('bikeBox');
-          html += '<div class="sheet-sec-head"><span>' + t('gar.secLivery') + '</span></div>' + catGridHTML('bikeLivery');
-          html += '<div class="sheet-sec-head"><span>' + t('gar.secLight') + '</span></div>' + catGridHTML('bikeLight');
-          html += '<div class="sheet-sec-head"><span>' + t('gar.secGlow') + '</span></div>' + catGridHTML('bikeGlow');
-          html += '<div class="sheet-sec-head"><span>' + t('gar.secAcc') + '</span></div>' + catGridHTML('bikeAcc');
         }
-      } else if (sheetTab === 'style') {
+      } else if (sheetTab === 'garage') {
+        /* Panel Garage terpisah: seksi gulir berjudul Motorcycles/Gear/
+           Style, BUKAN sub-tab bersarang (riset panel-tab). Seksi berisi
+           item siap beli/equip auto-terbuka via shopFold. */
+        html += '<div class="sheet-sec-head"><span>' + t('gar.bikes') + ' (' + CATALOGUE.bike.length + ')</span></div>';
+        html += '<p style="color:var(--ink-dim);font-size:12px;line-height:1.4;padding:2px 4px 6px;margin:0">' + t('gar.balancedNote') + '</p>';
+        html += catGridHTML('bike');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secBox') + '</span></div>' + catGridHTML('bikeBox');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secLivery') + '</span></div>' + catGridHTML('bikeLivery');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secLight') + '</span></div>' + catGridHTML('bikeLight');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secGlow') + '</span></div>' + catGridHTML('bikeGlow');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secAcc') + '</span></div>' + catGridHTML('bikeAcc');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secHelmet') + '</span></div>' + catGridHTML('riderHelmet');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secJacket') + '</span></div>' + catGridHTML('riderJacket');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secFace') + '</span></div>' + catGridHTML('riderFace');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secBack') + '</span></div>' + catGridHTML('riderBack');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secGloves') + '</span></div>' + catGridHTML('riderGloves');
+        html += '<div class="sheet-sec-head"><span>' + t('gar.secShoes') + '</span></div>' + catGridHTML('riderShoes');
+      } else if (sheetTab === 'style-legacy') {
         html += '<div class="sheet-sec-head"><span>' + t('gar.secHelmet') + '</span></div>' + catGridHTML('riderHelmet');
         html += '<div class="sheet-sec-head"><span>' + t('gar.secJacket') + '</span></div>' + catGridHTML('riderJacket');
         html += '<div class="sheet-sec-head"><span>' + t('gar.secFace') + '</span></div>' + catGridHTML('riderFace');
