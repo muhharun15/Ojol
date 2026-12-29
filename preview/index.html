@@ -684,6 +684,19 @@
       }
       #neduhCta.show { display: inline-flex; }
       #neduhCta:active { transform: scale(.96); }
+      /* v222 Tahap D: chip sapa driver pangkalan (pola warung/pos/neduh,
+         hijau jaket ojol). min-height 48 semua orientasi, tidak ikut
+         grup 36px landscape/fake-landscape. */
+      #sapaCta {
+        display: none; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+        min-height: 48px; padding: 6px 13px; border-radius: var(--r-pill);
+        background: linear-gradient(180deg, rgba(18, 92, 46, .95), rgba(8, 52, 26, .96));
+        border: 1.5px solid #4ade80; color: #dcfce7;
+        font-size: 12px; font-weight: 800; line-height: 1.15;
+        box-shadow: 0 4px 16px rgba(0,0,0,.44); white-space: nowrap;
+      }
+      #sapaCta.show { display: inline-flex; }
+      #sapaCta:active { transform: scale(.96); }
       /* v126 S2: jalan kaki = pedal kanan sembunyi (joystick kiri jadi vektor jalan) */
       body.on-foot #pedals { display: none; }
       .shop-head {
@@ -1832,7 +1845,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta, body:not(.fake-landscape) #neduhCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta, body:not(.fake-landscape) #neduhCta, body:not(.fake-landscape) #sapaCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -2024,8 +2037,8 @@
          190 cap dvh-200 lama tetap. Cap hanya mengikat saat tray memang
          akan menimpa; W>=480/portrait/fake tak berubah. */
       @media (max-width: 479px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         /* 2/3-chip: stack tengah-bawah menimpa horn/boost (l~104-116@360)
            di H<=340; pindah kolom kiri x~8-112 di bawah dock (tray cap
@@ -2047,8 +2060,8 @@
          chip pertama turun 48px + geser kiri 64, 2/3-chip kolom kiri cap104,
          cap tray 1-chip dvh-160 / 3-chip dvh-248. */
       @media (min-width: 480px) and (max-width: 567px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { transform: translateX(calc(69px - 50vw)); max-width: 104px; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(69px - 50vw)) scale(.96); }
@@ -2247,7 +2260,7 @@
              (orientation: portrait) and (max-width: 700px) and (max-height: 650px) {
         body.choices-open #sideBtns { display: none; }
         body.choices-open #footCta.show, body.choices-open #shopCta.show,
-        body.choices-open #shelterCta.show, body.choices-open #warungCta.show, body.choices-open #posCta.show, body.choices-open #neduhCta.show,
+        body.choices-open #shelterCta.show, body.choices-open #warungCta.show, body.choices-open #posCta.show, body.choices-open #neduhCta.show, body.choices-open #sapaCta.show,
         body.choices-open #bengkelCta.show { display: none; }
       }
       @media (orientation: landscape) and (max-height: 321px),
@@ -2706,6 +2719,7 @@
           <button id="warungCta" type="button" aria-label="Coffee break"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h11v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M15 12h2.2a2.3 2.3 0 0 1 0 4.6H15M7 7V5M11 7V4"/></svg><span id="warungCtaTxt">Coffee break</span></button>
           <button id="posCta" type="button" aria-label="Read today's board"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></svg><span id="posCtaTxt">Read today's board</span></button>
           <button id="neduhCta" type="button" aria-label="Shelter here"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v6a2.5 2.5 0 0 0 5 0"/></svg><span id="neduhCtaTxt">Shelter here</span></button>
+          <button id="sapaCta" type="button" aria-label="Say hi"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg><span id="sapaCtaTxt">Say hi</span></button>
           <button id="footCta" type="button" aria-label="Get off bike"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M13 7l-2.5 5L13 15l1 6M10.5 12L7 15l-1 5M13 15l3 2.5L17.5 22M13 7l3 2 2.5 1"/></svg><span id="footCtaTxt">Get off</span></button>
           <div id="toasts" aria-live="polite"></div>
         </div>
@@ -2818,7 +2832,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v213</div>
+      <div id="buildLabel" aria-hidden="true">v222</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3175,6 +3189,17 @@
         'warung.chip': 'Coffee break', 'warung.done': 'Coffee break! Snappy takeoff 45s',
         'pos.chip': "Read today's board", 'pos.today': 'Spot: {gacor} · Orders {cur}/{target} · Streak {n}',
         'neduh.chip': 'Shelter here', 'neduh.done': 'Under cover — wait out the rain',
+        'mate.chip': 'Say hi to {name}',
+        'mate.rain0': 'Rain like this — take it slow out there, Bang.', 'mate.rain1': 'Wet roads today. Easy on the throttle.',
+        'mate.rush0': 'Rush hour! {s}s left, fares doubled. Go!', 'mate.rush1': 'Busy now — {s}s of rush left. Grab them!',
+        'mate.hot0': '{place} is hot right now, orders keep coming.', 'mate.hot1': 'Try around {place}, it is buzzing today.',
+        'mate.safe0': 'Safety check at {place} — keep it tidy.', 'mate.safe1': 'Heads up, checkpoint at {place}. Slow and neat.',
+        'mate.odd0': "Today's odd one runs {from} to {to}.", 'mate.odd1': 'Weird order today: {from} to {to}. Worth it.',
+        'mate.gacor0': 'Lucky spot clue: {clue}', 'mate.gacor1': 'Folks whisper: {clue}',
+        'mate.coffee0': 'No coffee yet? The warung is right there.', 'mate.coffee1': 'Grab a coffee first, hands stay steady.',
+        'mate.chat0': 'Quiet minute, huh? Orders will come.', 'mate.chat1': 'Jacket looking sharp today, Bang.',
+        'mate.chat2': 'How is the bike running today?', 'mate.chat3': 'Base feels alive today.',
+        'mate.greet0': 'Hey, Bang! Good to see you at base.', 'mate.greet1': "Yo, Bang! Ready for today's orders?",
         'pb.cardTag': 'PB {t}s', 'pb.newRoute': 'NEW', 'pb.firstSet': ' · PB {t}s',
         'pb.newFloat': '🏆 NEW PB −{diff}s! +{amt}', 'pb.bonus': ' + PB {amt}',
         'pb.splitAhead': 'PB −{d}s', 'pb.splitBehind': 'PB +{d}s',
@@ -3354,6 +3379,7 @@
         'curb.who.send': 'Sender',
         'curb.who.buyer': 'Customer',
         'curb.who.mech': 'Mechanic',
+        'curb.who.mate': 'Fellow driver',
         'ho.fp0': "Order's ready, still hot!",
         'ho.fp1': 'Packed tight. Ride safe, sir!',
         'ho.fp2': 'Here you go, nice and warm.',
@@ -3574,6 +3600,17 @@
         'warung.chip': 'Ngopi sebentar', 'warung.done': 'Ngopi mantap! Tarikan enteng 45 dtk',
         'pos.chip': 'Baca papan hari ini', 'pos.today': 'Spot: {gacor} · Order {cur}/{target} · Streak {n}',
         'neduh.chip': 'Berteduh di sini', 'neduh.done': 'Sudah berteduh — tunggu hujan reda',
+        'mate.chip': 'Sapa {name}',
+        'mate.rain0': 'Hujan begini pelan-pelan aja di jalan, Bang.', 'mate.rain1': 'Jalanan basah hari ini. Gasnya santai aja.',
+        'mate.rush0': 'Jam sibuk! Sisa {s} dtk, tarif dobel. Gas!', 'mate.rush1': 'Lagi rame nih — rush sisa {s} dtk. Sikat!',
+        'mate.hot0': '{place} lagi panas, orderan ngalir terus.', 'mate.hot1': 'Coba sekitar {place}, lagi rame hari ini.',
+        'mate.safe0': 'Ada pos tertib di {place} — jalan rapi ya.', 'mate.safe1': 'Hati-hati, ada pemeriksaan di {place}. Pelan rapi.',
+        'mate.odd0': 'Orderan aneh hari ini dari {from} ke {to}.', 'mate.odd1': 'Orderan unik hari ini: {from} ke {to}. Lumayan tuh.',
+        'mate.gacor0': 'Petunjuk spot hoki: {clue}', 'mate.gacor1': 'Kata anak-anak: {clue}',
+        'mate.coffee0': 'Belum ngopi? Warungnya di situ tuh.', 'mate.coffee1': 'Ngopi dulu biar tangan anteng.',
+        'mate.chat0': 'Sepi sebentar ya? Nanti juga masuk orderan.', 'mate.chat1': 'Jaketnya kinclong hari ini, Bang.',
+        'mate.chat2': 'Motornya enak jalan hari ini?', 'mate.chat3': 'Pangkalan kerasa hidup hari ini.',
+        'mate.greet0': 'Halo, Bang! Senang lihat di pangkalan.', 'mate.greet1': 'Yo, Bang! Siap orderan hari ini?',
         'pb.cardTag': 'PB {t}d', 'pb.newRoute': 'BARU', 'pb.firstSet': ' · PB {t}d',
         'pb.newFloat': '🏆 REKOR −{diff}d! +{amt}', 'pb.bonus': ' + rekor {amt}',
         'pb.splitAhead': 'PB −{d}d', 'pb.splitBehind': 'PB +{d}d',
@@ -3753,6 +3790,7 @@
         'curb.who.send': 'Pengirim',
         'curb.who.buyer': 'Pelanggan',
         'curb.who.mech': 'Mekanik',
+        'curb.who.mate': 'Sesama driver',
         'ho.fp0': 'Pesanannya, Bang. Masih panas!',
         'ho.fp1': 'Sudah komplit ya, Bang.',
         'ho.fp2': 'Hati-hati di jalan, Bang!',
@@ -3876,7 +3914,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v221'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v222'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -4184,7 +4222,7 @@
       sideX: 0, sideZ: 0, awayX: 0, awayZ: 0,
       bikeX: 0, bikeZ: 0, bikeYaw: 0,
       pairIdx: 0, lineStage: 0,
-      dlgVisible: false, dlgWho: 'cust', dlgKey: '',
+      dlgVisible: false, dlgWho: 'cust', dlgKey: '', dlgVars: null, dlgName: '',
       poseWeight: 0, handBlend: 0, camBlend: 0, camFocusX: 0, camFocusZ: 0,
       commitCount: 0, cancelCount: 0, lastEvent: 'init',
       _bagP: [], _bagD: [], _bagH: [], _lastP: -1, _lastD: -1, _lastH: -1, pCtxLast: '', dCtxLast: '', // v149 anti-ulang konteks penumpang; v151 persisten via curbState
@@ -4192,8 +4230,29 @@
       hoAnim: false, hoCat: 0, hoReplyT: 0, hoItemOut: false, custPalette: -1,
       palMap: {}, palOrder: [], hailGen: 0 // v147 map kecil key->palet (LRU maks 8, tak disimpan ke save)
     };
-    const CURB_WHO_KEY = { cust: 'curb.who.cust', driver: 'curb.who.driver', merch: 'curb.who.merch', send: 'curb.who.send', buyer: 'curb.who.buyer', mech: 'curb.who.mech' };
+    const CURB_WHO_KEY = { cust: 'curb.who.cust', driver: 'curb.who.driver', merch: 'curb.who.merch', send: 'curb.who.send', buyer: 'curb.who.buyer', mech: 'curb.who.mech', mate: 'curb.who.mate' };
     let shopPeople = [], shopDlgT = 0, shopDlgKey = '', shopVisit = null, shopGreetIdx = 0, shopGreetCount = 0; // v190 Bengkel Hidup state sesi (mesh diisi builder bengkel)
+    /* v222 Tahap D driver pangkalan hidup: state sesi + anti-ulang persisten
+       (seenDay/bag/last di save aditif). Roster LOCAL_RIVALS apa adanya,
+       3 hadir/hari seed tanggal; nol ekonomi/hukuman/timer kewajiban. */
+    const MATE_PALETTE = [
+      { jacket: 0x1d8a3e, helm: 0xf7c948, skin: 0xc98a5a, pants: 0x263241 },
+      { jacket: 0x2e7d5b, helm: 0xe85d2a, skin: 0xf2c79b, pants: 0x3a4654 },
+      { jacket: 0x177a36, helm: 0x38bdf8, skin: 0xa9713f, pants: 0x1e242b },
+      { jacket: 0x27ae60, helm: 0xf5f0e6, skin: 0xe8b48a, pants: 0x2b3a4a },
+      { jacket: 0x14532d, helm: 0xd63636, skin: 0xc98a5a, pants: 0x22282e },
+      { jacket: 0x1f9d55, helm: 0x7c3aed, skin: 0xf2c79b, pants: 0x334155 }
+    ];
+    const MATE_SPOTS = [
+      { x: 30.2, z: 52.6, yaw: 2.75 }, { x: 31.6, z: 53.1, yaw: 3.14 }, { x: 32.8, z: 52.4, yaw: -2.75 }
+    ];
+    const MATE_VARIANTS = [2, 2, 2, 2, 2, 2, 2, 4]; // rain rush hot safe odd gacor coffee chat
+    let matePeople = [], mateGroup = null, mateToday = [], mateTodayDay = '';
+    let mateBay = { wait: 0, ready: false, idx: -1 };
+    let mateLatch = {}, mateCooldown = {}, _sapaWasVisible = false;
+    let mateSeenDay = '', mateBag = [[], [], [], [], [], [], [], []];
+    let mateLast = [-1, -1, -1, -1, -1, -1, -1, -1];
+    let mateDlgT = 0, mateDlgKey = '';
     const shopGreetAt = {};
     /* v194 S3 mekanik servis visual sesudah transaksi toko: state sesi tunggal
        (nol save/economy/DC baru). phase ''|'toBike'|'service'|'return'. */
@@ -4204,7 +4263,7 @@
     let curbCust = null, curbHelmet = null;
     let curbItemFood = null, curbItemBox = null; // v142 Living Handover A: item pooled di tangan kanan
     let _curbSubEl = null, _curbSubWhoEl = null, _curbSubLineEl = null;
-    let _curbSubShown = false, _curbSubKey = '', _curbSubWho = '', _curbSubLang = '';
+    let _curbSubShown = false, _curbSubKey = '', _curbSubWho = '', _curbSubLang = '', _curbSubName = '', _curbSubVars = null;
     let _curbPickupZoneTrimmed = false;
     let _curbDropZoneTrimmed = false; // v142: trim beam/beacon dropZone saat penerima menunggu
     function _getCurbSubEl() {
@@ -4588,6 +4647,7 @@
         /* v151 Batch B2: anti-ulang penumpang/hail + konteks bertahan reload, meniru hoState (bag P/D 0-3, H 0-1; last -1..3/3/1; ctx Late/Rain/Vip/''); save lama tanpa field = default; mutasi disimpan eksplisit (curbPickPair/curbPassengerCtxKey). */
         /* v153: reload/kill/hide mid-anim PRE-commit tak boleh mengonsumsi pair/ctx persisten (v152 hanya menutup cancel in-memory; save eager curbPickPair/ctx + pagehide menulis konsumsi live). Selama animasi aktif belum commit, serializer menulis snapshot pra-animasi _preSnap alih-alih state live — field lain tetap live. Post-commit state live tertulis (commit pickup/hail memaksa save di bawah; drop/ho sudah menyimpan). _preSnap sendiri tak pernah ikut save. */
         curbState: (() => { const s = (CURB.active && !CURB.committed && CURB._preSnap) ? CURB._preSnap : null; return s ? { bag: [s.bagP.slice(0, 4), s.bagD.slice(0, 4), s.bagH.slice(0, 2)], last: [s.lastP, s.lastD, s.lastH], ctx: [s.pCtx, s.dCtx] } : { bag: [CURB._bagP.slice(0, 4), CURB._bagD.slice(0, 4), CURB._bagH.slice(0, 2)], last: [CURB._lastP, CURB._lastD, CURB._lastH], ctx: [CURB.pCtxLast, CURB.dCtxLast] }; })(),
+        mateState: { seenDay: mateSeenDay, bag: mateBag.map(b => b.slice(0, 4)), last: mateLast.slice(0, 8) },
         /* v109: special-order rarity budget counters (cd/since/skip persisted; sess written as marker & reset on load = per page load) */
         specialBudget: G.specialBudget ? {
           cd: {
@@ -4809,6 +4869,24 @@
         const cLast = [CURB._lastP, CURB._lastD, CURB._lastH];
         for (let i = 0; i < 3; i++) if (cLast[i] >= 0) { const f = cBag[i].filter(v => v !== cLast[i]); cBag[i].length = 0; for (const v of f) cBag[i].push(v); } // save inkonsisten: bag tak boleh memuat last
         if (Array.isArray(cbs.ctx)) for (let i = 0; i < 2; i++) { const v = cbs.ctx[i]; if (v === 'Late' || v === 'Rain' || v === 'Vip' || v === '') CURB[i === 0 ? 'pCtxLast' : 'dCtxLast'] = v; } // konteks asing/tipe lain = '' default
+      }
+      const ms = loadedGame.mateState; // v222 anti-ulang + sapa pertama; field rusak/absen = default aman (pola curbState)
+      if (ms && typeof ms === 'object' && !Array.isArray(ms)) {
+        if (typeof ms.seenDay === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(ms.seenDay)) {
+          const dp = ms.seenDay.split('-').map(Number);
+          const dd = new Date(dp[0], dp[1] - 1, dp[2]);
+          if (dd.getFullYear() === dp[0] && dd.getMonth() === dp[1] - 1 && dd.getDate() === dp[2]) mateSeenDay = ms.seenDay; // masa depan = dianggap sudah sapa (beku)
+        }
+        if (Array.isArray(ms.bag)) for (let i = 0; i < 8; i++) {
+          const b = ms.bag[i];
+          if (Array.isArray(b)) { const seen = {}; mateBag[i] = b.filter(v => typeof v === 'number' && v >= 0 && v < MATE_VARIANTS[i] && Math.trunc(v) === v && !Object.is(v, -0) && !seen[v] && (seen[v] = 1)).slice(0, MATE_VARIANTS[i]); }
+        }
+        if (Array.isArray(ms.last)) for (let i = 0; i < 8; i++) {
+          const v = ms.last[i];
+          const n = typeof v === 'number' ? v : (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN);
+          if (isFinite(n) && Math.trunc(n) === n && n >= -1 && n < MATE_VARIANTS[i] && !Object.is(n, -0)) mateLast[i] = n;
+        }
+        for (let i = 0; i < 8; i++) if (mateLast[i] >= 0) mateBag[i] = mateBag[i].filter(v => v !== mateLast[i]); // save inkonsisten: bag tak boleh memuat last
       }
       const gr = loadedGame.garage;
       if (gr && typeof gr === 'object') {
@@ -18464,9 +18542,9 @@ function applyHeroRecolor(nodes, loadout) {
       if (!el) return;
       const g = _curbG;
       const blocked = !g || !g.started || g.paused || g.sheetOpen || g.photoMode || receiptOpen || g.portraitBlock;
-      if (blocked && CURB.hoT > 0) { CURB.hoT = 0; CURB.hoKey = ''; CURB.dlgVisible = false; CURB.dlgKey = ''; } // v104: baris serah-terima sementara, jangan menunggu di balik jeda/sheet
+      if (blocked && CURB.hoT > 0) { CURB.hoT = 0; CURB.hoKey = ''; CURB.dlgVisible = false; CURB.dlgKey = ''; CURB.dlgVars = null; CURB.dlgName = ''; } // v104: baris serah-terima sementara, jangan menunggu di balik jeda/sheet
       const wantShow = !blocked && CURB.dlgVisible && !!CURB.dlgKey;
-      if (!force && wantShow === _curbSubShown && (!wantShow || (_curbSubKey === CURB.dlgKey && _curbSubWho === CURB.dlgWho && _curbSubLang === lang))) return;
+      if (!force && wantShow === _curbSubShown && (!wantShow || (_curbSubKey === CURB.dlgKey && _curbSubWho === CURB.dlgWho && _curbSubLang === lang && _curbSubName === CURB.dlgName && _curbSubVars === CURB.dlgVars))) return;
       _curbSubShown = wantShow;
       document.body.classList.toggle('curb-sub-on', wantShow); // v105: hint disembunyikan (visibility) selama subtitle tampil
       if (!wantShow) {
@@ -18476,9 +18554,11 @@ function applyHeroRecolor(nodes, loadout) {
       _curbSubKey = CURB.dlgKey;
       _curbSubWho = CURB.dlgWho;
       _curbSubLang = lang;
+      _curbSubName = CURB.dlgName;
+      _curbSubVars = CURB.dlgVars;
       el.classList.toggle('who-cust', CURB.dlgWho !== 'driver');
-      if (_curbSubWhoEl) _curbSubWhoEl.textContent = t(CURB_WHO_KEY[CURB.dlgWho] || 'curb.who.cust');
-      if (_curbSubLineEl) _curbSubLineEl.textContent = t(CURB.dlgKey);
+      if (_curbSubWhoEl) _curbSubWhoEl.textContent = (CURB.dlgWho === 'mate' && CURB.dlgName) ? CURB.dlgName : t(CURB_WHO_KEY[CURB.dlgWho] || 'curb.who.cust');
+      if (_curbSubLineEl) _curbSubLineEl.textContent = t(CURB.dlgKey, CURB.dlgWho === 'mate' ? CURB.dlgVars : null);
       el.classList.add('show');
     }
     /* v150 Batch B1: blip persona per who (pengganti 2 nada generik dialog).
@@ -18495,7 +18575,8 @@ function applyHeroRecolor(nodes, loadout) {
       merch:  { f: 540, type: 'triangle', c: [1, 1.08, 1.00, 1.12, 1.04] },
       send:   { f: 500, type: 'sine',     c: [1, 0.94, 1.00, 0.96, 1.02] },
       buyer:  { f: 700, type: 'sine',     c: [1, 1.15, 1.08, 1.20, 1.12] },
-      mech:   { f: 470, type: 'triangle', c: [1, 1.06, 1.00, 1.10, 1.03] }
+      mech:   { f: 470, type: 'triangle', c: [1, 1.06, 1.00, 1.10, 1.03] },
+      mate:   { f: 500, type: 'triangle', c: [1, 1.04, 0.98, 1.10, 1.02] }
     };
     /* Item 29 tahap 0: blip prosodi. Ritme mengikuti kata teks t(key)
        (rapat di dalam kata, jeda lebih lebar antar kata), kontur kalimat
@@ -18566,10 +18647,12 @@ function applyHeroRecolor(nodes, loadout) {
       }
       return n;
     }
-    function showCurbDialogue(who, key, chirpFn) {
+    function showCurbDialogue(who, key, chirpFn, vars, name) {
       CURB.hoT = 0; CURB.hoKey = '';
       CURB.dlgWho = who;
       CURB.dlgKey = key;
+      CURB.dlgVars = vars || null;
+      CURB.dlgName = name || '';
       CURB.dlgVisible = true;
       refreshCurbSubtitle(false);
       if (chirpFn) chirpFn();
@@ -18578,6 +18661,8 @@ function applyHeroRecolor(nodes, loadout) {
       CURB.hoT = 0; CURB.hoKey = '';
       CURB.dlgVisible = false;
       CURB.dlgKey = '';
+      CURB.dlgVars = null;
+      CURB.dlgName = '';
       refreshCurbSubtitle(false);
     }
     function resetCurbCustPose() {
@@ -18903,7 +18988,7 @@ function applyHeroRecolor(nodes, loadout) {
         key = HO_PFX[cat] + idx;
       }
       CURB.hoLast[cat] = idx;
-      CURB.dlgWho = HO_WHO[cat]; CURB.dlgKey = key; CURB.dlgVisible = true;
+      CURB.dlgWho = HO_WHO[cat]; CURB.dlgKey = key; CURB.dlgVars = null; CURB.dlgName = ''; CURB.dlgVisible = true;
       CURB.hoT = force ? (getCurbMode() === 'fast' ? 1.1 : 1.5) : 1.6; CURB.hoKey = key; CURB.hoLastKey = key; CURB.hoCount++;
       refreshCurbSubtitle(false);
       curbBlip(HO_WHO[cat], key); // v150 timbre who serah-terima + mood konteks
@@ -29146,6 +29231,172 @@ function applyHeroRecolor(nodes, loadout) {
       return true;
     }
 
+    /* v222 Tahap D chip sapa + dialog info jujur: prioritas tunggal
+       shop-foot > warung > pos > neduh > sapa > Naik/Turun Motor.
+       On-foot <=2,6 m atau mounted berhenti <=4,5 m ke driver hadir
+       terdekat, dwell 0,25 dtk. Tap = satu baris subtitle dari state
+       saat tap (nol ramalan, nol ekonomi/buff/hukuman/timer). */
+    function mateNearest() {
+      mateRefreshToday();
+      const onFoot = footOn();
+      const px = onFoot ? FOOT.x : player.x, pz = onFoot ? FOOT.z : player.z;
+      const r = onFoot ? 2.6 : 4.5;
+      let best = -1, bestD = Infinity;
+      for (const idx of mateToday) {
+        if (mateLatch[idx] || (mateCooldown[idx] || 0) > G.elapsed) continue;
+        const spot = MATE_SPOTS[mateToday.indexOf(idx)];
+        const d = dist2(px, pz, spot.x, spot.z);
+        if (d <= r && d < bestD) { bestD = d; best = idx; }
+      }
+      return best;
+    }
+    function sapaChipVisible() {
+      return !!(mateBay.ready && mateBay.idx >= 0 && mateNearest() === mateBay.idx &&
+        G.started && G.tutStep >= 3 && !G.order &&
+        (footOn() || Math.abs(player.speed) < 0.3) &&
+        !shopChipVisible() && !warungChipVisible() && !posChipVisible() && !neduhChipVisible() &&
+        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen() &&
+        !document.hidden && !FOOT.transDir && !CURB.active);
+    }
+    function syncSapaChip() {
+      const el = $('sapaCta'); if (!el) return;
+      const showS = sapaChipVisible();
+      el.classList.toggle('show', showS);
+      document.body.classList.toggle('sapa-ready', showS);
+      if (showS) {
+        const nm = LOCAL_RIVALS[mateBay.idx].name;
+        _setTxt($('sapaCtaTxt'), t('mate.chip', { name: nm }));
+        el.setAttribute('aria-label', t('mate.chip', { name: nm }));
+      }
+      if (showS !== _sapaWasVisible) { _sapaWasVisible = showS; syncFootChip(); }
+    }
+    function updateMateBay(dt) {
+      mateRefreshToday();
+      const onFoot = footOn();
+      const px = onFoot ? FOOT.x : player.x, pz = onFoot ? FOOT.z : player.z;
+      const r = onFoot ? 2.6 : 4.5;
+      for (const k in mateLatch) {
+        const idx = +k, slot = mateToday.indexOf(idx);
+        if (slot < 0 || dist2(px, pz, MATE_SPOTS[slot].x, MATE_SPOTS[slot].z) > r + 1.5) delete mateLatch[k];
+      }
+      const idx = mateNearest();
+      const blocked = !G.started || G.tutStep < 3 || !!G.order || idx < 0 ||
+        (!onFoot && Math.abs(player.speed) >= 0.3) ||
+        shopChipVisible() || warungChipVisible() || posChipVisible() || neduhChipVisible() ||
+        G.paused || G.sheetOpen || G.photoMode || receiptOpen || crashDecisionOpen() ||
+        document.hidden || !!FOOT.transDir || CURB.active;
+      if (blocked) {
+        mateBay.wait = 0; mateBay.ready = false; mateBay.idx = idx;
+      } else {
+        if (mateBay.idx !== idx) { mateBay.idx = idx; mateBay.wait = 0; mateBay.ready = false; }
+        mateBay.wait += dt;
+        if (mateBay.wait >= 0.25) mateBay.ready = true;
+      }
+      syncSapaChip();
+    }
+    function matePickVariant(cat) {
+      const n = MATE_VARIANTS[cat];
+      let bag = mateBag[cat];
+      if (!bag.length) {
+        for (let i = 0; i < n; i++) bag.push(i);
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+        }
+        if (bag.length > 1 && bag[bag.length - 1] === mateLast[cat]) {
+          const tmp = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = tmp;
+        }
+      }
+      const chosen = bag.pop();
+      mateLast[cat] = chosen;
+      return chosen;
+    }
+    function acceptSapa() {
+      if (!sapaChipVisible()) return false;
+      const idx = mateBay.idx, name = LOCAL_RIVALS[idx].name;
+      mateLatch[idx] = true;
+      mateCooldown[idx] = G.elapsed + 20;
+      mateBay.wait = 0; mateBay.ready = false;
+      const day = dayStr(0);
+      const firstToday = !(_dayKeyNum(mateSeenDay) >= _dayKeyNum(day)); // ''/sampah = belum sapa; masa depan = beku
+      let cat, vars = null;
+      if (G.weather && G.weather.active) cat = 0;
+      else if (G.rush && G.rush.active) { cat = 1; vars = Object.freeze({ get s() { return Math.max(0, Math.ceil(G.rush.dur)); } }); }
+      else if (G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx]) {
+        cat = 2;
+        vars = Object.freeze({ get place() { const h = PICKUPS[G.hotspot.idx]; return h ? pname(h) : ''; } });
+      } else if (G.safeCheck && G.safeCheck.active) {
+        cat = 3;
+        vars = Object.freeze({ get place() { const sp = SAFE_CHECK_SPOTS[G.safeCheck.spotIdx]; return sp ? pname(sp) : ''; } });
+      } else if (!(G.dailyAnomaly && _dayKeyNum(G.dailyAnomaly.lastDoneDay) >= _dayKeyNum(day))) {
+        cat = 4;
+        vars = Object.freeze({
+          get from() { return pname(getTodayAnomaly().from); },
+          get to() { return pname(getTodayAnomaly().to); }
+        });
+      }
+      const coffeeReady = (G.coffeeBuffT || 0) <= 0;
+      if (cat === undefined) {
+        /* gacor hanya clue arketipe, tanpa tempat persis; sesudah info
+           mendesak di atas, sebelum kopi/obrolan biasa. */
+        const gc = getTodayGacor();
+        if (gc && gc.clue && !(G.gacor && _dayKeyNum(G.gacor.foundDay) >= _dayKeyNum(gc.day))) {
+          cat = 5;
+          vars = Object.freeze({ get clue() { const c = getTodayGacor().clue; return lang === 'id' ? c.id : c.en; } });
+        } else if (coffeeReady) cat = 6;
+        else cat = 7;
+      }
+      const catNames = ['rain', 'rush', 'hot', 'safe', 'odd', 'gacor', 'coffee', 'chat'];
+      let key;
+      if (firstToday && (cat === 6 || cat === 7)) {
+        key = 'mate.greet' + (dateHash('mateGreet:' + day) % 2);
+        vars = null;
+      } else {
+        key = 'mate.' + catNames[cat] + matePickVariant(cat);
+      }
+      if (firstToday) mateSeenDay = day;
+      mateDlgKey = key;
+      mateDlgT = getCurbMode() === 'fast' ? 1.8 : 2.8;
+      showCurbDialogue('mate', key, () => curbBlip('mate', key), vars, name);
+      buzz(12);
+      saveProgress(true); // konsumsi anti-ulang + seenDay persisten saat baris tampil
+      syncFootChip(); // Naik/Turun Motor kembali persisten (latch)
+      return true;
+    }
+    let _mateIdleAcc = 0;
+    function updateMatePeople(dt) {
+      if (mateDlgT > 0) {
+        mateDlgT -= dt;
+        if (mateDlgT <= 0) {
+          mateDlgT = 0;
+          if (mateDlgKey && CURB.dlgKey === mateDlgKey) hideCurbDialogue();
+          mateDlgKey = '';
+          if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices();
+        }
+      }
+      mateRefreshToday();
+      if (!mateGroup) return;
+      const onFoot = footOn();
+      const px = onFoot ? FOOT.x : player.x, pz = onFoot ? FOOT.z : player.z;
+      const near = dist2(px, pz, 31.5, 53) < 70;
+      mateGroup.visible = near;
+      if (!near) return;
+      _mateIdleAcc += dt;
+      if (_mateIdleAcc < 1 / 30) return; // throttle idle +-30 Hz
+      _mateIdleAcc = 0;
+      const still = REDUCED_MOTION || getCurbMode() === 'compact';
+      for (const g of matePeople) {
+        if (!g.visible) continue;
+        if (still) {
+          g.userData.body.position.y = 0;
+          g.rotation.y = g.userData.baseYaw;
+        } else {
+          g.userData.body.position.y = Math.sin(G.elapsed * 1.6 + g.userData.phase) * 0.02;
+          g.rotation.y = g.userData.baseYaw + Math.sin(G.elapsed * 0.7 + g.userData.phase) * 0.04;
+        }
+      }
+    }
+
     /* ================================================================
        v126 S2 DISMOUNT CORE SANDBOX (spec stage-shop-dismount-spec §3/§4.1-2)
        State sesi saja (nol migrasi save): player.x/z TETAP posisi motor
@@ -29198,13 +29449,14 @@ function applyHeroRecolor(nodes, loadout) {
           b.root.position.set(player.x, 0, player.z); b.root.rotation.y = player.heading;
           b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
         }
-        FOOT.mode = 'mounted'; shopFootLatch = ''; warungLatch = false; posLatch = false; neduhLatch = false; // naik motor = latch lepas (shop + warung v207 + pos v208 + neduh v209)
+        FOOT.mode = 'mounted'; shopFootLatch = ''; warungLatch = false; posLatch = false; neduhLatch = false; mateLatch = {}; // naik motor = latch lepas (shop + warung v207 + pos v208 + neduh v209 + sapa v222)
         clearTouchInput();
         syncFootChip(); syncShopChip(); updateHUD(true);
         if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
         sfx.click(); toastT('foot.toastOn', null, '');
         return;
       }
+      mateLatch = {}; // v222 turun selesai juga melepas latch sapa (kedua cabang)
       if (b && b.riderRoot) { // turun selesai: avatar persis di titik samping
         b.riderRoot.position.set(FOOT.x, -0.24, FOOT.z);
         b.riderRoot.rotation.set(0, FOOT.heading, 0);
@@ -29255,6 +29507,7 @@ function applyHeroRecolor(nodes, loadout) {
       if (footOn() && warungChipVisible()) return ''; // v207: warung menang atas Naik Motor
       if (footOn() && posChipVisible()) return ''; // v208: pos menang atas Naik Motor (di bawah shop/warung)
       if (footOn() && neduhChipVisible()) return ''; // v209: neduh menang atas Naik Motor (di bawah shop/warung/pos)
+      if (sapaChipVisible()) return ''; // v222: sapa menang atas Naik/Turun (on-foot + mounted berhenti, tanpa gate footOn)
       if (footOn()) return dist2(FOOT.x, FOOT.z, player.x, player.z) <= FOOT_MOUNT_M ? 'on' : '';
       if (Math.abs(player.speed) >= 0.3 || CURB.active) return '';
       if (player.bike && player.bike.passenger && player.bike.passenger.visible) return '';
@@ -29264,6 +29517,7 @@ function applyHeroRecolor(nodes, loadout) {
       syncWarungChip(); // v207: satu titik sinkron chip warung (HUD/bahasa/sheet/transisi foot)
       syncPosChip(); // v208: urutan warung -> pos -> foot
       syncNeduhChip(); // v209: urutan warung -> pos -> neduh -> foot
+      syncSapaChip(); // v222: urutan warung -> pos -> neduh -> sapa -> foot
       const el = $('footCta'); if (!el) return;
       const st = footChipState();
       el.classList.toggle('show', !!st);
@@ -29549,6 +29803,94 @@ function applyHeroRecolor(nodes, loadout) {
       { name: 'Bang Jago', bike: 'Street Naked 250', rating: 4.95, badges: 9, score: 1080 },
       { name: 'Pak Hendra', bike: 'Garuda GT 300', rating: 4.99, badges: 12, score: 1480 }
     ];
+    /* v222 Tahap D klaster nongkrong: tepi barat slab parkiran dekat
+       warung, slot (30,2/52,6) (31,6/53,1) (32,8/52,4) menghadap
+       selatan. Ukur ulang basis v221: slab pangkalan x15-61 z20-60,
+       collider warung x21,4-26,6 z48,2-51,8 (slot terdekat 3,6 m di
+       timur collider), zona warung (24/54,6 r2,2) berjarak 6,5 m dari
+       slot terdekat (zona chip tak tumpang tindih), pos (50/35,6) dan
+       neduh (25/32,1) jauh, spawn (32/44) 8,6 m di utara klaster,
+       koridor driveway selatan slab tetap bebas. 6 figur 1 mesh/figur
+       + properti 1 mesh, material toon vertex-color existing, nol
+       collider/shadow/lampu/partikel/label. */
+    function mateRefreshToday() {
+      const day = dayStr(0);
+      if (day === mateTodayDay && mateToday.length === 3) return;
+      mateTodayDay = day;
+      const sd = dateHash('mate:' + day) % 6;
+      mateToday = [sd, (sd + 1) % 6, (sd + 3) % 6];
+      matePeople.forEach((g, i) => {
+        const slot = mateToday.indexOf(i);
+        g.visible = slot >= 0;
+        if (slot >= 0) {
+          g.position.set(MATE_SPOTS[slot].x, 0, MATE_SPOTS[slot].z);
+          g.rotation.y = MATE_SPOTS[slot].yaw;
+          g.userData.slot = slot;
+          g.userData.baseYaw = MATE_SPOTS[slot].yaw;
+        }
+      });
+    }
+    mateGroup = new THREE.Group();
+    mateGroup.name = 'mateCluster';
+    matePeople = LOCAL_RIVALS.map((r, i) => {
+      const pal = MATE_PALETTE[i], pose = i % 3;
+      const parts = [
+        [PB(0.15, 0.62, 0.16), pal.pants, -0.11, 0.36, 0],
+        [PB(0.15, 0.62, 0.16), pal.pants, 0.11, 0.36, 0],
+        [PB(0.34, 0.10, 0.26), 0x1c1e22, 0, 0.05, 0.03],
+        [PB(0.44, 0.58, 0.26), pal.jacket, 0, 0.98, 0],
+        [PB(0.46, 0.09, 0.28), 0xf7c948, 0, 1.20, 0],
+        [PB(0.32, 0.32, 0.32), pal.skin, 0, 1.46, 0],
+        [PB(0.38, 0.20, 0.38), pal.helm, 0, 1.66, -0.01],
+        [PB(0.30, 0.07, 0.05), 0x1b2a33, 0, 1.50, 0.17]
+      ];
+      if (pose === 1) { // menatap HP
+        parts.push([PB(0.12, 0.42, 0.12), pal.jacket, -0.17, 1.00, 0.24, -0.7, 0, 0.25]);
+        parts.push([PB(0.12, 0.42, 0.12), pal.jacket, 0.17, 1.00, 0.24, -0.7, 0, -0.25]);
+        parts.push([PB(0.17, 0.25, 0.03), 0x14202b, 0, 1.10, 0.36, -0.4, 0, 0]);
+      } else if (pose === 2) { // pegang gelas kopi
+        parts.push([PB(0.12, 0.44, 0.12), pal.jacket, -0.29, 0.98, 0.02, 0.08, 0, 0.08]);
+        parts.push([PB(0.12, 0.40, 0.12), pal.jacket, 0.30, 0.94, 0.15, -0.55, 0, -0.1]);
+        parts.push([PC(0.055, 0.045, 0.13, 8), 0xf5f0e6, 0.33, 0.80, 0.28]);
+      } else { // sandar santai
+        parts.push([PB(0.12, 0.44, 0.12), pal.jacket, -0.30, 0.97, -0.09, 0.35, 0, 0.12]);
+        parts.push([PB(0.12, 0.44, 0.12), pal.jacket, 0.29, 0.98, 0.02, 0.08, 0, -0.08]);
+      }
+      const body = mergeParts(parts);
+      const g = new THREE.Group();
+      g.add(body);
+      g.name = 'mate:' + r.name;
+      g.userData = { body: body, idx: i, slot: -1, baseYaw: 0, phase: i * 1.37 };
+      mateGroup.add(g);
+      return g;
+    });
+    {
+      const propParts = [
+        [PB(3.6, 0.12, 0.5), 0x8a6b45, 31.5, 0.48, 53.75],
+        [PB(0.14, 0.48, 0.44), 0x6b4f30, 29.95, 0.24, 53.75],
+        [PB(0.14, 0.48, 0.44), 0x6b4f30, 33.05, 0.24, 53.75],
+        [PB(3.6, 0.10, 0.12), 0x8a6b45, 31.5, 0.92, 53.95],
+        [PB(3.6, 0.10, 0.12), 0x8a6b45, 31.5, 0.72, 53.95]
+      ];
+      const bikeCols = [0x1d8a3e, 0xd63636, 0x2b6cb0];
+      for (let bi = 0; bi < 3; bi++) {
+        const bx = 29.7 + bi * 1.85, bz = 54.85, lean = bi % 2 ? -0.09 : 0.09;
+        propParts.push([PB(1.45, 0.44, 0.36), bikeCols[bi], bx, 0.56, bz, lean, 0, 0]);
+        propParts.push([PB(0.30, 0.62, 0.34), bikeCols[bi], bx - 0.62, 0.78, bz, lean, 0, -0.28]);
+        propParts.push([PB(0.72, 0.14, 0.34), 0x1e242b, bx + 0.16, 0.86, bz, lean, 0, 0]);
+        propParts.push([PB(0.44, 0.42, 0.44), 0x263241, bx + 0.72, 1.00, bz, lean, 0, 0]);
+        propParts.push([PB(0.08, 0.08, 0.52), 0x1e242b, bx - 0.72, 1.08, bz, lean, 0, 0]);
+        propParts.push([PC(0.29, 0.29, 0.13, 12), 0x171a1e, bx - 0.62, 0.29, bz, Math.PI / 2, 0, 0]);
+        propParts.push([PC(0.29, 0.29, 0.13, 12), 0x171a1e, bx + 0.62, 0.29, bz, Math.PI / 2, 0, 0]);
+        propParts.push([PC(0.05, 0.045, 0.12, 8), 0xf5f0e6, 30.4 + bi * 1.1, 0.60, 53.72]);
+      }
+      const props = mergeParts(propParts);
+      props.name = 'mateProps';
+      mateGroup.add(props);
+    }
+    mateGroup.visible = false;
+    scene.add(mateGroup);
+    mateRefreshToday();
     function playerRiderScore() {
       const rrCount = G.routeRecords ? Object.keys(G.routeRecords).length : 0;
       return G.deliveries * 12 + G.cleanDeliveries * 8 + ownedStyleCount() * 35 + achCount() * 50 + (G.bestCleanStreak || 0) * 15 + discoveredCount() * 15 + (G.pbBroken || 0) * 20 + rrCount * 8 + (G.safeCheckDone || 0) * 15 + (G.coffeeDone || 0) * 10 + stampCount() * 20 + (G.doubleDone || 0) * 15 + ((G.gacor && G.gacor.totalFound) || 0) * 15;
@@ -29692,7 +30034,7 @@ function applyHeroRecolor(nodes, loadout) {
         ['toasts', e => !!e.querySelector('.toast')],
         ['hint', e => e.style.display === 'block'],
       ];
-      const CHIPS = ['bengkelCta', 'shopCta', 'neduhCta', 'shelterCta', 'footCta', 'warungCta', 'posCta'];
+      const CHIPS = ['bengkelCta', 'shopCta', 'neduhCta', 'shelterCta', 'footCta', 'warungCta', 'posCta', 'sapaCta'];
       const els = {};
       for (const [id] of BANNERS) els[id] = $(id);
       for (const id of CHIPS) els[id] = $(id);
@@ -31822,6 +32164,7 @@ function applyHeroRecolor(nodes, loadout) {
         updateWarungBay(dt); // v207 prompt ngopi on-foot
         updatePosBay(dt); // v208 prompt papan pos on-foot
         updateNeduhBay(dt); // v209 prompt berteduh hujan on-foot
+        updateMateBay(dt); // v222 prompt sapa driver pangkalan
         return;
       }
       player._preSep = {}; // fix-MVP-2 §1: fresh pre-separation contact map for this tick (both separator passes write here, first-wins per pair)
@@ -32072,6 +32415,7 @@ function applyHeroRecolor(nodes, loadout) {
       updateWarungBay(dt); // v207 mounted = reset prompt + latch lepas
       updatePosBay(dt); // v208 mounted = reset prompt + latch lepas
       updateNeduhBay(dt); // v209 mounted = reset prompt + latch lepas
+      updateMateBay(dt); // v222 mounted berhenti juga bisa sapa
     }
 
     /* ================================================================
@@ -32998,6 +33342,7 @@ function applyHeroRecolor(nodes, loadout) {
     if ($('warungCta')) $('warungCta').addEventListener('click', () => { acceptWarungCoffee(); }); // v207 chip ngopi warung pangkalan
     if ($('posCta')) $('posCta').addEventListener('click', () => { readPosBoard(); }); // v208 chip papan pos order
     if ($('neduhCta')) $('neduhCta').addEventListener('click', () => { acceptNeduh(); }); // v209 chip berteduh hujan
+    if ($('sapaCta')) $('sapaCta').addEventListener('click', () => { acceptSapa(); }); // v222 chip sapa driver
     $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
        satu listener untuk semua tombol data-lang-btn */
@@ -33260,6 +33605,7 @@ function applyHeroRecolor(nodes, loadout) {
       stepCurbAnim(dt);
       maybeCustChat(dt); // v193 S1 game-time: pause/sheet membekukan bubble
       updateShopPerson(dt); // v190 orang toko + timer/flush baris toko
+      updateMatePeople(dt); // v222 figur driver + timer baris sapa
       updateFloaters(dt);
       updateBursts(dt); updateSquash(dt); // v210 B4/B2 (dt = dtEff stepWorld: ikut jeda hit-stop sesaat)
       updatePedestrians(dt);
@@ -33610,6 +33956,8 @@ function applyHeroRecolor(nodes, loadout) {
       // v209 hooks (QC): state prompt berteduh + landmark parkiran
       getNeduhState: () => ({ pt: [NEDUH_PT.x, NEDUH_PT.z], r: NEDUH_R_M, dwell: NEDUH_DWELL_S, wait: neduhBay.wait, ready: neduhBay.ready, latch: neduhLatch, chipVisible: neduhChipVisible(), chipShown: !!($('neduhCta') && $('neduhCta').classList.contains('show')), meshVisible: !!(moduleMeshes.shelter && moduleMeshes.shelter.visible), parkirVisible: !!(moduleMeshes.parkir && moduleMeshes.parkir.visible), colliders: [ {x0:21.8,x1:28.2,z0:32.9,z1:33.9}, {x0:21.8,x1:28.2,z0:30.3,z1:31.3}, {x0:34.7,x1:41.3,z0:59.9,z1:60.5} ].every(w => colliders.some(c => c.x0 === w.x0 && c.x1 === w.x1 && c.z0 === w.z0 && c.z1 === w.z1)) }),
       acceptNeduh: acceptNeduh, updateNeduhBay: updateNeduhBay,
+      getMateState: () => ({ today: mateToday.slice(), names: mateToday.map(i => LOCAL_RIVALS[i].name), spots: MATE_SPOTS.map(sp => [sp.x, sp.z]), groupVisible: !!(mateGroup && mateGroup.visible), figsVisible: matePeople.map(g => !!g.visible), chipVisible: sapaChipVisible(), chipShown: !!($('sapaCta') && $('sapaCta').classList.contains('show')), latch: Object.assign({}, mateLatch), cooldown: Object.assign({}, mateCooldown), dlgKey: mateDlgKey, dlgT: Math.round(mateDlgT * 1000) / 1000, seenDay: mateSeenDay, bag: mateBag.map(b => b.slice()), last: mateLast.slice() }),
+      acceptSapa: acceptSapa, updateMateBay: updateMateBay,
       startShopRoute: () => startBengkelRoute(null, 'shop'), // v125 hook QC
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
       DISPATCH_CFG: DISPATCH_CFG,
