@@ -1,11 +1,11 @@
-const CACHE = 'ojol-rush-v223';
+const CACHE = 'ojol-rush-v224';
 // Only this app's own versioned caches are ours to delete: Cache Storage is
 // shared per origin, so root must not wipe the preview cache (or caches of
 // other projects on the same GitHub Pages origin), and vice versa.
 const OWN_CACHE = /^ojol-rush-v\d+$/;
 // Canonical assets only. './' is deliberately absent: it is the same 3 MB
 // document as './index.html', and precaching both stored it twice.
-const ASSETS = ['./index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const ASSETS = ['./index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './assets/bike8-data.js'];
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 // Map a request URL to its canonical cache key, or null for anything that is
 // not one of our assets (query variants like ?utm_source=... must not each
@@ -18,6 +18,7 @@ function canonicalKey(url) {
   if (url.pathname === SCOPE_PATH + 'icon-512.png') return './icon-512.png';
   if (url.pathname === SCOPE_PATH + 'icon-maskable-512.png') return './icon-maskable-512.png';
   if (url.pathname === SCOPE_PATH + 'apple-touch-icon.png') return './apple-touch-icon.png';
+  if (url.pathname === SCOPE_PATH + 'assets/bike8-data.js') return './assets/bike8-data.js';
   return null;
 }
 self.addEventListener('install', e => {
