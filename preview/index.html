@@ -697,6 +697,20 @@
       }
       #sapaCta.show { display: inline-flex; }
       #sapaCta:active { transform: scale(.96); }
+      /* v223 garasi fisik: chip Enter Garage mounted-berhenti di bay timur
+         slab (pola sapa; hijau tua sign #14532d + border #86efac agar tak
+         tertukar shop hijau terang / sapa hijau jaket). min-height 48
+         semua orientasi, tidak ikut grup 36px landscape/fake-landscape. */
+      #garageCta {
+        display: none; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+        min-height: 48px; padding: 6px 13px; border-radius: var(--r-pill);
+        background: linear-gradient(180deg, rgba(20, 83, 45, .95), rgba(10, 46, 26, .96));
+        border: 1.5px solid #86efac; color: #dcfce7;
+        font-size: 12px; font-weight: 800; line-height: 1.15;
+        box-shadow: 0 4px 16px rgba(0,0,0,.44); white-space: nowrap;
+      }
+      #garageCta.show { display: inline-flex; }
+      #garageCta:active { transform: scale(.96); }
       /* v126 S2: jalan kaki = pedal kanan sembunyi (joystick kiri jadi vektor jalan) */
       body.on-foot #pedals { display: none; }
       .shop-head {
@@ -1845,7 +1859,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta, body:not(.fake-landscape) #neduhCta, body:not(.fake-landscape) #sapaCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta, body:not(.fake-landscape) #neduhCta, body:not(.fake-landscape) #sapaCta, body:not(.fake-landscape) #garageCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -2037,8 +2051,8 @@
          190 cap dvh-200 lama tetap. Cap hanya mengikat saat tray memang
          akan menimpa; W>=480/portrait/fake tak berubah. */
       @media (max-width: 479px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show, body:not(.fake-landscape) #garageCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active, body:not(.fake-landscape) #garageCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         /* 2/3-chip: stack tengah-bawah menimpa horn/boost (l~104-116@360)
            di H<=340; pindah kolom kiri x~8-112 di bawah dock (tray cap
@@ -2060,8 +2074,8 @@
          chip pertama turun 48px + geser kiri 64, 2/3-chip kolom kiri cap104,
          cap tray 1-chip dvh-160 / 3-chip dvh-248. */
       @media (min-width: 480px) and (max-width: 567px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show, body:not(.fake-landscape) #garageCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active, body:not(.fake-landscape) #garageCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { transform: translateX(calc(69px - 50vw)); max-width: 104px; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(69px - 50vw)) scale(.96); }
@@ -2260,7 +2274,7 @@
              (orientation: portrait) and (max-width: 700px) and (max-height: 650px) {
         body.choices-open #sideBtns { display: none; }
         body.choices-open #footCta.show, body.choices-open #shopCta.show,
-        body.choices-open #shelterCta.show, body.choices-open #warungCta.show, body.choices-open #posCta.show, body.choices-open #neduhCta.show, body.choices-open #sapaCta.show,
+        body.choices-open #shelterCta.show, body.choices-open #warungCta.show, body.choices-open #posCta.show, body.choices-open #neduhCta.show, body.choices-open #sapaCta.show, body.choices-open #garageCta.show,
         body.choices-open #bengkelCta.show { display: none; }
       }
       @media (orientation: landscape) and (max-height: 321px),
@@ -2720,6 +2734,7 @@
           <button id="posCta" type="button" aria-label="Read today's board"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></svg><span id="posCtaTxt">Read today's board</span></button>
           <button id="neduhCta" type="button" aria-label="Shelter here"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v6a2.5 2.5 0 0 0 5 0"/></svg><span id="neduhCtaTxt">Shelter here</span></button>
           <button id="sapaCta" type="button" aria-label="Say hi"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg><span id="sapaCtaTxt">Say hi</span></button>
+          <button id="garageCta" type="button" aria-label="Enter Garage"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12"/><path d="M7 21v-8h10v8M7 16.5h10M7 19.5h10"/></svg><span id="garageCtaTxt">Enter Garage</span></button>
           <button id="footCta" type="button" aria-label="Get off bike"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M13 7l-2.5 5L13 15l1 6M10.5 12L7 15l-1 5M13 15l3 2.5L17.5 22M13 7l3 2 2.5 1"/></svg><span id="footCtaTxt">Get off</span></button>
           <div id="toasts" aria-live="polite"></div>
         </div>
@@ -2832,7 +2847,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v222</div>
+      <div id="buildLabel" aria-hidden="true">v223</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3190,6 +3205,7 @@
         'pos.chip': "Read today's board", 'pos.today': 'Spot: {gacor} · Orders {cur}/{target} · Streak {n}',
         'neduh.chip': 'Shelter here', 'neduh.done': 'Under cover — wait out the rain',
         'mate.chip': 'Say hi to {name}',
+        'garage.chip': 'Enter Garage',
         'mate.rain0': 'Rain like this — take it slow out there, Bang.', 'mate.rain1': 'Wet roads today. Easy on the throttle.',
         'mate.rush0': 'Rush hour! {s}s left, fares doubled. Go!', 'mate.rush1': 'Busy now — {s}s of rush left. Grab them!',
         'mate.hot0': '{place} is hot right now, orders keep coming.', 'mate.hot1': 'Try around {place}, it is buzzing today.',
@@ -3601,6 +3617,7 @@
         'pos.chip': 'Baca papan hari ini', 'pos.today': 'Spot: {gacor} · Order {cur}/{target} · Streak {n}',
         'neduh.chip': 'Berteduh di sini', 'neduh.done': 'Sudah berteduh — tunggu hujan reda',
         'mate.chip': 'Sapa {name}',
+        'garage.chip': 'Masuk Garasi',
         'mate.rain0': 'Hujan begini pelan-pelan aja di jalan, Bang.', 'mate.rain1': 'Jalanan basah hari ini. Gasnya santai aja.',
         'mate.rush0': 'Jam sibuk! Sisa {s} dtk, tarif dobel. Gas!', 'mate.rush1': 'Lagi rame nih — rush sisa {s} dtk. Sikat!',
         'mate.hot0': '{place} lagi panas, orderan ngalir terus.', 'mate.hot1': 'Coba sekitar {place}, lagi rame hari ini.',
@@ -3914,7 +3931,7 @@
     }
 
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v222'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v223'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -14810,11 +14827,60 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         l.position.set(0, 2.25, 5.31); g.add(l);
         const lIn = l.clone(); lIn.rotation.y = Math.PI; lIn.position.set(0, 2.25, 5.09); g.add(lIn);
         g.position.set(BASE.x, 0, BASE.z + 15);
+      } else if (id === 'garage') {
+        /* v223 garasi fisik MVP: bay terbuka nempel tepi timur slab
+           parkiran, grup lokal pusat (45,2, 54,5). Dinding belakang
+           timur dunia x47,25 (lokal 2,05, tebal 0,25, z50,8-58,2,
+           h2,6) — clearance 0,125 ke fasad bengkel_base x47,5
+           (koreksi spec v222 §3.2). Terbuka barat/utara/selatan agar
+           kamera showcase heading selatan bebas; awning parsial 1,8 m
+           dari dinding di y3,1 (bukan atap penuh). Rak + strip
+           emissive di z>53,5 (selatan gedung bengkel). Garis cat bay
+           y0,065: garis petak slab existing x46 (lokal 0,8) dipakai
+           sebagai garis timur, garis barat baru lokal -1,4 (x43,8) +
+           garis ujung + panah masuk, tanpa z-fight garis x46. Semua
+           menyatu 1 mesh mergeParts + 1 papan sign + 1 strip emissive
+           = +3 DC saat terlihat, tris <3.000, nol light baru. */
+        g.add(mergeParts([
+          [new THREE.BoxGeometry(0.25, 2.6, 7.4), 0xf2e3c6, 2.05, 1.3, 0],
+          [new THREE.BoxGeometry(0.34, 0.22, 7.5), 0x14532d, 2.05, 2.68, 0],
+          [new THREE.BoxGeometry(0.34, 0.30, 7.5), 0x14532d, 2.05, 0.15, 0],
+          [new THREE.BoxGeometry(1.8, 0.12, 7.4), 0x14532d, 1.15, 3.1, 0],
+          [new THREE.BoxGeometry(1.84, 0.16, 0.14), 0xf7c948, 1.15, 3.02, -3.68],
+          [new THREE.BoxGeometry(1.84, 0.16, 0.14), 0xf7c948, 1.15, 3.02, 3.68],
+          [new THREE.CylinderGeometry(0.09, 0.11, 3.1, 7), 0x4f3d2b, -2.2, 1.55, -3.3],
+          [new THREE.CylinderGeometry(0.09, 0.11, 3.1, 7), 0x4f3d2b, -2.2, 1.55, 3.3],
+          [new THREE.BoxGeometry(0.16, 0.16, 6.9), 0x4f3d2b, -2.2, 3.05, 0],
+          [new THREE.BoxGeometry(4.3, 0.14, 0.14), 0x4f3d2b, -0.05, 3.05, -3.3],
+          [new THREE.BoxGeometry(4.3, 0.14, 0.14), 0x4f3d2b, -0.05, 3.05, 3.3],
+          [new THREE.CylinderGeometry(0.27, 0.27, 4.2, 10), 0x9aa3a8, 1.78, 2.82, 0, Math.PI / 2, 0, 0],
+          [new THREE.BoxGeometry(0.45, 0.08, 3.2), 0x8a6b45, 1.70, 0.85, 1.6],
+          [new THREE.BoxGeometry(0.45, 0.08, 3.2), 0x8a6b45, 1.70, 1.45, 1.6],
+          [new THREE.BoxGeometry(0.08, 1.5, 0.08), 0x4f3d2b, 1.52, 0.75, 0.1],
+          [new THREE.BoxGeometry(0.08, 1.5, 0.08), 0x4f3d2b, 1.52, 0.75, 3.1],
+          [new THREE.BoxGeometry(0.40, 0.36, 0.40), 0xc75146, 1.70, 1.07, 0.6],
+          [new THREE.BoxGeometry(0.40, 0.36, 0.40), 0x3f7cac, 1.70, 1.07, 1.5],
+          [new THREE.BoxGeometry(0.40, 0.36, 0.40), 0xf7c948, 1.70, 1.67, 2.1],
+          [new THREE.BoxGeometry(0.40, 0.36, 0.40), 0x27ae60, 1.70, 1.67, 2.9],
+          [new THREE.BoxGeometry(0.42, 0.55, 0.42), 0x223854, 1.68, 0.28, 2.75],
+          [new THREE.PlaneGeometry(0.28, 6.8), 0xffffff, -1.4, 0.065, 0, -Math.PI / 2, 0, 0],
+          [new THREE.PlaneGeometry(2.5, 0.28), 0xffffff, -0.3, 0.065, -3.35, -Math.PI / 2, 0, 0],
+          [new THREE.PlaneGeometry(2.5, 0.28), 0xffffff, -0.3, 0.065, 3.35, -Math.PI / 2, 0, 0],
+          [new THREE.PlaneGeometry(0.55, 1.1), 0xf7c948, -0.3, 0.065, -2.35, -Math.PI / 2, 0, 0],
+          [new THREE.PlaneGeometry(1.1, 0.55), 0xf7c948, -0.3, 0.065, -1.62, -Math.PI / 2, 0, Math.PI / 4]
+        ]));
+        const stripMat = toonMat({ color: 0xfff6c9, emissive: 0xfff6c9, emissiveIntensity: 0.55 });
+        NIGHT_MATS.push({ mat: stripMat, day: 0.55, night: 1.6 });
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 3.4), stripMat);
+        strip.name = 'garageStrip'; strip.position.set(1.55, 2.98, 1.7); g.add(strip);
+        const l = makeSignBoard('GARASI', 3.6, 0.7, { bg: '#14532d', border: '#86efac', name: 'signBoard:GARASI' });
+        l.rotation.y = -Math.PI / 2; l.position.set(1.89, 2.15, 0); g.add(l);
+        g.position.set(45.2, 0, 54.5);
       }
       g.visible = false; baseGroup.add(g); moduleMeshes[id] = g;
       return g;
     }
-    ['shelter', 'pos', 'warung', 'parkir'].forEach(buildModuleMesh);
+    ['shelter', 'pos', 'warung', 'parkir', 'garage'].forEach(buildModuleMesh);
     /* L4 AO bakar modul pangkalan (iter11): mesh mat() polos ->
        vertex-color TOON_VC dgn gradien kaki (clip sama spt sel kota);
        papan sign & slab bertekstur dilewati. Rotasi mesh diperhitungkan
@@ -14866,7 +14932,11 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
         oldGeo.dispose();
       });
     }
-    baseGroup.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) { o.castShadow = true; o.receiveShadow = true; } }); // L5 modul pangkalan + apron (papan sign transparan dikecualikan)
+    /* v223: papan GARASI + strip bay dikecualikan dari caster — bay 3 mesh
+       (merged+strip+papan) tanpa pengecualian = +6 DC (main+shadow),
+       jebol anggaran +2..+4; merged tetap caster (bayangan dinding/awning),
+       bayangan plane papan/strip tak terbaca. */
+    baseGroup.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent) && o.name !== 'signBoard:GARASI' && o.name !== 'garageStrip') { o.castShadow = true; o.receiveShadow = true; } }); // L5 modul pangkalan + apron (papan sign transparan dikecualikan)
 
     /* zona lingkaran (pickup / drop / pad): tiang cahaya pudar ke atas + berlian penanda 3D */
     const BEAM_TEX = (() => {
@@ -29363,6 +29433,73 @@ function applyHeroRecolor(nodes, loadout) {
       syncFootChip(); // Naik/Turun Motor kembali persisten (latch)
       return true;
     }
+
+    /* v223 garasi fisik: chip Enter Garage mounted-berhenti di bay
+       timur slab (zona x42,8-47,1 z50,8-58,2, dwell 0,25, |speed|<0,3).
+       Urutan chip terintegrasi: uang-pas > shop > warung > pos > neduh
+       > bantu > sapa > garage > Naik/Turun (uang-pas/bantu belum ada,
+       tidak dibangun di slice ini). Gate membaca semua chip di atasnya
+       + penumpang terlihat langsung + CURB; dwell reset selama chip
+       pesaing (shop/sapa/dst) tampil agar chip tak muncul di bawah
+       jari sesudah tap pesaing. Latch tempat: tutup panel di bay =
+       Turun persisten, lepas hanya keluar zona+1,0 m (mounted maupun
+       avatar on-foot berjalan keluar) — BUKAN pola mateLatch={}.
+       Tap = panel Garage existing dari mana saja tetap (dock utuh),
+       nol ekonomi/save/light/panel baru, hero tak di-teleport. */
+    const GARAGE_ZONE = { x0: 42.8, x1: 47.1, z0: 50.8, z1: 58.2 }, GARAGE_DWELL_S = 0.25;
+    let garageBay = { wait: 0, ready: false };
+    let garageLatch = false, _garageWasVisible = false;
+    function garageInZone(pad) {
+      const p = pad || 0;
+      const px = footOn() ? FOOT.x : player.x, pz = footOn() ? FOOT.z : player.z;
+      return px >= GARAGE_ZONE.x0 - p && px <= GARAGE_ZONE.x1 + p &&
+             pz >= GARAGE_ZONE.z0 - p && pz <= GARAGE_ZONE.z1 + p;
+    }
+    function garageChipVisible() {
+      return !!(garageBay.ready && !garageLatch && G.started && !G.order && G.tutStep >= 3 &&
+        !footOn() && Math.abs(player.speed) < 0.3 && garageInZone(0) &&
+        !shopChipVisible() && !warungChipVisible() && !posChipVisible() && !neduhChipVisible() && !sapaChipVisible() &&
+        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen() &&
+        !document.hidden && !FOOT.transDir && !CURB.active &&
+        !(player.bike && player.bike.passenger && player.bike.passenger.visible));
+    }
+    function syncGarageChip() {
+      const el = $('garageCta'); if (!el) return;
+      const showG = garageChipVisible();
+      el.classList.toggle('show', showG);
+      document.body.classList.toggle('garage-ready', showG);
+      if (showG) { _setTxt($('garageCtaTxt'), t('garage.chip')); el.setAttribute('aria-label', t('garage.chip')); }
+      if (showG !== _garageWasVisible) { _garageWasVisible = showG; syncFootChip(); }
+    }
+    function updateGarageBay(dt) {
+      if (!garageInZone(1.0)) garageLatch = false; // keluar zona+1 m = latch lepas (mounted/on-foot)
+      const blocked = !G.started || G.tutStep < 3 || !!G.order || footOn() ||
+        !garageInZone(0) || garageLatch || Math.abs(player.speed) >= 0.3 ||
+        shopChipVisible() || warungChipVisible() || posChipVisible() || neduhChipVisible() || sapaChipVisible() ||
+        G.paused || G.sheetOpen || G.photoMode || receiptOpen || crashDecisionOpen() ||
+        document.hidden || !!FOOT.transDir || CURB.active ||
+        !!(player.bike && player.bike.passenger && player.bike.passenger.visible);
+      if (blocked) {
+        garageBay.wait = 0; garageBay.ready = false; // gate tertutup/pesaing tampil = dwell mulai ulang
+      } else {
+        garageBay.wait += dt;
+        if (garageBay.wait >= GARAGE_DWELL_S) garageBay.ready = true;
+      }
+      syncGarageChip();
+    }
+    function latchGarageIfInZone() {
+      if (!footOn() && garageInZone(0)) { garageLatch = true; garageBay.wait = 0; garageBay.ready = false; }
+    }
+    function acceptGarage() {
+      if (!garageChipVisible()) return false; // tap basi = no-op
+      if ($('orderChoices').classList.contains('show')) {
+        stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices();
+      }
+      garageLatch = true; garageBay.wait = 0; garageBay.ready = false;
+      sfx.click(); buzz(15);
+      openSheet('garage');
+      return true;
+    }
     let _mateIdleAcc = 0;
     function updateMatePeople(dt) {
       if (mateDlgT > 0) {
@@ -29450,6 +29587,7 @@ function applyHeroRecolor(nodes, loadout) {
           b.blob.position.set(player.x, 0.04, player.z); b.blob.rotation.y = player.heading;
         }
         FOOT.mode = 'mounted'; shopFootLatch = ''; warungLatch = false; posLatch = false; neduhLatch = false; mateLatch = {}; // naik motor = latch lepas (shop + warung v207 + pos v208 + neduh v209 + sapa v222)
+        if (!garageInZone(1.0)) garageLatch = false; // v223 latch tempat kondisional: naik di dalam bay tetap Turun, bukan Enter lagi
         clearTouchInput();
         syncFootChip(); syncShopChip(); updateHUD(true);
         if (pendingOrderChoices && G.started && !G.order && !G.roam && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen) showOrderChoices();
@@ -29508,6 +29646,7 @@ function applyHeroRecolor(nodes, loadout) {
       if (footOn() && posChipVisible()) return ''; // v208: pos menang atas Naik Motor (di bawah shop/warung)
       if (footOn() && neduhChipVisible()) return ''; // v209: neduh menang atas Naik Motor (di bawah shop/warung/pos)
       if (sapaChipVisible()) return ''; // v222: sapa menang atas Naik/Turun (on-foot + mounted berhenti, tanpa gate footOn)
+      if (!footOn() && garageChipVisible()) return ''; // v223: garage di bawah sapa, di atas Turun (Naik on-foot tak terpengaruh)
       if (footOn()) return dist2(FOOT.x, FOOT.z, player.x, player.z) <= FOOT_MOUNT_M ? 'on' : '';
       if (Math.abs(player.speed) >= 0.3 || CURB.active) return '';
       if (player.bike && player.bike.passenger && player.bike.passenger.visible) return '';
@@ -29518,6 +29657,7 @@ function applyHeroRecolor(nodes, loadout) {
       syncPosChip(); // v208: urutan warung -> pos -> foot
       syncNeduhChip(); // v209: urutan warung -> pos -> neduh -> foot
       syncSapaChip(); // v222: urutan warung -> pos -> neduh -> sapa -> foot
+      syncGarageChip(); // v223: urutan ... -> sapa -> garage -> foot
       const el = $('footCta'); if (!el) return;
       const st = footChipState();
       el.classList.toggle('show', !!st);
@@ -30034,7 +30174,7 @@ function applyHeroRecolor(nodes, loadout) {
         ['toasts', e => !!e.querySelector('.toast')],
         ['hint', e => e.style.display === 'block'],
       ];
-      const CHIPS = ['bengkelCta', 'shopCta', 'neduhCta', 'shelterCta', 'footCta', 'warungCta', 'posCta', 'sapaCta'];
+      const CHIPS = ['bengkelCta', 'shopCta', 'neduhCta', 'shelterCta', 'garageCta', 'footCta', 'warungCta', 'posCta', 'sapaCta']; // v223 garage sebelum footCta (gate logika: sapa > garage > foot)
       const els = {};
       for (const [id] of BANNERS) els[id] = $(id);
       for (const id of CHIPS) els[id] = $(id);
@@ -31049,7 +31189,7 @@ function applyHeroRecolor(nodes, loadout) {
       shopVisit = shopBk ? { spotId: shopBk.id, tx: 0, openedAt: performance.now() } : null; // v190 sesi kunjungan toko
       if (tab === 'motor' || tab === 'style') tab = 'garage'; // legacy -> panel Garage
       if (shopBk && (!tab || tab === 'garage')) tab = 'shop'; // toko fisik membuka Shop
-      if (tab === 'garage' && !shopBk) latchShopFootIfInZone(); // dock Garage di zona toko on-foot = latch (anti-jebakan)
+      if (tab === 'garage' && !shopBk) { latchShopFootIfInZone(); latchGarageIfInZone(); } // dock Garage di zona toko on-foot / bay garasi mounted = latch (anti-jebakan)
       sheetTab = tab || sheetTab; G.sheetOpen = true;
       if (tab === 'misi') diagOnMissionOpen(); // A6 D1-split: buka Misi di hari pertama
       updateRainAudio(G.weather ? G.weather.intensity : 0); // v119: bisukan hujan saat sheet
@@ -31541,7 +31681,7 @@ function applyHeroRecolor(nodes, loadout) {
       const b = e.target.closest('.tabBtn'); if (!b) return;
       if (!PANEL_TABS[panelMode()].includes(b.dataset.tab)) return; // tab panel lain tak bisa ditap
       sheetTab = b.dataset.tab;
-      if (sheetTab === 'garage' && !shopSheetSpot) latchShopFootIfInZone(); // ganti tab ke garage = kunjungan toko yang sama
+      if (sheetTab === 'garage' && !shopSheetSpot) { latchShopFootIfInZone(); latchGarageIfInZone(); } // ganti tab ke garage = kunjungan yang sama
       refreshSheet(); sfx.click();
     });
     function rowHTML(icon, name, desc, lv, btnText, disabled, owned, actId, icCls) {
@@ -32165,6 +32305,7 @@ function applyHeroRecolor(nodes, loadout) {
         updatePosBay(dt); // v208 prompt papan pos on-foot
         updateNeduhBay(dt); // v209 prompt berteduh hujan on-foot
         updateMateBay(dt); // v222 prompt sapa driver pangkalan
+        updateGarageBay(dt); // v223 on-foot: reset dwell + latch lepas saat avatar keluar zona
         return;
       }
       player._preSep = {}; // fix-MVP-2 §1: fresh pre-separation contact map for this tick (both separator passes write here, first-wins per pair)
@@ -32416,6 +32557,7 @@ function applyHeroRecolor(nodes, loadout) {
       updatePosBay(dt); // v208 mounted = reset prompt + latch lepas
       updateNeduhBay(dt); // v209 mounted = reset prompt + latch lepas
       updateMateBay(dt); // v222 mounted berhenti juga bisa sapa
+      updateGarageBay(dt); // v223 mounted: dwell/ready chip Enter Garage
     }
 
     /* ================================================================
@@ -33343,6 +33485,7 @@ function applyHeroRecolor(nodes, loadout) {
     if ($('posCta')) $('posCta').addEventListener('click', () => { readPosBoard(); }); // v208 chip papan pos order
     if ($('neduhCta')) $('neduhCta').addEventListener('click', () => { acceptNeduh(); }); // v209 chip berteduh hujan
     if ($('sapaCta')) $('sapaCta').addEventListener('click', () => { acceptSapa(); }); // v222 chip sapa driver
+    if ($('garageCta')) $('garageCta').addEventListener('click', () => { acceptGarage(); }); // v223 chip Enter Garage
     $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
        satu listener untuk semua tombol data-lang-btn */
@@ -33745,6 +33888,8 @@ function applyHeroRecolor(nodes, loadout) {
     colliders.push({ x0: 21.8, x1: 28.2, z0: 32.9, z1: 33.9 });
     colliders.push({ x0: 21.8, x1: 28.2, z0: 30.3, z1: 31.3 });
     colliders.push({ x0: 34.7, x1: 41.3, z0: 59.9, z1: 60.5 });
+    moduleMeshes.garage.visible = true; // v223 bay garasi fisik permanen
+    colliders.push({ x0: 47.1, x1: 47.45, z0: 50.8, z1: 58.2 }); // dinding timur bay, cap x1 tak tumpang collider bengkel
     if (hadSave && !tutResume) G.tutStep = 3; // pemain lama tidak mengulang tutorial
     _pruneLoadedKeys(); // v178 GAP-2: katalog kini terdefinisi — buang kunci asing sisa load boot sebelum save/sync apa pun
     dailySync();
@@ -33958,6 +34103,9 @@ function applyHeroRecolor(nodes, loadout) {
       acceptNeduh: acceptNeduh, updateNeduhBay: updateNeduhBay,
       getMateState: () => ({ today: mateToday.slice(), names: mateToday.map(i => LOCAL_RIVALS[i].name), spots: MATE_SPOTS.map(sp => [sp.x, sp.z]), groupVisible: !!(mateGroup && mateGroup.visible), figsVisible: matePeople.map(g => !!g.visible), chipVisible: sapaChipVisible(), chipShown: !!($('sapaCta') && $('sapaCta').classList.contains('show')), latch: Object.assign({}, mateLatch), cooldown: Object.assign({}, mateCooldown), dlgKey: mateDlgKey, dlgT: Math.round(mateDlgT * 1000) / 1000, seenDay: mateSeenDay, bag: mateBag.map(b => b.slice()), last: mateLast.slice() }),
       acceptSapa: acceptSapa, updateMateBay: updateMateBay,
+      // v223 hooks (QC): state bay garasi fisik
+      getGarageState: () => ({ zone: Object.assign({}, GARAGE_ZONE), dwell: GARAGE_DWELL_S, wait: garageBay.wait, ready: garageBay.ready, latch: garageLatch, inZone: garageInZone(0), chipVisible: garageChipVisible(), chipShown: !!($('garageCta') && $('garageCta').classList.contains('show')), meshVisible: !!(moduleMeshes.garage && moduleMeshes.garage.visible), collider: colliders.some(c => c.x0 === 47.1 && c.x1 === 47.45 && c.z0 === 50.8 && c.z1 === 58.2) }),
+      acceptGarage: acceptGarage, updateGarageBay: updateGarageBay,
       startShopRoute: () => startBengkelRoute(null, 'shop'), // v125 hook QC
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
       DISPATCH_CFG: DISPATCH_CFG,
