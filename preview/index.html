@@ -725,6 +725,20 @@
       }
       #eVigCta.show { display: inline-flex; }
       #eVigCta:active { transform: scale(.96); }
+      /* v226 Tahap F: chip bantu driver mogok (pola sapa, oranye solidaritas).
+         min-height 48 semua orientasi, tidak ikut grup 36px. */
+      #bantuCta {
+        display: none; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+        min-height: 48px; padding: 6px 13px; border-radius: var(--r-pill);
+        background: linear-gradient(180deg, rgba(146, 64, 14, .96), rgba(74, 32, 6, .97));
+        border: 1.5px solid #fb923c; color: #ffedd5;
+        font-size: 12px; font-weight: 800; line-height: 1.15;
+        box-shadow: 0 4px 16px rgba(0,0,0,.44); white-space: nowrap;
+      }
+      #bantuCta.show { display: inline-flex; }
+      #bantuCta:active { transform: scale(.96); }
+      .ocard.is-reg { border-color: rgba(251, 146, 60, .85); }
+      .ocard .oreg { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; background: rgba(251, 146, 60, .22); color: #fdba74; font-size: 10px; font-weight: 800; white-space: nowrap; }
       #eVigFlash {
         position: fixed; inset: 0; z-index: 40; pointer-events: none;
         background: #fff; opacity: 0; transition: opacity .28s ease-out;
@@ -1877,7 +1891,7 @@
         body:not(.fake-landscape) #rushChip, body:not(.fake-landscape) #rainChip, body:not(.fake-landscape) #coffeeChip, body:not(.fake-landscape) #gacorChip { font-size: 9px; padding: 2px 4px; }
         body:not(.fake-landscape) #checkpointCallout { padding: 6px 13px; }
         body:not(.fake-landscape) #checkpointCallout .cc-main { font-size: 22px; }
-        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta, body:not(.fake-landscape) #neduhCta, body:not(.fake-landscape) #sapaCta, body:not(.fake-landscape) #garageCta, body:not(.fake-landscape) #eVigCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
+        body:not(.fake-landscape) #bengkelCta, body:not(.fake-landscape) #shopCta, body:not(.fake-landscape) #footCta, body:not(.fake-landscape) #shelterCta, body:not(.fake-landscape) #warungCta, body:not(.fake-landscape) #posCta, body:not(.fake-landscape) #neduhCta, body:not(.fake-landscape) #sapaCta, body:not(.fake-landscape) #garageCta, body:not(.fake-landscape) #eVigCta, body:not(.fake-landscape) #bantuCta { font-size: 11px; padding: 5px 10px; min-height: 48px; } /* v197: target sentuh Hazen >=48 di portrait (ruang cukup); landscape pendek/fake tetap 36, deklarasi spec */
         body:not(.fake-landscape) #cashPanel .cash { font-size: 18px; }
         body:not(.fake-landscape) #topBtns { gap: 4px; }
         body:not(.fake-landscape) #minimap { width: 84px; height: 84px; }
@@ -2069,8 +2083,8 @@
          190 cap dvh-200 lama tetap. Cap hanya mengikat saat tray memang
          akan menimpa; W>=480/portrait/fake tak berubah. */
       @media (max-width: 479px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show, body:not(.fake-landscape) #garageCta.show, body:not(.fake-landscape) #eVigCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active, body:not(.fake-landscape) #garageCta.show:active, body:not(.fake-landscape) #eVigCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show, body:not(.fake-landscape) #garageCta.show, body:not(.fake-landscape) #eVigCta.show, body:not(.fake-landscape) #bantuCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active, body:not(.fake-landscape) #garageCta.show:active, body:not(.fake-landscape) #eVigCta.show:active, body:not(.fake-landscape) #bantuCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         /* 2/3-chip: stack tengah-bawah menimpa horn/boost (l~104-116@360)
            di H<=340; pindah kolom kiri x~8-112 di bawah dock (tray cap
@@ -2092,8 +2106,8 @@
          chip pertama turun 48px + geser kiri 64, 2/3-chip kolom kiri cap104,
          cap tray 1-chip dvh-160 / 3-chip dvh-248. */
       @media (min-width: 480px) and (max-width: 567px) and (orientation: landscape) {
-        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show, body:not(.fake-landscape) #garageCta.show, body:not(.fake-landscape) #eVigCta.show { margin-top: 48px; transform: translateX(-64px); }
-        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active, body:not(.fake-landscape) #garageCta.show:active, body:not(.fake-landscape) #eVigCta.show:active { transform: translateX(-64px) scale(.96); }
+        body:not(.fake-landscape) #bengkelCta.show, body:not(.fake-landscape) #shopCta.show, body:not(.fake-landscape) #footCta.show, body:not(.fake-landscape) #shelterCta.show, body:not(.fake-landscape) #warungCta.show, body:not(.fake-landscape) #posCta.show, body:not(.fake-landscape) #neduhCta.show, body:not(.fake-landscape) #sapaCta.show, body:not(.fake-landscape) #garageCta.show, body:not(.fake-landscape) #eVigCta.show, body:not(.fake-landscape) #bantuCta.show { margin-top: 48px; transform: translateX(-64px); }
+        body:not(.fake-landscape) #bengkelCta.show:active, body:not(.fake-landscape) #shopCta.show:active, body:not(.fake-landscape) #footCta.show:active, body:not(.fake-landscape) #shelterCta.show:active, body:not(.fake-landscape) #warungCta.show:active, body:not(.fake-landscape) #posCta.show:active, body:not(.fake-landscape) #neduhCta.show:active, body:not(.fake-landscape) #sapaCta.show:active, body:not(.fake-landscape) #garageCta.show:active, body:not(.fake-landscape) #eVigCta.show:active, body:not(.fake-landscape) #bantuCta.show:active { transform: translateX(-64px) scale(.96); }
         body:not(.fake-landscape).bengkel-ready #shopCta.show, body:not(.fake-landscape).bengkel-ready #footCta.show, body:not(.fake-landscape).shop-ready #footCta.show { margin-top: 0; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show { transform: translateX(calc(69px - 50vw)); max-width: 104px; }
         body:not(.fake-landscape).foot-ready.shop-ready #centerAlerts > button.show:active, body:not(.fake-landscape).foot-ready.bengkel-ready #centerAlerts > button.show:active, body:not(.fake-landscape).shop-ready.bengkel-ready #centerAlerts > button.show:active { transform: translateX(calc(69px - 50vw)) scale(.96); }
@@ -2293,7 +2307,7 @@
         body.choices-open #sideBtns { display: none; }
         body.choices-open #footCta.show, body.choices-open #shopCta.show,
         body.choices-open #shelterCta.show, body.choices-open #warungCta.show, body.choices-open #posCta.show, body.choices-open #neduhCta.show, body.choices-open #sapaCta.show, body.choices-open #garageCta.show,
-        body.choices-open #bengkelCta.show { display: none; }
+        body.choices-open #bengkelCta.show, body.choices-open #bantuCta.show { display: none; }
       }
       @media (orientation: landscape) and (max-height: 321px),
              (orientation: landscape) and (max-width: 600px) and (max-height: 360px) {
@@ -2753,6 +2767,7 @@
           <button id="warungCta" type="button" aria-label="Coffee break"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h11v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M15 12h2.2a2.3 2.3 0 0 1 0 4.6H15M7 7V5M11 7V4"/></svg><span id="warungCtaTxt">Coffee break</span></button>
           <button id="posCta" type="button" aria-label="Read today's board"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></svg><span id="posCtaTxt">Read today's board</span></button>
           <button id="neduhCta" type="button" aria-label="Shelter here"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v6a2.5 2.5 0 0 0 5 0"/></svg><span id="neduhCtaTxt">Shelter here</span></button>
+          <button id="bantuCta" type="button" aria-label="Help driver"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-.5-.5-2.5 2.3-2.3Z"/></svg><span id="bantuCtaTxt">Help</span></button>
           <button id="sapaCta" type="button" aria-label="Say hi"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg><span id="sapaCtaTxt">Say hi</span></button>
           <button id="garageCta" type="button" aria-label="Enter Garage"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12"/><path d="M7 21v-8h10v8M7 16.5h10M7 19.5h10"/></svg><span id="garageCtaTxt">Enter Garage</span></button>
           <button id="footCta" type="button" aria-label="Get off bike"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="M13 7l-2.5 5L13 15l1 6M10.5 12L7 15l-1 5M13 15l3 2.5L17.5 22M13 7l3 2 2.5 1"/></svg><span id="footCtaTxt">Get off</span></button>
@@ -2867,7 +2882,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v225</div>
+      <div id="buildLabel" aria-hidden="true">v226</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -3236,6 +3251,26 @@
         'evig.cashTipIncl': 'Total {pay} (tip included) · cash {tender} ({bills}) · change {change} — tap',
         'evig.photoChip': 'Parcel placed — tap for proof photo',
         'evig.photoDone': 'Proof photo sent!',
+        'regcust.cardKnown': 'Regular · trip {trip}',
+        'regcust.pickup0': 'Morning! {place} again — trip {trip} with you.',
+        'regcust.pickup1': 'Hi {name}, trip {trip} together already.',
+        'regcust.pickup2': 'Trip {trip} with you — I knew it was you.',
+        'regcust.pickup3': 'Good to see you, {name}. Same as usual?',
+        'regcust.pickupRain': 'Last time we rode through the rain, remember?',
+        'regcust.pickupPlace': 'Last time you picked me up at {place}.',
+        'regcust.drop0': 'Thanks, {name}. Same time tomorrow?',
+        'regcust.drop1': 'Here we are at {place}. Thanks as always!',
+        'regcust.drop2': 'Trip {trip} done. See you next time!',
+        'regcust.drop3': 'Thanks for the smooth ride, as always.',
+        'regcust.fallback0': "Good to see you again. Let's go.",
+        'regcust.tip0': ' + tip {tip} from {name}',
+        'regcust.tip1': ' + regular tip {tip}',
+        'solhelp.chip': 'Help {name}',
+        'solhelp.helping': 'Hold on, let me give it a push...',
+        'solhelp.thanks0': 'It lives! Thanks, friend — I owe you one.',
+        'solhelp.thanks1': 'You saved my day. Coffee is on me at base.',
+        'solhelp.thanks2': 'Thanks for stopping. Not everyone would.',
+        'mate.remember0': 'Still remember you helped me that day. Thanks again.',
         'mate.rain0': 'Rain like this — take it slow out there, Bang.', 'mate.rain1': 'Wet roads today. Easy on the throttle.',
         'mate.rush0': 'Rush hour! {s}s left, fares doubled. Go!', 'mate.rush1': 'Busy now — {s}s of rush left. Grab them!',
         'mate.hot0': '{place} is hot right now, orders keep coming.', 'mate.hot1': 'Try around {place}, it is buzzing today.',
@@ -3657,6 +3692,26 @@
         'evig.cashTipIncl': 'Total {pay} (tip termasuk) · uang {tender} ({bills}) · kembalian {change} — ketuk',
         'evig.photoChip': 'Paket ditaruh — ketuk foto bukti',
         'evig.photoDone': 'Foto bukti terkirim!',
+        'regcust.cardKnown': 'Langganan · perjalanan {trip}',
+        'regcust.pickup0': 'Pagi! Ke {place} lagi — perjalanan ke-{trip} bareng kamu.',
+        'regcust.pickup1': 'Halo {name}, sudah perjalanan ke-{trip} bareng.',
+        'regcust.pickup2': 'Perjalanan ke-{trip} bareng kamu — sudah kuduga kamu.',
+        'regcust.pickup3': 'Senang ketemu, {name}. Seperti biasa?',
+        'regcust.pickupRain': 'Terakhir kita kehujanan bareng, ingat?',
+        'regcust.pickupPlace': 'Terakhir kamu jemput aku di {place}.',
+        'regcust.drop0': 'Makasih, {name}. Besok jam segini lagi?',
+        'regcust.drop1': 'Sampai di {place}. Makasih seperti biasa!',
+        'regcust.drop2': 'Perjalanan ke-{trip} selesai. Sampai jumpa!',
+        'regcust.drop3': 'Makasih antarannya mulus, seperti biasa.',
+        'regcust.fallback0': 'Senang ketemu lagi. Yuk, jalan.',
+        'regcust.tip0': ' + tip {tip} dari {name}',
+        'regcust.tip1': ' + tip langganan {tip}',
+        'solhelp.chip': 'Bantu {name}',
+        'solhelp.helping': 'Sebentar, kudorong dulu ya...',
+        'solhelp.thanks0': 'Hidup! Makasih, kawan — aku berutang budi.',
+        'solhelp.thanks1': 'Kamu menyelamatkan hariku. Kopi di pangkalan kutraktir.',
+        'solhelp.thanks2': 'Makasih sudah berhenti. Tidak semua mau.',
+        'mate.remember0': 'Masih ingat kamu menolongku waktu itu. Makasih lagi.',
         'mate.rain0': 'Hujan begini pelan-pelan aja di jalan, Bang.', 'mate.rain1': 'Jalanan basah hari ini. Gasnya santai aja.',
         'mate.rush0': 'Jam sibuk! Sisa {s} dtk, tarif dobel. Gas!', 'mate.rush1': 'Lagi rame nih — rush sisa {s} dtk. Sikat!',
         'mate.hot0': '{place} lagi panas, orderan ngalir terus.', 'mate.hot1': 'Coba sekitar {place}, lagi rame hari ini.',
@@ -3976,7 +4031,7 @@
        baru dari E sendiri, SAVE_VER tetap 3. */
     let _preservedGameFields = {};
     const _preservedDropped = [];
-    const _preservedKnownKeys = { cash:1, deliveries:1, totalEarned:1, speedLvl:1, boxLvl:1, hornLvl:1, hintStep:1, missionsClaimed:1, camHigh:1, lastSeen:1, tutStep:1, diag:1, crashStats:1, bikeDamage:1, pendingRepairFee:1, repairPaid:1, mtClaims:1, selectedBike:1, garage:1, achievements:1, discovered:1, vipDone:1, rainDone:1, hailDone:1, hotDone:1, safeCheckDone:1, coffeeDone:1, pbBroken:1, coffeeNextBonus:1, coffeeBuffT:1, routeRecords:1, cleanStreak:1, bestCleanStreak:1, rating:1, title:1, ratingStats:1, rainShelter:1, timeMode:1, weatherMode:1, loginCal:1, lastBootDay:1, teaserDay:1, weekly:1, rankScore:1, rankLadderV2:1, rankF3:1, econMigV1:1, evGateLegacy:1, rankProCount:1, cleanDeliveries:1, nearMissTotal:1, daily:1, streak:1, controls:1, dailyAnomaly:1, stampbook:1, gacor:1, doubleDone:1, mysteryDone:1, hoState:1, curbState:1, mateState:1, specialBudget:1 };
+    const _preservedKnownKeys = { cash:1, deliveries:1, totalEarned:1, speedLvl:1, boxLvl:1, hornLvl:1, hintStep:1, missionsClaimed:1, camHigh:1, lastSeen:1, tutStep:1, diag:1, crashStats:1, bikeDamage:1, pendingRepairFee:1, repairPaid:1, mtClaims:1, selectedBike:1, garage:1, achievements:1, discovered:1, vipDone:1, rainDone:1, hailDone:1, hotDone:1, safeCheckDone:1, coffeeDone:1, pbBroken:1, coffeeNextBonus:1, coffeeBuffT:1, routeRecords:1, cleanStreak:1, bestCleanStreak:1, rating:1, title:1, ratingStats:1, rainShelter:1, timeMode:1, weatherMode:1, loginCal:1, lastBootDay:1, teaserDay:1, weekly:1, rankScore:1, rankLadderV2:1, rankF3:1, econMigV1:1, evGateLegacy:1, rankProCount:1, cleanDeliveries:1, nearMissTotal:1, daily:1, streak:1, controls:1, dailyAnomaly:1, stampbook:1, gacor:1, doubleDone:1, mysteryDone:1, hoState:1, curbState:1, mateState:1, specialBudget:1, regCustState:1 };
     function isValidPreservedValue(k, v) {
       if (k === '__proto__' || k === 'constructor' || k === 'prototype' || v === undefined) return false;
       try { return JSON.stringify(v).length <= 8192; } catch (e) { return false; }
@@ -4010,7 +4065,7 @@
       }
     }
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v225'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v226'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -4328,7 +4383,7 @@
       hoAnim: false, hoCat: 0, hoReplyT: 0, hoItemOut: false, custPalette: -1,
       palMap: {}, palOrder: [], hailGen: 0 // v147 map kecil key->palet (LRU maks 8, tak disimpan ke save)
     };
-    const CURB_WHO_KEY = { cust: 'curb.who.cust', driver: 'curb.who.driver', merch: 'curb.who.merch', send: 'curb.who.send', buyer: 'curb.who.buyer', mech: 'curb.who.mech', mate: 'curb.who.mate' };
+    const CURB_WHO_KEY = { cust: 'curb.who.cust', driver: 'curb.who.driver', merch: 'curb.who.merch', send: 'curb.who.send', buyer: 'curb.who.buyer', mech: 'curb.who.mech', mate: 'curb.who.mate', regcust: 'curb.who.cust' };
     let shopPeople = [], shopDlgT = 0, shopDlgKey = '', shopVisit = null, shopGreetIdx = 0, shopGreetCount = 0; // v190 Bengkel Hidup state sesi (mesh diisi builder bengkel)
     /* v222 Tahap D driver pangkalan hidup: state sesi + anti-ulang persisten
        (seenDay/bag/last di save aditif). Roster LOCAL_RIVALS apa adanya,
@@ -4354,6 +4409,22 @@
     let _eVigWasVisible = false;
     const eVig = { active: false, pay: 0, nm: 0, tipIncl: false, hadStory: false,
       chatSent: false, cashTimes: [], orderRef: null, lastEnd: '' };
+    /* v226 Tahap F "Orang yang Mengingatmu": roster langganan bernama +
+       solidaritas-mogok memakai ulang figur D. Satu field save aditif,
+       SAVE_VER tetap 3; nol faucet (label tip relabel saja, lantai $0). */
+    const REG_CUST_ROSTER = [
+      { id: 'ratna', name: 'Bu Ratna', pal: 0, types: ['penumpang'] },
+      { id: 'bimo', name: 'Pak Bimo', pal: 1, types: ['makanan', 'paket'] },
+      { id: 'dewi', name: 'Mbak Dewi', pal: 2, types: ['paket', 'makanan'] },
+      { id: 'rian', name: 'Mas Rian', pal: 1, types: ['penumpang', 'makanan'] }
+    ];
+    let regCustState = { v: 1, roster: [], meta: { ordersSinceReg: 99, lastSolDay: '', solHelpedMask: 0 } };
+    let regCustBag = [[], [], []]; // anti-ulang sapaan/penutup/label-tip (sesi)
+    let regCustDlgT = 0, regCustPending = null; // baris ingatan menunggu curb bebas
+    let solDriver = -1, solAwayIdx = -1, solStage = '', solSpot = null, solBikeProp = null;
+    const solEvent = { active: false, wait: 0, ready: false, t: 0, checkT: 0, shown: false,
+      doneSession: false, helped: false, rememberShownMask: 0 };
+    let _bantuWasVisible = false;
     let mateLatch = {}, mateCooldown = {}, _sapaWasVisible = false;
     let mateSeenDay = '', mateBag = [[], [], [], [], [], [], [], []];
     let mateLast = [-1, -1, -1, -1, -1, -1, -1, -1];
@@ -4753,6 +4824,7 @@
         /* v153: reload/kill/hide mid-anim PRE-commit tak boleh mengonsumsi pair/ctx persisten (v152 hanya menutup cancel in-memory; save eager curbPickPair/ctx + pagehide menulis konsumsi live). Selama animasi aktif belum commit, serializer menulis snapshot pra-animasi _preSnap alih-alih state live — field lain tetap live. Post-commit state live tertulis (commit pickup/hail memaksa save di bawah; drop/ho sudah menyimpan). _preSnap sendiri tak pernah ikut save. */
         curbState: (() => { const s = (CURB.active && !CURB.committed && CURB._preSnap) ? CURB._preSnap : null; return s ? { bag: [s.bagP.slice(0, 4), s.bagD.slice(0, 4), s.bagH.slice(0, 2)], last: [s.lastP, s.lastD, s.lastH], ctx: [s.pCtx, s.dCtx] } : { bag: [CURB._bagP.slice(0, 4), CURB._bagD.slice(0, 4), CURB._bagH.slice(0, 2)], last: [CURB._lastP, CURB._lastD, CURB._lastH], ctx: [CURB.pCtxLast, CURB.dCtxLast] }; })(),
         mateState: { seenDay: mateSeenDay, bag: mateBag.map(b => b.slice(0, 4)), last: mateLast.slice(0, 8) },
+        regCustState: regCustLoad(regCustState), // v226 satu field aditif tervalidasi; basis pra-F mengabaikan/preserved
         /* v109: special-order rarity budget counters (cd/since/skip persisted; sess written as marker & reset on load = per page load) */
         specialBudget: G.specialBudget ? {
           cd: {
@@ -4998,6 +5070,7 @@
         }
         for (let i = 0; i < 8; i++) if (mateLast[i] >= 0) mateBag[i] = mateBag[i].filter(v => v !== mateLast[i]); // save inkonsisten: bag tak boleh memuat last
       }
+      regCustState = regCustLoad(loadedGame.regCustState); // v226 absen/rusak/tamper = default aman, progres lain utuh
       const gr = loadedGame.garage;
       if (gr && typeof gr === 'object') {
         _adoptKeyMap(G.garage.owned, gr.owned, 'owned', 200); // v178 GAP-2
@@ -18983,8 +19056,8 @@ function applyHeroRecolor(nodes, loadout) {
       _curbSubName = CURB.dlgName;
       _curbSubVars = CURB.dlgVars;
       el.classList.toggle('who-cust', CURB.dlgWho !== 'driver');
-      if (_curbSubWhoEl) _curbSubWhoEl.textContent = (CURB.dlgWho === 'mate' && CURB.dlgName) ? CURB.dlgName : t(CURB_WHO_KEY[CURB.dlgWho] || 'curb.who.cust');
-      if (_curbSubLineEl) _curbSubLineEl.textContent = t(CURB.dlgKey, CURB.dlgWho === 'mate' ? CURB.dlgVars : null);
+      if (_curbSubWhoEl) _curbSubWhoEl.textContent = ((CURB.dlgWho === 'mate' || CURB.dlgWho === 'regcust') && CURB.dlgName) ? CURB.dlgName : t(CURB_WHO_KEY[CURB.dlgWho] || 'curb.who.cust');
+      if (_curbSubLineEl) _curbSubLineEl.textContent = t(CURB.dlgKey, (CURB.dlgWho === 'mate' || CURB.dlgWho === 'regcust') ? CURB.dlgVars : null);
       el.classList.add('show');
     }
     /* v150 Batch B1: blip persona per who (pengganti 2 nada generik dialog).
@@ -19077,8 +19150,24 @@ function applyHeroRecolor(nodes, loadout) {
       CURB.hoT = 0; CURB.hoKey = '';
       CURB.dlgWho = who;
       CURB.dlgKey = key;
-      CURB.dlgVars = vars || null;
-      CURB.dlgName = name || '';
+      if (who === 'mate') { CURB.dlgVars = vars || null; CURB.dlgName = name || ''; }
+      else if (who === 'regcust') {
+        // G1 whitelist {name,trip,place} ditegakkan di batas, bukan kesopanan pemanggil
+        const cleanTxt = (v, max) => typeof v === 'string'
+          ? v.replace(/[\u0000-\u001f\u007f<>{}`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+        const src = (vars && typeof vars === 'object') ? vars : {};
+        const clean = {};
+        const nm = cleanTxt(src.name, 24);
+        if (nm) clean.name = nm;
+        if (typeof src.trip === 'number' && Number.isInteger(src.trip) && src.trip >= 1) clean.trip = Math.min(9999, src.trip);
+        if ('place' in src) Object.defineProperty(clean, 'place', { enumerable: true,
+          get() { try { return cleanTxt(src.place, 32); } catch (e) { return ''; } } });
+        CURB.dlgVars = Object.freeze(clean);
+        CURB.dlgName = nm;
+        const _tmpl = t(key);
+        if ((/\{name\}/.test(_tmpl) && !clean.name) || (/\{trip\}/.test(_tmpl) && !clean.trip) ||
+            (/\{place\}/.test(_tmpl) && !clean.place)) CURB.dlgKey = 'regcust.fallback0'; // G1 fallback wajib, nol placeholder mentah
+      } else { CURB.dlgVars = null; CURB.dlgName = ''; }
       CURB.dlgVisible = true;
       refreshCurbSubtitle(false);
       if (chirpFn) chirpFn();
@@ -19202,7 +19291,10 @@ function applyHeroRecolor(nodes, loadout) {
       const ho = curbHoEligible(orderObj) && mode !== 'compact';
       CURB.hoAnim = ho; CURB.hoReplyT = 0; CURB.hoItemOut = false;
       CURB.hoCat = ho ? ((orderObj.type === 'makanan' ? 0 : 1) + (kind === 'pickup' ? 0 : 2)) : 0;
-      curbPaletteFor(kind === 'hail' ? curbHailPalKey() : curbOrderPalKey(orderObj, kind, spot), kind === 'drop' && !ho); // v146 identitas sama = palet sama (cancel/re-board); drop penumpang adopt palet boarding; ganti identitas = berikutnya
+      if (orderObj && orderObj.regCustId && regCustDef(orderObj.regCustId)) {
+        CURB.custPalette = regCustDef(orderObj.regCustId).pal; // v226 orang sama = palet roster tetap
+        if (curbCust && curbCust.userData.applyPalette) curbCust.userData.applyPalette(CURB.custPalette);
+      } else curbPaletteFor(kind === 'hail' ? curbHailPalKey() : curbOrderPalKey(orderObj, kind, spot), kind === 'drop' && !ho); // v146 identitas sama = palet sama
       CURB.active = true;
       // v129: tray yang SUDAH terbuka saat curb mulai (hail tanpa order aktif) di-stash+pending+disembunyikan agar dialog boarding terlihat (body.choices-open menyembunyikan #curbSub) & kartu tray tak bisa diklik selama boarding; flush cancel/done existing mengembalikan stash persis tanpa ping/reroll, commit hail -> makeOrder pending=false+current=null sehingga tray tak kembali saat order aktif.
       if ($('orderChoices').classList.contains('show')) { stashOrderChoices(); pendingOrderChoices = true; hideOrderChoices(); }
@@ -19321,12 +19413,15 @@ function applyHeroRecolor(nodes, loadout) {
           curbCust.position.set(_curbWait.x, 0, _curbWait.z);
           curbCust.scale.setScalar(1);
           const wantYaw = d < 26 ? Math.atan2(player.x - _curbWait.x, player.z - _curbWait.z) : _curbWait.ry;
+          const _regPal = (o.regCustId && regCustDef(o.regCustId)) ? regCustDef(o.regCustId).pal : -1;
           if (!curbCust.visible) {
             resetCurbCustPose();
-            curbPaletteFor(curbOrderPalKey(o, o.phase, waitSpot)); // v146 orang sama kembali = palet sama, customer baru = berikut
+            if (_regPal >= 0) { CURB.custPalette = _regPal; curbCust.userData.applyPalette(_regPal); }
+            else curbPaletteFor(curbOrderPalKey(o, o.phase, waitSpot)); // v146 orang sama kembali = palet sama
             curbCust.rotation.y = wantYaw;
           } else {
-            curbPaletteFor(curbOrderPalKey(o, o.phase, waitSpot)); // v146 identity switch saat visible (spot/order ganti) = palet berikut; sama = no-op
+            if (_regPal >= 0 && CURB.custPalette !== _regPal) { CURB.custPalette = _regPal; curbCust.userData.applyPalette(_regPal); }
+            else if (_regPal < 0) curbPaletteFor(curbOrderPalKey(o, o.phase, waitSpot)); // v146 identity switch
             curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, wantYaw, 1 - Math.exp(-6 * dt));
           }
           const ud = curbCust.userData;
@@ -19480,6 +19575,7 @@ function applyHeroRecolor(nodes, loadout) {
            customer + balasan driver (Full) -> walk-away/fade. GAS-away
            pre-commit & validasi order memakai guard bersama di atas. */
         const hoPickup = CURB.kind === 'pickup';
+        if (CURB.committed && cfg.lines >= 2 && CURB.lineStage === 1 && regCustPending) CURB.lineStage = 2; // v226 sapaan/penutup langganan menggantikan balasan driver
         if (CURB.committed && cfg.lines >= 2 && CURB.lineStage === 1 && (!CURB.orderRef || (!CURB.orderRef.isOdd && !CURB.orderRef.isMystery))) { // v185 balasan driver tak menimpa callout reveal odd/mystery
           CURB.hoReplyT -= dtCurb;
           if (CURB.hoReplyT <= 0) {
@@ -28080,8 +28176,16 @@ function applyHeroRecolor(nodes, loadout) {
         type: tp, item: item, vip: !!opts.vip, hot: !!opts.hot, hail: !!opts.hail,
         isOdd: !!opts.isOdd, oddDef: opts.oddDef || null, oddDay: opts.oddDay || '', oddIssue: opts.oddIssue || '',
         isMystery: !!opts.isMystery, revealed: !(opts.isOdd || opts.isMystery), twistBroken: false,
-        rained: !!(G.weather && G.weather.active), shaken: false, crashFree: true, first: !!first
+        rained: !!(G.weather && G.weather.active), shaken: false, crashFree: true, first: !!first,
+        regCustId: (opts.regCustId && regCustDef(opts.regCustId) && !opts.vip && !opts.hail && !opts.isOdd && !opts.isMystery && !first) ? opts.regCustId : '',
+        regCustTrip: 0, regCustPlace: '', regCustFacts: 0
       };
+      if (G.order.regCustId) {
+        const _re = regCustEntry(G.order.regCustId);
+        G.order.regCustTrip = (_re ? _re.trips : 0) + 1; // snapshot sekali per order (anti off-by-one)
+        G.order.regCustPlace = _re ? _re.lastPlace : '';
+        G.order.regCustFacts = _re ? _re.facts : 0;
+      }
       if (from && to && !opts.isOdd && !opts.isMystery) {
         G.lastRouteKey = routeKeyOf(from, to);
         if (!G.recentPickups) G.recentPickups = [];
@@ -28417,13 +28521,14 @@ function applyHeroRecolor(nodes, loadout) {
           if (!c.isOdd && !c.isDouble && !c.isMystery && !c.vip) { c.type = 'makanan'; c.item = pickR(ORDER_ITEMS.makanan); break; }
         }
       }
+      regCustCard(out, rng); // v226 maks 1/tray, slot special utuh, recordTrayPick = reguler
       let plainRegular = 0;
       const cardMeta = [];
       for (let i = 0; i < out.length; i++) {
         const c = out[i];
         const kind = c.isOdd ? 'odd' : c.isDouble ? 'double' : c.vip ? 'vip' : c.isMystery ? 'mystery' : 'regular';
         if (kind === 'regular') plainRegular++;
-        cardMeta.push({ kind, type: c.type, hot: !!c.hot });
+        cardMeta.push({ kind, type: c.type, hot: !!c.hot, regCustId: c.regCustId || '' });
       }
       _lastTrayInfo = {
         gen: G.choiceGen, special: chosen, reason, day: today,
@@ -28454,6 +28559,7 @@ function applyHeroRecolor(nodes, loadout) {
     function refreshStaleTrayCards() {
       const cards = currentOrderChoices;
       if (!cards || !cards.length) return 0;
+      if (!regCustEligible()) for (const c of cards) if (c.regCustId) delete c.regCustId; // v226 basi: jadi reguler biasa
       const isPlain = c => !c.isOdd && !c.isDouble && !c.isMystery && !c.vip;
       const hotNow = c => !!(G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from); // pola render tray
       const stale = cards.filter(c => isPlain(c) && !hotNow(c) && dist2(player.x, player.z, c.from.x, c.from.z) > 195);
@@ -28516,11 +28622,13 @@ function applyHeroRecolor(nodes, loadout) {
         const dpCard = Math.round(dist2(player.x, player.z, c.from.x, c.from.z));
         const est = Math.round((dist2(player.x, player.z, c.from.x, c.from.z) + dist2(c.from.x, c.from.z, c.to.x, c.to.z)) / 5.5 + 37 + (c.type === 'penumpang' ? 4 : 0)); // v208 R2: jarak eksak, round hanya hasil (pagar /5,5+37 utuh)
         const isHot = !!(G.hotspot && G.hotspot.idx >= 0 && PICKUPS[G.hotspot.idx] === c.from); // v130: dinilai ulang, c.hot beku tak berlaku sesudah expiry
-        const clsExtra = c.isOdd ? ' is-odd' : c.isMystery ? ' is-odd' : c.vip ? ' is-vip' : (isHot ? ' is-hot' : '');
+        const regDef = c.regCustId ? regCustDef(c.regCustId) : null;
+        const clsExtra = c.isOdd ? ' is-odd' : c.isMystery ? ' is-odd' : c.vip ? ' is-vip' : regDef ? ' is-reg' : (isHot ? ' is-hot' : '');
         b.className = 'ocard t-' + c.type + clsExtra;
         const tag = c.isOdd ? '<span class="oodd">' + ICO.sparkle(10) + '<span>' + t('odd.badge') + ' ' + c.oddIssue + '</span></span>'
           : c.isMystery ? '<span class="oodd">' + ICO.sparkle(10) + '<span>' + t('myst.badge') + '</span></span>'
           : c.vip ? '<span class="ovip">' + ICO.sparkle(10) + '<span>' + t('vip.chip') + '</span></span>'
+          : regDef ? '<span class="oreg">' + regDef.name + '</span>'
           : (isHot ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chip') + '</span></span>' : '');
         const hotTag = (isHot && (c.isOdd || c.isMystery || c.vip)) ? '<span class="ohot">' + ICO.flame(10) + '<span>' + t('hot.chipMini') + '</span></span>' : ''; // v131: bonus hotNow jangan tersembunyi di kartu spesial
         const twistTag = c.isOdd ? '<span class="otwist">' + t('odd.twistChip') + '</span>' : ''; // v180: janji +$7 twist terlihat di kartu, fare tetap dasar
@@ -28528,8 +28636,10 @@ function applyHeroRecolor(nodes, loadout) {
         const pbMeta = (c.isOdd || c.isMystery) ? ''
           : (rec ? ' · <span class="oc-pb">' + t('pb.cardTag', { t: rec.bestSec.toFixed(1) }) + '</span>'
             : ' · <span class="oc-new">' + t('pb.newRoute') + '</span>');
+        const regEntry = regDef ? regCustEntry(regDef.id) : null;
         const subItem = c.isOdd ? t('odd.teaser')
           : c.isMystery ? t('myst.teaser')
+          : (regEntry && regEntry.trips >= 2) ? t('regcust.cardKnown', { trip: regEntry.trips + 1 }) + (c.item ? ' · ' + itemLabel(c.item) : '')
           : (c.item ? itemLabel(c.item) : '');
         b.innerHTML = '<div class="ocard-top"><span class="ot">' + orderTypeIco(c.type, 13) + '<span>' + t('type.' + c.type) + '</span>' + tag + twistTag + hotTag + '</span><span class="of">' + fmtMoney(fare) + '</span></div>' +
           (subItem ? '<div class="oitem">' + subItem + '</div>' : '') +
@@ -28543,7 +28653,7 @@ function applyHeroRecolor(nodes, loadout) {
           makeOrder(c.from, c.to, c.type, false, {
             item: c.item, vip: c.vip, hot: hotNow,
             isOdd: !!c.isOdd, oddDef: c.oddDef, oddDay: c.oddDay, oddIssue: c.oddIssue,
-            isMystery: !!c.isMystery
+            isMystery: !!c.isMystery, regCustId: c.regCustId || ''
           });
           sfx.click();
         });
@@ -28554,7 +28664,7 @@ function applyHeroRecolor(nodes, loadout) {
       if (!G.started || G.order) return;
       if (eVigChipVisible()) { pendingOrderChoices = true; return; } // v225 uang-pas > tray, tanpa reroll/ping
       if (typeof footOn === 'function' && footOn()) { pendingOrderChoices = true; return; } // v126 S2: tray ditahan saat jalan kaki, kembali sesudah naik motor
-      if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || document.hidden || CURB.active || CURB.hoT > 0 || shopDlgT > 0 || (crashBannerEv && $('crashBanner').classList.contains('show'))) { pendingOrderChoices = true; return; } // v107 banner kecelakaan; v128: tray jangan menimpa dialog customer curb aktif/baris serah-terima (choices-open menyembunyikan subtitle; timer tray wall-clock bisa mendahului hoT game-time saat FPS rendah/hidden) & jangan ping saat tab hidden — pending, tampil sesudah curb selesai/tab visible
+      if (G.paused || G.sheetOpen || G.photoMode || receiptOpen || document.hidden || CURB.active || CURB.hoT > 0 || regCustDlgT > 0 || (regCustPending && regCustPending.kind === 'close') || shopDlgT > 0 || (crashBannerEv && $('crashBanner').classList.contains('show'))) { pendingOrderChoices = true; return; } // v107 banner kecelakaan; v128: tray jangan menimpa dialog customer curb aktif/baris serah-terima (choices-open menyembunyikan subtitle; timer tray wall-clock bisa mendahului hoT game-time saat FPS rendah/hidden) & jangan ping saat tab hidden — pending, tampil sesudah curb selesai/tab visible
       pendingOrderChoices = false;
       dailySync();
       const ocEl = $('orderChoices');
@@ -28705,6 +28815,7 @@ function applyHeroRecolor(nodes, loadout) {
           o.vip ? 'cc-gold' : 'cc-pickup'
         );
       }
+      regCustGreet(o); // v226 sapaan ingatan antre sesudah curb bebas (trips>=2 saja)
       o.pickupElapsed = Math.round((o.elapsed || 0) * 10) / 10;
       if (o.crashFree && o.prevPickupPb && o.pickupElapsed > 0) {
         const pDiff = Math.round((o.pickupElapsed - o.prevPickupPb) * 10) / 10;
@@ -28892,7 +29003,10 @@ function applyHeroRecolor(nodes, loadout) {
         }
       }
       const pay = farePay + capBonusLeg(bonusComps); // v169 commit plafon $12/order tepat sebelum addCash
-      if (tipComp && tipComp.paid > 0) { noteKey = 'toast.tip'; noteVars = { tip: fmtMoney(tipComp.paid) }; } // note tip angka terbayar ter-cap
+      if (tipComp && tipComp.paid > 0) {
+        if (o.regCustId && regCustDef(o.regCustId)) { noteKey = regCustTipLabel(o); noteVars = { name: regCustDef(o.regCustId).name, tip: fmtMoney(tipComp.paid) }; }
+        else { noteKey = 'toast.tip'; noteVars = { tip: fmtMoney(tipComp.paid) }; }
+      } // v226 relabel paid persis saja: lantai $0, nol komponen/addCash baru; paid=0 tanpa label
       if (coffeeComp && coffeeComp.paid > 0) G.coffeeNextBonus = false; // paid 0 (plafon habis) = bonus coffee TIDAK terkonsumsi
       const bonusKeys = bonusComps.filter(c => c.key && c.key !== 'toast.tip' && c.paid > 0); // display hanya komponen terbayar, angka parsial apa adanya
       if (oddReceiptMade) oddReceiptMade.pay = pay; // struk odd = total terbayar ter-cap
@@ -28926,6 +29040,9 @@ function applyHeroRecolor(nodes, loadout) {
       if (o.left <= 0) G.rating = Math.max(3.8, Math.round(((G.rating || 4.85) - 0.05) * 100) / 100);
       if (o.vip) G.vipDone = (G.vipDone || 0) + 1;
       streakOnDelivery();
+      if (o.regCustId) regCustRecord(o); // v226 trip/fakta di momen rating/streak, tanpa menunda
+      else if (!o.isDouble && !o.isOdd && !o.isMystery && !o.hail && !o.vip && !o.first)
+        regCustState.meta.ordersSinceReg = Math.min(99, regCustState.meta.ordersSinceReg + 1); // order eligible bersih
       player.cargo = 0; setCargoStack(player.bike, 0);
       if (player.bike.passenger) player.bike.passenger.visible = false;
       clearPassengerColors(); // v193 S2 sesi warna selesai di drop final
@@ -28996,6 +29113,7 @@ function applyHeroRecolor(nodes, loadout) {
       if (G.tutStep < 3) G.tutStep = 3; // v123: antar pertama menutup tutorial walau belok 1,1 rad baru tercapai di leg antar dan berhenti di zona drop tanpa REM ditahan (tutTick langkah rem tak pernah terpicu) — tanpa ini hujan/event/odd/double terkunci + guidance full sampai brake-stop/jemput berikut
       if (G.hintStep === 2) { G.hintStep = 3; showHintT('hint.tomorrow', hintTomorrowVars()); armTomorrowHintRepeat(); } // v196: tray 1,6dtk lagi menyembunyikan #hint (CSS choices-open) — arm tampil-ulang sekali sesudah tray tutup, pola teaser v175
       eVig.nm = G.nmCashThisOrder || 0; eVig.tipIncl = !!(tipComp && tipComp.paid > 0);
+      regCustClose(o); // v226 penutup ingatan via subtitle curb, hidup sesudah order null
       _eVigOrderEnd(o); // v225 cooldown cerita / order bersih
       G.order = null; G.nmCashThisOrder = 0; // fix-MVP-4 §3: cap $5/order resets on completeDrop (mandated reset)
       document.getElementById('orderCard').style.display = 'none';
@@ -29452,6 +29570,7 @@ function applyHeroRecolor(nodes, loadout) {
       if (wasActive || _eVigWasVisible) syncEVigChip();
     }
     function _eVigOrderEnd(o) {
+      if (o && o.regCustId && o._regDone) { eVigCooldown = Math.max(eVigCooldown, 1); return; } // v226 jeda gabungan >=1, cooldown E tak terkonsumsi
       if (eVig.hadStory) eVigCooldown = 1;
       else if (eVigCooldown > 0) eVigCooldown--;
     }
@@ -29477,6 +29596,7 @@ function applyHeroRecolor(nodes, loadout) {
       eVigCancel('new_order'); // order mulai membunuh momen uang-pas aktif
       eVigReset();
       eVig.orderRef = o || null;
+      if (o && o.regCustId) { eVigKind = ''; eVig.hadStory = false; return 'regcust'; } // v226 langganan menang satu cerita
       if (!eVigEligible(o) || eVigCooldown > 0) return '';
       const chatOk = !REDUCED_MOTION && getCurbMode() !== 'compact';
       const r = Math.random();
@@ -29630,7 +29750,7 @@ function applyHeroRecolor(nodes, loadout) {
       return !!(G.started && G.tutStep >= 3 && G.bikeDamage && G.bikeDamage.damaged && !G.order && !footOn() &&
         !(G.bengkelRoute && G.bengkelRoute.active) &&
         !eVigChipVisible() && !shopChipVisible() && !warungChipVisible() && !posChipVisible() &&
-        !neduhChipVisible() && !sapaChipVisible() && !garageChipVisible() &&
+        !neduhChipVisible() && !bantuChipVisible() && !sapaChipVisible() && !garageChipVisible() &&
         footChipState() === '' &&
         !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen &&
         !crashDecisionOpen() && !document.hidden && !FOOT.transDir && !CURB.active);
@@ -29651,11 +29771,331 @@ function applyHeroRecolor(nodes, loadout) {
         active: eVig.active, pay: eVig.pay, tender: eVigTender, change: eVigChange,
         timer: Math.round(eVigCashTimer * 1000) / 1000, photoStage: eVigPhotoStage,
         chipVisible: eVigChipVisible(),
-        chipShown: !!($('eVigCta') && $('eVigCta').classList.contains('show')),
+        chipShown: !!($('eVigCta') && $('eVigCta').classList.contains('show')), story: (eVig.orderRef && eVig.orderRef.regCustId) ? 'regcust' : eVigKind,
         chatSent: eVig.chatSent, hadStory: eVig.hadStory, nm: eVig.nm,
         pickupSpot: eVigPickupSpot ? { x: eVigPickupSpot.x, z: eVigPickupSpot.z, name: eVigPickupSpot.name } : null,
         cashTimes: eVig.cashTimes.slice(), lastEnd: eVig.lastEnd,
         preservedKeys: Object.keys(_preservedGameFields), preservedDropped: _preservedDropped.slice() };
+    }
+
+    /* ================================================================
+       v226 Tahap F: langganan mengingat + solidaritas-mogok.
+       Ekonomi nol faucet: label tip = relabel paid existing saja,
+       solidaritas nol kredit/hukuman. Rantai chip total:
+       uang-pas > shop > warung > pos > neduh > bantu > sapa >
+       garage > Naik/Turun > bengkel advisori.
+       ================================================================ */
+    function regCustLoad(raw) {
+      const out = { v: 1, roster: [], meta: { ordersSinceReg: 99, lastSolDay: '', solHelpedMask: 0 } };
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.v !== 1) return out;
+      const todayN = _dayKeyNum(dayStr(0));
+      const dayOk = v => {
+        if (typeof v !== 'string' || !/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)) return '';
+        const p = v.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]);
+        if (d.getFullYear() !== p[0] || d.getMonth() !== p[1] - 1 || d.getDate() !== p[2]) return '';
+        return _dayKeyNum(v) > todayN ? '' : v; // hari masa depan = tamper, buang
+      };
+      if (Array.isArray(raw.roster)) {
+        const seen = {};
+        for (const e of raw.roster) {
+          if (!e || typeof e !== 'object' || seen[e.id]) continue;
+          if (!REG_CUST_ROSTER.some(r => r.id === e.id)) continue;
+          seen[e.id] = 1;
+          const trips = (typeof e.trips === 'number' && isFinite(e.trips)) ? clamp(Math.floor(e.trips), 0, 9999) : 0;
+          const placeOk = typeof e.lastPlace === 'string' && ['Avenue Snack Stall', "Mrs. Tini's Warung", 'Berkah Shop', 'Senja Coffee Shop', 'Morning Market', 'Sederhana Padang Restaurant', 'Sehat Pharmacy', 'Harbour Fish Market', 'Old Town Night Bakery', 'Campus Canteen', 'North Kopi Terrace', 'West Pier Martabak', 'District Office', "Nadia's House", 'Melati Boarding House', 'Cendekia School', 'Pratama Clinic', 'Cempaka Apartments', "Pak RT's House", 'Kilat Harbour Pier', 'Nusantara Campus Hall', 'Heritage Clock Plaza', 'East Hill Residences', 'Lighthouse Point'].includes(e.lastPlace); // literal: load awal sebelum PICKUPS init (TDZ)
+          out.roster.push({ id: e.id, trips: trips, lastDay: dayOk(e.lastDay),
+            lastPlace: placeOk ? e.lastPlace : '',
+            facts: (typeof e.facts === 'number' && isFinite(e.facts)) ? (Math.floor(e.facts) & 1) : 0 });
+          if (out.roster.length >= REG_CUST_ROSTER.length) break;
+        }
+      }
+      const m = (raw.meta && typeof raw.meta === 'object' && !Array.isArray(raw.meta)) ? raw.meta : {};
+      out.meta.ordersSinceReg = (typeof m.ordersSinceReg === 'number' && isFinite(m.ordersSinceReg))
+        ? clamp(Math.floor(m.ordersSinceReg), 0, 99) : 99;
+      out.meta.lastSolDay = dayOk(m.lastSolDay);
+      out.meta.solHelpedMask = (typeof m.solHelpedMask === 'number' && isFinite(m.solHelpedMask))
+        ? (Math.floor(m.solHelpedMask) & 63) : 0;
+      return out;
+    }
+    function regCustDef(id) { return REG_CUST_ROSTER.find(r => r.id === id) || null; }
+    function regCustEntry(id) { return regCustState.roster.find(e => e.id === id) || null; }
+    function regCustCooldown() { return regCustState.meta.ordersSinceReg; }
+    function regCustEligible() {
+      return !!(G.started && G.tutStep >= 3 && G.deliveries >= 2 && !G.order &&
+        regCustCooldown() >= 3 && !solEvent.active);
+    }
+    function regCustCard(cards, rng) {
+      if (!regCustEligible() || !cards || cards.some(c => c.regCustId)) return false;
+      if (rng() >= 0.6) return false; // kemunculan tray; porsi order dikunci cooldown
+      for (let i = cards.length - 1; i >= 0; i--) {
+        const c = cards[i];
+        if (c.isOdd || c.isDouble || c.isMystery || c.vip || c.hot) continue;
+        const cands = REG_CUST_ROSTER.filter(r => r.types.includes(c.type));
+        if (!cands.length) continue;
+        const known = cands.filter(r => { const e = regCustEntry(r.id); return e && e.trips >= 1; });
+        const pool = (known.length && rng() < 0.7) ? known : cands;
+        c.regCustId = pool[Math.floor(rng() * pool.length)].id;
+        return true;
+      }
+      return false;
+    }
+    function regCustPick(cat, keys) {
+      let bag = regCustBag[cat].filter(k => keys.includes(k));
+      if (!bag.length) bag = keys.slice();
+      const key = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+      regCustBag[cat] = bag;
+      return key;
+    }
+    function regCustShow(o, kind) {
+      const def = regCustDef(o && o.regCustId);
+      if (!def || !(o.regCustTrip >= 3)) return false; // ingatan hanya sesudah >=2 trip selesai
+      const opts = kind === 'greet'
+        ? ['regcust.pickup0', 'regcust.pickup1', 'regcust.pickup2', 'regcust.pickup3']
+        : ['regcust.drop0', 'regcust.drop1', 'regcust.drop2', 'regcust.drop3'];
+      if (kind === 'greet' && (o.regCustFacts & 1)) opts.push('regcust.pickupRain');
+      if (kind === 'greet' && o.regCustPlace) opts.push('regcust.pickupPlace');
+      const key = regCustPick(kind === 'greet' ? 0 : 1, opts);
+      const placeName = key === 'regcust.pickupPlace' ? o.regCustPlace
+        : (kind === 'greet' ? (o.from && o.from.name) : (o.to && o.to.name));
+      const vars = { name: def.name, trip: o.regCustTrip,
+        get place() { const sp = PICKUPS.concat(DROPS).find(x => x.name === placeName); return sp ? pname(sp) : ''; } };
+      const needPlace = key === 'regcust.pickup0' || key === 'regcust.pickupPlace' || key === 'regcust.drop1';
+      const useKey = (needPlace && !vars.place) ? 'regcust.fallback0' : key;
+      showCurbDialogue('regcust', useKey, () => curbBlip('regcust', useKey), vars, def.name);
+      regCustDlgT = getCurbMode() === 'fast' ? 2.0 : 2.8;
+      return true;
+    }
+    function regCustGreet(o) {
+      if (!o || !o.regCustId || !(o.regCustTrip >= 3)) return false;
+      regCustPending = { kind: 'greet', o: o };
+      return true;
+    }
+    function regCustClose(o) {
+      if (!o || !o.regCustId || !(o.regCustTrip >= 3)) return false;
+      regCustPending = { kind: 'close', o: o };
+      return true;
+    }
+    function regCustTick(dt) {
+      if (regCustPending && regCustPending.kind === 'close' && (!CURB.active || CURB.committed) && CURB.hoT <= 0 &&
+          G.started && !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !document.hidden) {
+        const p = regCustPending; regCustPending = null; regCustDlgT = 0;
+        regCustShow(p.o, p.kind); // penutup menggantikan sapaan yang masih tampil
+        return;
+      }
+      if (regCustDlgT > 0) {
+        regCustDlgT -= dt;
+        if (regCustDlgT <= 0) {
+          regCustDlgT = 0;
+          if (CURB.dlgWho === 'regcust') hideCurbDialogue();
+          if (pendingOrderChoices && G.started && !G.order && !G.roam) showOrderChoices();
+        }
+        return;
+      }
+      if (!regCustPending || (CURB.active && !CURB.committed) || CURB.hoT > 0) return; // baris serah-terima committed menang, lalu sapaan/penutup
+      if (!G.started || G.paused || G.sheetOpen || G.photoMode || receiptOpen || document.hidden) return;
+      const p = regCustPending; regCustPending = null;
+      regCustShow(p.o, p.kind);
+    }
+    function regCustTipLabel(o) {
+      return regCustPick(2, ['regcust.tip0', 'regcust.tip1']);
+    }
+    function regCustRecord(o) {
+      if (!o || !o.regCustId || o._regDone) return false;
+      let e = regCustEntry(o.regCustId);
+      if (!e) { e = { id: o.regCustId, trips: 0, lastDay: '', lastPlace: '', facts: 0 }; regCustState.roster.push(e); }
+      e.trips = Math.min(9999, e.trips + 1);
+      e.lastDay = dayStr(0);
+      e.lastPlace = (o.from && o.from.name) || '';
+      if (o.rained || (G.weather && G.weather.active)) e.facts |= 1;
+      regCustState.meta.ordersSinceReg = 0;
+      o._regDone = true;
+      return true;
+    }
+    function getRegCustState() {
+      return { state: JSON.parse(JSON.stringify(regCustState)), roster: REG_CUST_ROSTER.map(r => r.id),
+        eligible: regCustEligible(), cooldown: regCustCooldown(), dlgT: Math.round(regCustDlgT * 1000) / 1000,
+        pending: regCustPending ? regCustPending.kind : '',
+        orderRegCustId: (G.order && G.order.regCustId) || '', story: (G.order && G.order.regCustId) ? 'regcust' : eVigKind };
+    }
+    function bantuChipVisible() {
+      return !!(solEvent.active && solStage === 'wait' && solEvent.ready && solDriver >= 0 &&
+        G.started && G.tutStep >= 3 && !G.order &&
+        (footOn() || Math.abs(player.speed) < 0.3) &&
+        !eVigChipVisible() && !shopChipVisible() && !warungChipVisible() && !posChipVisible() && !neduhChipVisible() &&
+        !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen() &&
+        !document.hidden && !FOOT.transDir && !CURB.active);
+    }
+    function syncBantuChip() {
+      const el = $('bantuCta'); if (!el) return;
+      const showB = bantuChipVisible();
+      el.classList.toggle('show', showB);
+      document.body.classList.toggle('bantu-ready', showB);
+      if (showB) {
+        const nm = LOCAL_RIVALS[solDriver].name;
+        _setTxt($('bantuCtaTxt'), t('solhelp.chip', { name: nm }));
+        el.setAttribute('aria-label', t('solhelp.chip', { name: nm }));
+      }
+      if (showB !== _bantuWasVisible) { _bantuWasVisible = showB; syncFootChip(); }
+    }
+    function solReset(reason) {
+      const idx = solAwayIdx;
+      if (idx >= 0 && matePeople[idx]) {
+        const g = matePeople[idx], slot = mateToday.indexOf(idx);
+        mateGroup.add(g);
+        if (slot >= 0) {
+          g.position.set(MATE_SPOTS[slot].x, 0, MATE_SPOTS[slot].z);
+          g.rotation.y = MATE_SPOTS[slot].yaw;
+          g.userData.slot = slot; g.userData.baseYaw = MATE_SPOTS[slot].yaw;
+          g.visible = true;
+        } else { g.visible = false; g.userData.slot = -1; }
+        if (g.userData.body) g.userData.body.position.y = 0;
+      }
+      if (solBikeProp) solBikeProp.visible = false;
+      solDriver = -1; solAwayIdx = -1; solStage = ''; solSpot = null;
+      solEvent.active = false; solEvent.ready = false; solEvent.wait = 0; solEvent.t = 0;
+      solEvent.lastEnd = reason || '';
+      syncBantuChip();
+    }
+    function solHelpFinish() {
+      if (!solEvent.active || solStage !== 'help' || solDriver < 0) return false;
+      solStage = 'thanks'; solEvent.t = 2.8; solEvent.helped = true; solEvent.doneSession = true;
+      regCustState.meta.solHelpedMask |= (1 << solDriver);
+      regCustState.meta.lastSolDay = dayStr(0);
+      saveProgress(true); // bit ingatan saja: nol kredit/rating/streak
+      if (!regCustPending && regCustDlgT <= 0) {
+        const key = 'solhelp.thanks' + Math.floor(Math.random() * 3);
+        mateDlgKey = key; mateDlgT = 2.8;
+        showCurbDialogue('mate', key, () => curbBlip('mate', key), null, LOCAL_RIVALS[solDriver].name);
+        buzz(15);
+      }
+      syncFootChip();
+      return true;
+    }
+    function solHelpStart() {
+      if (!bantuChipVisible()) return false; // tap basi = no-op, gas ditahan tak tertelan
+      solStage = 'help'; solEvent.t = 1.6; solEvent.ready = false; solEvent.wait = 0;
+      if (solSpot) triggerPulse(solSpot.x, solSpot.z, 0xfb923c);
+      sfx.click(); buzz(12);
+      if (!regCustPending && regCustDlgT <= 0) {
+        mateDlgKey = 'solhelp.helping'; mateDlgT = 1.4;
+        showCurbDialogue('mate', 'solhelp.helping', () => curbBlip('mate', 'solhelp.helping'), null, LOCAL_RIVALS[solDriver].name);
+      }
+      syncFootChip();
+      return true;
+    }
+    function updateSol(dt) {
+      regCustTick(dt);
+      const onFoot = footOn();
+      const px = onFoot ? FOOT.x : player.x, pz = onFoot ? FOOT.z : player.z;
+      if (!solEvent.active) {
+        solEvent.checkT -= dt;
+        if (solEvent.checkT > 0) return;
+        solEvent.checkT = 1;
+        const today = dayStr(0);
+        if (!G.started || G.tutStep < 3 || G.deliveries < 3 || G.order || solEvent.doneSession ||
+            regCustState.meta.lastSolDay === today || regCustState.meta.lastSolDay === dayStr(1) ||
+            CURB.active || eVig.active || G.paused || G.sheetOpen || G.photoMode || receiptOpen || document.hidden ||
+            $('orderChoices').classList.contains('show')) return;
+        if (dist2(px, pz, 31.5, 53) < 12) return; // pasang tak terlihat dari klaster
+        mateRefreshToday();
+        const spots = [{ x: 38, z: 16, yaw: 0 }, { x: 64, z: 44, yaw: Math.PI / 2 },
+          { x: 8, z: 28, yaw: 0 }, { x: 66, z: 72, yaw: -Math.PI / 2 }];
+        const startAt = dateHash('sol:' + today) % spots.length;
+        let spot = null;
+        for (let i = 0; i < spots.length; i++) {
+          const sp = spots[(startAt + i) % spots.length];
+          if (dist2(px, pz, sp.x, sp.z) < 28) continue; // >28 m dari pemain
+          const sx = Math.cos(sp.yaw), sz = -Math.sin(sp.yaw);
+          const fx = sp.x + sx * 0.9, fz = sp.z + sz * 0.9;
+          const c1 = collide(sp.x, sp.z, 0.55), c2 = collide(fx, fz, 0.4);
+          if (Math.hypot(c1[0] - sp.x, c1[1] - sp.z) > 0.05) continue;
+          if (Math.hypot(c2[0] - fx, c2[1] - fz) > 0.05) continue;
+          spot = sp; break;
+        }
+        if (!spot) return; // titik tak valid: batal diam-diam, hari tak terkonsumsi
+        let idx = -1;
+        for (let i = 0; i < mateToday.length; i++) {
+          const cand = mateToday[(dateHash('solDriver:' + today) + i) % mateToday.length];
+          if (mateDlgT > 0 && CURB.dlgName === LOCAL_RIVALS[cand].name) continue;
+          if (mateBay.idx === cand && mateBay.wait > 0) continue;
+          if (mateLatch[cand]) continue;
+          idx = cand; break;
+        }
+        if (idx < 0 || !matePeople[idx]) return;
+        if (!solBikeProp) {
+          solBikeProp = mergeParts([
+            [PB(1.45, 0.44, 0.36), 0x1d8a3e, 0, 0.56, 0],
+            [PB(0.30, 0.62, 0.34), 0x1d8a3e, -0.62, 0.78, 0, 0, 0, -0.28],
+            [PB(0.72, 0.14, 0.34), 0x1e242b, 0.16, 0.86, 0],
+            [PB(0.44, 0.42, 0.44), 0x263241, 0.72, 1.00, 0],
+            [PB(0.08, 0.08, 0.52), 0x1e242b, -0.72, 1.08, 0],
+            [PC(0.29, 0.29, 0.13, 12), 0x171a1e, -0.62, 0.29, 0, Math.PI / 2, 0, 0],
+            [PC(0.29, 0.29, 0.13, 12), 0x171a1e, 0.62, 0.29, 0, Math.PI / 2, 0, 0]
+          ]);
+          solBikeProp.name = 'solBikeProp';
+          scene.add(solBikeProp);
+        }
+        solDriver = idx; solAwayIdx = idx; solSpot = spot; solStage = 'wait';
+        solEvent.active = true; solEvent.shown = false; solEvent.helped = false;
+        solEvent.wait = 0; solEvent.ready = false; solEvent.t = 0;
+        if (mateBay.idx === idx) { mateBay.wait = 0; mateBay.ready = false; }
+        const g = matePeople[idx];
+        scene.add(g); // reparent figur yang sama ke scene (DC figur tak berubah)
+        const sx = Math.cos(spot.yaw), sz = -Math.sin(spot.yaw);
+        g.position.set(spot.x + sx * 0.9, 0, spot.z + sz * 0.9);
+        g.rotation.y = Math.atan2(-sx, -sz);
+        g.userData.slot = -1; g.userData.baseYaw = g.rotation.y;
+        g.visible = true;
+        solBikeProp.position.set(spot.x, 0, spot.z);
+        solBikeProp.rotation.set(0, spot.yaw - Math.PI / 2, 0.09);
+        solBikeProp.visible = true;
+        return;
+      }
+      const dSpot = solSpot ? dist2(px, pz, solSpot.x, solSpot.z) : 999;
+      if (!solEvent.shown && dSpot < 18) { // terlihat pemain (<18 m): hari terkonsumsi
+        solEvent.shown = true; solEvent.doneSession = true;
+        regCustState.meta.lastSolDay = dayStr(0);
+        saveProgress(true);
+      }
+      if (solStage === 'wait') {
+        solEvent.t += dt;
+        if (solEvent.shown && (dSpot > 48 || solEvent.t > 240)) { solReset('skipped'); return; }
+        const fig = matePeople[solDriver];
+        const dFig = fig ? dist2(px, pz, fig.position.x, fig.position.z) : 999;
+        const r = onFoot ? 2.6 : 4.5;
+        const blocked = !G.started || G.tutStep < 3 || !!G.order || dFig > r ||
+          (!onFoot && Math.abs(player.speed) >= 0.3) ||
+          eVigChipVisible() || shopChipVisible() || warungChipVisible() || posChipVisible() || neduhChipVisible() ||
+          G.paused || G.sheetOpen || G.photoMode || receiptOpen || crashDecisionOpen() ||
+          document.hidden || !!FOOT.transDir || CURB.active;
+        if (blocked) { solEvent.wait = 0; solEvent.ready = false; }
+        else {
+          solEvent.wait += dt;
+          if (solEvent.wait >= 0.25) solEvent.ready = true;
+        }
+      } else if (solStage === 'help') {
+        solEvent.t -= dt;
+        if (solBikeProp && !REDUCED_MOTION) solBikeProp.rotation.z = 0.09 + Math.sin(G.elapsed * 14) * 0.03;
+        if (solEvent.t <= 0) solHelpFinish();
+      } else if (solStage === 'thanks') {
+        solEvent.t -= dt;
+        if (solEvent.t <= 0) solStage = 'doneWait';
+      } else if (solStage === 'doneWait') {
+        if (dSpot > 18 || G.order || G.sheetOpen) solReset('done'); // tak teleport di depan mata
+      }
+    }
+    function getSolState() {
+      const fig = solDriver >= 0 ? matePeople[solDriver] : null;
+      return { active: solEvent.active, stage: solStage, driver: solDriver,
+        name: solDriver >= 0 ? LOCAL_RIVALS[solDriver].name : '',
+        spot: solSpot ? { x: solSpot.x, z: solSpot.z, yaw: solSpot.yaw } : null,
+        shown: solEvent.shown, helped: solEvent.helped, doneSession: solEvent.doneSession,
+        chipVisible: bantuChipVisible(), chipShown: !!($('bantuCta') && $('bantuCta').classList.contains('show')),
+        figParent: fig ? (fig.parent === scene ? 'scene' : fig.parent === mateGroup ? 'mateGroup' : 'other') : '',
+        figVisible: !!(fig && fig.visible), propVisible: !!(solBikeProp && solBikeProp.visible),
+        propTris: solBikeProp ? Math.round(solBikeProp.geometry.index ? solBikeProp.geometry.index.count / 3 : solBikeProp.geometry.attributes.position.count / 3) : 0,
+        lastSolDay: regCustState.meta.lastSolDay, solHelpedMask: regCustState.meta.solHelpedMask,
+        lastEnd: solEvent.lastEnd || '' };
     }
 
     function updateShopBay(dt) {
@@ -29918,6 +30358,7 @@ function applyHeroRecolor(nodes, loadout) {
       const r = onFoot ? 2.6 : 4.5;
       let best = -1, bestD = Infinity;
       for (const idx of mateToday) {
+        if (idx === solAwayIdx) continue; // v226 figur pergi tak bisa disapa di klaster
         if (mateLatch[idx] || (mateCooldown[idx] || 0) > G.elapsed) continue;
         const spot = MATE_SPOTS[mateToday.indexOf(idx)];
         const d = dist2(px, pz, spot.x, spot.z);
@@ -29929,7 +30370,7 @@ function applyHeroRecolor(nodes, loadout) {
       return !!(mateBay.ready && mateBay.idx >= 0 && mateNearest() === mateBay.idx &&
         G.started && G.tutStep >= 3 && !G.order &&
         (footOn() || Math.abs(player.speed) < 0.3) &&
-        !eVigChipVisible() && !shopChipVisible() && !warungChipVisible() && !posChipVisible() && !neduhChipVisible() &&
+        !eVigChipVisible() && !shopChipVisible() && !warungChipVisible() && !posChipVisible() && !neduhChipVisible() && !bantuChipVisible() &&
         !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen() &&
         !document.hidden && !FOOT.transDir && !CURB.active);
     }
@@ -29957,7 +30398,7 @@ function applyHeroRecolor(nodes, loadout) {
       const idx = mateNearest();
       const blocked = !G.started || G.tutStep < 3 || !!G.order || idx < 0 ||
         (!onFoot && Math.abs(player.speed) >= 0.3) ||
-        eVigChipVisible() || shopChipVisible() || warungChipVisible() || posChipVisible() || neduhChipVisible() ||
+        eVigChipVisible() || shopChipVisible() || warungChipVisible() || posChipVisible() || neduhChipVisible() || bantuChipVisible() ||
         G.paused || G.sheetOpen || G.photoMode || receiptOpen || crashDecisionOpen() ||
         document.hidden || !!FOOT.transDir || CURB.active;
       if (blocked) {
@@ -30023,7 +30464,11 @@ function applyHeroRecolor(nodes, loadout) {
       }
       const catNames = ['rain', 'rush', 'hot', 'safe', 'odd', 'gacor', 'coffee', 'chat'];
       let key;
-      if (firstToday && (cat === 6 || cat === 7)) {
+      if ((cat === 6 || cat === 7) && (regCustState.meta.solHelpedMask & (1 << idx)) &&
+          !(solEvent.rememberShownMask & (1 << idx))) {
+        key = 'mate.remember0'; vars = null; // v226 dibaca read-only dari bit solidaritas
+        solEvent.rememberShownMask |= (1 << idx);
+      } else if (firstToday && (cat === 6 || cat === 7)) {
         key = 'mate.greet' + (dateHash('mateGreet:' + day) % 2);
         vars = null;
       } else {
@@ -30063,7 +30508,7 @@ function applyHeroRecolor(nodes, loadout) {
     function garageChipVisible() {
       return !!(garageBay.ready && !garageLatch && G.started && !G.order && G.tutStep >= 3 &&
         !footOn() && Math.abs(player.speed) < 0.3 && garageInZone(0) &&
-        !eVigChipVisible() && !shopChipVisible() && !warungChipVisible() && !posChipVisible() && !neduhChipVisible() && !sapaChipVisible() &&
+        !eVigChipVisible() && !shopChipVisible() && !warungChipVisible() && !posChipVisible() && !neduhChipVisible() && !bantuChipVisible() && !sapaChipVisible() &&
         !G.paused && !G.sheetOpen && !G.photoMode && !receiptOpen && !crashDecisionOpen() &&
         !document.hidden && !FOOT.transDir && !CURB.active &&
         !(player.bike && player.bike.passenger && player.bike.passenger.visible));
@@ -30080,7 +30525,7 @@ function applyHeroRecolor(nodes, loadout) {
       if (!garageInZone(1.0)) garageLatch = false; // keluar zona+1 m = latch lepas (mounted/on-foot)
       const blocked = !G.started || G.tutStep < 3 || !!G.order || footOn() ||
         !garageInZone(0) || garageLatch || Math.abs(player.speed) >= 0.3 ||
-        eVigChipVisible() || shopChipVisible() || warungChipVisible() || posChipVisible() || neduhChipVisible() || sapaChipVisible() ||
+        eVigChipVisible() || shopChipVisible() || warungChipVisible() || posChipVisible() || neduhChipVisible() || bantuChipVisible() || sapaChipVisible() ||
         G.paused || G.sheetOpen || G.photoMode || receiptOpen || crashDecisionOpen() ||
         document.hidden || !!FOOT.transDir || CURB.active ||
         !!(player.bike && player.bike.passenger && player.bike.passenger.visible);
@@ -30122,13 +30567,19 @@ function applyHeroRecolor(nodes, loadout) {
       const px = onFoot ? FOOT.x : player.x, pz = onFoot ? FOOT.z : player.z;
       const near = dist2(px, pz, 31.5, 53) < 70;
       mateGroup.visible = near;
+      if (solAwayIdx >= 0 && matePeople[solAwayIdx]) { // v226 idle figur pergi di scene, sebelum early-return klaster
+        const g = matePeople[solAwayIdx];
+        const stillAway = REDUCED_MOTION || getCurbMode() === 'compact';
+        if (g.userData.body) g.userData.body.position.y = stillAway ? 0 : Math.sin(G.elapsed * 1.6 + g.userData.phase) * 0.02;
+        g.rotation.y = g.userData.baseYaw + (stillAway ? 0 : Math.sin(G.elapsed * 0.7 + g.userData.phase) * 0.04);
+      }
       if (!near) return;
       _mateIdleAcc += dt;
       if (_mateIdleAcc < 1 / 30) return; // throttle idle +-30 Hz
       _mateIdleAcc = 0;
       const still = REDUCED_MOTION || getCurbMode() === 'compact';
       for (const g of matePeople) {
-        if (!g.visible) continue;
+        if (!g.visible || g.parent !== mateGroup) continue;
         if (still) {
           g.userData.body.position.y = 0;
           g.rotation.y = g.userData.baseYaw;
@@ -30251,6 +30702,7 @@ function applyHeroRecolor(nodes, loadout) {
       if (footOn() && warungChipVisible()) return ''; // v207: warung menang atas Naik Motor
       if (footOn() && posChipVisible()) return ''; // v208: pos menang atas Naik Motor (di bawah shop/warung)
       if (footOn() && neduhChipVisible()) return ''; // v209: neduh menang atas Naik Motor (di bawah shop/warung/pos)
+      if (bantuChipVisible()) return ''; // v226: bantu di atas sapa/garage/Naik-Turun
       if (sapaChipVisible()) return ''; // v222: sapa menang atas Naik/Turun (on-foot + mounted berhenti, tanpa gate footOn)
       if (garageChipVisible()) return ''; // v223: garage di bawah sapa, di atas Turun
       if (footOn()) return dist2(FOOT.x, FOOT.z, player.x, player.z) <= FOOT_MOUNT_M ? 'on' : '';
@@ -30264,6 +30716,7 @@ function applyHeroRecolor(nodes, loadout) {
       syncWarungChip();
       syncPosChip();
       syncNeduhChip();
+      syncBantuChip(); // v226 rantai total: neduh > bantu > sapa > garage
       syncSapaChip();
       syncGarageChip();
       syncBengkelChip();
@@ -30570,6 +31023,7 @@ function applyHeroRecolor(nodes, loadout) {
       const sd = dateHash('mate:' + day) % 6;
       mateToday = [sd, (sd + 1) % 6, (sd + 3) % 6];
       matePeople.forEach((g, i) => {
+        if (i === solAwayIdx) return; // v226 figur solidaritas tak disentuh refresh/ganti hari
         const slot = mateToday.indexOf(i);
         g.visible = slot >= 0;
         if (slot >= 0) {
@@ -30784,7 +31238,7 @@ function applyHeroRecolor(nodes, loadout) {
         ['toasts', e => !!e.querySelector('.toast')],
         ['hint', e => e.style.display === 'block'],
       ];
-      const CHIPS = ['eVigCta', 'shopCta', 'warungCta', 'posCta', 'neduhCta', 'sapaCta', 'garageCta', 'footCta', 'bengkelCta', 'shelterCta']; // v225 urutan total, shelter terakhir cabang eksklusif
+      const CHIPS = ['eVigCta', 'shopCta', 'warungCta', 'posCta', 'neduhCta', 'bantuCta', 'sapaCta', 'garageCta', 'footCta', 'bengkelCta', 'shelterCta']; // v226 urutan total final, shelter cabang eksklusif, bengkel advisori
       const els = {};
       for (const [id] of BANNERS) els[id] = $(id);
       for (const id of CHIPS) els[id] = $(id);
@@ -32919,6 +33373,7 @@ function applyHeroRecolor(nodes, loadout) {
         updateNeduhBay(dt); // v209 prompt berteduh hujan on-foot
         updateMateBay(dt); // v222 prompt sapa driver pangkalan
         updateGarageBay(dt); // v223 on-foot: reset dwell + latch lepas saat avatar keluar zona
+        updateSol(dt); // v226 solidaritas + baris ingatan
         syncFootChip(); // v225 sync akhir loop: DOM chip mengikuti predikat frame sama
         return;
       }
@@ -33174,6 +33629,7 @@ function applyHeroRecolor(nodes, loadout) {
       updateNeduhBay(dt); // v209 mounted = reset prompt + latch lepas
       updateMateBay(dt); // v222 mounted berhenti juga bisa sapa
       updateGarageBay(dt); // v223 mounted: dwell/ready chip Enter Garage
+      updateSol(dt); // v226 solidaritas + baris ingatan
       syncFootChip(); // v225 sync akhir loop mounted
     }
 
@@ -34103,6 +34559,7 @@ function applyHeroRecolor(nodes, loadout) {
     if ($('neduhCta')) $('neduhCta').addEventListener('click', () => { acceptNeduh(); }); // v209 chip berteduh hujan
     if ($('sapaCta')) $('sapaCta').addEventListener('click', () => { acceptSapa(); }); // v222 chip sapa driver
     if ($('garageCta')) $('garageCta').addEventListener('click', () => { acceptGarage(); }); // v223 chip Enter Garage
+    if ($('bantuCta')) $('bantuCta').addEventListener('click', () => { solHelpStart(); }); // v226 chip bantu driver mogok
     if ($('eVigCta')) $('eVigCta').addEventListener('click', () => { if (!eVigChipVisible()) return; if (eVig.active) { sfx.click(); buzz(12); eVigHideCash('tap'); } else eVigFinishPhoto(); }); // v225 tap basi no-op, tak menelan gas ditahan
     $('btnRoamFree').addEventListener('click', () => { stashOrderChoices(); G.roam = true; pendingOrderChoices = false; hideOrderChoices(); updateHUD(true); sfx.click(); });
     /* pemilih bahasa (chip layar judul + baris Setting di layar jeda):
@@ -34725,6 +35182,9 @@ function applyHeroRecolor(nodes, loadout) {
       getGarageState: () => ({ zone: Object.assign({}, GARAGE_ZONE), dwell: GARAGE_DWELL_S, wait: garageBay.wait, ready: garageBay.ready, latch: garageLatch, inZone: garageInZone(0), chipVisible: garageChipVisible(), chipShown: !!($('garageCta') && $('garageCta').classList.contains('show')), meshVisible: !!(moduleMeshes.garage && moduleMeshes.garage.visible), collider: colliders.some(c => c.x0 === 47.1 && c.x1 === 47.45 && c.z0 === 50.8 && c.z1 === 58.2) }),
       acceptGarage: acceptGarage, updateGarageBay: updateGarageBay,
       getEVigState: getEVigState, eVigDecide: eVigDecide, eVigShowCash: eVigShowCash, eVigHideCash: eVigHideCash, eVigFinishPhoto: eVigFinishPhoto, eVigCancel: eVigCancel, updateEVig: updateEVig,
+      getRegCustState: getRegCustState, getSolState: getSolState, regCustCard: regCustCard, regCustGreet: regCustGreet,
+      regCustClose: regCustClose, solHelpStart: solHelpStart, solHelpFinish: solHelpFinish, solReset: solReset, updateSol: updateSol,
+      showCurbDialogue: showCurbDialogue,
       startShopRoute: () => startBengkelRoute(null, 'shop'), // v125 hook QC
       // v100 verification hooks (anchored dispatch, cell-chunked perf, catalogue gates, temporary test reset)
       DISPATCH_CFG: DISPATCH_CFG,
