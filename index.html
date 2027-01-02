@@ -2882,7 +2882,7 @@
           </div>
         </div>
       </div>
-      <div id="buildLabel" aria-hidden="true">v226</div>
+      <div id="buildLabel" aria-hidden="true">v227</div>
     </div>
 
     <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" data-i18n-aria="aria.paused" aria-label="Paused">
@@ -2922,6 +2922,7 @@
             <button class="ghostBtn btnFullscreen">Fullscreen</button>
             <button class="ghostBtn" id="btnTimeMode">Time: Auto</button>
             <button class="ghostBtn" id="btnWeatherMode">Weather: Auto</button>
+            <button class="ghostBtn" id="btnBloomToggle" aria-pressed="false"></button>
             <a class="ghostBtn btnOpenChrome androidOnly" href="#" hidden>Open in Chrome</a>
           </div>
           <p class="chromeFallback androidOnly" data-i18n="view.chromeFallback" hidden>Nothing happens? Tap ⋮ → Open in Chrome / Open in browser.</p>
@@ -3144,6 +3145,8 @@
         'settings.soundOn': 'Sound: ON', 'settings.soundOff': 'Sound: OFF',
         'settings.volume': 'Volume', 'settings.volumeAria': 'Volume slider',
         'settings.hapticOn': 'Vibration: ON', 'settings.hapticOff': 'Vibration: OFF',
+        'settings.bloomOn': 'Glow FX: ON', 'settings.bloomOff': 'Glow FX: OFF',
+        'settings.bloomFail': 'Glow FX is not supported on this device',
         'view.landscapeOn': 'Landscape: ON', 'view.landscapeOff': 'Landscape: OFF',
         'view.fullscreen': 'Fullscreen', 'view.exitFullscreen': 'Exit fullscreen',
         'view.openChrome': 'Open in Chrome',
@@ -3585,6 +3588,8 @@
         'settings.soundOn': 'Suara: NYALA', 'settings.soundOff': 'Suara: MATI',
         'settings.volume': 'Volume', 'settings.volumeAria': 'Slider volume',
         'settings.hapticOn': 'Getar: NYALA', 'settings.hapticOff': 'Getar: MATI',
+        'settings.bloomOn': 'Efek Glow: NYALA', 'settings.bloomOff': 'Efek Glow: MATI',
+        'settings.bloomFail': 'Efek Glow tidak didukung di perangkat ini',
         'view.landscapeOn': 'Landscape: NYALA', 'view.landscapeOff': 'Landscape: MATI',
         'view.fullscreen': 'Layar Penuh', 'view.exitFullscreen': 'Keluar Layar Penuh',
         'view.openChrome': 'Buka di Chrome',
@@ -4065,7 +4070,7 @@
       }
     }
     const PORTAL_BUILD = !!window.__PORTAL_BUILD; // A2: satu flag varian portal (disetel build-portal.py di <head>); false = build utama identik v164
-    const BUILD_LABEL = 'v226'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
+    const BUILD_LABEL = 'v227'; // penanda versi terlihat di pojok start screen; SATU sumber kebenaran — teks statis di markup hanya fallback pra-JS, ditimpa baris berikut saat init
     { const _bl = document.getElementById('buildLabel'); if (_bl) _bl.textContent = BUILD_LABEL; }
     /* ================================================================
        A6 ANALYTICS TAHAP-0 LOKAL (batch portal Basic): counter diag
@@ -4353,7 +4358,7 @@
     const VALID_WEATHER_MODES = { auto: true, clear: true, rain: true };
     const VALID_TITLES = { rookie: null, first_trip: 'first_trip', clean_5: 'clean_5', clean_10: 'clean_10', nearmiss_15: 'nearmiss_15', explorer_6: 'explorer_6', vip_3: 'vip_3', rain_3: 'rain_3', hail_3: 'hail_3', streak_5: 'streak_5', collector_4: 'collector_4', collector_8: 'collector_8', safe_3: 'safe_3', coffee_3: 'coffee_3', pb_3: 'pb_3', odd_1: 'odd_1', gacor_1: 'gacor_1', legend_triple: 'legend_triple', legend_rank: 'legend_rank' }; // v162: cermin id->achId RIDER_TITLES (definisi di bawah, loadProgressIntoG jalan sebelum itu/TDZ); sinkronkan bila title berubah
     const PREFERS_REDUCED_MOTION_INIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const save = { settings: { lang: null, curbMode: null, guidanceMode: null, phoneMode: null, guidanceHintSeen: null, muted: false, volume: null, hapticOn: null, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null } };
+    const save = { settings: { lang: null, curbMode: null, guidanceMode: null, phoneMode: null, guidanceHintSeen: null, muted: false, volume: null, hapticOn: null, feesOn: null, assistOn: null, timeMode: null, weatherMode: null, camHigh: null, bloomOn: null } };
     /* v103 Stage 1A early-boot TDZ-free state & lazy DOM refs (before applyLanguage / G / $ / REDUCED_MOTION) */
     const CURB_CFG = {
       full:    { pickupDur: 1.90, pickupCommit: 1.48, dropDur: 1.70, dropCommit: 0.75, lines: 2, hoDur: 1.90, hoCommit: 1.25 },
@@ -4492,7 +4497,8 @@
           if (_hasOwn.call(VALID_WEATHER_MODES, p.settings.weatherMode)) save.settings.weatherMode = p.settings.weatherMode;
           if (typeof p.settings.camHigh === 'boolean') save.settings.camHigh = p.settings.camHigh;
           if (typeof p.settings.volume === 'number' && isFinite(p.settings.volume)) save.settings.volume = Math.round(Math.max(0, Math.min(1, p.settings.volume)) * 100) / 100; // v205 T5: legacy tanpa field/null = 1
-          if (typeof p.settings.hapticOn === 'boolean') save.settings.hapticOn = p.settings.hapticOn; // v205 T6: legacy/null = nyala
+          if (typeof p.settings.hapticOn === 'boolean') save.settings.hapticOn = p.settings.hapticOn;
+          if (typeof p.settings.bloomOn === 'boolean') save.settings.bloomOn = p.settings.bloomOn; // v227 Glow FX A/B, legacy/null = OFF // v205 T6: legacy/null = nyala
         }
         if (p && p.game && typeof p.game === 'object') { loadedGame = p.game; loadedLastSeen = +p.game.lastSeen || 0; hadSave = true; }
         if (p && typeof p === 'object') loadedDiagRaw = (p.game && typeof p.game === 'object' && p.game.diag) ? p.game.diag : (p.diag || null); // A6: diag di game, atau root sebelum ada game save
@@ -6142,6 +6148,170 @@
       return { tick: tick, applyPending: applyPending, state: () => ({ cap: cap, steps: steps.slice(), idx: idx, ratio: steps[idx], ema: ema, upWait: upWait, changes: changes }) };
     })();
 
+    /* ============================================================
+       v227 GELOMBANG 3A + POSTPROCESSING A/B (eksperimen berflag,
+       default OFF — spec Gelombang 3 tahap 3C ditarik sebagai A/B
+       atas mandat Hazen 2 Jan; fake halo 3A tetap jalur utama).
+       Bloom mip-chain + grading (saturasi/kontras/vignette) SAJA,
+       tanpa DoF/SSAO. Implementasi sendiri pola UnrealBloom
+       (bright-pass soft-knee -> blur turun 5 level -> composite),
+       bukan salinan kode addon: nol dependensi, lisensi bersih,
+       ~9 pass fullscreen setengah-resolusi ke bawah.
+       Jalur LDR disengaja: scene dirender ke RT sRGB dengan ACES
+       yang sama seperti canvas (toneMapping TIDAK diganti ->
+       nol recompile massal material saat toggle, kubah langit
+       encode-manual tetap benar, nol seam horizon). Threshold
+       di ruang ter-tonemap, dilonggarkan malam via lampBlend.
+       MSAA: RT samples=4 (WebGL2); tanpa WebGL2 flag tak tersedia
+       (fallback OFF + toast, jangan turun diam-diam ke FXAA).
+       Light count scene tak berubah; warm-up compile saat toggle
+       dari Settings (jeda, tertutup panel) atau frame menu pertama
+       bila tersimpan ON. Gagal apa pun -> OFF, game utuh.
+       ============================================================ */
+    const POSTFX = { on: false, ready: false, failed: false, rt: null, mips: [],
+      quadScene: null, quadCam: null, matBright: null, matBlur: null, matComp: null,
+      quad: null, w: 0, h: 0, strength: 0.38, passes: 0 };
+    function postfxInit() {
+      if (POSTFX.ready) return true;
+      if (POSTFX.failed) return false;
+      try {
+        if (!renderer.capabilities.isWebGL2) throw new Error('no webgl2');
+        const fsQuad = [
+          'varying vec2 vUv;',
+          'void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }'
+        ].join('\n');
+        POSTFX.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        POSTFX.quadScene = new THREE.Scene();
+        POSTFX.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null);
+        POSTFX.quad.frustumCulled = false;
+        POSTFX.quadScene.add(POSTFX.quad);
+        POSTFX.matBright = new THREE.ShaderMaterial({
+          uniforms: { tSrc: { value: null }, uThreshold: { value: 0.85 }, uKnee: { value: 0.18 } },
+          vertexShader: fsQuad, depthTest: false, depthWrite: false,
+          fragmentShader: [
+            'uniform sampler2D tSrc; uniform float uThreshold; uniform float uKnee; varying vec2 vUv;',
+            'void main(){ vec3 c = texture2D(tSrc, vUv).rgb;',
+            '  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));',
+            '  float w = smoothstep(uThreshold - uKnee, uThreshold + uKnee, lum);',
+            '  gl_FragColor = vec4(c * w, 1.0); }'
+          ].join('\n') });
+        POSTFX.matBlur = new THREE.ShaderMaterial({
+          uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2(1, 1) } },
+          vertexShader: fsQuad, depthTest: false, depthWrite: false,
+          fragmentShader: [
+            'uniform sampler2D tSrc; uniform vec2 uTexel; varying vec2 vUv;',
+            'void main(){ vec3 s = texture2D(tSrc, vUv).rgb * 0.227027;',
+            '  s += texture2D(tSrc, vUv + vec2(uTexel.x, 0.0)).rgb * 0.194595;',
+            '  s += texture2D(tSrc, vUv - vec2(uTexel.x, 0.0)).rgb * 0.194595;',
+            '  s += texture2D(tSrc, vUv + vec2(0.0, uTexel.y)).rgb * 0.194595;',
+            '  s += texture2D(tSrc, vUv - vec2(0.0, uTexel.y)).rgb * 0.194595;',
+            '  s += texture2D(tSrc, vUv + uTexel).rgb * 0.121622;',
+            '  s += texture2D(tSrc, vUv - uTexel).rgb * 0.121622;',
+            '  s += texture2D(tSrc, vUv + vec2(uTexel.x, -uTexel.y)).rgb * 0.121622;',
+            '  s += texture2D(tSrc, vUv + vec2(-uTexel.x, uTexel.y)).rgb * 0.121622;',
+            '  gl_FragColor = vec4(s * 0.606, 1.0); }' // normalisasi bobot silang+diagonal
+          ].join('\n') });
+        POSTFX.matComp = new THREE.ShaderMaterial({
+          uniforms: { tScene: { value: null }, tB0: { value: null }, tB1: { value: null },
+            tB2: { value: null }, tB3: { value: null }, tB4: { value: null },
+            uStrength: { value: POSTFX.strength } },
+          vertexShader: fsQuad, depthTest: false, depthWrite: false,
+          fragmentShader: [
+            'uniform sampler2D tScene; uniform sampler2D tB0; uniform sampler2D tB1;',
+            'uniform sampler2D tB2; uniform sampler2D tB3; uniform sampler2D tB4;',
+            'uniform float uStrength; varying vec2 vUv;',
+            'void main(){ vec3 c = texture2D(tScene, vUv).rgb;',
+            '  vec3 bloom = texture2D(tB0, vUv).rgb * 0.55 + texture2D(tB1, vUv).rgb * 0.75',
+            '    + texture2D(tB2, vUv).rgb * 0.95 + texture2D(tB3, vUv).rgb * 1.05',
+            '    + texture2D(tB4, vUv).rgb * 1.10;',
+            '  c += bloom * uStrength;',
+            '  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));',
+            '  c = mix(vec3(lum), c, 1.08);', // grading: saturasi
+            '  c = (c - 0.5) * 1.04 + 0.5;', // grading: kontras
+            '  float vig = smoothstep(1.25, 0.45, length(vUv - 0.5) * 1.6);',
+            '  c *= mix(0.82, 1.0, vig);', // grading: vignette lembut
+            // RT sRGB ter-decode linear saat disample; canvas mengharap
+            // sRGB -> encode manual di akhir (tanpa ini hasil gelap)
+            '  c = clamp(c, 0.0, 1.0);',
+            '  c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));',
+            '  gl_FragColor = vec4(c, 1.0); }'
+          ].join('\n') });
+        POSTFX.ready = true;
+        return true;
+      } catch (e) { POSTFX.failed = true; return false; }
+    }
+    function postfxResize(w, h) {
+      if (POSTFX.w === w && POSTFX.h === h && POSTFX.rt) return;
+      POSTFX.w = w; POSTFX.h = h;
+      if (POSTFX.rt) POSTFX.rt.dispose();
+      for (const m of POSTFX.mips) m.dispose();
+      POSTFX.rt = new THREE.WebGLRenderTarget(w, h,
+        { samples: 4, colorSpace: THREE.SRGBColorSpace });
+      POSTFX.mips = [];
+      let mw = Math.max(2, w >> 1), mh = Math.max(2, h >> 1);
+      for (let i = 0; i < 5; i++) {
+        POSTFX.mips.push(new THREE.WebGLRenderTarget(mw, mh,
+          { colorSpace: THREE.SRGBColorSpace }));
+        mw = Math.max(2, mw >> 1); mh = Math.max(2, mh >> 1);
+      }
+    }
+    function postfxQuad(mat, target) {
+      POSTFX.quad.material = mat;
+      renderer.setRenderTarget(target);
+      renderer.render(POSTFX.quadScene, POSTFX.quadCam);
+      POSTFX.passes++;
+    }
+    function postfxRender() {
+      // dipanggil animate menggantikan renderer.render(scene, camera)
+      if (!postfxInit()) { POSTFX.on = false; renderer.render(scene, camera); return; }
+      const db = renderer.getDrawingBufferSize(new THREE.Vector2());
+      postfxResize(db.x, db.y);
+      renderer.info.autoReset = false; renderer.info.reset();
+      POSTFX.passes = 0;
+      renderer.setRenderTarget(POSTFX.rt);
+      renderer.render(scene, camera); // wrapper culling+shadow jalan seperti biasa
+      POSTFX.passes++;
+      const lb = (typeof _glowLampBlend === 'number') ? _glowLampBlend : 0;
+      POSTFX.matBright.uniforms.uThreshold.value = 0.92 - 0.16 * lb; // siang ketat, malam longgar
+      POSTFX.matBright.uniforms.tSrc.value = POSTFX.rt.texture;
+      postfxQuad(POSTFX.matBright, POSTFX.mips[0]);
+      for (let i = 1; i < 5; i++) {
+        const srcM = POSTFX.mips[i - 1];
+        POSTFX.matBlur.uniforms.tSrc.value = srcM.texture;
+        POSTFX.matBlur.uniforms.uTexel.value.set(1.5 / srcM.width, 1.5 / srcM.height);
+        postfxQuad(POSTFX.matBlur, POSTFX.mips[i]);
+      }
+      const u = POSTFX.matComp.uniforms;
+      u.tScene.value = POSTFX.rt.texture;
+      u.tB0.value = POSTFX.mips[0].texture; u.tB1.value = POSTFX.mips[1].texture;
+      u.tB2.value = POSTFX.mips[2].texture; u.tB3.value = POSTFX.mips[3].texture;
+      u.tB4.value = POSTFX.mips[4].texture;
+      postfxQuad(POSTFX.matComp, null);
+      renderer.setRenderTarget(null);
+    }
+    function setPostFx(on, quiet) {
+      if (on && !postfxInit()) {
+        POSTFX.on = false; save.settings.bloomOn = false;
+        if (!quiet) toastT('settings.bloomFail', null, 'warn');
+        syncBloomBtn(); persistSettingsOnly();
+        return false;
+      }
+      POSTFX.on = !!on;
+      save.settings.bloomOn = POSTFX.on;
+      if (!POSTFX.on) renderer.info.autoReset = true;
+      if (POSTFX.on) { // warm-up: compile program pass di balik jeda/menu
+        try { renderer.compile(POSTFX.quadScene, POSTFX.quadCam); } catch (e) {}
+      }
+      syncBloomBtn(); persistSettingsOnly();
+      return true;
+    }
+    function syncBloomBtn() {
+      const b = document.getElementById('btnBloomToggle'); if (!b) return;
+      b.innerHTML = ICO.sparkle(15) + '<span>' + t(POSTFX.on ? 'settings.bloomOn' : 'settings.bloomOff') + '</span>';
+      b.setAttribute('aria-pressed', POSTFX.on ? 'true' : 'false');
+    }
+
+
     /* ---------- Pemulihan kegagalan runtime ----------
        Layar biru polos setelah tombol Mulai (laporan Hazen) = kanvas WebGL
        berhenti menggambar tanpa error apa pun. Dua penyebab yang bisa
@@ -6382,6 +6552,93 @@
     const LAMP_MATS = [];
     const NIGHT_MATS = []; // material dengan emissiveIntensity khusus malam (gedung, genangan lampu)
     let lampPoolMesh = null, lampPoolMat = null, playerHeadPool = null, playerHeadPoolMat = null, playerHeadPoolPivot = null;
+    /* v227 GELOMBANG 3A halo fake-bloom (spec final): titik kepala lampu
+       jalan + titik sign terpilih dicatat saat bangun kota; satu
+       InstancedBufferGeometry billboard aditif, +1 DC malam/sore, +0
+       siang. Satu penulis state glow = applyGlowState (pool+halo),
+       degrade mengikuti DYNRES. Beacon zona dinamis TIDAK masuk 3A. */
+    const HALO_LAMP_PTS = [], HALO_SIGN_PTS = [];
+    let haloMesh = null, haloMat = null, _glowLampBlend = 0, _glowDynIdx = 0, _glowKey = '';
+    function applyGlowState(lampBlend, dynIdx) {
+      _glowLampBlend = lampBlend; _glowDynIdx = dynIdx;
+      const key = lampBlend.toFixed(3) + '|' + dynIdx;
+      if (key === _glowKey) return;
+      _glowKey = key;
+      if (lampPoolMesh && lampPoolMat) {
+        lampPoolMesh.visible = lampBlend > 0.06;
+        lampPoolMat.opacity = 0.34 * lampBlend;
+      }
+      if (haloMesh && haloMat) {
+        // degrade DYNRES: idx1 opacity x0,6, idx>=2 halo mati (cone/debu
+        // 3B kelak dikorbankan lebih dulu sesuai urutan spec)
+        const dynF = dynIdx >= 2 ? 0 : (dynIdx === 1 ? 0.6 : 1);
+        haloMesh.visible = lampBlend > 0.06 && dynF > 0;
+        haloMat.uniforms.uOpacity.value = 0.32 * lampBlend * dynF;
+      }
+    }
+    function buildHaloMesh() {
+      if (haloMesh || !HALO_LAMP_PTS.length) return;
+      // sign: maks 24 titik terpilih tersebar merata dari daftar bangun
+      const signPts = [];
+      if (HALO_SIGN_PTS.length) {
+        const step = Math.max(1, Math.floor(HALO_SIGN_PTS.length / 24));
+        for (let i = 0; i < HALO_SIGN_PTS.length && signPts.length < 24; i += step)
+          signPts.push(HALO_SIGN_PTS[i]);
+      }
+      const n = HALO_LAMP_PTS.length + signPts.length;
+      const pos = new Float32Array(n * 3), size = new Float32Array(n), col = new Float32Array(n * 3);
+      const cLamp = new THREE.Color(0xffdf9e), cTmp = new THREE.Color();
+      HALO_LAMP_PTS.forEach((p, i) => {
+        pos.set(p, i * 3); size[i] = 1.9;
+        col[i * 3] = cLamp.r; col[i * 3 + 1] = cLamp.g; col[i * 3 + 2] = cLamp.b;
+      });
+      signPts.forEach((p, j) => {
+        const i = HALO_LAMP_PTS.length + j;
+        pos.set([p[0], p[1], p[2]], i * 3); size[i] = 1.5;
+        cTmp.setHex(p[3] || 0xffd9a3);
+        // sign mengikuti warna sign, diskala 0,69 agar opacity efektif
+        // <=0,22 saat uOpacity lampu 0,32 (pagar spec: teks tak tertelan)
+        col[i * 3] = cTmp.r * 0.69; col[i * 3 + 1] = cTmp.g * 0.69; col[i * 3 + 2] = cTmp.b * 0.69;
+      });
+      const base = new THREE.PlaneGeometry(1, 1);
+      const geo = new THREE.InstancedBufferGeometry();
+      geo.index = base.index;
+      geo.setAttribute('position', base.getAttribute('position'));
+      geo.setAttribute('uv', base.getAttribute('uv'));
+      geo.setAttribute('aPos', new THREE.InstancedBufferAttribute(pos, 3));
+      geo.setAttribute('aSize', new THREE.InstancedBufferAttribute(size, 1));
+      geo.setAttribute('aCol', new THREE.InstancedBufferAttribute(col, 3));
+      geo.instanceCount = n;
+      haloMat = new THREE.ShaderMaterial({
+        uniforms: { uOpacity: { value: 0 } },
+        transparent: true, depthWrite: false, depthTest: true,
+        blending: THREE.AdditiveBlending, fog: false,
+        vertexShader: [
+          'attribute vec3 aPos; attribute float aSize; attribute vec3 aCol;',
+          'varying vec2 vUv; varying vec3 vCol; varying float vFade;',
+          'void main(){ vUv = uv; vCol = aCol;',
+          '  vec4 mv = viewMatrix * vec4(aPos, 1.0);',
+          '  float d = -mv.z;',
+          // pagar spec: fade dekat <6m, fade jauh selesai sebelum fog far
+          '  vFade = smoothstep(2.5, 6.0, d) * (1.0 - smoothstep(120.0, 260.0, d));',
+          '  mv.xy += position.xy * aSize;',
+          '  gl_Position = projectionMatrix * mv; }'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform float uOpacity; varying vec2 vUv; varying vec3 vCol; varying float vFade;',
+          'void main(){ float r = length(vUv - 0.5) * 2.0;',
+          '  float a = pow(clamp(1.0 - r, 0.0, 1.0), 2.2);',
+          '  gl_FragColor = vec4(vCol, a * uOpacity * vFade); }'
+        ].join('\n') });
+      haloMesh = new THREE.Mesh(geo, haloMat);
+      haloMesh.name = 'halo3A';
+      haloMesh.frustumCulled = false; // pagar: bounding plane origin men-cull semua
+      haloMesh.castShadow = false; haloMesh.receiveShadow = false;
+      haloMesh.renderOrder = 2; // sesudah pool (renderOrder 1)
+      haloMesh.visible = false;
+      haloMesh.userData = { lampN: HALO_LAMP_PTS.length, signN: signPts.length, signTotal: HALO_SIGN_PTS.length };
+      scene.add(haloMesh);
+    }
     let playerUnderGlow = null, playerUnderGlowMat = null;
     let roadAsphaltMat = null, pasarNightMesh = null;
     let cloudMesh = null, cloudMat = null;
@@ -6430,10 +6687,7 @@
       skyUni.uSore.value = soreFactor;
       for (const m of LAMP_MATS) m.emissiveIntensity = 0.9 + (2.4 - 0.9) * lampBlend;
       for (const n of NIGHT_MATS) n.mat.emissiveIntensity = n.day + (n.night - n.day) * lampBlend;
-      if (lampPoolMesh && lampPoolMat) {
-        lampPoolMesh.visible = lampBlend > 0.06;
-        lampPoolMat.opacity = 0.34 * lampBlend;
-      }
+      applyGlowState(lampBlend, _glowDynIdx); // v227 satu penulis pool+halo
       if (playerHeadPool && playerHeadPoolMat) {
         const rainI = G.weather ? (G.weather.intensity || 0) : 0;
         const beamOp = Math.max(0.50 * nightFactor, 0.24 * soreFactor, 0.22 * rainI);
@@ -12613,6 +12867,8 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
           g.translate(lx, ly, lz);
           g.applyMatrix4(lotM);
           placeSignGeos.push([g, 0, 0, 0, 0, 0, 0]);
+          { const _sp = new THREE.Vector3(lx, ly, lz).applyMatrix4(lotM);
+            HALO_SIGN_PTS.push([_sp.x, _sp.y, _sp.z, frameCol || 0xffd9a3]); } // v227 3A titik sign
         };
         const addFlagPole = (lx, lz, hPole) => {
           C(0.055, 0.08, hPole, 6, 0xe5e7eb, lx, hPole / 2, lz);
@@ -13874,6 +14130,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
               if (dist2(x, z, BASE.x, BASE.z) < 26) return;
               pts.push([x, z, ry, x + hx, z + hz]);
               lampPoolPts.push([x + hx * 1.1, z + hz * 1.1]);
+              HALO_LAMP_PTS.push([x + hx, 3.95, z + hz]); // v227 3A kepala lampu
             });
           });
         }
@@ -13922,6 +14179,7 @@ unchanged): approachPass floor 1.2 at delivered line 11277 (merged :11478); FILT
       lampPoolMesh = poolChunks.group;
       lampPoolMesh.visible = false;
       scene.add(lampPoolMesh);
+      buildHaloMesh(); // v227 Gelombang 3A (sign terpilih maks 24)
       // Push inset AABB colliders for all 14 named order buildings + 3 Bengkel workshops AFTER generic city & tree build (preserves boot RNG & validates 0 road overlap)
       for (const pc of PLACE_COLLIDER_SPECS) colliders.push(pc);
       for (const bk of BENGKEL_SPOTS) colliders.push({ x0: bk.bldg.x0, x1: bk.bldg.x1, z0: bk.bldg.z0, z1: bk.bldg.z1, bengkelId: bk.id });
@@ -17639,12 +17897,12 @@ function applyHeroRecolor(nodes, loadout) {
       // livX/livFrontZ/pipeX/fogX: permukaan bodi terukur per kelas agar add-on tak melayang/terkubur
       bebek110:    { y: 0.07, z: -0.02, rotX: 0.00, arm: 0.05, leg: 0.02, passY: 0.03, passZ: -0.62, livX: 0.155, livFrontZ: 0.70, pipeX: 0.20, fogX: 0.16 },
       matic150:    { y: 0.07, z: 0.00, rotX: 0.00, arm: -0.03, leg: -0.04, passY: 0.08, passZ: -0.62, livX: 0.272, livFrontZ: 0.88, pipeX: 0.26, fogX: 0.24 },
-      vespa_retro: { y: 0.10, z: 0.02, rotX: 0.00, arm: 0.00, leg: -0.05, passY: 0.02, passZ: -0.48, livX: 0.290, livFrontZ: 0.88, pipeX: 0.24, fogX: 0.20 },
-      trail150:    { y: 0.20, z: -0.03, rotX: 0.04, arm: 0.28, leg: 0.18, passY: 0.11, passZ: -0.55, livX: 0.130, livFrontZ: 0.80, pipeX: 0.20, fogX: 0.16 },
+      vespa_retro: { y: 0.10, z: 0.02, rotX: 0.00, arm: 0.08, leg: -0.05, passY: 0.02, passZ: -0.48, livX: 0.290, livFrontZ: 0.88, pipeX: 0.24, fogX: 0.20 },
+      trail150:    { y: 0.20, z: -0.03, rotX: 0.04, arm: 0.16, leg: 0.24, passY: 0.11, passZ: -0.55, livX: 0.130, livFrontZ: 0.80, pipeX: 0.20, fogX: 0.16 },
       sport_naked: { y: 0.13, z: -0.06, rotX: 0.06, arm: 0.12, leg: 0.10, passY: 0.06, passZ: -0.58, livX: 0.150, livFrontZ: 0.62, pipeX: 0.22, fogX: 0.18 },
-      cafe200:     { y: 0.05, z: -0.10, rotX: 0.10, arm: 0.18, leg: 0.12, passY: -0.02, passZ: -0.55, livX: 0.135, livFrontZ: 0.60, pipeX: 0.22, fogX: 0.16 },
-      ev_kilat:    { y: -0.01, z: -0.04, rotX: 0.00, arm: 0.02, leg: 0.06, passY: -0.05, passZ: -0.58, livX: 0.180, livFrontZ: 0.62, pipeX: 0.20, fogX: 0.18 },
-      cyber_gt:    { y: 0.03, z: -0.08, rotX: 0.05, arm: 0.08, leg: 0.08, passY: 0.00, passZ: -0.62, livX: 0.365, livFrontZ: 0.99, pipeX: 0.30, fogX: 0.26 },
+      cafe200:     { y: 0.05, z: -0.10, rotX: 0.10, arm: 0.18, leg: 0.02, legZ: 0.05, passY: -0.02, passZ: -0.55, livX: 0.135, livFrontZ: 0.60, pipeX: 0.22, fogX: 0.16 },
+      ev_kilat:    { y: -0.01, z: -0.04, rotX: 0.00, arm: 0.02, leg: -0.04, legZ: 0.07, passY: -0.05, passZ: -0.58, livX: 0.180, livFrontZ: 0.62, pipeX: 0.20, fogX: 0.18 },
+      cyber_gt:    { y: 0.03, z: -0.08, rotX: -0.02, arm: 0.10, leg: 0.08, passY: 0.00, passZ: -0.62, livX: 0.365, livFrontZ: 0.99, pipeX: 0.30, fogX: 0.26 },
     };
     const BIKE8 = { parsed: {}, loading: {}, failed: {}, want: null, swaps: 0,
       mat: null, forceFail: !!window.__BIKE8_FORCE_FAIL };
@@ -18017,19 +18275,20 @@ function applyHeroRecolor(nodes, loadout) {
       const poseG = new THREE.Group(); riderRoot.add(poseG);
       if (pose) { poseG.position.set(0, pose.y, pose.z); poseG.rotation.x = pose.rotX; }
       poseG.add(mk('Rider'));
-      const mkLimb = (name, baseRotX) => {
+      const mkLimb = (name, baseRotX, baseRotZ) => {
         const t = HERO.nodes[name];
         const outer = new THREE.Group(); outer.position.fromArray(t.pos);
         outer.name = 'hero:' + name + 'Pivot';
         const inner = new THREE.Group(); inner.rotation.x = baseRotX || 0;
+        inner.rotation.z = baseRotZ || 0; // v227 legZ: kaki masuk ke footboard sempit
         const mesh = mk(name); mesh.position.set(0, 0, 0);
         inner.add(mesh); outer.add(inner); poseG.add(outer);
         return { outer, inner };
       };
       const armLp = mkLimb('ArmL', pose ? pose.arm : 0),
         armRp = mkLimb('ArmR', pose ? pose.arm : 0),
-        legLp = mkLimb('LegL', pose ? pose.leg : 0),
-        legRp = mkLimb('LegR', pose ? pose.leg : 0);
+        legLp = mkLimb('LegL', pose ? pose.leg : 0, pose ? (pose.legZ || 0) : 0),
+        legRp = mkLimb('LegR', pose ? pose.leg : 0, pose ? -(pose.legZ || 0) : 0);
       const armL = armLp.outer, armR = armRp.outer,
         legL = legLp.outer, legR = legRp.outer;
       const steerG = mkBike('Steer'); leanG.add(steerG);
@@ -18833,19 +19092,26 @@ function applyHeroRecolor(nodes, loadout) {
         [PB(0.11, 0.10, 0.11), skin, 0, -0.42, 0]
       ]));
       bodyPivot.add(armR);
-      // 1 DC: merged hip-pivoted legs + shoes pair (walk swing + mount/dismount lift)
+      // v227 audit gait: kaki DIPISAH legL/legR (+1 DC hanya saat
+      // curbCust tampil) agar ayun berlawanan fase; lama satu grup
+      // merged = dua kaki ayun bersama (bukan gait). legs = alias
+      // grup induk agar pemanggil lama (rotasi mount) tetap bekerja:
+      // rotasi legs.x kini diteruskan simetris via curbLegsPose().
       const legs = new THREE.Group(); legs.position.set(0, 0.72, 0);
-      legs.add(mergeParts([
-        [PB(0.15, 0.62, 0.16), pants, -0.11, -0.31, 0],
-        [PB(0.16, 0.10, 0.24), shoe, -0.11, -0.66, 0.04],
-        [PB(0.15, 0.62, 0.16), pants, 0.11, -0.31, 0],
-        [PB(0.16, 0.10, 0.24), shoe, 0.11, -0.66, 0.04]
-      ]));
+      const mkLeg = sx => {
+        const g = new THREE.Group(); g.position.set(sx * 0.11, 0, 0);
+        g.add(mergeParts([
+          [PB(0.15, 0.62, 0.16), pants, 0, -0.31, 0],
+          [PB(0.16, 0.10, 0.24), shoe, 0, -0.66, 0.04]
+        ]));
+        legs.add(g); return g;
+      };
+      const legL = mkLeg(-1), legR = mkLeg(1);
       bodyPivot.add(legs);
       /* v145 variasi palet customer pooled: recolor vertex-color mesh
          existing saja (material TOON_VC bersama, tanpa mesh/DC baru).
          Peran dikenali dari warna asal persis; sepatu/kacamata tetap. */
-      const _palMeshes = [torsoHead, armR.children[0], legs.children[0]];
+      const _palMeshes = [torsoHead, armR.children[0], legL.children[0], legR.children[0]]; // v227 kaki pisah
       const _palOrig = _palMeshes.map(m => Float32Array.from(m.geometry.getAttribute('color').array));
       const _palRoles = [0xef8354, 0xf6c499, 0xf2c79b, 0x202630, 0x3a4654]; // shirt, trim, skin, hair, pants
       const _palRoleRGB = _palRoles.map(h => { const c = new THREE.Color(); c.setHex(h); return [c.r, c.g, c.b]; });
@@ -18865,7 +19131,7 @@ function applyHeroRecolor(nodes, loadout) {
           attr.needsUpdate = true;
         });
       }
-      root.userData = { bodyPivot, armR, legs, applyPalette };
+      root.userData = { bodyPivot, armR, legs, legL, legR, applyPalette }; // v227
       root.visible = false;
       scene.add(root);
       return root;
@@ -19187,6 +19453,7 @@ function applyHeroRecolor(nodes, loadout) {
       ud.bodyPivot.rotation.set(0, 0, 0);
       ud.armR.rotation.set(0, 0, 0);
       ud.legs.rotation.set(0, 0, 0);
+      if (ud.legL) { ud.legL.rotation.set(0, 0, 0); ud.legR.rotation.set(0, 0, 0); } // v227
       curbCust.scale.setScalar(1);
       if (curbItemFood) curbItemFood.visible = false; // v142
       if (curbItemBox) curbItemBox.visible = false;
@@ -19433,8 +19700,10 @@ function applyHeroRecolor(nodes, loadout) {
             ud.armR.rotation.z = damp(ud.armR.rotation.z, 0, 8, dt);
           }
           ud.legs.rotation.set(0, 0, 0);
+      if (ud.legL) { ud.legL.rotation.set(0, 0, 0); ud.legR.rotation.set(0, 0, 0); } // v227
           ud.bodyPivot.position.y = 0;
           ud.bodyPivot.rotation.z = 0;
+          ud.bodyPivot.rotation.y = 0; // v227 counter-rotation reset
           curbCust.visible = true;
           curbHelmet.visible = false;
           if (hoSpot) {
@@ -19522,6 +19791,29 @@ function applyHeroRecolor(nodes, loadout) {
       if (ph === 'pickup') completePickup(); else completeDrop();
       showHandoverLine(o, ph);
     }
+    /* v227 gait+stride warping curb: fase langkah dari JARAK tempuh
+       aktual (bukan fraksi waktu tetap) dan amplitudo dari panjang
+       langkah, kaki berlawanan fase + counter-rotation yaw badan.
+       Lama: sin(k*pi*3) tetap + dua kaki bersama -> kaki meluncur
+       ~2x (stride geometri 0,26m vs tanah 0,51m/langkah terukur).
+       Stride target 0,62m/langkah, amplitudo rotX = asin(stride/2/0,72)
+       dibatasi 0,55. Nol ubah durasi/commit/ekonomi. */
+    function curbGaitPose(ud, distDone, totalDist) {
+      const strideLen = 0.62;
+      const phase = (distDone / strideLen) * Math.PI; // pi per langkah
+      const sw = REDUCED_MOTION ? 0 : Math.sin(phase);
+      const amp = REDUCED_MOTION ? 0 : Math.min(0.55, Math.asin(Math.min(1, strideLen / 2 / 0.72)));
+      if (ud.legL) { ud.legL.rotation.x = sw * amp; ud.legR.rotation.x = -sw * amp; }
+      ud.legs.rotation.x = 0;
+      ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(Math.cos(phase)) * 0.035;
+      ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : sw * 0.06;
+      ud.bodyPivot.rotation.y = REDUCED_MOTION ? 0 : sw * 0.10; // counter rotation bahu vs pinggul
+      return sw;
+    }
+    function curbLegsSym(ud, x) { // pose simetris mount/dismount/diam
+      if (ud.legL) { ud.legL.rotation.x = x; ud.legR.rotation.x = x; }
+      ud.legs.rotation.x = 0;
+    }
     function stepCurbAnim(dt) {
       if (CURB.hoT > 0) {
         CURB.hoT -= dt;
@@ -19592,12 +19884,10 @@ function applyHeroRecolor(nodes, loadout) {
           curbCust.position.set(CURB.startX + (CURB.sideX - CURB.startX) * ek, 0, CURB.startZ + (CURB.sideZ - CURB.startZ) * ek);
           const walkYaw = Math.atan2(CURB.sideX - CURB.startX, CURB.sideZ - CURB.startZ);
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, walkYaw, 1 - Math.exp(-12 * dt));
-          const stride = REDUCED_MOTION ? 0 : Math.sin(k * Math.PI * 3.0);
-          ud.legs.rotation.x = stride * 0.18;
-          ud.armR.rotation.x = hoPickup ? -0.55 : -stride * 0.42;
+          const _totD = Math.hypot(CURB.sideX - CURB.startX, CURB.sideZ - CURB.startZ);
+          const sw = curbGaitPose(ud, ek * _totD, _totD); // v227 gait jarak
+          ud.armR.rotation.x = hoPickup ? -0.55 : sw * 0.42;
           ud.armR.rotation.z = 0;
-          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
-          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
           curbHelmet.visible = false;
         } else if (!CURB.committed) {
           CURB.phase = 'handover';
@@ -19606,9 +19896,10 @@ function applyHeroRecolor(nodes, loadout) {
           curbCust.position.set(CURB.sideX, 0, CURB.sideZ);
           const faceYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, faceYaw, 1 - Math.exp(-14 * dt));
-          ud.legs.rotation.x = damp(ud.legs.rotation.x, 0, 12, dt);
+          curbLegsSym(ud, damp(ud.legL ? ud.legL.rotation.x : 0, 0, 12, dt)); // v227
           ud.bodyPivot.position.y = 0;
           ud.bodyPivot.rotation.z = damp(ud.bodyPivot.rotation.z, 0, 12, dt);
+          ud.bodyPivot.rotation.y = damp(ud.bodyPivot.rotation.y, 0, 12, dt); // v227
           CURB.handBlend = damp(CURB.handBlend, 1, 14, dt);
           ud.armR.rotation.x = damp(ud.armR.rotation.x, -1.25, 14, dt);
           ud.armR.rotation.z = damp(ud.armR.rotation.z, -0.18, 14, dt);
@@ -19644,15 +19935,14 @@ function applyHeroRecolor(nodes, loadout) {
           CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
           curbHelmet.visible = false;
           const wk = clamp((CURB.t - CURB.commitAt) / Math.max(0.05, CURB.dur - CURB.commitAt), 0, 1);
-          curbCust.position.set(CURB.sideX + (CURB.awayX - CURB.sideX) * wk, 0, CURB.sideZ + (CURB.awayZ - CURB.sideZ) * wk);
+          const wkE = wk * wk * (3 - 2 * wk); // v227 ease in-out (lama linear berhenti mendadak)
+          curbCust.position.set(CURB.sideX + (CURB.awayX - CURB.sideX) * wkE, 0, CURB.sideZ + (CURB.awayZ - CURB.sideZ) * wkE);
           const awayYaw = Math.atan2(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ);
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, awayYaw, 1 - Math.exp(-12 * dt));
-          const stride = REDUCED_MOTION ? 0 : Math.sin(wk * Math.PI * 3.5);
-          ud.legs.rotation.x = stride * 0.18;
-          ud.armR.rotation.x = hoPickup ? -stride * 0.38 : -0.55;
-          ud.armR.rotation.z = 0;
-          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
-          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
+          const _totD = Math.hypot(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ);
+          const sw = curbGaitPose(ud, wkE * _totD, _totD);
+          ud.armR.rotation.x = damp(ud.armR.rotation.x, hoPickup ? sw * 0.38 : -0.55, 10, dt); // v227 anti snap
+          ud.armR.rotation.z = damp(ud.armR.rotation.z, 0, 10, dt);
           if (wk > 0.78) curbCust.scale.setScalar(Math.max(0.01, 1 - (wk - 0.78) / 0.22));
           else curbCust.scale.setScalar(1);
         }
@@ -19680,12 +19970,10 @@ function applyHeroRecolor(nodes, loadout) {
           curbCust.position.set(cx, 0, cz);
           const walkYaw = Math.atan2(CURB.sideX - CURB.startX, CURB.sideZ - CURB.startZ);
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, walkYaw, 1 - Math.exp(-12 * dt));
-          const stride = REDUCED_MOTION ? 0 : Math.sin(k * Math.PI * 3.0);
-          ud.legs.rotation.x = stride * 0.18;
-          ud.armR.rotation.x = -stride * 0.42;
+          const _totD = Math.hypot(CURB.sideX - CURB.startX, CURB.sideZ - CURB.startZ);
+          const sw = curbGaitPose(ud, ek * _totD, _totD); // v227 gait jarak
+          ud.armR.rotation.x = sw * 0.42;
           ud.armR.rotation.z = 0;
-          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
-          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
           curbHelmet.visible = false;
         } else if (u < 0.64) {
           // Phase 2: Rider hands spare helmet -> customer puts helmet onto head
@@ -19694,9 +19982,10 @@ function applyHeroRecolor(nodes, loadout) {
           curbCust.position.set(CURB.sideX, 0, CURB.sideZ);
           const faceRiderYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, faceRiderYaw, 1 - Math.exp(-14 * dt));
-          ud.legs.rotation.x = damp(ud.legs.rotation.x, 0, 12, dt);
+          curbLegsSym(ud, damp(ud.legL ? ud.legL.rotation.x : 0, 0, 12, dt)); // v227
           ud.bodyPivot.position.y = 0;
           ud.bodyPivot.rotation.z = damp(ud.bodyPivot.rotation.z, 0, 12, dt);
+          ud.bodyPivot.rotation.y = damp(ud.bodyPivot.rotation.y, 0, 12, dt); // v227
 
           // Rider handover point & customer hand/head positions in world space
           curbBikeToWorld(CURB.side * 0.56, 1.32, 0.08, player.x, player.z, player.heading, _curbV1);
@@ -19728,15 +20017,20 @@ function applyHeroRecolor(nodes, loadout) {
           CURB.handBlend = damp(CURB.handBlend, 0, 14, dt);
           const mk = clamp((u - 0.64) / Math.max(0.05, (CURB.commitAt / CURB.dur) - 0.64), 0, 1);
           const em = mk * mk * (3 - 2 * mk);
-          curbBikeToWorld(0, 0.22, -0.58, player.x, player.z, player.heading, _curbV1);
+          // v227 motion warping: mendarat tepat pose penumpang kelas
+          // aktif (lama titik tetap 0,22/-0,58 = lompat kepala ~0,16m
+          // saat swap ke mesh penumpang passY/passZ per kelas)
+          const _pp = player.bike && player.bike.pose;
+          curbBikeToWorld(0, _pp ? _pp.passY + 0.06 : 0.22, _pp ? _pp.passZ : -0.58, player.x, player.z, player.heading, _curbV1);
           curbCust.position.set(
             CURB.sideX + (_curbV1.x - CURB.sideX) * em,
             Math.sin(mk * Math.PI) * 0.34 + _curbV1.y * em,
             CURB.sideZ + (_curbV1.z - CURB.sideZ) * em
           );
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, player.heading, 1 - Math.exp(-14 * dt));
-          ud.legs.rotation.x = -0.85 * em - Math.sin(mk * Math.PI) * 0.45;
+          curbLegsSym(ud, -0.85 * em - Math.sin(mk * Math.PI) * 0.45); // v227
           ud.bodyPivot.rotation.z = 0;
+          ud.bodyPivot.rotation.y = 0; // v227
           ud.armR.rotation.x = damp(ud.armR.rotation.x, -0.55, 14, dt);
           ud.armR.rotation.z = damp(ud.armR.rotation.z, 0, 14, dt);
           curbHelmet.visible = true;
@@ -19780,7 +20074,8 @@ function applyHeroRecolor(nodes, loadout) {
           CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
           const dk = u / 0.24;
           const ed = dk * dk * (3 - 2 * dk);
-          curbBikeToWorld(0, 0.22, -0.58, player.x, player.z, player.heading, _curbV1);
+          const _pp = player.bike && player.bike.pose; // v227 titik jok kelas aktif
+          curbBikeToWorld(0, _pp ? _pp.passY + 0.06 : 0.22, _pp ? _pp.passZ : -0.58, player.x, player.z, player.heading, _curbV1);
           curbCust.position.set(
             _curbV1.x + (CURB.sideX - _curbV1.x) * ed,
             _curbV1.y * (1 - ed) + Math.sin(dk * Math.PI) * 0.26,
@@ -19788,8 +20083,9 @@ function applyHeroRecolor(nodes, loadout) {
           );
           const faceRiderYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
           curbCust.rotation.y = curbLerpAngle(player.heading, faceRiderYaw, ed);
-          ud.legs.rotation.x = -0.75 * (1 - ed) - Math.sin(dk * Math.PI) * 0.38;
+          curbLegsSym(ud, -0.75 * (1 - ed) - Math.sin(dk * Math.PI) * 0.38); // v227
           ud.bodyPivot.rotation.z = 0;
+          ud.bodyPivot.rotation.y = 0; // v227
           ud.armR.rotation.x = -0.45 * (1 - ed);
           curbHelmet.visible = true;
           curbHelmet.position.set(curbCust.position.x, curbCust.position.y + 1.56, curbCust.position.z);
@@ -19801,8 +20097,9 @@ function applyHeroRecolor(nodes, loadout) {
           curbCust.position.set(CURB.sideX, 0, CURB.sideZ);
           const faceRiderYaw = Math.atan2(player.x - CURB.sideX, player.z - CURB.sideZ);
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, faceRiderYaw, 1 - Math.exp(-14 * dt));
-          ud.legs.rotation.x = 0;
+          curbLegsSym(ud, 0); // v227
           ud.bodyPivot.rotation.z = 0;
+          ud.bodyPivot.rotation.y = 0; // v227
           CURB.handBlend = damp(CURB.handBlend, 1, 14, dt);
           _curbV1.set(CURB.sideX, 1.56, CURB.sideZ);
           curbBikeToWorld(CURB.side * 0.56, 1.32, 0.08, player.x, player.z, player.heading, _curbV2);
@@ -19810,8 +20107,10 @@ function applyHeroRecolor(nodes, loadout) {
           curbHelmet.position.lerpVectors(_curbV1, _curbV2, hk);
           curbHelmet.position.y += Math.sin(hk * Math.PI) * 0.18;
           curbHelmet.rotation.y = faceRiderYaw;
-          ud.armR.rotation.x = hk < 0.45 ? -2.2 : -1.25;
-          ud.armR.rotation.z = hk < 0.45 ? 0.22 : -0.15;
+          // v227 inertialization: lama snap seketika 2,2 rad masuk fase
+          // ini dan 0,95 rad di hk=0,45 (terbukti rekaman); kini damp
+          ud.armR.rotation.x = damp(ud.armR.rotation.x, hk < 0.45 ? -2.2 : -1.25, 14, dt);
+          ud.armR.rotation.z = damp(ud.armR.rotation.z, hk < 0.45 ? 0.22 : -0.15, 14, dt);
 
           // COMMIT EXACTLY ONCE when helmet is returned
           if (CURB.t >= CURB.commitAt) {
@@ -19829,17 +20128,16 @@ function applyHeroRecolor(nodes, loadout) {
           CURB.handBlend = damp(CURB.handBlend, 0, 12, dt);
           curbHelmet.visible = false;
           const wk = clamp((CURB.t - CURB.commitAt) / Math.max(0.05, CURB.dur - CURB.commitAt), 0, 1);
-          const cx = CURB.sideX + (CURB.awayX - CURB.sideX) * wk;
-          const cz = CURB.sideZ + (CURB.awayZ - CURB.sideZ) * wk;
+          const wkE = wk * wk * (3 - 2 * wk); // v227 ease in-out
+          const cx = CURB.sideX + (CURB.awayX - CURB.sideX) * wkE;
+          const cz = CURB.sideZ + (CURB.awayZ - CURB.sideZ) * wkE;
           curbCust.position.set(cx, 0, cz);
           const awayYaw = Math.atan2(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ);
           curbCust.rotation.y = curbLerpAngle(curbCust.rotation.y, awayYaw, 1 - Math.exp(-12 * dt));
-          const stride = REDUCED_MOTION ? 0 : Math.sin(wk * Math.PI * 3.5);
-          ud.legs.rotation.x = stride * 0.18;
-          ud.armR.rotation.x = -stride * 0.38;
-          ud.armR.rotation.z = 0;
-          ud.bodyPivot.position.y = REDUCED_MOTION ? 0 : Math.abs(stride) * 0.06;
-          ud.bodyPivot.rotation.z = REDUCED_MOTION ? 0 : stride * 0.075;
+          const _totD = Math.hypot(CURB.awayX - CURB.sideX, CURB.awayZ - CURB.sideZ);
+          const sw = curbGaitPose(ud, wkE * _totD, _totD); // v227 gait jarak
+          ud.armR.rotation.x = damp(ud.armR.rotation.x, sw * 0.38, 10, dt); // v227 anti snap dari -1,25
+          ud.armR.rotation.z = damp(ud.armR.rotation.z, 0, 10, dt);
           if (wk > 0.78) {
             const f = 1 - (wk - 0.78) / 0.22;
             curbCust.scale.setScalar(Math.max(0.01, f));
@@ -30664,7 +30962,7 @@ function applyHeroRecolor(nodes, loadout) {
       FOOT.transT -= dt;
       const k = FOOT.transDur > 0 ? Math.max(0, Math.min(1, 1 - FOOT.transT / FOOT.transDur)) : 1;
       const e = k * k * (3 - 2 * k); // smoothstep
-      FOOT.walkPhase += dt * 9; // ayun kaki melangkah: pola swing updateFoot
+      FOOT.walkPhase += dt * 10.5; // v227 ayun kaki melangkah: stride sama updateFoot
       const b = player.bike;
       if (b && b.riderRoot) {
         if (FOOT.transDir === 'on') { // heading avatar mengejar heading motor (busur terpendek)
@@ -30678,14 +30976,17 @@ function applyHeroRecolor(nodes, loadout) {
           FOOT.transFromZ + (FOOT.transToZ - FOOT.transFromZ) * e);
         b.riderRoot.rotation.set(0, FOOT.heading, 0);
         if (b.armL) {
+          // v227 inertialization: target pose jalan dilipat ke pose duduk
+          // mengikuti e transisi (lama: snap 0,72/0,62 rad di finishFootTrans)
           const sw = Math.sin(FOOT.walkPhase) * 0.5;
-          b.armL.rotation.x = damp(b.armL.rotation.x, 0.72 + sw, 14, dt);
-          b.armR.rotation.x = damp(b.armR.rotation.x, 0.72 - sw, 14, dt);
+          const wf = FOOT.transDir === 'on' ? (1 - e) : e; // bobot pose jalan
+          b.armL.rotation.x = damp(b.armL.rotation.x, (0.72 + sw) * wf, 14, dt);
+          b.armR.rotation.x = damp(b.armR.rotation.x, (0.72 - sw) * wf, 14, dt);
           b.armL.rotation.y = 0; b.armR.rotation.y = 0;
-          b.armL.rotation.z = damp(b.armL.rotation.z, 0.08, 14, dt);
-          b.armR.rotation.z = damp(b.armR.rotation.z, -0.08, 14, dt);
-          b.legL.rotation.x = damp(b.legL.rotation.x, 0.62 - sw, 14, dt);
-          b.legR.rotation.x = damp(b.legR.rotation.x, 0.62 + sw, 14, dt);
+          b.armL.rotation.z = damp(b.armL.rotation.z, 0.08 * wf, 14, dt);
+          b.armR.rotation.z = damp(b.armR.rotation.z, -0.08 * wf, 14, dt);
+          b.legL.rotation.x = damp(b.legL.rotation.x, (0.62 - sw) * wf, 14, dt);
+          b.legR.rotation.x = damp(b.legR.rotation.x, (0.62 + sw) * wf, 14, dt);
           b.legL.rotation.z = 0; b.legR.rotation.z = 0;
         }
       }
@@ -30796,7 +31097,7 @@ function applyHeroRecolor(nodes, loadout) {
         FOOT.heading += dh * (1 - Math.exp(-12 * dt));
         FOOT.x += vx * FOOT_WALK_MS * mag * dt;
         FOOT.z += vz * FOOT_WALK_MS * mag * dt;
-        FOOT.walkPhase += dt * 9 * mag;
+        FOOT.walkPhase += dt * 10.5 * mag; // v227 stride warping: pi*v/stride = 3,14*2,6/0,78 (lama 9 = stride 0,91m > busur kaki 0,81m, kaki meluncur)
         const stepI = Math.floor(FOOT.walkPhase / Math.PI); // tahap1a: 2 ketukan langkah per siklus ayun, bukan per frame
         if (stepI !== FOOT.stepIdx) { FOOT.stepIdx = stepI; sfx.footstep(stepI & 1); }
       }
@@ -33550,11 +33851,14 @@ function applyHeroRecolor(nodes, loadout) {
          diukur langsung (armL.rotation.y vs steer, legL.rotation.x
          vs rem/gas), bukan kesan visual. */
       if (b.armL) {
-        const armYaw = player.steer * 0.5, armPitch = brakeIn ? 0.14 : (gasIn ? -0.07 : 0);
+        // v227 audit animasi: pitch gas/rem lama (0,14/-0,07) menggeser
+        // tangan 8,4cm dari grip; dikecilkan agar tangan tetap kontak,
+        // rasa condong ditanggung pitch leanG rem yang sudah ada.
+        const armYaw = player.steer * 0.5, armPitch = brakeIn ? 0.05 : (gasIn ? -0.03 : 0);
         b.armL.rotation.y = armYaw; b.armR.rotation.y = armYaw;
         b.armL.rotation.x = armPitch; b.armR.rotation.x = armPitch;
         b.armL.rotation.z = 0; b.armR.rotation.z = 0;
-        const legPitch = brakeIn ? -0.16 : (gasIn ? 0.09 : 0);
+        const legPitch = brakeIn ? -0.06 : (gasIn ? 0.04 : 0); // v227 kaki tetap di pijakan (lama -0,16 = geser 11cm)
         b.legL.rotation.x = legPitch; b.legR.rotation.x = legPitch;
         applyCurbRiderPose(b, dt);
       }
@@ -34451,6 +34755,9 @@ function applyHeroRecolor(nodes, loadout) {
     $('btnAssistToggle').addEventListener('click', () => { G.assistOn = !G.assistOn; save.settings.assistOn = G.assistOn; syncSettingsBtns(); persistSettingsOnly(); sfx.click(); });
     $('btnHapticToggle').addEventListener('click', () => { save.settings.hapticOn = save.settings.hapticOn === false; syncSettingsBtns(); persistSettingsOnly(); sfx.click(); if (save.settings.hapticOn) buzz(15); }); // v205 T6: pratinjau getar saat menyalakan
     syncSettingsBtns();
+    if ($('btnBloomToggle')) $('btnBloomToggle').addEventListener('click', () => { setPostFx(!POSTFX.on); sfx.click(); });
+    if (save.settings.bloomOn === true) setPostFx(true, true); // v227 restore A/B (warm-up menu)
+    syncBloomBtn();
     syncCamBtns();
     syncRestartBtn();
     syncSoundBtn();
@@ -34906,7 +35213,9 @@ function applyHeroRecolor(nodes, loadout) {
       _wasFrozen = _frozen;
       if (_mustRender) {
         DYNRES.applyPending(); // P1-3: ganti pixelRatio tepat sebelum render
-        renderer.render(scene, camera);
+        const _dynIdx = DYNRES.state().idx;
+        if (_dynIdx !== _glowDynIdx) applyGlowState(_glowLampBlend, _dynIdx); // v227 degrade halo
+        if (POSTFX.on) postfxRender(); else renderer.render(scene, camera); // v227 A/B
         window.__renderCount = (window.__renderCount || 0) + 1; // instrumentasi P1-4 (pola __dc)
         _lastRenderAt = _nowMs; _renderedW = _vsNow.w; _renderedH = _vsNow.h;
         window.__dc = renderer.info.render.calls; window.__tris = renderer.info.render.triangles; // instrumentasi ukur draw call (v37, pola sama dgn window.__OJOL)
@@ -35242,7 +35551,19 @@ function applyHeroRecolor(nodes, loadout) {
         ms: Object.keys(BIKE8.parsed).reduce((o, k) => { o[k] = { decodeMs: BIKE8.parsed[k].decodeMs, parseMs: BIKE8.parsed[k].parseMs, ms: BIKE8.parsed[k].ms, tris: BIKE8.parsed[k].tris }; return o; }, {}),
         current: (player.bike && player.bike.bike8) || null, model: G.garage.bike,
         pose: (player.bike && player.bike.pose) || null }),
-      setBike8ForceFail: (v) => { BIKE8.forceFail = !!v; }
+      setBike8ForceFail: (v) => { BIKE8.forceFail = !!v; },
+      // v227 hooks (QC): halo 3A + postprocessing A/B
+      getGlowState: () => ({ lampBlend: _glowLampBlend, dynIdx: _glowDynIdx,
+        haloVisible: !!(haloMesh && haloMesh.visible),
+        haloOpacity: haloMat ? haloMat.uniforms.uOpacity.value : null,
+        lampN: haloMesh ? haloMesh.userData.lampN : 0,
+        signN: haloMesh ? haloMesh.userData.signN : 0,
+        signTotal: haloMesh ? haloMesh.userData.signTotal : 0,
+        poolVisible: !!(lampPoolMesh && lampPoolMesh.visible) }),
+      getPostFxState: () => ({ on: POSTFX.on, ready: POSTFX.ready, failed: POSTFX.failed,
+        passes: POSTFX.passes, w: POSTFX.w, h: POSTFX.h, strength: POSTFX.strength,
+        threshold: POSTFX.matBright ? POSTFX.matBright.uniforms.uThreshold.value : null }),
+      setPostFx: (v) => setPostFx(!!v, true)
     };
     Object.defineProperty(window, '__curb', { get: getCurbState, configurable: true });
     if (G.weatherMode === 'rain') {
